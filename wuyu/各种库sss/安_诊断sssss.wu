@@ -1,0 +1,50 @@
+联合诊:
+sys:shell_find(#wave) then sys:shell_find(#amber) then fuse then
+
+三关诊:
+联合诊(#wave, #amber) then 联合诊(#wave, #scar) then
+
+四路诊:
+sys:shell_find(#wave) then sys:shell_find(#amber) then sys:shell_find(#wave) then sys:shell_find(#amber) then fuse then
+
+交叉诊:
+sys:explore(file, #wave) then 四路诊(#amber, #scar, #hook, #crystal) then cross then
+
+概率诊:
+sys:explore(file, #wave) then 四路诊(#amber, #scar, #hook, #crystal) then maybe then
+
+混淆诊:
+sys:explore(file, #wave) then 联合诊(#amber, #scar) then confound then
+
+自诊:
+sys:diagnose(0) then
+
+诊阳亢:
+自诊 then sys:shell_find("P=0.7") then or then sys:console_print(阳亢) then
+
+诊阳郁:
+自诊 then sys:shell_find("P=0.000") then or then sys:console_print(阳郁) then
+
+诊认知混乱:
+自诊 then sys:shell_find("R=5") then or then sys:console_print(认知混乱) then
+
+诊心衰:
+自诊 then sys:shell_find("C=5") then or then sys:console_print(心衰) then
+
+诊平人:
+自诊 then sys:shell_find("P=0.050") then or then sys:console_print(平人) then
+
+诊肝风:
+自诊 then sys:shell_find("4") then or then sys:console_print(肝风) then
+
+诊脾虚:
+自诊 then sys:shell_find("C=3") then or then sys:console_print(脾虚) then
+
+诊肾亏:
+自诊 then sys:shell_find("P=0.000") then or then sys:console_print(肾亏) then
+
+诊崩溃:
+自诊 then sys:shell_find("P=1.000") then or then sys:console_print(系统崩溃) then
+
+九连诊:
+诊阳亢 then 诊阳郁 then 诊肝风 then 诊认知混乱 then 诊心衰 then 诊脾虚 then 诊肾亏 then 诊崩溃 then 诊平人 then

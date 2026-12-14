@@ -33,7 +33,7 @@ bomberman/
 ### 第一次准备（只需一次）
 
 ```powershell
-cd "C:\Users\<你>\.dsh\profiles\desktop\local-packages\dsh-weather-sandbox\static\games\bomberman"
+cd "C:\Users\<你>\.dsh\profiles\desktop\local-packages\dsh-ai-world\static\games\bomberman"
 
 # 装依赖（会下载 Phaser、TypeScript、Vite 等，约 200 MB）
 npm install
@@ -56,7 +56,7 @@ npx vite build --config vite/config.prod.js
 
 ```powershell
 # 1. 把 dist/assets/index-<新hash>.js 复制到本目录的 assets/
-# 2. 改路径前缀：把 /game/ 和 assets/ 改成 /dsh-weather-sandbox/games/bomberman/
+# 2. 改路径前缀：把 /game/ 和 assets/ 改成 /dsh-ai-world/games/bomberman/
 # 3. 改 client/index.js 里的入口名
 ```
 
@@ -65,7 +65,7 @@ npx vite build --config vite/config.prod.js
 ```powershell
 $src = "static\games\bomberman\dist\assets\index-<新hash>.js"
 $dst = "static\games\bomberman\assets\index-<新hash>.js"
-$PREFIX = "/dsh-weather-sandbox/games/bomberman"
+$PREFIX = "/dsh-ai-world/games/bomberman"
 
 $t = [System.IO.File]::ReadAllText($src, [System.Text.Encoding]::UTF8)
 $rx = New-Object System.Text.RegularExpressions.Regex("(['`"``])/?(game|assets)/")

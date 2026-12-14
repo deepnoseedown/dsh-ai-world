@@ -1,0 +1,101 @@
+读文件:
+sys:explore(file, #wave) then sys:weigh(time) then
+
+写文件:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then
+
+真写盘:
+sys:link(append, #wave, #amber) then sys:weigh(time) then
+
+追加内容:
+sys:link(append, #wave, #amber) then sys:weigh(time) then
+
+查文件存在:
+sys:file_exists(#wave) then
+
+列目录:
+sys:list_dir(#wave) then
+
+复制文件:
+sys:file_copy(#wave, #amber) then sys:weigh(time) then
+
+移动文件:
+sys:file_move(#wave, #amber) then sys:weigh(time) then
+
+删除文件:
+sys:file_delete(#wave) then sys:weigh(time) then
+
+搜索关键词:
+sys:explore(file, #wave) then sys:weigh(time) then sys:shell_find(#amber) then
+
+执行命令:
+sys:push(run, #wave) then sys:weigh(time) then
+
+当前时间:
+sys:time(now) then
+
+等待毫秒:
+sys:sleep(#wave) then
+
+打印:
+sys:push(print, #wave) then
+
+读剪贴板:
+sys:get_clipboard then
+
+写剪贴板:
+sys:set_clipboard(#wave) then
+
+列进程:
+sys:list_process then
+
+看最近:
+sys:console_last then
+
+静音开:
+sys:quiet then
+
+静音关:
+sys:verbose then
+
+场诊断:
+sys:diagnose(0) then
+
+场快照:
+sys:field_sense then
+
+打点:
+sys:log_info(#wave) then
+
+算一算:
+sys:math(get, #wave) then
+
+设寄存器:
+sys:math(set, #wave, #amber) then
+
+比大小:
+sys:contrast(#wave, #amber) then
+
+跑子程序:
+sys:chain(#wave) then
+
+系统信息:
+sys:get_sys_info then
+
+屏幕尺寸:
+sys:get_screen_size then
+
+鼠标位置:
+sys:mouse_position then
+
+数文件:
+sys:list_dir(#wave, #amber) then sys:lines then
+
+数行数:
+sys:explore(file, #wave) then sys:weigh(time) then sys:lines then
+
+数词:
+sys:explore(file, #wave) then sys:weigh(time) then sys:count(#amber) then
+
+截一段:
+sys:slice(#wave, #amber) then sys:console_last then

@@ -1,0 +1,14 @@
+数行存5:
+sys:explore(file, #wave) then sys:weigh(time) then sys:lines then sys:math(set, 5, reg0) then
+
+数词存6:
+sys:count(#wave) then sys:math(set, 6, reg0) then
+
+报行数:
+sys:math(get, 5) then
+
+报词数:
+sys:math(get, 6) then
+
+占比:
+sys:math(set, 7, reg6) then sys:math(divto, 7, reg5) then sys:math(multo, 7, 100) then sys:math(get, 7) then

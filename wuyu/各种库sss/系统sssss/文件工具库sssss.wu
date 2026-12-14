@@ -1,0 +1,39 @@
+
+搜关键词:
+sys:explore(file, #wave) then sys:weigh(time) then sys:shell_find(#amber) then
+
+批量搜:
+搜关键词(#wave, #amber) then 搜关键词(#wave, #scar) then 搜关键词(#wave, #scar) then
+
+列文件:
+sys:explore(dir, #wave) then sys:weigh(time) then
+
+备份文件:
+sys:link(copy, #wave, #amber) then sys:weigh(time) then
+
+移文件:
+sys:link(move, #wave, #amber) then sys:weigh(time) then
+
+查存在:
+sys:contrast(#wave) then sys:weigh(time) then
+
+追内容:
+sys:link(append, #wave, #amber) then sys:weigh(time) then
+
+建目录:
+sys:context(dir, #wave) then sys:weigh(time) then
+
+列进程:
+sys:explore(process) then sys:weigh(time) then
+
+磁盘空间:
+sys:push(run, "wmic logicaldisk get size,freespace") then sys:weigh(time) then
+
+网络测试:
+sys:push(run, "ping -n 1 baidu.com") then sys:weigh(time) then
+
+环境变量:
+sys:push(run, "set") then sys:weigh(time) then
+
+锁屏:
+sys:push(run, "rundll32.exe user32.dll LockWorkStation") then sys:weigh(time) then

@@ -1,0 +1,14 @@
+数文件:
+sys:list_dir(#wave) then sys:weigh(time) then sys:count(.wu) then
+
+数任意后缀:
+sys:list_dir(#wave) then sys:weigh(time) then sys:count(#amber) then
+
+看里面有什么:
+sys:list_dir(#wave) then
+
+数行:
+sys:explore(file, #wave) then sys:weigh(time) then sys:count(平人) then
+
+查有没有:
+sys:file_exists(#wave) then sys:console_last then

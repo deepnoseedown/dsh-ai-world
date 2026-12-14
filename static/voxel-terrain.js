@@ -1744,7 +1744,15 @@ void main() {
   function flushVoxels() {
     if (!anyDirty) return   // ← 没修改就零成本
     for (let i = 0; i < BUCKET_COUNT; i++) {
-      if (bucketDirty[i]) rebuildBucket(i)
+      if (bucketDirty[i]) {
+        rebuildBucket(i)
+        // 【重建完必须复位】
+        // 脏标记只清 anyDirty、不清桶，等于「这个桶永远脏」：
+        // 只要本帧有任何一处修改（放一块也算），所有建过的桶都会重算一遍。
+        // 实测：64896 块散在 252 个桶时，一帧重建 252 桶 = 254 ms，
+        // 而放一块只需要重建 1 桶 = 1.8 ms —— 越建越卡的根因就是这一行缺失。
+        bucketDirty[i] = 0
+      }
     }
     anyDirty = false
     // 【改动之后自动存档】
@@ -2448,12 +2456,21 @@ void main() {
   // v2：材质从「白玉/石头/木头」换成「红/绿/蓝」。
   // 键名也一起升版 —— 否则会读到旧存档里的材质编号，
   // 那批编号在旧方案里代表白玉，新方案里变成红色，看着像数据坏了。
-  const SAVE_KEY = 'dsh-weather-sandbox/voxel-world-v2'
+  const SAVE_KEY = 'dsh-ai-world/voxel-world-v2'
   const SAVE_MAX = 30000
 
+  // 【存档失败必须出声】（2026-12-09 运维体检：超 3 万块或配额满时原来直接 return false，
+  //   界面上一点提示都没有 —— 用户继续盖了一小时，刷新才发现回到上一次成功存档。）
+  //   现在：console 里留一条明确原因，并且把它挂进 stats()，AI 用 voxel_query 也能看见。
+  let lastSaveError = null
   function saveWorld() {
     try {
-      if (voxels.size > SAVE_MAX) return false
+      if (voxels.size > SAVE_MAX) {
+        lastSaveError = '块数 ' + voxels.size + ' 超过存盘上限 ' + SAVE_MAX
+          + '：这次没有存盘，刷新会回到上一次成功存档。用 voxel_demolish 拆掉一些再存。'
+        console.warn('[创世大陆] ' + lastSaveError)
+        return false
+      }
       const parts = []
       for (const [k, m] of voxels) {
         const [x, y, z] = unkey(k)
@@ -2461,9 +2478,13 @@ void main() {
       }
       const text = parts.join(';')
       window.localStorage.setItem(SAVE_KEY, text)
+      lastSaveError = null
       return true
     } catch (error) {
-      // 配额满了 / 隐私模式禁用了 localStorage，都安静失败
+      // 配额满了 / 隐私模式禁用了 localStorage —— 不许再安静失败
+      lastSaveError = '存档写入失败（localStorage 配额已满，或浏览器禁用了本地存储）：'
+        + String((error && error.message) || error)
+      console.warn('[创世大陆] ' + lastSaveError)
       return false
     }
   }
@@ -2722,7 +2743,24 @@ void main() {
     let i = 0
     while (i < src.length) {
       const m = /repeat\s+(\d+)\s*\{/i.exec(src.slice(i))
-      if (!m) { out += src.slice(i); break }
+      if (!m) {
+        // 【写了 repeat 但没写 `{`，要说清楚，别让它掉进"不认识的指令"】
+        // 实测过的两种错法，提示都是"repeat 3 [ box ... ] 不认识的指令"：
+        //   repeat 5 [ ... ]   方括号
+        //   repeat 5 box ...   直接跟指令
+        // 两种都会一路走到解析器，报的是"不认识的指令 repeat"，完全指不到问题。
+        const bad = /\brepeat\b/i.exec(src.slice(i))
+        if (bad) {
+          const tail = src.slice(i + bad.index).split('\n')[0].trim()
+          if (/^repeat\s+\d+\s*\[/.test(tail)) {
+            errors.push(tail.slice(0, 40) + ' <-- repeat 的循环体要用大括号 { }，不支持方括号 [ ]')
+          } else if (/^repeat\s+\d+\s+\S/.test(tail)) {
+            errors.push(tail.slice(0, 40) + ' <-- repeat 后面要跟大括号 { } 把循环体包起来')
+          }
+        }
+        out += src.slice(i)
+        break
+      }
       out += src.slice(i, i + m.index)
       const want = parseInt(m[1], 10)
       const count = Math.min(500, Math.max(1, want))
@@ -3926,7 +3964,7 @@ void main() {
   // 模板里也可以写算式：{x+w-t}（见 evalArith）。
   //
   // 引擎原语（box/hollow/line…）人定、写死；宏 AI/用户写、带参数、可复用。
-  const MACRO_KEY = 'dsh-weather-sandbox/macro-lib-v2'
+  const MACRO_KEY = 'dsh-ai-world/macro-lib-v2'
   const macros = new Map()   // name → { template, params, desc, uses, lastUsed }
 
   // ---- 内置骨架（随插件出厂，永远在）----
@@ -4273,6 +4311,15 @@ void main() {
     // 没有的话展开一次，行为完全不变。
     const 用了层 = src.includes('层')
     if (!用了层) return expandTemplate(src, params)
+    // 【写了 {层} 却没给 层数 就报错，不要静默只建一层】
+    // 早先是展开 1 次，{层*3} 里的 层 被当成 0，于是只建出最底下一层，
+    // 返回还是 ok:true —— 调用方以为"引用上一层"没实现（实测被这么报过）。
+    // 现在抛一个带标记的错，由 runMacro 转成 need:["层数"]。
+    if (layers === undefined || layers === null) {
+      const err = new Error('模板用了 {层} 但没给 层数')
+      err.缺层数 = true
+      throw err
+    }
     const out = []
     for (let i = 0; i < n; i++) out.push(expandTemplate(src, params, { 层: i, 层数: n }))
     return out.join('\n')
@@ -4290,9 +4337,15 @@ void main() {
     if (!n || !t) return null
 
     // 存之前先展开一次验证 —— 存一个坏宏进仓库是给未来的自己埋雷
-    // 用 expandLayered：模板里写了 {层} 的，按 params.层数 展开后再验，
-    // 否则「层」算不出来，一个合法宏会被误判成"无法解析"（实测踩过）。
-    const probe = expandLayered(t, params || {}, (params && params.层数) || 1)
+    // 用 expandLayered：模板里写了 {层} 的，按 params.层数 展开后再验。
+    // 【存宏时允许暂时不写 层数】
+    // 存的是模板，调用时才必然要传层数；这里用 2 层试展开就够验语法了。
+    let probe
+    try {
+      probe = expandLayered(t, params || {}, (params && params.层数) || 2)
+    } catch (err) {
+      return { error: '展开失败', errors: [String(err && err.message || err)] }
+    }
     const { tasks, errors } = parseCommands(probe)
     if (!tasks.length) return { error: '无法解析', errors, expanded: probe }
 
@@ -4420,7 +4473,20 @@ void main() {
     const params = { ...(m.params || {}), ...(overrides && typeof overrides === 'object' ? overrides : {}) }
     // 【分层展开】模板里写了 {层} 就按 层数 逐层生成。
     // 这是"引用上一层"的替代方案：层是 0,1,2…，乘上层高就能累加。
-    const text = expandLayered(m.template, params, params.层数)
+    let text
+    try {
+      text = expandLayered(m.template, params, params.层数)
+    } catch (err) {
+      if (err && err.缺层数) {
+        return {
+          ok: false,
+          error: '宏「' + name + '」用了 {层}，必须传 层数（比如 层数:5）',
+          need: ['层数'],
+          known: Object.keys(m.params || {}),
+        }
+      }
+      throw err
+    }
     // 【占位符没算出来要点名】
     // expandTemplate 算不出来的占位符会原样留在文本里，以前一路走到解析器，
     // 报的是「需要 7 个数字」—— 不说是哪个占位符、也不说缺哪个参数，
@@ -5103,7 +5169,13 @@ void main() {
   function voxelStats() {
     let visible = 0
     for (let i = 0; i < BUCKET_COUNT; i++) visible += bucketInst[i]
-    return { total: voxels.size, visible, buildings: buildings.size, blueprints: blueprints.size }
+    return {
+      total: voxels.size, visible, buildings: buildings.size, blueprints: blueprints.size,
+      // 存档状态跟着统计一起报：AI 调 voxel_query 就能看见"这次到底存进去了没有"
+      存档: lastSaveError
+        ? { ok: false, 原因: lastSaveError }
+        : { ok: true, 上限: SAVE_MAX, 块数: voxels.size },
+    }
   }
 
   // ============================================================
@@ -5115,7 +5187,7 @@ void main() {
   //
   // 【必须持久化】图纸是这个世界的核心资产，纯内存的话退出就全没了。
   const blueprints = new Map()
-  const BP_KEY = 'dsh-weather-sandbox/blueprints-v1'
+  const BP_KEY = 'dsh-ai-world/blueprints-v1'
   let blueprintsLoaded = false
 
   function loadBlueprintLib() {
@@ -5620,13 +5692,55 @@ void main() {
   // 实心矩形翻完就是原样，半栋楼翻完还是半栋 —— 永远补不出新东西。
   //
   // 必须走 relocateBuilding：自己删自己建会漏掉桶脏标、旋转锚点、MAX_VOXELS。
-  function mirrorBuilding(buildId, axis, side) {
+  function mirrorBuilding(buildId, axis, side, to, 镜像名) {
     const src = readBuilding(buildId)
     if (!src) return { ok: false, error: 'no such building' }
     const ax = String(axis || '').toLowerCase()
     if (ax !== 'x' && ax !== 'z') return { ok: false, error: 'axis must be x or z' }
     const bb = boundsOf(buildId)
     if (!bb) return { ok: false, error: 'no such building' }
+
+    // 【to：把镜像出来的那一份放到指定位置（独立建筑，不和原形粘在一起）】
+    // 不给 to 时保持老行为：镜子贴在包围盒外侧，补出另一半（对称建筑用）。
+    // 给了 to 时是另一种用法：翻一份副本放到别处 —— 对称城市的两半街道靠它。
+    //   voxel_mirror({id:"东街", axis:"x", to:[600,0,100]})
+    // 这样不用先 merge 再 place 两步。
+    const 有目标 = Array.isArray(to) && to.length >= 2 && Number.isInteger(to[0]) && Number.isInteger(to[1])
+    if (有目标) {
+      const tx = to[0]
+      const tz = to[2] !== undefined && Number.isInteger(to[2]) ? to[2] : to[1]
+      const ty = to.length >= 3 && Number.isInteger(to[1]) ? to[1] : bb.minY
+      // 翻转后的形状（局部坐标）：
+      //   axis=x → x 方向翻，axis=z → z 方向翻
+      const 新点 = (c) => {
+        const lx = ax === 'x' ? (bb.w - 1 - c[0]) : c[0]
+        const lz = ax === 'z' ? (bb.d - 1 - c[2]) : c[2]
+        return [tx + lx, ty + c[1], tz + lz, c[3]]
+      }
+      const 目标栋 = String(镜像名 || to.buildId || (buildId + ':镜像'))
+      // 【先全查一遍，有碰撞就整体拒绝 —— 不半放】
+      // 早先是边放边跳过被占的格子，结果"64 块放了 8 块撞了 19 块"，
+      // 返回 ok:true，世界里却只是半栋楼 —— 比整栋失败更糟。
+      for (const c of src.cells) {
+        const [x, y, z] = 新点(c)
+        if (x < 0 || x >= GRID_X || y < 0 || y >= HEIGHT || z < 0 || z >= GRID_Z) {
+          return { ok: false, error: '目标位置超出世界', 位置: [tx, ty, tz] }
+        }
+        if (voxels.has(vkey(x, y, z))) {
+          return { ok: false, error: '目标位置被占', 位置: [tx, ty, tz], 撞在: [x, y, z] }
+        }
+      }
+      if (voxels.size + src.cells.length > MAX_VOXELS) {
+        return { ok: false, error: '世界方块不够了', 位置: [tx, ty, tz] }
+      }
+      let 放 = 0
+      for (const c of src.cells) {
+        const [x, y, z, m] = 新点(c)
+        setVoxel(x, y, z, m, 目标栋)
+        放++
+      }
+      return { ok: true, id: 目标栋, count: 放, at: [tx, ty, tz] }
+    }
 
     // 镜面位置：默认贴在 +X/+Z 边【外侧一格】，这样镜子那一列不会和自己重叠。
     //   side='-' 时贴在 -X/-Z 边外侧（往左/往后补）。

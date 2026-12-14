@@ -1,0 +1,17 @@
+轨迹创建:
+安档(#wave) then
+
+轨迹拼接:
+安写(轨迹缓存sssss.txt, #wave) then 安追(轨迹缓存sssss.txt, #amber) then 安探(轨迹缓存sssss.txt) then
+
+轨迹匹配:
+sys:shell_find(#wave) then
+
+轨迹截取:
+安探(#wave) then sys:slice(#amber) then
+
+轨迹长度:
+sys:math(strlen, #wave) then
+
+轨迹比较:
+sys:math(strlen, #wave) then sys:math(strlen, #amber) then sys:contrast(reg0, reg1) then or then sys:console_print(前者长) then

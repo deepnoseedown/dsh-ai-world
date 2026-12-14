@@ -45,7 +45,7 @@
 
 ## 一、这个模块是什么
 
-沙盒世界（`dsh-weather-sandbox`）里的**游戏子系统**。
+沙盒世界（`dsh-ai-world`）里的**游戏子系统**。
 
 目标只有一句话：
 
@@ -91,7 +91,7 @@
 const host = doc.createElement("div");
 host.id = "bomberman-container";
 // 然后动态 import 构建产物的入口
-await import("/dsh-weather-sandbox/games/bomberman/assets/index-*.js");
+await import("/dsh-ai-world/games/bomberman/assets/index-*.js");
 ```
 
 **关键**：容器必须先进 DOM，再 import，否则 Phaser 找不到 parent。
@@ -118,7 +118,7 @@ await import("/dsh-weather-sandbox/games/bomberman/assets/index-*.js");
 ```python
 PAT = re.compile(r'''(["'`])/?(game|assets|images|fonts|styles)/''')
 t = PAT.sub(lambda m: m.group(1) + PREFIX + "/" + m.group(2) + "/", t)
-# PREFIX = "/dsh-weather-sandbox/games/bomberman"
+# PREFIX = "/dsh-ai-world/games/bomberman"
 ```
 
 **验证**：部署后检查 `残留未改的路径` 必须是 0。
@@ -145,7 +145,7 @@ audio: { noAudio: true }
 
 **现象**：注册 `/games/` 后，`/games/x.js` 404，只有 `/games//x.js`（双斜杠）能通。
 
-**正确做法**：注册成 `/dsh-weather-sandbox/games`（**不带尾斜杠**）。
+**正确做法**：注册成 `/dsh-ai-world/games`（**不带尾斜杠**）。
 
 **同时**：handler 里要自己处理「路径已剥前缀」和「完整路径」两种形态，都试一遍。
 
@@ -806,7 +806,7 @@ npx vite build --config vite/config.prod.js
 然后部署（复制 + 改路径 + 同步入口名）：
 
 ```python
-PREFIX = "/dsh-weather-sandbox/games/bomberman"
+PREFIX = "/dsh-ai-world/games/bomberman"
 # 1. 复制 dist 到 static/games/bomberman（跳过 music/）
 # 2. PAT = re.compile(r'''(["'`])/?(game|assets|images|fonts|styles)/''')
 #    js 里全部替换成 PREFIX + "/" + 目录 + "/"
@@ -819,7 +819,7 @@ PREFIX = "/dsh-weather-sandbox/games/bomberman"
 **验证**：
 
 ```bash
-curl http://127.0.0.1:<端口>/dsh-weather-sandbox/games/bomberman/game/map/tilemap.json
+curl http://127.0.0.1:<端口>/dsh-ai-world/games/bomberman/game/map/tilemap.json
 # 必须 200，不是 404
 ```
 

@@ -1,0 +1,11 @@
+库有几个力晶:
+sys:count(:) then sys:math(set, 5, reg0) then sys:math(get, 5) then
+
+查库:
+sys:lib_check(#wave) then sys:console_last then
+
+数库:
+sys:list_dir(#wave, .wu) then sys:lines then sys:math(set, 5, reg0) then sys:math(get, 5) then
+
+有注释没:
+sys:explore(file, #wave) then sys:weigh(time) then sys:count(#) then sys:math(set, 5, reg0) then sys:math(get, 5) then

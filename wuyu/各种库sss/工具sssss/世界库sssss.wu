@@ -1,0 +1,14 @@
+轨迹建:
+sys:crystallize(log, #wave) then sys:into(1) then
+
+轨迹记址:
+sys:math(set, 8, 0) then sys:math(addto, 8, reg1) then
+
+轨迹算址:
+sys:math(set, 6, 0) then sys:math(addto, 6, reg8) then sys:math(addto, 6, #wave) then
+
+轨迹写槽:
+sys:math(vset, reg6, #wave, #amber) then
+
+轨迹读槽:
+sys:math(vget, reg6, #wave, reg7) then sys:math(get, 7) then

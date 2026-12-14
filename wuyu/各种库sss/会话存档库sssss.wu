@@ -1,0 +1,5 @@
+存:
+sys:link(append, D:\bianyiqi\ai独立王国sssss\AI助手工具车间sssss\AI经验库sssss.txt, #wave) then sys:weigh(time) then
+
+取:
+sys:explore(file, D:\bianyiqi\ai独立王国sssss\AI助手工具车间sssss\AI经验库sssss.txt) then sys:weigh(time) then sys:console_last then

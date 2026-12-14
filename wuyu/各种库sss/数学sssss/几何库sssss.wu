@@ -1,0 +1,8 @@
+三角形面积:
+sys:math(set, 0, #wave) then sys:math(set, 1, #amber) then sys:math(set, 2, #scar) then sys:math(set, 7, 0) then sys:math(addto, 7, reg0) then sys:math(addto, 7, reg1) then sys:math(addto, 7, reg2) then sys:math(divto, 7, 2) then sys:math(set, 4, reg7) then sys:math(subto, 4, reg0) then sys:math(set, 5, reg7) then sys:math(subto, 5, reg1) then sys:math(set, 6, reg7) then sys:math(subto, 6, reg2) then sys:math(multo, 7, reg4) then sys:math(multo, 7, reg5) then sys:math(multo, 7, reg6) then sys:math(sqrto, 7) then sys:math(get, 7) then
+
+两点距离:
+sys:math(set, 1, #wave) then sys:math(subto, 1, #amber) then sys:math(set, 2, #wave) then sys:math(subto, 2, #amber) then sys:math(multo, 1, reg1) then sys:math(multo, 2, reg2) then sys:math(addto, 1, reg2) then sys:math(sqrto, 1) then sys:math(get, 1) then
+
+圆面积:
+sys:math(set, 0, #wave) then sys:math(multo, 0, reg0) then sys:math(multo, 0, 3.14159265) then sys:math(get, 0) then

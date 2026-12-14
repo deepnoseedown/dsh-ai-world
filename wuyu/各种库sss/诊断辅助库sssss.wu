@@ -1,0 +1,32 @@
+记一笔:
+sys:crystallize(log, #wave) then sys:weigh(time) then
+
+记诊断:
+sys:crystallize(log, 诊断_#wave) then sys:weigh(time) then
+
+记代码:
+sys:crystallize(log, 代码_#wave) then sys:weigh(time) then
+
+记坑:
+sys:crystallize(log, 坑_#wave) then sys:weigh(time) then
+
+取诊断:
+sys:recall(诊断_) then
+
+取代码:
+sys:recall(代码_) then
+
+取坑:
+sys:recall(坑_) then
+
+找相似的:
+sys:nearest(#wave, #amber) then
+
+看场状态:
+sys:weigh(time) then sys:console_last then
+
+体检:
+sys:diagnose(0) then
+
+用一次:
+sys:shell_find(#wave) then

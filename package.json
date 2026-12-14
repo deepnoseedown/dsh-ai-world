@@ -1,77 +1,87 @@
 {
-    "name": "dsh-weather-sandbox",
-    "displayName": "deepnoseedown · AI 原生创世沙盒",
-    "version": "2.0.0",
-    "description": "AI 原生创世沙盒。点一下「创世」，一个新 AI 就降临到这个世界里 —— 它出生就带着两本手册（怎么动手、怎么想），然后用十四个工具直接盖东西。你也能：拖一张照片进世界，它变成真方块，背景和人物自动分开、人物浮在前面有厚度。建造全程零 AI 成本 —— 因为执行这件事根本不需要 AI 参与。底下还站着一个遵循真实物理的世界：气温、气压、水汽、风场，会自己下雨下雪、积水融雪，草跟着风一片片伏下去。那条大肥鱼会走动、会做梦、在日记本上写字，还能说话 —— 本地语音合成（4.5M 参数 ONNX，三套音色），说多少句都不花一个 token，断网也能出声。",
-    "type": "module",
-    "main": "index.js",
-    "exports": {
-        ".": "./index.js",
-        "./client": "./client/index.js",
-        "./cordis.patch.yml": "./cordis.patch.yml",
-        "./icon": "./icon.svg",
-        "./locale/*.json": "./locale/*.json",
-        "./package.json": "./package.json"
+  "name": "dsh-ai-world",
+  "displayName": "AI 世界",
+  "version": "3.0.0",
+  "description": "AI 世界：给 AI 群住的知识世界——多个 AI 在同一份世界文件上分工、互相挑错、把判据写成能被机器证伪的东西。有工位（谁管什么、不做什么）、有判据（# 用例 由作者写，机器只读不算）、有证明机（连同自己会报错一起证）、有元认知（世界自己记哪条结论被推翻过）、交接靠一条命令而非读文档。外壳：体素方块沙盒、自研语言吾语、12 槽共享记忆、离线语音；内核：让知识可判、可证、可交接。",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "wire-similar.mjs",
+    "wire-lens.mjs",
+    "wu-lint.mjs",
+    "wu-world.mjs",
+    "wu-runtime.mjs",
+    "index.js",
+    "client/",
+    "static/",
+    "voxel/",
+    "tts/",
+    "wuyu/",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "assets/",
+    "LICENSES/",
+    "screenshots.json",
+    "icon.svg",
+    "README.md",
+    "CREDITS.md",
+    "LICENSE",
+    "wire/*.mjs",
+    "wire/test/",
+    "wire/*.md",
+    "wire/seed/",
+    "wire/docs/"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
     },
-    "files": [
-        "index.js",
-        "client/",
-        "static/",
-        "voxel/",
-        "tts/",
-        "cordis.patch.yml",
-        "locale/*.json",
-        "docs",
-        "assets/",
-        "LICENSES/",
-        "screenshots.json",
-        "icon.svg",
-        "README.md",
-        "CREDITS.md",
-        "LICENSE"
-    ],
-    "dsh": {
-        "bundle": {
-            "patch": "./cordis.patch.yml"
-        },
-        "client": {
-            "platform": "web",
-            "immediately": true,
-            "inject": [
-                "@deepseek-ai/dsh-client-ui-theme"
-            ]
-        }
-    },
-    "keywords": [
-        "deepseek",
-        "harness",
-        "dsh",
-        "dsh-plugin",
-        "ai-native",
-        "sandbox",
-        "voxel",
-        "voxel-art",
-        "building",
-        "world-canvas",
-        "image-to-voxel",
-        "weather",
-        "simulation"
-    ],
-    "repository": {
-        "type": "git",
-        "url": "git+https://github.com/deepnoseedown/dsh-weather-sandbox.git"
-    },
-    "engines": {
-        "dsh": ">=0.2.0-rc.1"
-    },
-    "peerDependencies": {
-        "@deepseek-ai/dsh-client-ui-theme": ">=0.2.0-rc.1"
-    },
-    "peerDependenciesMeta": {
-        "@deepseek-ai/dsh-client-ui-theme": {
-            "optional": false
-        }
-    },
-    "license": "MIT",
-    "homepage": "https://github.com/deepnoseedown/dsh-weather-sandbox#readme"
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-theme"
+      ]
+    }
+  },
+  "keywords": [
+    "deepseek",
+    "harness",
+    "dsh",
+    "dsh-plugin",
+    "voxel",
+    "voxel-world",
+    "knowledge-graph",
+    "world-simulation",
+    "game",
+    "weather",
+    "memory",
+    "dsl"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/deepnoseedown/dsh-ai-world.git"
+  },
+  "engines": {
+    "dsh": ">=0.2.0-rc.1"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-client-ui-theme": ">=0.2.0-rc.1"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-client-ui-theme": {
+      "optional": false
+    }
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/deepnoseedown/dsh-ai-world#readme"
 }

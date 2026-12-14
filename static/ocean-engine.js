@@ -19,13 +19,18 @@ const Q = window.__ossParams instanceof URLSearchParams ? window.__ossParams : n
 const PARENT_ORIGIN = Q.get('parentOrigin')
 const SKIN = Q.get('skin') === '1'
 
-// 海浪大小默认 28（原来 45）。45 在默认风速下波峰偏大，看着吓人；28 是平缓涌动。
+// 海浪大小默认 3（12-09 最终值）：几乎镜面，只有微涌。
+//   历史：45 → 28 → 15 → 8 → 3。每一次都是"出厂第一眼太吓人"。
+//   8 的时候用户反馈仍然是"拼命翻滚"，所以压到 3。
 // 客户端 DEFAULTS.sea 必须与这里一致，否则首帧和之后会不一致。
-let seaState = Q.has('sea') ? Number(Q.get('sea')) : 28
+let seaState = Q.has('sea') ? Number(Q.get('sea')) : 3
+// 出厂时间：55 = 大白天（0 深夜 / 50 正午 / 100 再一圈）。
 let daylight = Q.has('t') ? Number(Q.get('t')) : 55
 // autoCycle = 自动昼夜是否开启。这是唯一的状态，其它地方一律从它派生。
-// 启动参数 auto："1" 或缺失 = 开自动；"0" = 手动固定。
-let autoCycle = Q.get('auto') !== '0'
+// 启动参数 auto："1" = 开自动；缺失或 "0" = 手动固定。
+// 【12-09 改成默认关】一轮只有 60 秒，开着的话用户刚进来几秒就天黑了 —— 这是
+//   "出厂第一眼是晚上"的直接原因。要自动昼夜请显式传 auto=1 或面板打开。
+let autoCycle = Q.get('auto') === '1'
 // 时间流逝倍率：统一缩放所有自走动画（太阳月亮星空、海浪、云、泡沫）。
 // 面板「时间流逝」滑杆换算出这个倍率，1.0 = 正常。日夜一轮固定 60 秒 × (1/倍率)。
 let timeScale = Q.has('timeScale') ? Math.max(0.05, Math.min(20, Number(Q.get('timeScale')) || 1)) : 1
@@ -114,6 +119,11 @@ function main() {
   // 方块大陆和海洋/草地互斥：开着方块，海面和草地一律不画。
   // 理由：线条骨架在纯白背景上才分得清哪根是网格、哪根是草的轮廓。
   let showVoxel = false
+  // 第六个模块（线框知识世界）。和 voxelPass 同一个形状：只查句柄，不 import。
+  // 句柄由客户端在页面里 import('./wire/gl.mjs') 后挂到 window.__wirePass 上，
+  // 这里每帧懒取一次 —— 因为脚本是异步模块，可能在引擎起来之后才到。
+  let showWire = false
+  let wireInitTried = false
   // 大肥鱼每帧的朝向/尺寸/抬起量，由客户端通过 __ossPetSet 推进来。
   // 缺省值就是「立正站着、面朝左、不抬」，所以引擎不知道客户端也没关系。
   // x 是当前的横向位置（米），每帧朝 petMoveTarget 逼近。
@@ -3489,7 +3499,7 @@ function main() {
   //  失败隔离：和 sunPass / boltPass 同一套规矩 —— init 失败就返回空实现，
   //  主链路（海、天、云、天气）一概不受影响。
   // ======================================================================
-  const PET_PASS_LOG = '[dsh-weather-sandbox:pet]'
+  const PET_PASS_LOG = '[dsh-ai-world:pet]'
 
   function petHash2(px, pz) {
     const qx = px - Math.floor(px / 289) * 289
@@ -4085,6 +4095,16 @@ function main() {
       const view = mat4.lookAt(eye, voxelPass.target(), [0, 1, 0])
       return { eye, viewProj: mat4.mul(proj, view) }
     }
+    // 第六个模块：线框世界自带相机（按数据包围盒取景），和方块层同一个交换方式。
+    // 两个 pass 同时开着时方块优先 —— 它们画在同一张画布上，叠着看没有意义。
+    {
+      const wp = window.__wirePass
+      if (wp && wp.ready && showWire && !showVoxel) {
+        const eye = wp.eye()
+        const view = mat4.lookAt(eye, wp.target(), [0, 1, 0])
+        return { eye, viewProj: mat4.mul(proj, view) }
+      }
+    }
     const view = mat4.lookAt(CAM_POS, CAM_TARGET, [0, 1, 0])
     return { eye: CAM_POS, viewProj: mat4.mul(proj, view) }
   }
@@ -4169,8 +4189,13 @@ function main() {
     // 现在收窄到 0.85 + 0.42*w（范围 0.85~1.27，跨度只有 1.5 倍）：
     //   风大时海面确实更颠，但不会翻倍，自演化过程里观感平稳。
     // clamp 2.2 是硬上限，再高 Gerstner 波峰会自交。
-    const windGust = 0.85 + 0.42 * CLOUD.windSpeed
-    const seaValue = Math.min((0.25 + (seaState / 100) * 1.5) * windGust, 2.2)
+  const windGust = 0.85 + 0.42 * CLOUD.windSpeed
+  // 【基线从 0.25 降到 0.05】（2026-12-09 用户反馈：海况调到 3 还是大浪）
+  //   原因就在这个常数：seaState=3 时 (0.25 + 0.045) = 0.295，**0.25 那部分是白送的**，
+  //   也就是说不管你怎么拉低海况，浪都不会低于基线的 0.25 × 风。以前"没这么浪"
+  //   是因为这条基线被人抬高过（0.15 → 0.25）。现在把底座搬回去：
+  //     sea=0 → 0.05×风（近乎镜面）    sea=8 → 0.17×风    sea=50 → 0.80×风
+  const seaValue = Math.min((0.05 + (seaState / 100) * 1.5) * windGust, 2.2)
     gl.uniform1f(US.uSea, seaValue)
     gl.uniform1f(US.uDetailScale, 1.5 * (seaValue * 0.6 + 0.4))
     gl.uniform1f(US.uDetailRadius, DETAIL_RADIUS)
@@ -4313,6 +4338,35 @@ function main() {
         gl.disable(gl.BLEND)
         gl.disable(gl.DEPTH_TEST)
         gl.disable(gl.CULL_FACE)
+      }
+    }
+
+    // ---- 第六个模块：线框知识世界 ----
+    // 位置：和方块同一条链路（drawScene 里），因为后面还有 bloom / composite 要吃。
+    // 状态归属：进来自设、出去还原，和上面那段方块一模一样的规矩。
+    // 加性混合 + 不写深度 —— 顺序无关，所以不需要排序，也不碰深度缓冲。
+    if (showWire && !showVoxel) {
+      const wp = window.__wirePass
+      if (wp && !wp.ready && !wireInitTried) {
+        wireInitTried = true
+        try { wp.init(gl) } catch (error) { console.warn('[OPEN SEA SKIN] wire init failed', error) }
+      }
+      if (wp && wp.ready) {
+        try {
+          gl.enable(gl.BLEND)
+          gl.blendFunc(gl.ONE, gl.ONE)
+          gl.disable(gl.DEPTH_TEST)
+          gl.depthMask(false)
+          gl.disable(gl.CULL_FACE)
+          wp.draw(cam, { time: elapsed })
+        } catch (error) {
+          console.warn('[OPEN SEA SKIN] wire draw failed', error)
+        } finally {
+          gl.depthMask(true)
+          gl.disable(gl.BLEND)
+          gl.disable(gl.DEPTH_TEST)
+          gl.disable(gl.CULL_FACE)
+        }
       }
     }
   }
@@ -4879,6 +4933,25 @@ function main() {
     parts: voxelPass && typeof voxelPass.getParts === 'function' ? voxelPass.getParts() : null,
     world: voxelPass && typeof voxelPass.world === 'function' ? voxelPass.world() : null,
   })
+
+  // 第六个模块：线框知识世界的显隐。和方块互斥（同屏叠着看没有意义，见 drawScene）。
+  window.__ossWireVisible = (on) => {
+    showWire = !!on
+    wireInitTried = false
+    const wp = window.__wirePass
+    if (wp && typeof wp.setVisible === 'function') {
+      try { wp.setVisible(showWire) } catch (error) { /* 模块还没起来 */ }
+    }
+    return showWire
+  }
+  window.__ossWireState = () => {
+    const wp = window.__wirePass
+    return {
+      showWire,
+      ready: !!(wp && wp.ready),
+      stats: wp && typeof wp.stats === 'function' ? wp.stats() : null,
+    }
+  }
   // 两个子开关：底座（大陆）和建筑。
   //   plate=false → 建筑悬在海面/草地上（降临效果）
   //   build=false → 只剩空工地

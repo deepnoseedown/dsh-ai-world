@@ -1,0 +1,14 @@
+摸家底:
+sys:list_dir(D:\bianyiqi\各种库sss, .wu) then sys:lines then
+
+查坏库:
+sys:lib_check(#wave) then
+
+体检:
+sys:diagnose(0) then
+
+记完成:
+sys:crystallize(log, 完成_#wave) then sys:weigh(time) then
+
+念:
+sys:push(print, #wave) then

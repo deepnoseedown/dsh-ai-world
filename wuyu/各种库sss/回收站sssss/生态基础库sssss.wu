@@ -1,0 +1,44 @@
+看目录:
+sys:list_dir(#wave) then
+
+数文件:
+sys:list_dir(#wave, #amber) then sys:lines then
+
+数行:
+sys:explore(file, #wave) then sys:lines then
+
+查词:
+sys:explore(file, #wave) then sys:weigh(time) then sys:count(#amber) then
+
+查在不在:
+sys:file_exists(#wave) then sys:console_last then
+
+读全:
+sys:explore(file, #wave) then sys:weigh(time) then sys:console_last then
+
+写:
+sys:crystallize(#wave, #amber) then sys:weigh(time) then
+
+现在:
+sys:time(now) then
+
+机器:
+sys:get_sys_info then sys:console_last then
+
+屏幕:
+sys:get_screen_size then sys:console_last then
+
+剪贴板:
+sys:get_clipboard then sys:console_last then
+
+进程:
+sys:list_process then
+
+跑命令:
+sys:run_command(#wave) then
+
+基64:
+sys:base64_encode(#wave) then sys:console_last then
+
+库体检:
+sys:lib_check(#wave) then

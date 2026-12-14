@@ -1,0 +1,14 @@
+拼:
+sys:crystallize(file, D:\bianyiqi\_st.txt, #wave) then sys:link(append, D:\bianyiqi\_st.txt, #amber) then sys:weigh(time) then sys:explore(file, D:\bianyiqi\_st.txt) then sys:weigh(time) then sys:slice(0, 500) then
+
+取:
+sys:explore(file, D:\bianyiqi\_st.txt) then sys:weigh(time) then sys:slice(0, 500) then
+
+头几字:
+sys:explore(file, D:\bianyiqi\_st.txt) then sys:weigh(time) then sys:slice(0, #wave) then
+
+尾几句:
+sys:explore(file, D:\bianyiqi\_st.txt) then sys:weigh(time) then sys:slice(#wave, 60) then
+
+清空:
+sys:crystallize(file, D:\bianyiqi\_st.txt, ) then

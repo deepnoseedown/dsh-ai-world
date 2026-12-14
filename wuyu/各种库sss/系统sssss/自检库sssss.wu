@@ -1,0 +1,23 @@
+库在吗:
+sys:file_exists(#wave) then
+
+库体完好吗:
+sys:lib_check(#wave) then
+
+程序存在吗:
+sys:file_exists(#wave) then
+
+几个库:
+sys:list_dir(D:\bianyiqi\各种库sss, .wu) then sys:lines then
+
+几个程序:
+sys:list_dir(#wave, .wu) then sys:lines then
+
+文件几行:
+sys:explore(file, #wave) then sys:lines then
+
+里面有多少词:
+sys:explore(file, #wave) then sys:weigh(time) then sys:count(#amber) then
+
+今天:
+sys:time(now) then

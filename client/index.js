@@ -1,11 +1,11 @@
 window.__ModuleLoader__.load({
-  id: "dsh-weather-sandbox",
+  id: "dsh-ai-world",
   factory: (require) => {
     var module = { exports: {} };
     var exports = module.exports;
     Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 
-    const PLUGIN = "dsh-weather-sandbox";
+    const PLUGIN = "dsh-ai-world";
 
     // ══════════════════════════════════════════════════════════════════
     //  快速导航
@@ -27,9 +27,9 @@ window.__ModuleLoader__.load({
     // 版本号同时是引擎脚本的缓存键（ocean-engine.js?v=VERSION）。
     // 每次改 static/ocean-engine.js 都必须把这里加一，否则浏览器会拿旧引擎，
     // 表现为「改了代码但页面没变化」——闪电不闪、隐藏模式不生效都是这个原因。
-    const VERSION = "1.332.1";
-    const ASSET_BASE = "/dsh-weather-sandbox/";
-    const STORE_KEY = "dsh-weather-sandbox/v1";
+const VERSION = "1.334.10";
+    const ASSET_BASE = "/dsh-ai-world/";
+    const STORE_KEY = "dsh-ai-world/v1";
 
     // ======================================================================
     //  已知故障与修改约束
@@ -140,10 +140,10 @@ window.__ModuleLoader__.load({
     //    凡是「场」的量，一律用偏离/方差/张量这类不会被平均掉的统计量。
     // ======================================================================
 
-    const USER_DEFAULTS_KEY = "dsh-weather-sandbox/defaults";
+    const USER_DEFAULTS_KEY = "dsh-ai-world/defaults";
 
     // ---- IDS 前缀收成一处
-    const P = "__dsh-weather-sandbox";
+    const P = "__dsh-ai-world";
     const IDS = Object.freeze({
       pane: P,
       weather: P + "-weather",
@@ -175,8 +175,11 @@ window.__ModuleLoader__.load({
       // 创世大陆的两个子开关：底座（大陆本身）和建筑。
       // 关底座 → 建筑悬在草地/海面上（降临）；关建筑 → 只剩空工地。
       // 两个都关 → 整层不存在（会连带把 voxelVisible 关掉）。
-      voxelPlate: true,
-      voxelBuild: true,
+      // 【12-09 出厂改关】原来两个都是 true：只要别处一碰 voxelVisible，
+      //   大陆和建筑就一起冒出来 —— 用户反馈"随便点别的就弹出建造大陆"。
+      //   现在默认都关：不点开关就看不到世界；点了建造模式会自动把两个都打开（见 openBuildMode）。
+      voxelPlate: false,
+      voxelBuild: false,
       // 花密度：和草密度同一档（0~100），默认 50。
       // 0 = 零星几朵，100 = 铺满（约 6000 朵 / 30m 圆盘 ≈ 2.1 朵/㎡）。
       flowerDensity: 50,
@@ -189,16 +192,23 @@ window.__ModuleLoader__.load({
       // 45 在风速默认 100% 时 seaValue≈1.17，波峰已经偏大、看着有点吓人。
       // 28 对应 seaValue≈0.85，是「有涌动但不吓人」的起步。
       // 滑杆上限保持 100 不动 —— 喜欢大浪的用户自己拉上去就是。
-      sea: 15,
-      time: 36,
-      autoCycle: true,
+      // 【2026-12-09 出厂观感调整】原来的出厂是"雨 + 自动昼夜"，很多用户一进来就是
+      //   阴雨加天黑，第一眼就劝退。现在改成：晴天、白天、浪小、昼夜不动。
+      //   sea 数值必须与 ocean-engine.js 的 seaState 默认值一致，否则首帧和之后不一致。
+      sea: 3,                  // 12-09：3 = 几乎镜面微涌。用户反馈 8 仍然"像在翻"
+      time: 55,                 // 12-09：36 偏暗（接近傍晚），55 = 大白天
+      // 自动昼夜默认【关】：一轮只有 60 秒，开着的时候几秒就天黑。
+      // 想让它自己走，用户可以在面板里打开。
+      autoCycle: false,
       // 时间流逝：滑杆 0..100，统一控制所有自走动画的速度（太阳月亮星空、海浪、云、雨雪）。
       // 50 = 1.0x 正常速度。低端慢放、高端快进，用来快速验证调整效果。
       timeScale: 50,
-      glass: 72,
+      // 【12-09 出厂改 13%】玻璃/屏幕层的透明度：数值 = UI 背景的 alpha 百分数。
+      //   72 偏厚（界面几乎不透），13 能看见底下的海。范围 0..95，面板可调。
+      glass: 13,
       // 场景：不再是用户选的，而是由「湿度是否饱和 + 温度」算出来的结果
       //（rain / snow / none）。存它是为了让 paint() 只在真的变了才重建雨雪层。
-      scene: "rain",
+      scene: "clear",
       // ---- 天气沙盒的三条规则滑杆 ----
       // 它们控制的不是「画什么」，而是「天气处在什么状态」：
       //   温度 → 决定降水形态（低于 0°C 下雪，高于下雨）
@@ -211,9 +221,9 @@ window.__ModuleLoader__.load({
       tempPos: 50,
       // 湿度 0..100，直接对应水汽目标值 0..1。
       // 70 表示把水汽推到 0.70 —— 但能不能下雨要看当时的容量（温度越高容量越大）。
-      humidPos: 70,
+      humidPos: 30,             // 12-09：70 太潮，容易起雾下雨；30 = 干燥晴朗
       // 雾量 0..100，直接控制雾强度（不再等天气自动起）。
-      fogPos: 60,
+      fogPos: 25,               // 12-09：60 雾太重，远处糊成一片
       lightning: false,
       // 闪电频率：滑杆 0..100，50 = 默认间隔（约 5~25 秒一次）
       lightningFreq: 50,
@@ -221,7 +231,7 @@ window.__ModuleLoader__.load({
       lightningCount: 1,
       // 云自动：让云自己走「凝聚→稳定→消散→空」的循环。
       // 关掉后云停在当前浓度不再变化（滑块仍可手动调）。
-      cloudAuto: true,
+      cloudAuto: false,         // 12-09：默认不让云自己变，先给一个稳定的晴天
       // 云面板六项 + 星星亮度：全部走 SETTING_SCHEMA → v1 存储，重启不丢。
       cloudEnabled: true,
       cloudAmount: 40,
@@ -395,7 +405,9 @@ window.__ModuleLoader__.load({
       { key: "wetness",       type: "number", min: 0, max: 100,   fallback: DEFAULTS.wetness },
       { key: "sea",       type: "number", min: 0,   max: 100, fallback: DEFAULTS.sea },
       { key: "time",      type: "number", min: 0,   max: 100, fallback: DEFAULTS.time },
-      { key: "autoCycle", type: "bool",   boolDefault: true,  fallback: DEFAULTS.autoCycle },
+      // boolDefault 必须跟着 DEFAULTS.autoCycle 走（原来是写死的 true，会把出厂默认又改回"开"）。
+      // 12-09：默认关 —— 一轮 60 秒，开着的话用户一进来几秒就天黑。
+      { key: "autoCycle", type: "bool",   boolDefault: false, fallback: DEFAULTS.autoCycle },
       { key: "timeScale", type: "number", min: 0,  max: 100, fallback: DEFAULTS.timeScale },
       { key: "glass",     type: "number", min: 0,   max: 95,  fallback: DEFAULTS.glass },
       { key: "tempPos",   type: "number", min: 0, max: 100, round: true, fallback: DEFAULTS.tempPos },
@@ -508,11 +520,13 @@ window.__ModuleLoader__.load({
       if (settings) return { ...settings };
       const frozen = readDefaultsRaw();
       const live = readStore();
-      settings = frozen
-        ? normalize(frozen)
-        : live
-          ? normalize(live)
-          : normalize(readLegacy());
+      // 【出厂值换代】（2026-12-09）
+      //   设置持久化在 localStorage 里 ⟹ 改了 DEFAULTS 之后，老用户仍然读自己那份旧值。
+      //   实测反馈就是："海浪还是很大呀，怎么上来就是 26"。26 不在代码里，是浏览器存的。
+      //   做法：给默认值一个代号。存的那份 _gen 落后时，**只把这一代改过的四项**重置成新出厂值，
+      //   其余偏好（星星、雾、花密度、时间流速…）一律保留 —— 不做"一键清空"，那会误伤人。
+      const src = frozen || live || readLegacy();
+      settings = migrateByGen(src, normalize(src), !!frozen);
       // 【草地开关不持久化】
       // 它是「临时看一眼草地」的开关，不是长期偏好 —— 上次开过、这次一进来
       // 就铺满草，会让人以为插件坏了（实测反馈就是「怎么默认勾选」）。
@@ -522,11 +536,33 @@ window.__ModuleLoader__.load({
       return { ...settings };
     }
 
+    // 出厂值第 2 代：海浪 15→8、时间 55→62、昼夜自动→关、天气 雨→晴
+    const DEFAULTS_GEN = 5;   // 第 5 代：玻璃/屏幕透明度 72 → 13%
+    const GEN_RESET_KEYS = ["sea", "time", "autoCycle", "scene", "voxelVisible", "voxelPlate", "voxelBuild", "glass"];
+    function migrateByGen(stored, normalized, hadFrozen) {
+      const gen = Number(stored && stored._gen) || 0;
+      if (gen >= DEFAULTS_GEN) return normalized;
+      for (const key of GEN_RESET_KEYS) {
+        if (DEFAULTS[key] !== undefined) normalized[key] = DEFAULTS[key];
+      }
+      try {
+        window.localStorage.setItem(STORE_KEY, JSON.stringify({ ...normalized, _gen: DEFAULTS_GEN }));
+      } catch (error) { /* 存不下也不影响本次会话 */ }
+      // 用户之前按过「设为默认」的话，那份快照也要一起换代；否则每次加载都得再迁移一遍。
+      // 没按过的**不**凭空写（"冻结过默认值"是用户的主动动作，不能替他做决定）。
+      if (hadFrozen) {
+        try {
+          window.localStorage.setItem(USER_DEFAULTS_KEY, JSON.stringify({ ...normalized, _gen: DEFAULTS_GEN }));
+        } catch (error) { /* 同上 */ }
+      }
+      return normalized;
+    }
+
     function writeSettings(patch) {
       const before = readSettings();
       settings = normalize({ ...before, ...patch });
       try {
-        window.localStorage.setItem(STORE_KEY, JSON.stringify(settings));
+        window.localStorage.setItem(STORE_KEY, JSON.stringify({ ...settings, _gen: DEFAULTS_GEN }));
       } catch (error) { /* keep the live value for this page */ }
       for (const listener of listeners) {
         try { listener({ ...settings }); } catch (error) { console.warn("[Open Sea Shelter] panel update failed", error); }
@@ -1419,6 +1455,9 @@ body[data-ds-dark-theme] .oss-subpanel .oss-section-title { color: #e8b64a; }
     let fieldCache = null;
     let fieldCacheTick = -1;
 
+    // 复用对象：见 windFieldAt 里 return 处的注释（雨天每帧最多 2000 次调用）
+    const windFieldScratch = { wx: 0, wy: 0 };
+
     function windFieldAt(u, v) {
       if (fieldCacheTick !== windTick) {
         fieldCacheTick = windTick;
@@ -1440,9 +1479,13 @@ body[data-ds-dark-theme] .oss-subpanel .oss-section-title { color: #e8b64a; }
       const x1 = (x0 + 1) % n, y1 = (y0 + 1) % n;
       const at = (yy, xx) => (yy * n + xx) * 2;
       const a = at(y0, x0), b = at(y0, x1), c = at(y1, x0), e = at(y1, x1);
-      const wx = (d[a] * (1 - tx) + d[b] * tx) * (1 - ty) + (d[c] * (1 - tx) + d[e] * tx) * ty;
-      const wy = (d[a + 1] * (1 - tx) + d[b + 1] * tx) * (1 - ty) + (d[c + 1] * (1 - tx) + d[e + 1] * tx) * ty;
-      return { wx, wy };
+      // 【不再每次 new 一个对象】（2026-12-09 渲染体检）
+      //   雨/雪每帧按雨滴数调用这里，上限 2000 滴 ⟹ 原来每帧分配 2000 个 {wx,wy}，
+      //   全都活不过一次循环，纯属喂 GC。改成模块级 scratch 复用。
+      //   两个调用点（L1563 雨滴、L1837 雪）都是**立刻取 .wx/.wy、不保存引用**，所以复用安全。
+      windFieldScratch.wx = (d[a] * (1 - tx) + d[b] * tx) * (1 - ty) + (d[c] * (1 - tx) + d[e] * tx) * ty;
+      windFieldScratch.wy = (d[a + 1] * (1 - tx) + d[b + 1] * tx) * (1 - ty) + (d[c + 1] * (1 - tx) + d[e + 1] * tx) * ty;
+      return windFieldScratch;
     }
 
     function globalWind() {
@@ -2018,7 +2061,9 @@ body[data-ds-dark-theme] .oss-subpanel .oss-section-title { color: #e8b64a; }
       };
 
       const state = {
-        scene: "rain",
+        // 【12-09 出厂改晴】这里原来是 "rain"：雨层脚本一出生就按"在下雨"渲染，
+        //   于是哪怕面板显示晴天，第一眼也是阴雨。配套改动：DEFAULTS.scene = "clear"。
+        scene: "clear",
         // 雨和雪各自的强度滑杆位置 0..100（连续），densityAt() 换成密度系数。
         // 降水强度 0..100（雨和雪共用）。下的是雨还是雪由温度定，
         // 所以不再需要两条滑杆 —— 那两条会同时下雨下雪。
@@ -2076,8 +2121,17 @@ body[data-ds-dark-theme] .oss-subpanel .oss-section-title { color: #e8b64a; }
       // 注意：这不是雾模块，别误删。
       // 它是「雨/雪天整个画面压一层淡雾」的降水氛围层，跟随 current 的场景
       // （rain / snow）而不是雾滑杆；雾滑杆控的是独立的雾图层，那套已经移除。
-      function paintMist() {
-        let top;
+        // 【只在真的变了才重写样式】（2026-12-09 渲染体检）
+        //   原来每帧无条件执行两条 CSS 写入 + 一次全屏 radial-gradient 失效，
+        //   哪怕 scene/scheme 一点没变——全屏渐变每失效一次就要重绘一整屏。
+        //   缓存上一次的值，没变直接 return。
+        let mistLastScene = null;
+        let mistLastScheme = null;
+        function paintMist() {
+          if (state.scene === mistLastScene && state.scheme === mistLastScheme) return;
+          mistLastScene = state.scene;
+          mistLastScheme = state.scheme;
+          let top;
         if (state.scene === "snow") {
           top = state.scheme === "dark" ? "rgba(150, 185, 220, 0.14)" : "rgba(226, 238, 250, 0.55)";
         } else if (state.scene === "rain") {
@@ -2646,11 +2700,14 @@ body[data-ds-dark-theme] .oss-subpanel .oss-section-title { color: #e8b64a; }
 
     const COPY_TEXT = {
       zh: [
-        "天气演化沙盒", "关闭", "海洋", "天气",
+        "AI 世界", "关闭", "海洋", "天气",
         "启用海洋与玻璃", "波浪大小", "天体位置", "自动昼夜", "时间流逝",
         "显示海面",
         "玻璃不透明度", "温度", "湿度", "雾量",
-        "交互模式", "纯自演化", "< 0°C 下雪 · > 0°C 下雨", "未饱和", "还差", "雨", "雪", "已饱和",
+        // 【名字反了，2026-12-10 修】原叫「交互模式」，但代码里它是 wallpaperMode，
+        //   点下去执行 setImmersive(true) —— 实际是**进入全屏看海**，不是"开启交互"。
+        //   名字说反了会让人以为点了会变交互，误操作一次就得再点回来。
+        "全屏看海", "纯自演化", "< 0°C 下雪 · > 0°C 下雨", "未饱和", "还差", "雨", "雪", "已饱和",
         "闪电", "闪电频率", "闪电数量",
         "闪电只在雨里出现",
         "v", "恢复默认", "设为默认",
@@ -2660,7 +2717,7 @@ body[data-ds-dark-theme] .oss-subpanel .oss-section-title { color: #e8b64a; }
         "调试模式", "其他地形",
       ],
       en: [
-        "Weather Evolution Sandbox", "Close", "Ocean", "Weather",
+        "AI World", "Close", "Ocean", "Weather",
         "Ocean and glass", "Sea state", "Celestial position", "Automatic day cycle", "Time flow",
         "Show sea",
         "Glass opacity", "Temperature", "Humidity", "Fog",
@@ -2710,7 +2767,7 @@ body[data-ds-dark-theme] .oss-subpanel .oss-section-title { color: #e8b64a; }
     //  取 max(r,g,b) 而不是平均 —— 深蓝头发平均下来会被误判成背景。
     // ======================================================================
     function createPetEntity() {
-      const BASE = "/dsh-weather-sandbox/pet/";
+      const BASE = "/dsh-ai-world/pet/";
       const CUT_LO = 18, CUT_HI = 60;
 
       const img = document.createElement("img");
@@ -3018,7 +3075,7 @@ body[data-ds-dark-theme] .oss-subpanel .oss-section-title { color: #e8b64a; }
 
       // ---- 打雷抖屏 ----
       function shake() {
-        const el = document.getElementById("__dsh-weather-sandbox");
+        const el = document.getElementById("__dsh-ai-world");
         if (!el) return;
         const frames = [[3, -2], [-2, 3], [1, -1], [0, 0]];
         let i = 0;
@@ -3332,6 +3389,122 @@ body[data-ds-dark-theme] .oss-subpanel .oss-section-title { color: #e8b64a; }
       const doc = document;
       const win = window;
 
+      // ---- 客户端子功能 POC（2026-12-09）----
+      // 目的：证明"挂上去的东西能整块收回来"。浏览器侧没有 ctx、没有 disposer，
+      //   所以每个子功能自己记账：DOM 节点 / 事件监听 / rAF 句柄，卸载时逐项收。
+      // 只挂在 window 上供手动验证，不参与任何现有渲染路径。
+      const SF = new Map();
+      let sfSeq = 0;
+      // 上一轮 apply 留下的子功能容器（插件热重载时 SF 是新的，旧容器没人认得）——开机先收掉，
+      // 否则它们会永久留在页面上，还带着自己的 rAF 和 resize 监听。
+      try {
+        doc.querySelectorAll('[id^="sfm-"]').forEach((el) => { if (el.parentNode) el.parentNode.removeChild(el); });
+      } catch (error) { /* 清不掉就算了，不挡启动 */ }
+      const sfMount = (name) => {
+        const id = "sf-" + (name || ("demo" + (++sfSeq)));
+        if (SF.has(id)) return { ok: false, error: "已挂载: " + id };
+        const box = doc.createElement("div");
+        box.id = id;
+        box.style.cssText = "position:fixed;right:16px;bottom:16px;padding:8px 12px;border-radius:8px;"
+          + "background:rgba(0,0,0,.72);color:#fff;font:12px/1.5 system-ui;z-index:2147483000;pointer-events:none";
+        box.textContent = id + " 0";
+        doc.body.appendChild(box);
+        let n = 0;
+        let raf = 0;
+        let alive = true;
+        const tick = () => {
+          if (!alive) return;
+          n += 1;
+          box.textContent = id + " " + n;
+          raf = win.requestAnimationFrame(tick);
+        };
+        raf = win.requestAnimationFrame(tick);
+        const onResize = () => { box.textContent = id + " " + n + " (resize)"; };
+        win.addEventListener("resize", onResize);
+        SF.set(id, {
+          box,
+          stop: () => { alive = false; win.cancelAnimationFrame(raf); },
+          onResize,
+        });
+        return { ok: true, id, bodyChildren: doc.body.children.length };
+      };
+      const sfUmount = (id) => {
+        const rec = SF.get(id);
+        if (!rec) return { ok: false, error: "没挂载: " + id };
+        try { rec.stop(); } catch (error) { /* 已经停了 */ }
+        try { win.removeEventListener("resize", rec.onResize); } catch (error) { /* 已移除 */ }
+        try { if (rec.box && rec.box.parentNode) rec.box.parentNode.removeChild(rec.box); } catch (error) { /* 已移除 */ }
+        SF.delete(id);
+        return { ok: true, id, bodyChildren: doc.body.children.length };
+      };
+      win.__ossSubfeature = {
+        mount: sfMount,
+        umount: sfUmount,
+        list: () => Array.from(SF.keys()),
+        audit: () => ({ 挂载数: SF.size, body子节点: doc.body.children.length }),
+        // 宿主账本：装了哪些子功能、状态如何、上次自检过没过。只读。
+        installed: async () => {
+          const r = await fetch("/dsh-ai-world/features/index", { cache: "no-store" });
+          return r.json();
+        },
+        // 按账本自动挂客户端模块：宿主恢复的是"工具"，这里恢复的是"界面"。
+        // 两边都用同一本账，状态 ok 且存在 <名>.client.js 才挂。
+        autoMount: async () => {
+          const idx = await fetch("/dsh-ai-world/features/index", { cache: "no-store" }).then((r) => r.json());
+          const want = (idx && idx.条目 ? idx.条目 : []).filter((e) => e.状态 === "ok" && e.客户端模块);
+          const done = [];
+          for (const e of want) {
+            try {
+              const r = await win.__ossSubfeature.mountModule(e.名);
+              done.push({ 名: e.名, ok: r.ok !== false, 原因: r.error });
+            } catch (error) {
+              done.push({ 名: e.名, ok: false, 原因: String((error && error.message) || error) });
+            }
+          }
+          return { 应挂: want.map((e) => e.名), 结果: done };
+        },
+        // 只看"会挂什么"，不真挂 —— 验证用，没有副作用。
+        wouldAutoMount: async () => {
+          const idx = await fetch("/dsh-ai-world/features/index", { cache: "no-store" }).then((r) => r.json());
+          return (idx && idx.条目 ? idx.条目 : [])
+            .filter((e) => e.状态 === "ok" && e.客户端模块)
+            .map((e) => e.名);
+        },
+        // 真模块：运行时 import 一个由宿主发出来的 .client.js，调它的 mount(container)，
+        //   拿回它自己的 disposer。卸载 = 调 disposer + 收掉我们给它的容器。
+        mountModule: async (name) => {
+          // 同一名字挂两次会把前一个 rec 覆盖掉，旧容器和它的 rAF 就永久留在页面上。
+          if (SF.has("mod:" + name)) return { ok: false, error: "已挂载: mod:" + name };
+          const url = "/dsh-ai-world/features/" + encodeURIComponent(name) + ".client.js?t=" + Date.now();
+          const mod = await import(url);
+          if (typeof mod.mount !== "function") throw new Error("模块没导出 mount(container)");
+          const container = doc.createElement("div");
+          container.id = "sfm-" + name;
+          doc.body.appendChild(container);
+          let dispose = null;
+          try {
+            dispose = await mod.mount(container);
+          } catch (error) {
+            // 模块 mount 抛错：把已经加进 DOM 的容器收掉，不留无主空节点。
+            if (container.parentNode) container.parentNode.removeChild(container);
+            throw error;
+          }
+          SF.set("mod:" + name, {
+            box: container,
+            stop: () => { if (typeof dispose === "function") dispose(); },
+            onResize: null,
+          });
+          return { ok: true, id: "mod:" + name, bodyChildren: doc.body.children.length };
+        },
+      };
+      // 开机自动挂客户端模块：和宿主对称——宿主按账本恢复工具，这里按同一本账恢复界面。
+      // 失败只打日志，绝不挡页面启动（上次弄崩过海洋，这条是教训）。
+      try {
+        setTimeout(() => {
+          win.__ossSubfeature.autoMount().catch((error) => console.warn("[oss] autoMount 失败", error));
+        }, 800);
+      } catch (error) { /* 忽略 */ }
+
       // 【清掉所有可能残留的节点】
       // 原来只清了 IDS.pane / fab / panel / ui / glass 这几个 id。
       // 但左下角那几个按钮的 id 是 "P-ai"、"P-help" 这类【派生 id】，
@@ -3471,11 +3644,11 @@ body[data-ds-dark-theme] .oss-subpanel .oss-section-title { color: #e8b64a; }
       let profileBtn = null;    // 「画像」，排在音色左边
       // 音色常量放在这里而不是后面：setImmersive 建按钮时就要读它们，
       // 声明在后面会撞 TDZ（const 不像 function 那样提升）。
-      const QORA_VOICE_KEY = "dsh-weather-sandbox/qoraVoice";
+      const QORA_VOICE_KEY = "dsh-ai-world/qoraVoice";
       const QORA_VOICES = ["F2", "M2", "M3"];
       // 画像的存储键。声明在这里（而不是面板那边）是因为开启灵智的
       // mindProfileNote() 要用它，那边在文件更靠前的位置 —— 晚声明会撞 TDZ。
-      const PROFILE_KEY = "dsh-weather-sandbox/profile";
+      const PROFILE_KEY = "dsh-ai-world/profile";
       // bare = true：只进全屏，不建那一组附带按钮（回到界面 / 方向键 /
       // 灵智 / 游戏 / 语音 / 画像）。「看世界」走这条路 —— 它只要全屏本身。
       //
@@ -6055,7 +6228,7 @@ doc.addEventListener("pointerdown", onBuildDown)
       // 图纸丢了是白干，攻略丢了是白想。两者都存 localStorage。
       // 这也是原则零的一部分：这些内容不该靠 AI 记住，该靠磁盘。
 
-      const GUIDE_KEY = "dsh-weather-sandbox/build-guide-v1"
+      const GUIDE_KEY = "dsh-ai-world/build-guide-v1"
 
       function loadGuideEntries() {
         try {
@@ -6377,22 +6550,38 @@ doc.addEventListener("pointerdown", onBuildDown)
       //
       // 现在：插件启动时把两份手册写进当前工作区（用 workingDirectory 服务拿路径），
       // 消息里只给【文件名】—— AI 的当前目录就是工作区根，相对路径永远对。
+      // 【开场词必须自足】（2026-12-09 修「AI 降临」点开一片空白）
+      //
+      // 原来这份让 AI 去 read 两个文件名：《创世大陆-操作手册.md》《建筑公理.md》。
+      // 那两个文件**不在插件包里**，是"复制出来的副本"，只有作者机器上的工作区恰好有。
+      // 新用户装完点「降临」→ AI 去读 → 文件不存在 → 它只能干等，界面看着就是空白。
+      //
+      // 现在改成：把必要的东西**直接写在开场词里**（自足，不依赖任何外部文件），
+      // 同时把技能名当"有就读"的加分项 —— 读不到也照样能干活。
       const CREATE_MSG =
-        "【你已进入创世大陆工作区】\n\n"
-        + "这个工作区有一个可以直接用工具操作的三维方块世界。\n\n"
-        + "第一件事：用 read 工具读这两份文件（都在当前工作目录下，文件名照抄）：\n"
-        + "  创世大陆-操作手册.md\n"
-        + "  建筑公理.md\n"
-        + "读完这两份，这轮对话里就不要再读了 —— 内容已经在上下文里。\n"
-        + "如果之后发现上下文被压缩掉了，再读一次就行。\n\n"
-        + "两份都要读，第二份（建筑公理）比第一份重要：\n"
-        + "它讲的是「怎么把一句话拆成能施工的步骤」，不知道它你只能照字面摆方块；\n"
-        + "知道了，给你「一座哥特教堂」你也能自己拆出来。\n\n"
-        + "三条规矩：\n"
-        + "1. 动手前先 voxel_query，看世界里已经有什么、宏仓库里有什么可复用\n"
-        + "2. 先问用户要建什么、建在哪里，别自作主张\n"
-        + "3. 分区：X 0~63 左 / 64~127 中 / 128~191 右，别把建筑都堆在中心\n\n"
-        + "读完再问用户想要什么。"
+        "【你已进入创世大陆】\n\n"
+        + "你现在有一个能直接用工具改的三维方块世界（体素，1 格 = 0.5 米，世界 840×128×840）。\n\n"
+        + "你的工具（都用工具调用，不用写代码）：\n"
+        + "  voxel_build   写宏指令造东西：box / hollow / line / stairs / sphere / cut，"
+        + "最后两个参数是材质编号与发光档。一句宏能出几百上千块，别逐块摆。\n"
+        + "  voxel_query   看世界：有多少块、有哪些建筑、蓝图仓库里有什么可复用\n"
+        + "  voxel_scene   两栋现成的（pavilion 凉亭 / boat 船），坐标由它自己算对\n"
+        + "  voxel_move / voxel_rotate / voxel_resize / voxel_merge / voxel_demolish  改与拆\n"
+        + "  voxel_place   把蓝图仓库里的建筑再放一份（可缩放）\n\n"
+        + "第一次动手前，先做三件事：\n"
+        + "  1. voxel_query —— 地里已经有东西没有？蓝图仓库里有什么能复用？\n"
+        + "  2. 问用户想建什么、建在哪。别自作主张开建。\n"
+        + "  3. 报一个大概尺寸和位置，等一句确认再落。\n\n"
+        + "想读全的：工作区里若有《创世大陆-操作手册.md》《建筑公理.md》，读一遍（更细）；\n"
+        + "技能库里若有 genesis-voxel / arch-axioms，也可加载。**读不到就按上面这段干**，别停。\n\n"
+        + "另有一门自研小语言（吾语），用来「算」和「验」：\n"
+        + "  wu_run    跑一段吾语程序：16 个寄存器、逐行 then 结尾、有 37 个现成库（数学/字符串/判定…）\n"
+        + "            适合做你不想心算的事：批量换算尺寸、验证一串坐标是否越界、生成规则表\n"
+        + "  wu_world  把世界读成吾语里的槽（每个实体 12 个数字槽），也能算完把 bbox 写回\n"
+        + "            ⚠ 现在只有 bbox 会真正写回，槽里的数字不落盘 —— 别把它当持久存储\n\n"
+        + "分区约定：X 0~63 左 / 64~127 中 / 128~191 右，别把东西都堆在中心。\n"
+        + "落地前用 预演:true 看一眼（它会报接地、悬空、可进入），通过再真建。\n\n"
+        + "现在问用户：想建什么？"
 
       let createMenu = null
 
@@ -6446,7 +6635,12 @@ doc.addEventListener("pointerdown", onBuildDown)
           try {
             if (win.__ossPetDream && typeof win.__ossPetDream === "function") win.__ossPetDream(false)
           } catch (error) { /* 忽略 */ }
-          enableNewAI()
+          // 【新建对话 = 真的新建，不带引导词】
+          // 用户明确要求：引导词只该由「AI 降临」那一下产生。
+          // enableNewAI() 空参时原来会退到 CREATE_MSG（创世手册那份长引导），
+          // 于是点一次"新建对话"就凭空多出一段不请自来的说明。
+          // 现在传 bare:true，开会话但不注入任何开场词。
+          enableNewAI(null, { bare: true })
         })
 
         box.append(neu)
@@ -6482,7 +6676,21 @@ doc.addEventListener("pointerdown", onBuildDown)
       // 预设由插件自带（服务端注册 deepnoseedown-word）。
       // 「创世」和「开启灵智」两个入口共用这一个，能力一致。
       const FISH_PRESET = "deepnoseedown-word"
-      function enableNewAI() {
+      // msg 留给不同入口用同一套通道：「创世」「开启灵智」「知识显形」背后的 AI 是同一个角色，
+      // 只是开场白不同 —— 新开一条通道等于又养一条鱼，那是重复造轮子。
+      function enableNewAI(msg, opts) {
+          const bare = !!(opts && opts.bare)
+          // 【opts 口径】
+          //   bare:true   ⇒ 只开会话，不注入开场词（「创世」菜单里的"新建对话"）
+          //   msg 非空    ⇒ 用这句当开场词（知识显形的「AI 降临」）
+          //   preset:null ⇒ 不套 FISH_PRESET，用用户默认预设（当前没有入口用）
+          //   preset:'x'  ⇒ 点名某个预设（当前没有入口用；知识显形原先的 wire-world 已撤）
+          const usePreset = !(opts && opts.preset === null)
+          const presetId = (opts && typeof opts.preset === "string" && opts.preset) ? opts.preset : FISH_PRESET
+          // 【bare = 不注入开场词】空参不再自动退到 CREATE_MSG：
+          //   那个"退"会让每一次普通新建对话都凭空带上一份创世手册，
+          //   而用户要的是"只有点了降临才给引导"。
+          const opener = txt => (String(txt || "").trim() ? String(txt) : (bare ? "" : CREATE_MSG));
         // 【诊断先行】
         // 上一版点了没反应，日志里也没有任何提示 —— 说明失败发生在
         // 我看不到的地方（async 拒掉了、或者服务根本不存在）。
@@ -6515,14 +6723,25 @@ doc.addEventListener("pointerdown", onBuildDown)
             setImmersive(false)
           }
 
-          // 和「开启灵智」走同一个预设：两个按钮背后的 AI 是同一个角色，
-          // 不该因为入口不同就换一套能力。预设不存在时退回默认，不让按钮失效。
+          // 【预设口径】（2026-12-09 定）
+          //   不给用户再定制第三套预设：DSH 装机自带的那套（极简）就是它的能力来源。
+          //   知识显形要"能写"（wire_place / wire_link / wire_update），而插件自带的特调预设
+          //   是给鱼聊天用的只读预设 —— 套上去会变成"能说话但动不了手"。
+          //   所以：创世/开启灵智点名特调；知识显形不点名，落到用户自己的默认预设。
+          //   后续用户想给这个 AI 换能力，改自己的预设就行，插件不掺和。
+          const presetLabel = usePreset ? presetId : "用户默认预设"
           try {
-            ui.startSession(undefined, { agentPreset: FISH_PRESET, prompt: CREATE_MSG })
-            aiLog("已请求新开会话（预设 " + FISH_PRESET + "）")
+            ui.startSession(undefined, {
+              ...(usePreset ? { agentPreset: presetId } : {}),
+              ...(opener(msg) ? { prompt: opener(msg) } : {}),
+            })
+            aiLog("已请求新开会话（预设 " + presetLabel + "）")
           } catch (error) {
             aiLog("创世：预设 " + FISH_PRESET + " 不可用，退回默认预设")
-            ui.startSession(undefined, { prompt: CREATE_MSG })
+            ui.startSession(undefined, {
+              ...(usePreset ? { agentPreset: presetId } : {}),
+              ...(opener(msg) ? { prompt: opener(msg) } : {}),
+            })
           }
         } catch (error) {
           aiLog("新开会话抛错: " + (error && error.message ? error.message : error))
@@ -6562,6 +6781,9 @@ doc.addEventListener("pointerdown", onBuildDown)
         + "你就是住在这里的那个人。你叫什么不重要。\n"
         + "别急着说话，先看看周围；用户来找你了再开口。"
         + mindProfileNote()
+
+      // 知识显形的指引不在这里 —— 它住在技能 `wire-world`（wire/MANUAL.md）。
+      // 和创世的手册同一个机制：AI 需要时自己读，不往会话里塞 prompt（会留在草稿里）。
 
       // 把底部输入框叫醒：聚焦 + 亮一下。newSession 之后宿主渲染需要一两帧，
       // 所以带重试：0ms / 250ms / 800ms / 1600ms 各试一次，找到就停。
@@ -6617,7 +6839,7 @@ doc.addEventListener("pointerdown", onBuildDown)
       }
       // 上次接上的鱼会话。存 localStorage：重启后自动接回来，
       // 不用再点一次「开启灵智」（那会新建一个会话，原来的就断了）。
-      const MIND_SESSION_KEY = "dsh-weather-sandbox/mindSession"
+      const MIND_SESSION_KEY = "dsh-ai-world/mindSession"
       function saveMindSession(id) {
         try { win.localStorage.setItem(MIND_SESSION_KEY, String(id)) } catch (error) { /* 存不下就本次生效 */ }
       }
@@ -6837,6 +7059,8 @@ doc.addEventListener("pointerdown", onBuildDown)
           //
           // 点名预设；预设不存在时退回默认，不能因为预设名不对就整个按钮失效
           try {
+            // 【这里是灵智，不是知识显形】批量替换把 FISH_PRESET 误改成 presetId 了，
+            // 而 presetId 只在 enableNewAI 的作用域里 —— 跑起来会直接 ReferenceError。
             ui.startSession(undefined, { agentPreset: FISH_PRESET, prompt: MIND_MSG })
             aiLog("灵智：已请求新开会话（预设 " + FISH_PRESET + "）")
           } catch (error) {
@@ -7126,13 +7350,13 @@ doc.addEventListener("pointerdown", onBuildDown)
 
       function aiChannelUrl(suffix) {
         // 【路径必须跟协议一致】
-        // ASSET_BASE 是 "/dsh-weather-sandbox/"，在 DSH 的 dsh-app:// 页面里
+        // ASSET_BASE 是 "/dsh-ai-world/"，在 DSH 的 dsh-app:// 页面里
         // 它会被解析成根路径，变成 404。用 new URL(相对, location.href) 拿到的
         // 才是当前 origin 下的真实地址。
         try {
-          return new URL((ASSET_BASE || "/dsh-weather-sandbox/") + suffix, win.location.href).toString()
+          return new URL((ASSET_BASE || "/dsh-ai-world/") + suffix, win.location.href).toString()
         } catch (error) {
-          return (ASSET_BASE || "/dsh-weather-sandbox/") + suffix
+          return (ASSET_BASE || "/dsh-ai-world/") + suffix
         }
       }
 
@@ -7802,7 +8026,7 @@ doc.addEventListener("pointerdown", onBuildDown)
           const ensureSampler = () => new Promise((resolve) => {
             if (win.__bmSampler && win.__bmSampler.ready) { resolve(true); return; }
             const s = doc.createElement('script');
-            s.src = '/dsh-weather-sandbox/games/harness/sampler.js?t=' + Date.now();
+            s.src = '/dsh-ai-world/games/harness/sampler.js?t=' + Date.now();
             s.onload = () => resolve(!!(win.__bmSampler && win.__bmSampler.ready));
             s.onerror = () => resolve(false);
             doc.head.appendChild(s);
@@ -7835,7 +8059,7 @@ doc.addEventListener("pointerdown", onBuildDown)
             //
             // 名字里带路径（含 '/'）就按原样加载，否则还是旧的 scripts/ 规则 ——
             // 这样老的 bot-v5.js 之类还能继续跑，不用一次性全改。
-            const BASE = '/dsh-weather-sandbox/games/';
+            const BASE = '/dsh-ai-world/games/';
             const stamp = '?t=' + Date.now();
             const fail = (msg) => {
               const prev = win.__bomberBot;
@@ -7849,7 +8073,7 @@ doc.addEventListener("pointerdown", onBuildDown)
               for (let i = 0; i < list.length; i++) {
                 const rel = list[i];
                 const src = (rel.indexOf('/') >= 0) ? (BASE + rel + stamp)
-                                                   : ('/dsh-weather-sandbox/games/scripts/' + rel + stamp);
+                                                   : ('/dsh-ai-world/games/scripts/' + rel + stamp);
                 const ok = await loadScript(src);
                 if (!ok) { fail('加载失败[' + (i + 1) + '/' + list.length + ']: ' + rel); return; }
               }
@@ -7887,7 +8111,7 @@ doc.addEventListener("pointerdown", onBuildDown)
               const ok = await loadScript(BASE + name + stamp);
               if (!ok) { fail('策略加载失败: ' + name); return; }
             } else {
-              const ok = await loadScript('/dsh-weather-sandbox/games/scripts/' + name + stamp);
+              const ok = await loadScript('/dsh-ai-world/games/scripts/' + name + stamp);
               if (!ok) { fail('策略脚本加载失败: ' + name); return; }
             }
 
@@ -8395,6 +8619,35 @@ doc.addEventListener("pointerdown", onBuildDown)
       // ║  游戏模块 · AI 接口 · 区块一结束                                  ║
       // ╚══════════════════════════════════════════════════════════════════╝
 
+      // 第六个模块：把主机侧抽好的实体推给线框世界。
+      // 字段是压缩过的（i/t/b/m/l/v），因为这条通道有 1MB 上限；
+      // 解包只做形状还原，不做任何推断 —— 抽取和布局都在主机侧算完了。
+      function applyWireLoad(p) {
+        const list = Array.isArray(p && p.entities) ? p.entities : [];
+        // 【记住这片大陆来自哪个目录】点回原文要拿它去宿主侧找文件。
+        //   不记的话，面板只能拿到 id，宿主不知道去哪个目录里找。
+        if (p && p.dir) win.__ossWireDir = () => String(p.dir);
+        const pass = win.__wirePass;
+        if (!pass) {
+          // 模块还没 import 过：数据先记着，等用户点开知识显形模式时再灌。
+          win.__wirePending = { entities: list, dir: p && p.dir };
+          return { ok: true, entities: list.length, deferred: true, note: "知识显形模块还没加载，实体已暂存；打开知识显形模式时会自动灌入" };
+        }
+        const entities = list.map((e) => ({
+          id: String(e.i),
+          type: String(e.t || "doc"),
+          bbox: Array.isArray(e.b) ? e.b : [0, 0, 0, 1, 1, 1],
+          material: Number.isFinite(e.m) ? e.m : 1,
+          links: (Array.isArray(e.l) ? e.l : []).map((to) => ({ to: String(to), kind: "ref" })),
+          version: Number.isFinite(e.v) ? e.v : 1,
+          tags: [],
+          anchored: true,
+        }));
+        const r = pass.loadEntities(entities);
+        const st = typeof pass.stats === "function" ? pass.stats() : null;
+        return { ok: true, entities: entities.length, links: st ? st.links : null, dir: p && p.dir };
+      }
+
       // 执行一条来自 AI 的命令。返回结构化结果（会原样回给 AI）。
       function runAiCommand(cmd) {
         const vp = win.__voxelPass
@@ -8411,6 +8664,10 @@ doc.addEventListener("pointerdown", onBuildDown)
 
         // query 也要放行：问「现在什么天气」不该要求先开方块大陆。
         if (op === "query" && !vp) return { world: readWorldNow(), engine: { ready: false } }
+
+        // 第六个模块：线框知识世界。它和方块引擎零依赖 —— 所以放在 vp 守卫之前。
+        // 没打开知识显形模式时也能推：数据先落地，用户点按钮就有东西看。
+        if (op === "wire_load") return applyWireLoad(p)
 
         if (!vp) return { error: "voxel engine not ready (open the voxel continent first)" }
 
@@ -8600,7 +8857,9 @@ doc.addEventListener("pointerdown", onBuildDown)
           if (!id) return { error: "id required" }
           if (typeof vp.mirrorBuilding !== "function") return { error: "mirror not available" }
           // side：镜面立在包围盒哪条边上。"+" 默认（往 +X/+Z 补），"-" 往另一边补。
-          const r = vp.mirrorBuilding(id, String(p.axis || "x"), p.side === "-" ? "-" : "+")
+          // to：[x, y, z] —— 把翻转后的副本放到别处（独立建筑，不和原形粘在一起）。
+          const r = vp.mirrorBuilding(id, String(p.axis || "x"), p.side === "-" ? "-" : "+",
+            Array.isArray(p.to) ? p.to : null, p.buildId || null)
           refreshVoxelHud()
           return r || { error: "mirror failed" }
         }
@@ -8896,6 +9155,35 @@ doc.addEventListener("pointerdown", onBuildDown)
         });
         (doc.head || doc.documentElement).appendChild(voxelScript);
       }
+      // 第六个模块：线框知识世界。ESM 模块，点按钮才 import ——
+      // 不拖慢首屏，也不影响「没装 / 没开」时的任何行为。
+      // 加载成功后挂在 window.__wirePass，引擎每帧懒取（见 ocean-engine 的 showWire 段）。
+      let wireModulePromise = null;
+      function ensureWireModule() {
+        if (win.__wirePass) return Promise.resolve(win.__wirePass);
+        if (wireModulePromise) return wireModulePromise;
+        const url = `${ASSET_BASE}wire/gl.mjs?v=${VERSION}`;
+        wireModulePromise = import(/* @vite-ignore */ url).then((mod) => {
+          const pass = typeof mod.createPass === "function" ? mod.createPass() : null;
+          if (!pass) throw new Error("wire/gl.mjs 没有导出 createPass()");
+          win.__wirePass = pass;
+          // 用户可能先让 AI 抽了知识、后点这个按钮 —— 暂存的那批在这里灌进去。
+          const pending = win.__wirePending;
+          if (pending && Array.isArray(pending.entities) && pending.entities.length) {
+            try {
+              applyWireLoad(pending);
+              win.__wirePending = null;
+            } catch (error) { /* 留着下次再灌 */ }
+          }
+          return pass;
+        }).catch((error) => {
+          wireModulePromise = null;
+          console.warn("[Open Sea Shelter] wire module failed to load", error);
+          return null;
+        });
+        return wireModulePromise;
+      }
+
       function stopVoxelModule() {
         // 模块自己的 dispose 由引擎的 __ossDispose 负责调用（它在 engine 里持有句柄）。
         // 这里只摘 <script> 标签。
@@ -9411,6 +9699,9 @@ doc.addEventListener("pointerdown", onBuildDown)
         // 进沉浸态，把看世界/说明书/图片/攻略这排功能按钮摆出来。
         // 和海面、草地不冲突 —— 引擎只是不画它们，三套坐标各是各的。
         '<button type="button" class="oss-mode-btn oss-build-mode" aria-pressed="false">🧱 建造模式</button>',
+        // 第六个模块：知识显形（线框知识世界）。和建造模式并列，互斥 ——
+        // 两者画在同一张画布上，同屏叠着看没有意义（引擎侧 showWire && !showVoxel 落实）。
+        '<button type="button" class="oss-mode-btn oss-wire-mode" aria-pressed="false">🕸 知识显形</button>',
         '</div>',
         // ---- 调试滑块长条（默认收起）----
         // 与四格框之间留 1mm 缝（CSS .oss-debug 的 margin-top:1mm）。
@@ -10101,7 +10392,7 @@ doc.addEventListener("pointerdown", onBuildDown)
       //            连坏 3 拍降级、连好 2 拍恢复；探针 DRIVE_DEBUG 默认 null（零注入）。
       // ======================================================================
 
-      const DRIVE_LOG = "[dsh-weather-sandbox:drive]";
+      const DRIVE_LOG = "[dsh-ai-world:drive]";
       const DRIVE_DEBUG = null;   // null = 不注入探针；调试改成 "TEMP"
 
       const DRIVE_CONFIG = Object.freeze({
@@ -11196,7 +11487,7 @@ doc.addEventListener("pointerdown", onBuildDown)
       // ---- 累计天数 ----
       // 每走完一轮昼夜算一天。计数落盘，重启不清零。
       // 时间流速快的时候天数涨得也快 —— 那是「游戏时间」，不是真实时间。
-      const DAY_COUNT_KEY = "dsh-weather-sandbox/dayCount";
+      const DAY_COUNT_KEY = "dsh-ai-world/dayCount";
       const DAYS_PER_YEAR = 365;
       function readDayCount() {
         try {
@@ -11232,7 +11523,7 @@ doc.addEventListener("pointerdown", onBuildDown)
 
       // ---- 鱼的日记 ----
       // 它的名字。没起名之前叫「它」，起过之后所有地方都用这个名字。
-      const PET_NAME_KEY = "dsh-weather-sandbox/petName";
+      const PET_NAME_KEY = "dsh-ai-world/petName";
       function readPetName() {
         try { return window.localStorage.getItem(PET_NAME_KEY) || ""; } catch (e) { return ""; }
       }
@@ -11244,7 +11535,7 @@ doc.addEventListener("pointerdown", onBuildDown)
       }
       // 每次「睡觉与做梦」完整走完（梦里把五根滑杆都推过一遍）记一条。
       // 最多 50 条，旧的自动丢 —— 用户未必会看，但不能无限涨。
-      const DIARY_KEY = "dsh-weather-sandbox/diary";
+      const DIARY_KEY = "dsh-ai-world/diary";
       const DIARY_MAX = 50;
       const DIARY_LABEL = { flower: "花", grass: "草", sun: "天色", sea: "海浪", humid: "湿气" };
 
@@ -11469,7 +11760,7 @@ doc.addEventListener("pointerdown", onBuildDown)
       // ---- 天气配方 ----
       // 只存「天气参数」，不存主体设置 —— 鱼的状态不属于天气。
       // 列表第一项永远是「出厂设置」（来自 DEFAULTS），删不掉。
-      const RECIPES_KEY = "dsh-weather-sandbox/recipes";
+      const RECIPES_KEY = "dsh-ai-world/recipes";
       // 这些字段组成一份配方。全部是 SETTING_SCHEMA 里有的键。
       const RECIPE_KEYS = [
         "seaVisible", "sea", "time", "autoCycle", "timeScale", "glass",
@@ -11534,7 +11825,7 @@ doc.addEventListener("pointerdown", onBuildDown)
         commit(patch);
       }
       // 哪个配方被设成了「启动默认」。存在 localStorage 里，重启后还在。
-      const DEFAULT_RECIPE_KEY = "dsh-weather-sandbox/defaultRecipe";
+      const DEFAULT_RECIPE_KEY = "dsh-ai-world/defaultRecipe";
       function readDefaultRecipeId() {
         try { return window.localStorage.getItem(DEFAULT_RECIPE_KEY) || ""; } catch (e) { return ""; }
       }
@@ -11883,6 +12174,407 @@ doc.addEventListener("pointerdown", onBuildDown)
           try { updateAiPanel() } catch (error) { /* 同上 */ }
         });
       }
+
+      // ---- 第六个模块：知识显形（线框知识世界）----
+      // 点开只是「让这一层出现在画面里」；实体是 AI 调 wire_ingest 推进来的。
+      // 没数据时它显示一片空的底 —— 不是坏了，是还没有人降临。
+      // 状态条：这个模式必须有「看得见的状态」，和建造模式一样。
+      // 点阵 = 实体，链 = 引用边，块 = chunk。降临时和刷新状态是两件事，分开。
+      let wireHud = null;
+      let wireHudStat = null;
+      let wireHudBoard = null;         // 箱与信道的五个数（2026-12-14 lead8）
+      let wireHudBoardAt = 0;
+      let wireHudTimer = 0;
+      let wireHudTalk = null;          // 「开始建造 ↔ 回到对话」那个可翻转按钮
+      function buildWireHud() {
+        if (wireHud) return;
+        const box = document.createElement("div");
+        box.style.cssText = "position:fixed;right:16px;top:64px;z-index:40;display:none;"
+          + "flex-direction:column;gap:8px;padding:10px 12px;border-radius:12px;"
+          + "background:rgba(12,16,24,.82);color:#dfe8f5;font:12px/1.5 system-ui,sans-serif;"
+          + "border:1px solid rgba(120,180,255,.28);box-shadow:0 8px 24px rgba(0,0,0,.35);";
+        // 标题行去掉：面板本来就挂在哪块画面上一目了然，多一行字只占地方
+        const stat = document.createElement("div");
+        stat.textContent = "点阵 0 · 链 0 · 块 0";
+        stat.style.cssText = "opacity:.85;font-variant-numeric:tabular-nums;";
+        // 【2026-12-14 lead8】原只有 点阵/链/块，看不出活压在哪个箱 ⟹ 加一行纯数字：两箱各剩几条没做 + 信道两侧未读。
+        const board = document.createElement("div");
+        board.textContent = "解释器 0 · 世界侧 0 · 信 解0/世0";
+        board.title = "两个箱各剩几条没做（不含已被领走的）· 信道：解释器侧未读 / 世界侧未读";
+        board.style.cssText = "opacity:.8;font-variant-numeric:tabular-nums;font-size:11px;";
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex;gap:8px;margin-top:2px;";
+        const desc = document.createElement("button");
+        desc.type = "button";
+        desc.textContent = "AI 降临";
+        desc.style.cssText = "flex:1;padding:6px 10px;border-radius:8px;cursor:pointer;"
+          + "border:1px solid rgba(140,190,255,.45);background:rgba(40,90,160,.45);"
+          + "color:#eaf3ff;font:12px system-ui,sans-serif;";
+        desc.addEventListener("click", () => {
+          // 【降临必须带一句话】不带 prompt 的新会话里，AI 不知道自己降临到了哪儿，
+          //   只会等用户先开口 —— 那不是"降临"，是"开了个空白聊天框"。
+          // 代价（已知）：prompt 会写进未发送草稿，草稿是复用的，可能漏进下一次「新建对话」。
+          //   所以这句写得短、且在任何语境下都读得通：先读手册，再问一句。
+          // 【降临词也要自足】（2026-12-09）原来只写"先读技能 wire-world 的手册"——
+          //   技能没装（新用户装完插件通常没有）就无从读起，界面看着就是一片空白。
+          //   现在把必要信息直接写进来，技能当"有就读"的加分项。
+          // 【降临提示词：现在只有三句话】（2026-12-10 第 7 任）
+          //   以前这里是一整段"读一页 / 工具全表 / 四条规矩 / 三件事"，因为世界那时不会说话。
+          //   现在 `wire_query` 自带说明书（八件本事+规矩+状态），`wire_ask` 有四层作答，
+          //   所以提示词的作用只剩一个：**告诉新 AI「去问它」，并给几个能问的词**。
+          //   世界的自我介绍写在 `知识大陆/入门.md`，改那边就行，不用改这里。
+          const WIRE_DESCEND = `【你降临在一个知识世界上】
+
+不用先读文档 —— 直接问它：
+  wire_query                    它会自我介绍：这是什么、有什么本事、现在什么样
+  wire_ask {问:"有什么活要干"}   四类活：意见与待办 / 攻略 / 待补
+
+可以这样问：这是什么 · 有什么规矩 · 有什么活 · <某个概念的标题或关键词> · 多远/连不连/谁被依赖（结构问题）
+问不出来时，世界会把它记进待补，并告诉你"该补词表还是补知识"。
+
+第一条规矩：没得到用户同意，一个文件都不要搬。`
+          // 【知识显形不能套特调预设】（2026-12-09）
+          //   特调预设（deepnoseedown-word）是给鱼聊天用的：persona + 只读 tool-fs + 技能，
+          //   **没有写权限**。而知识显形要 wire_place / wire_link / wire_update —— 全是写。
+          //   套上去的表现是"AI 来了、也会说话，但一动手就说自己没这个能力"。
+          //   所以显式传 preset:null ⇒ 不点预设名，用用户自己的默认（极简）预设。
+          //   代价：这套能力由用户预设决定，用户换预设会变 —— 这个归属是对的。
+          try { enableNewAI(WIRE_DESCEND, { preset: null }) } catch (error) { console.warn("[Open Sea Shelter] wire descend failed", error) }
+        });
+        // 【不做「收起」】收起只是把状态条藏了，会话框还挡着画面。
+        // 也不另造一套：直接复用建造模式那个「开始建造 ↔ 回到对话」的可翻转按钮
+        // （goTalk / syncTalkButton 那一对），连文案节奏都一样。
+        const hide = document.createElement("button");
+        hide.type = "button";
+        hide.textContent = "开始建造";
+        hide.style.cssText = "padding:6px 10px;border-radius:8px;cursor:pointer;"
+          + "border:1px solid rgba(140,160,190,.35);background:transparent;color:#c9d6e6;"
+          + "font:12px system-ui,sans-serif;";
+        hide.addEventListener("click", () => {
+          try { goTalk() } catch (error) { /* 沉浸态没起来就保持原样 */ }
+          refreshWireHud();
+        });
+        wireHudTalk = hide;
+        // 【2026-12-14 lead8】两个信窗按钮：我的信 / 那边的信。展开就能读，不必让 AI 复述。
+        const 信行 = document.createElement("div");
+        信行.style.cssText = "display:flex;gap:8px;margin-top:2px;";
+        const 信匣 = document.createElement("div");
+        信匣.style.cssText = "display:none;max-height:180px;overflow:auto;white-space:pre-wrap;"
+          + "font-size:11px;line-height:1.45;opacity:.9;border-top:1px solid rgba(120,180,255,.2);margin-top:6px;padding-top:6px;";
+        const 造信钮 = (标, 向) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.textContent = 标;
+          b.style.cssText = "flex:1;padding:4px 8px;border-radius:8px;cursor:pointer;"
+            + "border:1px solid rgba(140,190,255,.35);background:rgba(30,50,90,.45);color:#dfe8f5;font:11px system-ui,sans-serif;";
+          b.addEventListener("click", () => {
+            if (信匣.style.display === "block" && 信匣.dataset.向 === 向) { 信匣.style.display = "none"; return }
+            信匣.dataset.向 = 向;
+            信匣.style.display = "block";
+            信匣.textContent = "读取中…";
+            fetch(ASSET_BASE + "letters?向=" + encodeURIComponent(向), { cache: "no-store" })
+              .then((r) => r.json())
+              .then((j) => {
+                if (!j || !j.ok) { 信匣.textContent = "查不到：" + ((j && j.error) || "未知"); return }
+                const 行 = (j.列表 || []).map((x) => {
+                  const t = new Date(Number(x.时 || 0) * 1000)
+                  const hh = String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0")
+                  return hh + " " + x.自 + "→" + x.致 + "\n" + x.正文
+                })
+                信匣.textContent = 行.length ? 行.join("\n\n") : "（这一向还没有信）"
+              })
+              .catch(() => { 信匣.textContent = "请求失败" })
+          })
+          return b
+        }
+        信行.appendChild(造信钮("我的信", "out"));
+        信行.appendChild(造信钮("他的信", "in"));
+        row.appendChild(desc);
+        row.appendChild(hide);
+        box.appendChild(stat);
+        box.appendChild(board);
+        box.appendChild(row);
+        box.appendChild(信行);
+        box.appendChild(信匣);
+        wireHud = box;
+        wireHudStat = stat;
+        wireHudBoard = board;
+        (document.body || document.documentElement).appendChild(box);
+        bindWirePicking();
+      }
+
+      // ---- 点回原文 / 滚轮缩放 ----
+      // 【照搬建造大陆那套输入判据，不自己发明】voxel-terrain.js:2036-2100 的写法已经踩过坑了：
+      //   只监听 window 的 wheel，守卫只有一条 —— 从 e.target 往上走 12 层，
+      //   碰到「能自己滚的容器」或「输入框」就放手（滚轮归对话区），否则归相机。
+      // 【我先前自己发明的两条判据都是错的，记在这里】
+      //   ① 判 `__ossWireState().visible`：那个对象只有 {showWire, ready, stats}，没有 visible
+      //      → 永远 undefined → 监听器第一行就 return。
+      //   ② 判 `elementFromPoint(...).tagName === 'CANVAS'`：画布是 `pointer-events:none`（只是背景层），
+      //      elementFromPoint 永远返回不到它；而 DSH 界面是一整层铺满的容器，
+      //      于是我又加了个"点在 UI 上就跳过"，结果**几乎每次点击都被判成点 UI**，全被吞掉。
+      //   正确做法：只排除「可滚动/输入类」祖先（和 voxel 完全一致），其余一律算点在世界上。
+      let wirePickBound = false;
+      let wireSrcPanel = null;
+
+      // 这个元素是不是「自己能滚」或「是输入框」—— 和 voxel-terrain.js 同一份判据
+      function wireIsScrollableOrInput(el) {
+        if (!el || el.nodeType !== 1) return false;
+        const tag = el.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable) return true;
+        const style = window.getComputedStyle ? window.getComputedStyle(el) : null;
+        if (!style) return false;
+        const oy = style.overflowY;
+        if (oy === "auto" || oy === "scroll" || oy === "overlay") {
+          if (el.scrollHeight > el.clientHeight + 1) return true;
+        }
+        return false;
+      }
+
+      function wireOverOwnScroller(ev) {
+        let node = ev.target;
+        let depth = 0;
+        while (node && depth < 12) {
+          if (wireIsScrollableOrInput(node)) return true;
+          node = node.parentElement;
+          depth++;
+        }
+        return false;
+      }
+
+      // 世界层坐标（画布绘制缓冲的像素坐标）。画布按属性找，不靠 elementFromPoint。
+      function wireCanvasPoint(ev) {
+        const c = document.querySelector("canvas[data-oss-canvas]");
+        if (!c) return null;
+        const r = c.getBoundingClientRect();
+        if (!r.width || !r.height) return null;
+        const sx = (c.width || r.width) / r.width;
+        const sy = (c.height || r.height) / r.height;
+        return { px: (ev.clientX - r.left) * sx, py: (ev.clientY - r.top) * sy };
+      }
+
+      function bindWirePicking() {
+        if (wirePickBound) return;
+        wirePickBound = true;
+        // 留一条面包屑：出问题时先看控制台有没有这句 —— 有，说明监听挂上了；
+        // 没有，说明 bindWirePicking 压根没被调用（HUD 没建/模式没进）。
+        try { console.info("[知识显形] 点击拾取 + 滚轮缩放已挂载"); } catch (error) { /* 控制台不可用 */ }
+        // 点击：只在「知识显形模式开着」且「不是点在能滚的/输入的地方」时才算点世界
+        window.addEventListener("pointerdown", (ev) => {
+          const st = win.__ossWireState ? win.__ossWireState() : null;
+          if (!st || !st.showWire) return;
+          if (wireOverOwnScroller(ev)) return;          // 让对话区、面板自己处理
+          const pt = wireCanvasPoint(ev);
+          if (!pt) return;
+          const pass = win.__wirePass;
+          if (!pass || typeof pass.pick !== "function") return;
+          let hit = null;
+          try { hit = pass.pick(pt.px, pt.py) } catch (error) { hit = null }
+          if (!hit || !hit.id) { closeWireSource(); return }
+          openWireSource(hit.id);
+        }, { capture: true });
+
+        // ---- 滚轮缩放 ----
+        // 和建造大陆完全同一条路：window 监听、只判"光标是不是在能滚的地方"、只改距离。
+        // 为什么只改距离：这套相机是"固定方位 + 只推拉"，旋转会让"位置=关系"的读法失效。
+        window.addEventListener("wheel", (ev) => {
+          const st = win.__ossWireState ? win.__ossWireState() : null;
+          if (!st || !st.showWire) return;
+          if (wireOverOwnScroller(ev)) return;          // 对话区能滚就让它滚
+          const pass = win.__wirePass;
+          if (!pass || typeof pass.setDist !== "function") return;
+          let eye = null, target = null;
+          try { eye = pass.eye(); target = pass.target(); } catch (error) { return; }
+          const d = Math.hypot(eye[0] - target[0], eye[1] - target[1], eye[2] - target[2]);
+          if (!Number.isFinite(d) || d <= 0) return;
+          const k = ev.deltaY > 0 ? 1.1 : 1 / 1.1;        // 和 voxel 同一档手感
+          const want = Math.max(4, Math.min(d * k, 4000)); // 夹住：太近穿模、太远什么都看不见
+          pass.setDist(want);
+          ev.preventDefault();
+        }, { passive: false });
+      }
+
+      function closeWireSource() {
+        if (wireSrcPanel && wireSrcPanel.parentNode) wireSrcPanel.parentNode.removeChild(wireSrcPanel);
+        wireSrcPanel = null;
+      }
+
+      // 面板：显示来源文件、标签、原文片段；一个按钮在资源管理器里定位。
+      // 【只读】这里不提供任何编辑入口 —— "看原文"和"改原文"是两件事，
+      //   混在一起会让这个窗口变成第二个编辑器（而这个项目的规矩是路径唯一）。
+      function openWireSource(id) {
+        closeWireSource();
+        const dir = win.__ossWireDir ? win.__ossWireDir() : "";
+        const url = ASSET_BASE + "wire/source?id=" + encodeURIComponent(id)
+          + (dir ? "&dir=" + encodeURIComponent(dir) : "");
+        const p = document.createElement("div");
+        p.style.cssText = "position:fixed;left:16px;bottom:16px;z-index:41;max-width:min(620px,72vw);"
+          + "max-height:52vh;overflow:auto;padding:12px 14px;border-radius:12px;"
+          + "background:rgba(10,14,22,.9);color:#dfe8f5;font:12px/1.6 system-ui,sans-serif;"
+          + "border:1px solid rgba(120,180,255,.3);box-shadow:0 10px 28px rgba(0,0,0,.45);";
+        const head = document.createElement("div");
+        head.textContent = "📄 正在找原文…";
+        head.style.cssText = "font-weight:600;color:#bcd7ff;margin-bottom:6px;word-break:break-all;";
+        const pre = document.createElement("pre");
+        pre.style.cssText = "margin:0;white-space:pre-wrap;word-break:break-word;font:11px/1.5 ui-monospace,Consolas,monospace;color:#c8d6e8;";
+        const bar = document.createElement("div");
+        bar.style.cssText = "display:flex;gap:8px;margin-top:8px;";
+        const mk = (t) => {
+          const b = document.createElement("button");
+          b.type = "button"; b.textContent = t;
+          b.style.cssText = "padding:4px 10px;border-radius:7px;cursor:pointer;"
+            + "border:1px solid rgba(140,170,210,.35);background:rgba(40,70,120,.4);"
+            + "color:#e6f0ff;font:11px system-ui,sans-serif;";
+          return b;
+        };
+        const openBtn = mk("在资源管理器里显示");
+        const closeBtn = mk("关闭");
+        closeBtn.addEventListener("click", closeWireSource);
+        bar.appendChild(openBtn); bar.appendChild(closeBtn);
+        p.appendChild(head); p.appendChild(bar); p.appendChild(pre);
+        (document.body || document.documentElement).appendChild(p);
+        wireSrcPanel = p;
+
+        fetch(url, { cache: "no-store" }).then((r) => r.json()).then((j) => {
+          if (!wireSrcPanel) return;
+          if (!j || !j.ok) { head.textContent = "查不到：" + ((j && j.error) || "未知"); return }
+          // 世界内实体（插件坞/功能/助手）没有 md 原文，j.path 是空的；
+          //   不能把 undefined 印在标题上，也不该给“在资源管理器里显示”这个按钮。
+          const ts = Array.isArray(j.tags) ? j.tags.map(String) : [];
+          const 名 = (ts.find((t) => t.startsWith("插件·")) || "").slice(3)
+            || (ts.find((t) => t.startsWith("功能·")) || "").slice(3)
+            || String(j.id || "");
+          const 世界内 = !!j.插件 || !!j.世界内;
+          if (世界内) {
+            head.textContent = "📦 " + (名 || j.id) + (j.插件 ? " · 插件" : " · 世界内实体");
+            openBtn.remove();
+          } else {
+            head.textContent = "📄 " + (j.path || 名 || j.id);
+            if (!j.path) openBtn.remove();
+            else openBtn.addEventListener("click", () => {
+              fetch(ASSET_BASE + "wire/open?path=" + encodeURIComponent(j.path), { cache: "no-store" })
+                .then((r) => r.json())
+                .then((k) => { if (!k || !k.ok) console.warn("[Open Sea Shelter] open failed", k && k.error) })
+                .catch(() => {});
+            });
+          }
+          pre.textContent = j.head || "（空）";
+        }).catch((error) => {
+          if (wireSrcPanel) head.textContent = "请求失败：" + error;
+        });
+      }
+      function refreshWireHud() {
+        if (!wireHudStat) return;
+        // 状态条在沉浸态里**必须留着**：它就是那个「回到对话」按钮的所在。
+        // 和建造模式一样——进去之后也要有一条能回来的路。
+        let im = false;
+        try { im = !!immersive } catch (error) { im = false }
+        if (wireHudTalk) {
+          wireHudTalk.textContent = im ? "回到对话" : "开始建造";
+          wireHudTalk.title = im ? "回到界面和 AI 说话" : "进入沉浸态看这个世界";
+        }
+        const wp = win.__wirePass;
+        const st = wp && typeof wp.stats === "function" ? wp.stats() : null;
+        wireHudStat.textContent = st
+          ? ("点阵 " + (st.entities || 0) + " · 链 " + (st.links || 0) + " · 块 " + (st.chunkCount || 0))
+          : "模块未就绪";
+        // 箱与信道：3 秒一次就够（这是「还有多少活」的计数，不是画面状态）。
+        if (wireHudBoard && Date.now() - wireHudBoardAt > 3000) {
+          wireHudBoardAt = Date.now();
+          fetch(ASSET_BASE + "board", { cache: "no-store" })
+            .then((r) => r.json())
+            .then((j) => {
+              if (!j || !j.ok || !wireHudBoard) return;
+              const b = j["箱"] || {};
+              const s = j["信"] || {};
+              wireHudBoard.textContent = "解释器 " + (b["解释器"] || 0)
+                + " · 世界侧 " + (b["世界侧"] || 0)
+                + " · 信 解" + (s["解释器侧未读"] || 0) + "/世" + (s["世界侧未读"] || 0);
+            })
+            .catch(() => {});
+        }
+      }
+      function updateWireHud(on) {
+        if (on) {
+          buildWireHud();
+          if (wireHud) wireHud.style.display = "flex";
+          refreshWireHud();
+        } else if (wireHud) {
+          // 【直接摘掉，不只是 display:none】
+          // 用户实测：再点一次知识显形，状态条还在。原因是"谁把它又设回 flex 了"无从追查
+          // （定时器、重建、样式覆盖都可能）。最稳的做法是**从 DOM 里移除并置空引用**，
+          // 这样任何后续的 show 都作用不到它；再打开时会重新 build 一份干净的。
+          try { wireHud.remove(); } catch (error) { /* 已经不在树上 */ }
+          wireHud = null;
+          wireHudStat = null;
+          wireHudBoard = null;
+          wireHudBoardAt = 0;
+          wireHudTalk = null;
+          closeWireSource();
+        }
+        if (wireHudTimer) { clearInterval(wireHudTimer); wireHudTimer = 0; }
+        if (on) wireHudTimer = win.setInterval(refreshWireHud, 500);
+      }
+
+      const wireModeBtn = q(".oss-wire-mode");
+      if (wireModeBtn) {
+        // 【只绑一次】这个 client 半会随插件重载/热更新重新 apply，
+        //   同一个按钮元素上可能被绑第二遍 —— 两个监听器各读一次 aria-pressed，
+        //   一次点击就被切换两次，于是"点了没反应 / 关不掉"。用 dataset 打标记挡住。
+        if (wireModeBtn.dataset.ossWireBound !== "1") {
+        wireModeBtn.dataset.ossWireBound = "1";
+        wireModeBtn.addEventListener("click", () => {
+          const on = wireModeBtn.getAttribute("aria-pressed") !== "true";
+          wireModeBtn.setAttribute("aria-pressed", on ? "true" : "false");
+          if (on) {
+            // 和建造模式互斥：两套东西画在同一张画布上，同屏叠着看没有意义。
+            if (buildModeBtn && buildModeBtn.getAttribute("aria-pressed") === "true") {
+              try { buildModeBtn.click() } catch (error) { /* 收不掉也继续 */ }
+            }
+            ensureWireModule().then((pass) => {
+              if (!pass) { wireModeBtn.title = "线框模块加载失败（看控制台）"; return; }
+              if (typeof win.__ossWireVisible === "function") {
+                try { win.__ossWireVisible(true) } catch (error) { /* 下一拍补推 */ }
+              }
+              const st = pass && typeof pass.stats === "function" ? pass.stats() : null;
+              wireModeBtn.title = st
+                ? ("线框世界：" + (st.entities || 0) + " 个实体 / " + (st.links || 0) + " 条链")
+                : "";
+              // 【每次打开都重新灌】世界会变（AI 新入册的插件坞、改过的位置），
+              //   模块里的旧列表不会自己知道；只灌空世界会让“新加的东西永远不出现”。
+              //   已有数据也重灌：它是只读视图，覆盖不会伤到世界（写盘只走 AI 工具）。
+              {
+                const curDir = typeof win.__ossWireDir === "function" ? String(win.__ossWireDir() || "") : "";
+                const ingestUrl = curDir
+                  ? `${ASSET_BASE}wire/ingest?dir=${encodeURIComponent(curDir)}`
+                  : `${ASSET_BASE}wire/ingest`;
+                fetch(ingestUrl, { cache: "no-store" })
+                  .then((r) => r.json())
+                  .then((data) => {
+                    if (!data || !data.ok) {
+                      if (data && data.error) console.warn("[Open Sea Shelter] wire ingest:", data.error);
+                      return;
+                    }
+                    applyWireLoad({ entities: data.entities, dir: data.dir });
+                    refreshWireHud();
+                  })
+                  .catch((error) => console.warn("[Open Sea Shelter] wire ingest failed", error));
+              }
+            });
+            // 【不在这里开对话】点了按钮应该「进入这个模块」，像建造模式一样先看到东西。
+            // 降临是模块里的一个动作，放在状态条上（对面那排按钮同样是「在世界里发生的事」）。
+            updateWireHud(true);
+          } else {
+            if (typeof win.__ossWireVisible === "function") {
+              try { win.__ossWireVisible(false) } catch (error) { /* 下一拍补推 */ }
+            }
+            updateWireHud(false);
+          }
+          setOpen(false);
+        });
+        }
+      }
+
       // 纯自演化：系统接管三条规则滑杆，天气自己循环。
       // 打开时以当前滑杆为起点；滑杆变灰表示「现在不归你管」，但仍能看到数值在动。
       const evolveBtn = q(".oss-evolve");
@@ -12481,7 +13173,7 @@ doc.addEventListener("pointerdown", onBuildDown)
 
       // ---- 出声 ----
       // 本插件的 /-tts（qora-voca-zh，服务端跑 ONNX）。服务端不在就安静。
-      const QORA_TTS = "/dsh-weather-sandbox/-tts";
+      const QORA_TTS = "/dsh-ai-world/-tts";
       let voiceInflight = false;
       let voiceStartedAt = 0;   // 上一次合成开始的时间，用来判断是否卡死
       // qora 音色：F2 年轻女声 / M2 成熟男声 / M3 年轻男声。
@@ -12700,7 +13392,7 @@ doc.addEventListener("pointerdown", onBuildDown)
         { id: "bomberman", name: "炸弹人", setup: makeBomberman },
       ];
 
-      const BOMBER_BASE = "/dsh-weather-sandbox/games/bomberman/";
+      const BOMBER_BASE = "/dsh-ai-world/games/bomberman/";
       let bomberMounted = false;
 
       // ╔══════════════════════════════════════════════════════════════════╗
@@ -13451,7 +14143,7 @@ doc.addEventListener("pointerdown", onBuildDown)
         uiStyle.remove();
         pane.remove();
         try { delete win.__openSeaShelter; } catch (error) { win.__openSeaShelter = undefined; }
-      }, "dsh-weather-sandbox: window, panel and glass");
+      }, "dsh-ai-world: window, panel and glass");
       return () => {
         stopDrive();
         try { petEntity.dispose(); } catch (error) { /* 同上 */ }

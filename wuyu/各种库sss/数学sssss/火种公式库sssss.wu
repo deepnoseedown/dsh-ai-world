@@ -1,0 +1,8 @@
+琥珀005_反比调制:
+sys:math(div, #wave, #amber) then
+
+琥珀002_协同耦合:
+sys:math(add, #wave, #amber) then
+
+琥珀001_自耦合:
+sys:math(mul, #wave, #amber) then

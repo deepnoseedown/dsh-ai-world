@@ -1,0 +1,29 @@
+与门:
+sys:math(set, 0, #wave) then sys:math(multo, 0, #amber) then sys:math(get, 0) then
+
+或门:
+sys:math(set, 0, #wave) then sys:math(addto, 0, #amber) then sys:math(set, 1, reg0) then sys:math(set, 2, #wave) then sys:math(multo, 2, #amber) then sys:math(subto, 0, reg2) then sys:math(get, 0) then
+
+非门:
+sys:math(set, 0, 1) then sys:math(subto, 0, #wave) then sys:math(get, 0) then
+
+异或门:
+sys:math(set, 0, #wave) then sys:math(addto, 0, #amber) then sys:math(set, 1, #wave) then sys:math(multo, 1, #amber) then sys:math(multo, 1, 2) then sys:math(subto, 0, reg1) then sys:math(get, 0) then
+
+同或门:
+sys:math(set, 0, #wave) then sys:math(addto, 0, #amber) then sys:math(set, 1, #wave) then sys:math(multo, 1, #amber) then sys:math(multo, 1, 2) then sys:math(subto, 0, reg1) then sys:math(set, 1, 1) then sys:math(subto, 1, reg0) then sys:math(get, 1) then
+
+存壳:
+sys:crystallize(log, 锁存_#wave) then
+
+取壳:
+sys:recall(锁存_) then
+
+比大小门:
+sys:math(set, 7, #wave) then sys:math(set, 8, #amber) then sys:cmp(0, reg7, reg8) then sys:math(get, 0) then
+
+全加器:
+sys:math(set, 0, #wave) then sys:math(addto, 0, #amber) then sys:math(get, 0) then
+
+二位比较:
+sys:math(set, 0, #wave) then sys:math(set, 1, #amber) then sys:cmp(2, reg0, reg1) then sys:math(get, 2) then

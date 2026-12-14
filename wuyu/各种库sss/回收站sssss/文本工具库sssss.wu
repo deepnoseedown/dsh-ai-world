@@ -1,0 +1,20 @@
+读文本:
+sys:explore(file, #wave) then sys:weigh(time) then
+
+截取:
+sys:slice(#wave, #amber) then
+
+数行数:
+sys:push(run, "find /c /v \"\" #wave") then sys:weigh(time) then
+
+搜词:
+sys:explore(file, #wave) then sys:weigh(time) then sys:shell_find(#amber) then
+
+看结果:
+sys:console_last then
+
+备份文本:
+sys:file_copy(#wave, #amber) then sys:weigh(time) then
+
+转大写命令输出:
+sys:push(run, "type #wave") then sys:weigh(time) then

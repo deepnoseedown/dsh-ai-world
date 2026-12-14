@@ -1,0 +1,74 @@
+读:
+sys:explore(file, #wave) then sys:weigh(time) then sys:console_last then
+
+写:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then
+
+追加:
+sys:link(append, #wave, #amber) then sys:weigh(time) then
+
+列:
+sys:list_dir(#wave) then
+
+列某类:
+sys:list_dir(#wave, #amber) then
+
+数文件:
+sys:list_dir(#wave, #amber) then sys:lines then
+
+数行:
+sys:explore(file, #wave) then sys:weigh(time) then sys:lines then
+
+数词:
+sys:explore(file, #wave) then sys:weigh(time) then sys:count(#amber) then
+
+搜:
+sys:explore(file, #wave) then sys:weigh(time) then sys:shell_find(#amber) then
+
+在吗:
+sys:file_exists(#wave) then sys:console_last then
+
+印:
+sys:console_print(#wave) then
+
+看最近:
+sys:console_last then
+
+跑:
+sys:push(run, #wave) then sys:weigh(time) then
+
+拷:
+sys:link(copy, #wave, #amber) then sys:weigh(time) then
+
+移:
+sys:link(move, #wave, #amber) then sys:weigh(time) then
+
+删:
+sys:push(command, "del #wave") then sys:weigh(time) then
+
+建目录:
+sys:context(dir, #wave) then sys:weigh(time) then
+
+现在:
+sys:weigh(time) then sys:console_last then
+
+系统:
+sys:weigh(system) then sys:console_last then
+
+屏幕:
+sys:weigh(screen) then sys:console_last then
+
+进程:
+sys:explore(process) then sys:console_last then
+
+记:
+sys:crystallize(log, #wave) then sys:weigh(time) then
+
+翻记忆:
+sys:recall(#wave) then
+
+比:
+sys:contrast(#wave, #amber) then
+
+体检:
+sys:lib_check(#wave) then

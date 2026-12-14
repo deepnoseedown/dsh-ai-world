@@ -1,0 +1,15 @@
+# 运行态文件：不进发布包
+# 2026-12-09 红队实测：发出去的包里夹带了本机的壳网数据库与诊断记录
+#   （shell_net.db 3027B、医案记录sssss.txt 2311B、场状态sssss.txt），
+#   还会把本机用户名与目录结构一起带出去。这些都在首次运行时自动生成，不需要发。
+shell_net.db
+shell_net.db-*
+医案记录sssss.txt
+场状态sssss.txt
+*.log
+*.tmp
+
+# 本地备份（2026-12-14 实测漏了一个：syntax-table.json.bak-20261212-171206 19.8kB 进了包）
+# 本目录有自己的 .npmignore，会覆盖根 .gitignore 的 *.bak-* 规则，所以这里必须自己写一遍。
+*.bak-*
+*.bak

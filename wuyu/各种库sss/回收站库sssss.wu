@@ -1,0 +1,11 @@
+看回收站:
+sys:list_dir(D:\bianyiqi\各种库sss\回收站sssss, .wu) then
+
+看台账:
+sys:explore(file, D:\bianyiqi\各种库sss\回收站sssss\台账sssss.txt) then sys:weigh(time) then sys:console_last then
+
+台账几行:
+sys:explore(file, D:\bianyiqi\各种库sss\回收站sssss\台账sssss.txt) then sys:weigh(time) then sys:lines then
+
+存了几个:
+sys:list_dir(D:\bianyiqi\各种库sss\回收站sssss, .wu) then sys:lines then

@@ -1,0 +1,40 @@
+# 实体库sssss.wu
+# 2026-12-07 · 10号建
+#
+# 一个实体 = 一个壳网节点。字段落位：
+#   id        content
+#   bbox六数   user_values[0..5]
+#   type      user_values[6]
+#   material  user_values[7]
+#   anchored  user_values[8]
+#   version   user_values[9]
+#   damaged   user_values[10]
+#   actor     user_values[11]
+#
+# ★ 每个力晶调用后，节点 id 在 reg0
+# ★ 槽号一律走参数，不在定义体里写死
+#   （实测：库里写死槽号 1/2/3 时展开失败，只有槽 0 能用）
+
+# 建实体。用法：实体建(实体名) —— 建完 reg0 = 节点 id
+实体建:
+sys:crystallize(log, #wave) then sys:into(0) then
+
+# 写一个数值槽。用法：实体写(槽号, 值) —— 节点 id 用 reg1
+实体写:
+sys:math(vset, reg1, #wave, #amber) then
+
+# 读一个数值槽。用法：实体读(槽号) —— 节点 id 用 reg1
+实体读:
+sys:math(vget, reg1, #wave) then
+
+# 把刚建的节点 id 存进 reg1（后续实体写/实体读都用它）
+实体锁定:
+sys:into(1) then
+
+# 读 bbox 六个数（槽 0..5）
+实体框全:
+sys:math(vget, reg1, 0) then sys:math(vget, reg1, 1) then sys:math(vget, reg1, 2) then sys:math(vget, reg1, 3) then sys:math(vget, reg1, 4) then sys:math(vget, reg1, 5) then
+
+# 写 bbox 六个数。用法：实体框(槽, 值) 槽取 0-5
+实体框:
+sys:math(vset, reg1, #wave, #amber) then

@@ -1,0 +1,62 @@
+坐标距离:
+sys:math(vdist, #wave, #amber, reg0) then sys:math(get, 0) then
+
+坐标点积:
+sys:math(vdot, #wave, #amber, reg0) then sys:math(get, 0) then
+
+旋转X:
+sys:math(set, 0, #wave) then sys:math(sinto, 0) then sys:math(multo, 0, #amber) then sys:math(get, 0) then
+
+旋转Y:
+sys:math(set, 0, #wave) then sys:math(costo, 0) then sys:math(multo, 0, #amber) then sys:math(get, 0) then
+
+随机X:
+sys:math(set, 0, 0) then sys:math(randto, 0, #wave) then sys:math(get, 0) then
+
+随机Y:
+sys:math(set, 0, 0) then sys:math(randto, 0, #wave) then sys:math(get, 0) then
+
+归一化X:
+sys:math(set, 0, #wave) then sys:math(set, 1, #amber) then sys:math(divto, 0, reg1) then sys:math(get, 0) then
+
+归一化Y:
+sys:math(set, 0, #wave) then sys:math(set, 1, #amber) then sys:math(divto, 0, reg1) then sys:math(get, 0) then
+中点X:
+sys:math(set, 0, #wave) then sys:math(set, 1, #amber) then sys:math(addto, 0, reg1) then sys:math(divto, 0, 2) then sys:math(get, 0) then
+
+中点Y:
+sys:math(set, 0, #wave) then sys:math(set, 1, #amber) then sys:math(addto, 0, reg1) then sys:math(divto, 0, 2) then sys:math(get, 0) then
+
+线段长度:
+sys:math(vdist, #wave, #amber, reg0) then sys:math(get, 0) then
+多边形周长5:
+sys:math(set, 0, 0) then sys:math(vdist, #wave, #amber, reg0) then sys:math(addto, 1, reg0) then sys:math(vdist, #amber, #scar, reg0) then sys:math(addto, 1, reg0) then sys:math(vdist, #scar, #crystal, reg0) then sys:math(addto, 1, reg0) then sys:math(vdist, #crystal, #hook, reg0) then sys:math(addto, 1, reg0) then sys:math(vdist, #hook, #wave, reg0) then sys:math(addto, 1, reg0) then sys:math(get, 1) then
+三角形面积3b:
+sys:math(vget, #wave, 0, reg0) then sys:math(vget, #amber, 1, reg1) then sys:math(vget, #scar, 1, reg2) then sys:math(subto, 1, reg2) then sys:math(multo, 0, reg1) then sys:math(vget, #amber, 0, reg1) then sys:math(vget, #scar, 1, reg2) then sys:math(vget, #wave, 1, reg3) then sys:math(subto, 2, reg3) then sys:math(multo, 1, reg2) then sys:math(addto, 0, reg1) then sys:math(vget, #scar, 0, reg1) then sys:math(vget, #wave, 1, reg2) then sys:math(vget, #amber, 1, reg3) then sys:math(subto, 2, reg3) then sys:math(multo, 1, reg2) then sys:math(addto, 0, reg1) then sys:math(divto, 0, 2) then sys:math(get, 0) then
+三角形面积3c:
+sys:math(vget, #wave, 0, reg0) then sys:math(vget, #amber, 1, reg1) then sys:math(vget, #scar, 1, reg2) then sys:math(subto, 1, reg2) then sys:math(multo, 0, reg1) then sys:math(vget, #amber, 0, reg1) then sys:math(vget, #scar, 1, reg2) then sys:math(vget, #wave, 1, reg3) then sys:math(subto, 2, reg3) then sys:math(multo, 1, reg2) then sys:math(addto, 0, reg1) then sys:math(vget, #scar, 0, reg1) then sys:math(vget, #wave, 1, reg2) then sys:math(vget, #amber, 1, reg3) then sys:math(subto, 2, reg3) then sys:math(multo, 1, reg2) then sys:math(addto, 0, reg1) then sys:math(divto, 0, 2) sys:math(divto, 0, 2) then sys:math(multo, 0, reg0) then sys:math(sqrto, 0) then sys:math(get, 0) then
+圆面积:
+sys:math(set, 0, #wave) then sys:math(multo, 0, #wave) then sys:math(multo, 0, 3.14159) then sys:math(get, 0) then
+
+圆周长:
+sys:math(set, 0, #wave) then sys:math(multo, 0, 6.28318) then sys:math(get, 0) then
+
+平移X:
+sys:math(set, 0, #wave) then sys:math(addto, 0, #amber) then sys:math(get, 0) then
+
+平移Y:
+sys:math(set, 0, #wave) then sys:math(addto, 0, #amber) then sys:math(get, 0) then
+
+缩放X:
+sys:math(set, 0, #wave) then sys:math(multo, 0, #amber) then sys:math(get, 0) then
+
+缩放Y:
+sys:math(set, 0, #wave) then sys:math(multo, 0, #amber) then sys:math(get, 0) then
+颜色混合:
+sys:math(set, 0, #wave) then sys:math(set, 1, #amber) then sys:math(addto, 0, reg1) then sys:math(divto, 0, 2) then sys:math(get, 0) then
+
+颜色渐变:
+sys:math(set, 0, #wave) then sys:math(subto, 0, #amber) then sys:math(multo, 0, #scar) then sys:math(addto, 0, #amber) then sys:math(get, 0) then
+
+点在圆内:
+sys:math(set, 0, #wave) then sys:math(set, 1, #amber) then sys:math(subto, 0, reg1) then sys:math(multo, 0, reg0) then sys:math(set, 2, #scar) then sys:math(set, 3, #crystal) then sys:math(subto, 2, reg3) then sys:math(multo, 2, reg2) then sys:math(addto, 0, reg2) then sys:math(sqrto, 0) then sys:math(set, 1, #hook) then sys:contrast(1, 0) then or then sys:console_print(在圆内) then

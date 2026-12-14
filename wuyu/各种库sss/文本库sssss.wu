@@ -1,0 +1,14 @@
+数几行:
+sys:explore(file, #wave) then sys:weigh(time) then sys:lines then
+
+数字:
+sys:explore(file, #wave) then sys:weigh(time) then sys:count(#amber) then
+
+有字吗:
+sys:explore(file, #wave) then sys:weigh(time) then sys:shell_find(#amber) then
+
+看开头:
+sys:explore(file, #wave) then sys:weigh(time) then sys:slice(0, #amber) then
+
+看全文:
+sys:explore(file, #wave) then sys:weigh(time) then sys:console_last then

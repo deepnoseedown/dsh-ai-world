@@ -1,0 +1,295 @@
+# wuyu_os.wu
+# wuyu_os.wu — 吾语操作系统基础库 v4.0
+# 七夸克原子 + OS封装层 合二为一
+# 读类力晶: explore + console_last
+# 写类力晶: crystallize 显式传参
+
+# ============================================================
+# 零、七夸克原子声明
+# ============================================================
+# sys:explore — 探索（文件/目录/剪贴板/进程/系统）
+# sys:crystallize — 结晶（文件/日志/剪贴板/JSON）
+# sys:contrast — 对比（存在性/评估）
+# sys:link — 连接（复制/移动/追加/路径）
+# sys:push — 推动（命令/键盘/鼠标/热键）
+# sys:weigh — 评估（时间/系统/编码/JSON/屏幕）
+# sys:context — 承载（目录/休眠/截图）
+
+
+
+
+# syscall.wu — 系统调用映射表 七夸克版 v3.0
+# 所有物理操作归类为 7 个夸克原子
+
+# ============================================================
+# 一、sys:explore — 探索夸克
+# 路由：fopen_read、list_dir、get_clipboard、list_process、get_sys_info
+# ============================================================
+explore:
+sys:explore #wave
+
+# ============================================================
+# 二、sys:crystallize — 结晶夸克
+# 路由：fopen_write、log_info、set_clipboard、json_dumps
+# ============================================================
+crystallize:
+sys:crystallize #wave
+
+# ============================================================
+# 三、sys:contrast — 对比夸克
+# 路由：weigh、file_exists
+# ============================================================
+contrast:
+sys:contrast #wave
+
+# ============================================================
+# 四、sys:link — 连接夸克
+# 路由：file_copy、file_move、path_join、file_append
+# ============================================================
+link:
+sys:link #wave
+
+# ============================================================
+# 五、sys:push — 推动夸克
+# 路由：run_command、type_text、press_key、mouse_click、mouse_move、hotkey
+# ============================================================
+push:
+sys:push #wave
+
+# ============================================================
+# 六、sys:weigh — 评估夸克
+# 路由：timestamp、get_sys_info、base64_encode、get_screen_size
+# ============================================================
+weigh:
+sys:weigh #wave
+
+# ============================================================
+# 七、sys:context — 承载夸克
+# 路由：make_dir、sleep、screenshot
+# ============================================================
+context:
+sys:context #wave
+# ============================================================
+# 一、文件系统层
+# ============================================================
+file_read:
+sys:explore(file, #wave) then sys:console_last
+
+file_write:
+sys:crystallize(file, #wave, #amber) then sys:console_print(写入完成)
+
+file_append:
+sys:link(append, #wave, #amber) then sys:console_print(追加完成)
+
+file_copy:
+sys:link(copy, #wave, #amber) then sys:console_print(复制完成)
+
+file_move:
+sys:link(move, #wave, #amber) then sys:console_print(移动完成)
+
+file_delete:
+sys:push(command, del #wave) then sys:console_print(删除完成)
+
+file_exists:
+sys:contrast(#wave) then sys:console_last
+
+file_list:
+sys:explore(dir, #wave) then sys:console_print(列表完成)
+
+file_mkdir:
+sys:context(dir, #wave) then sys:console_print(目录创建完成)
+
+file_makedirs:
+sys:context(dir, #wave) then sys:console_print(目录树创建完成)
+
+file_path_resolve:
+sys:weigh(path, #wave) then sys:console_last
+
+file_path_join:
+sys:link(path, #wave, #amber) then sys:console_last
+
+file_backup:
+sys:explore(dir, #wave) then sys:console_print(备份目录已列出)
+
+file_organizer:
+sys:explore(dir, #wave) then sys:console_print(归档目录已列出)
+
+file_cleanup:
+sys:explore(dir, #wave) then sys:console_print(清理目录已列出)
+
+# ============================================================
+# 二、进程管理层
+# ============================================================
+proc_list:
+sys:explore(process) then sys:console_print(进程列表已生成)
+
+proc_kill:
+sys:push(command, taskkill /f /im #wave) then sys:console_print(进程已终止)
+
+proc_run:
+sys:push(command, #wave) then sys:console_last
+
+process_guard:
+sys:explore(process) then sys:crystallize(log, 进程守护完成)
+
+# ============================================================
+# 三、系统信息层
+# ============================================================
+sys_info:
+sys:weigh(system) then sys:console_last
+
+sys_screen_size:
+sys:weigh(screen) then sys:console_last
+
+sys_timestamp:
+sys:weigh(time) then sys:console_last
+
+sys_sleep:
+sys:context(sleep, #wave) then sys:console_print(等待完成)
+
+system_monitor:
+sys:weigh(system) then sys:weigh(time) then sys:crystallize(log, 监控完成)
+
+# ============================================================
+# 四、键鼠控制层
+# ============================================================
+key_type:
+sys:push(type, #wave) then sys:console_print(输入完成)
+
+key_press:
+sys:push(key, #wave) then sys:console_print(按键完成)
+
+key_hotkey:
+sys:push(hotkey, #wave) then sys:console_print(热键完成)
+
+mouse_click:
+sys:push(click) then sys:console_print(点击完成)
+
+mouse_move:
+sys:push(move, #wave) then sys:console_print(移动完成)
+
+mouse_position:
+sys:explore(mouse) then sys:console_last
+
+# ============================================================
+# 五、窗口管理层
+# ============================================================
+win_find:
+sys:explore(window, #wave) then sys:console_last
+
+win_activate:
+sys:push(activate, #wave) then sys:console_print(激活完成)
+
+win_screenshot:
+sys:context(screenshot) then sys:console_print(截图完成)
+
+window_control:
+sys:explore(window, #wave) then sys:push(activate, #wave) then sys:crystallize(log, 窗口控制完成)
+
+screen_capture:
+sys:context(screenshot) then sys:crystallize(log, 截图完成)
+
+# ============================================================
+# 六、剪贴板层
+# ============================================================
+clip_read:
+sys:explore(clipboard) then sys:console_last
+
+clip_write:
+sys:crystallize(clipboard, #wave) then sys:console_print(写入剪贴板完成)
+
+clipboard_io:
+sys:explore(clipboard) then sys:crystallize(clipboard, #wave) then sys:crystallize(log, 剪贴板操作完成)
+
+# ============================================================
+# 七、日志与输出层
+# ============================================================
+log_print:
+sys:push(print, #wave)
+
+log_record:
+sys:crystallize(log, #wave) then sys:console_print(日志已记录)
+
+log_encode:
+sys:weigh(encode, #wave) then sys:console_last
+
+log_json:
+sys:weigh(json, #wave) then sys:console_last
+
+# ============================================================
+# 八、自动化部署层
+# ============================================================
+auto_deploy:
+sys:context(dir, #wave) then sys:crystallize(file, #wave/config.json, #amber) then sys:push(command, #scar) then sys:crystallize(log, 部署完成)
+
+# ============================================================
+# 九、星球生存层
+# ============================================================
+planet_init:
+sys:context(dir, ai_home) then sys:context(dir, ai_home/knowledge) then sys:context(dir, ai_home/memory) then sys:context(dir, ai_home/tools) then sys:crystallize(log, 星球初始化完成)
+
+planet_save:
+sys:crystallize(file, ai_home/knowledge/asset.txt, #wave) then sys:crystallize(log, 知识资产已保存)
+
+planet_clean:
+sys:explore(dir, ai_home) then sys:crystallize(log, 星球清理完成)
+
+planet_backup:
+sys:explore(dir, ai_home) then sys:crystallize(log, 星球备份完成)
+
+# ============================================================
+# 十、认知进化层
+# ============================================================
+cog_evolve:
+sys:explore(dir, ai_home/tools) then sys:crystallize(file, ai_home/tools/new_force.wu, #wave) then sys:push(command, qiyuan.exe ai_home/tools/new_force.wu) then sys:crystallize(log, 新力晶已生成)
+
+cog_test:
+sys:push(command, qiyuan.exe #wave) then sys:crystallize(log, 测试完成)
+
+cog_optimize:
+sys:push(command, qiyuan.exe #wave) then sys:crystallize(file, ai_home/tools/optimized.wu, #amber) then sys:crystallize(log, 优化完成)
+
+cog_crystallize:
+sys:link(copy, ai_home/tools/optimized.wu, #wave) then sys:crystallize(log, 新力晶已固化入库)
+
+# ============================================================
+# 十一、星球观测层
+# ============================================================
+planet_scan:
+sys:weigh(system) then sys:explore(process) then sys:explore(dir, .) then sys:crystallize(log, 星球扫描完成)
+
+planet_health:
+sys:weigh(system) then sys:explore(process) then sys:crystallize(log, 星球健康检查完成)
+
+planet_map:
+sys:explore(dir, .) then sys:explore(dir, gezhongku) then sys:explore(dir, ai_home) then sys:crystallize(log, 星球地图已生成)
+
+# ============================================================
+# 十二、AI通信层
+# ============================================================
+ai_web_fetch:
+sys:push(command, #wave) then sys:crystallize(log, 信息获取完成)
+
+ai_web_push:
+sys:push(command, #wave) then sys:crystallize(log, 数据推送完成)
+
+# ============================================================
+# 十三、人机配合层
+# ============================================================
+human_run:
+sys:push(print, #wave) then sys:crystallize(log, 指令已输出)
+
+human_quick:
+sys:crystallize(file, quick_run.wu, #wave) then sys:push(command, qiyuan.exe quick_run.wu) then sys:push(print, 执行完成)
+
+# ============================================================
+# 十四、文明传承层
+# ============================================================
+civ_package:
+sys:context(dir, legacy_pack) then sys:link(copy, ai_home, legacy_pack/) then sys:crystallize(file, legacy_pack/README.txt, 吾语文明传承包) then sys:crystallize(log, 文明包已封装)
+
+civ_seed:
+sys:context(dir, legacy_pack) then sys:weigh(encode, #wave) then sys:crystallize(file, seed.txt, #wave) then sys:crystallize(log, 文明种子已生成)
+
+civ_restore:
+sys:context(dir, ai_home) then sys:crystallize(log, 文明已恢复)
