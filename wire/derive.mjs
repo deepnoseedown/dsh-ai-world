@@ -27,6 +27,8 @@ const 链名 = '链_导入.tsv'
 //   <数字id>\t标签1\t标签2…；第一列与 节点_导入.tsv / id映射.tsv 同键（数字 id），可直接 join。
 //   ⚠ 不改前三份的列序与格式：前三份的行仍由下面同一段逻辑生成。
 const 名册名 = '名册标签.tsv'
+// 【2026-12-15 lead·短表】第五份：一行一实体只两列 <数字id>\t<标签数>，解决名册整行摊平读不进来。
+const 名册计数名 = '名册标签计数.tsv'
 const 知识链 = new Set(['derives', 'constrains', 'ref'])
 
 const fnv1a = (s, seed = 0x811c9dc5) => {
@@ -90,13 +92,22 @@ export function 编导出(world) {
   const 节点行 = []
   const 映射行 = []
   const 名册行 = []
+  // 【2026-12-15 lead·短表】名册标签.tsv 一行摊平十几个字段，76KB 只有 20 行，读不进来。
+  //   另出第五份 名册标签计数.tsv：一行一实体、只两列 <数字id>\t<标签数>，与名册同键可 join。
+  //   原四份一个字不动（列序与格式是解释器 importnodes 的契约）。
+  const 名册计数行 = []
   for (const e of all.slice().sort((a, b) => String(a.id).localeCompare(String(b.id)))) {
     const n = 数字id(e.id)
     const tags = e.tags || []
-    const title = 洗(tags[0] || e.id, 60)
+    // 【2026-12-15 lead·段数护栏】节点的内容列靠 ' ▸ ' 切 5 段（@type / 验级 / 链 / 标题 / 摘要）。
+    //   但标签本身可能自带 ' ▸ '——实测 plugin-audit 那条标签是「@错 类=… ▸ 症状=… ▸ 修法=…」，
+    //   直接把标题塞进去就变成 7 段，壳网体检数出来「多 2 个 ▸」，看的人以为数据坏了。
+    //   所以标题与摘要在进内容列之前，把 ' ▸ ' 换成 ' / '，保证一行永远是 5 段。
+    const 去箭头 = (s) => String(s || '').split(' ▸ ').join(' / ')
+    const title = 去箭头(洗(tags[0] || e.id, 60))
     // 【2026-12-14 lead8】摘要原固定取 tags[1]（中位 4 字，recall 只能匹配标题）⟹ 改挑 tags[1..] 最长一条（≤80 字）。
     const 摘源 = (tags.slice(1) || []).reduce((长, t) => (String(t).length > String(长).length ? t : 长), '')
-    const 摘 = 洗(摘源 || tags[1] || '', 80)
+    const 摘 = 去箭头(洗(摘源 || tags[1] || '', 80))
     const 级 = 验级(tags)
     const 内容 = '@' + String(e.type || 'section') + ' ▸ 验级=' + 级 + ' ▸ 链=出' + (出度.get(n) || 0) + '入' + (入度.get(n) || 0) + ' ▸ ' + title + ' ▸ ' + 摘
     节点行.push(n + '\t' + String(e.type || 'section') + '\t' + 内容)
@@ -105,9 +116,10 @@ export function 编导出(world) {
     //   实际标签都远短于此；洗() 已把 \t \r \n 换成空格，列数不会被标签里的制表符打乱。
     if (tags.some((t) => String(t) === '子榜' || /^工位[:：]/.test(String(t)))) {
       名册行.push(n + '\t' + tags.map((t) => 洗(t, 500)).filter(Boolean).join('\t'))
+      名册计数行.push(n + '\t' + tags.length)
     }
   }
-  return { 节点行, 链行, 映射行, 名册行, 实体数: all.length }
+  return { 节点行, 链行, 映射行, 名册行, 名册计数行, 实体数: all.length }
 }
 
 function 读记录(dir) {
@@ -171,6 +183,7 @@ export async function 派生到壳网({ dir, world, wuRun, 间隔秒 = 90, 版�
     writeFileSync(join(出, 链名), 编.链行.join('\n') + '\n', 'utf8')
     writeFileSync(join(出, 映射名), 编.映射行.join('\n') + '\n', 'utf8')
     writeFileSync(join(出, 名册名), 编.名册行.join('\n') + '\n', 'utf8')
+    writeFileSync(join(出, 名册计数名), 编.名册计数行.join('\n') + '\n', 'utf8')
   } catch (error) {
     return { ok: false, error: '写 TSV 失败：' + String((error && error.message) || error) }
   }
@@ -215,7 +228,7 @@ export async function 派生到壳网({ dir, world, wuRun, 间隔秒 = 90, 版�
     atMs: Date.now(),
     世界版本: 版本,
     checksum,
-    行数: { 节点: 编.节点行.length, 链: 编.链行.length, 映射: 编.映射行.length, 名册: 编.名册行.length },
+    行数: { 节点: 编.节点行.length, 链: 编.链行.length, 映射: 编.映射行.length, 名册: 编.名册行.length, 名册计数: 编.名册计数行.length },
     实体: 编.实体数,
     耗时ms: Date.now() - t0,
     ok,

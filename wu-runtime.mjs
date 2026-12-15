@@ -98,12 +98,31 @@ function runOnce(exe, args, { cwd, env, timeoutMs }) {
 // wuRun 的串行链（唯一 spawn 口的队列）：见 wuRun 里的注释。
 let 队列 = Promise.resolve()
 
+// 【启N 自动计数 · 2026-12-15 工位7 · 意见箱 E957289】
+//   问题：汇报要求带「启N」（本轮起了几次 qiyuan.exe），但一直是人记 —— 记不住就写不出来。
+//   做法：在**唯一 spawn 口** wuRun 入口处加一。这个模块里只有 runInner 会 spawn，
+//        而 runInner 只被 wuRun 调用（见上一条注释的串行链），所以计数 = 真实启动次数。
+//   读法：wuRun 回执里带 启N；另有 get启动次数() 供宿主在别处取。
+//   为什么不在 runInner 里加：runInner 可能因「empty source」提前返回而不真 spawn，
+//        在入口加才保证「每调一次算一次」，与人的直觉口径一致（口径写在回执字段名里）。
+let 启动次数 = 0
+
+export function get启动次数() {
+  return 启动次数
+}
+
+export function 重置启动次数() {
+  启动次数 = 0
+  return 0
+}
+
 export async function wuRun(opts = {}) {
   // 【串行队列 · 2026-12-13 第6任】qiyuan 只吃一个恒定临时文件名（医案里叫 _wurun），
   //   两个 wuRun 并行时：B 的 writeFileSync 落进 A 子进程的启动窗口，A 读到 B 的码，
   //   于是出值互换（pa01 实测：wu-runtime.mjs:102 恒定名、:109 覆盖、index.js 不传 tempName）。
   //   这里不加锁文件，也不给每次换名（换名会把 医案 里的程序名打散，清理口径就废了）：
   //   只在本模块内串成一条链——wuRun 是唯一 spawn 口，串行即根治。
+  启动次数 += 1
   const 本次 = 队列.then(() => runInner(opts), () => runInner(opts))
   队列 = 本次.then(() => undefined, () => undefined)
   return 本次
@@ -246,6 +265,9 @@ async function runInner(opts = {}) {
     ...(error && error.killed ? { error: 'timeout ' + timeoutMs + 'ms' } : {}),
   }
   result.失败类别 = classifyFailure(result)
+  // 【E957289】启N：到这一刻为止本进程起了几次 qiyuan.exe。
+  //   写在 classifyFailure 之后，保证每条回执都有；不改任何既有字段。
+  result.启N = 启动次数
   return result
 }
 

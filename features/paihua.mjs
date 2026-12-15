@@ -7,13 +7,14 @@ import { fileURLToPath } from 'node:url'
 
 export const needs = ['moduleUrl', 'defaultDir', 'worldFor']
 
-const 期望 = { 意见上限: 60, 交活上限: 80, 编号最长: 8, 在办上限: 5 }
+// 【2026-12-15 工位7】意见上限 60 → 90：index.js 源码里的常量已是 90（2026-12-15 放宽，
+//   依据 功能·inbox 上的标签「意见上限从60放宽到90：解释器类必带命令字串，60字写不下」）。
+//   本表是「期望值」，比的是 index.js 源码常量；源码改了而这里没改，自检就会假报「不过」。
+const 期望 = { 意见上限: 90, 交活上限: 80, 编号最长: 16, 短编号最长: 8, 在办上限解释器侧: 3, 在办上限世界侧: 6 }
 
-const 短号 = (t) => {
-  let h = 0x811c9dc5
-  for (const ch of String(t || '')) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0 }
-  return 'E' + String(h % 1000000).padStart(6, '0')
-}
+// 【2026-12-15 lead·哈希收口】算法在 features/box.mjs（全仓唯一一份），这里只做薄封装。
+import { 短号 as 公共短号 } from './box.mjs'
+const 短号 = (t) => 公共短号(t, 'E')
 
 export function createFeature(host) {
   return {
@@ -66,14 +67,22 @@ export function createFeature(host) {
         const 实得 = {
           交活上限: 取(/是交活\s*\?\s*(\d+)\s*:/),
           意见上限: 取(/是交活\s*\?\s*\d+\s*:\s*(\d+)/),
-          在办上限: 取(/在办\s*>=\s*(\d+)/),
-          编号最长: (() => { const m = /\/\^\[A-Za-z\]\[A-Za-z0-9\]\{0,(\d+)\}\$\//.exec(源码); return m ? Number(m[1]) + 1 : null })(),
+          // 【2026-12-15 lead9·在办分区】用户裁定：在办按区各数各的（解释器侧 3／世界侧 6）。
+          //   原来是一条全局常量 `在办 >= N`；现在源码里是 `本区上限 = 是解释器 ? 3 : 6`，
+          //   所以自检的正则要跟着换，否则永远取不到值、四条判据里这一条恒不过。
+          在办上限解释器侧: 取(/本区上限\s*=\s*是解释器\s*\?\s*(\d+)\s*:/),
+          在办上限世界侧: 取(/本区上限\s*=\s*是解释器\s*\?\s*\d+\s*:\s*(\d+)/),
+          // 【2026-12-15 lead9·编号放宽 E344406】交活现在收两种：短编号（≤8）与中文单名（≤16）。
+          //   自检取的是中文名那条的上限；短编号的上限另取一次，两条都要对。
+          编号最长: (() => { const m = /\\u4e00-\\u9fa5A-Za-z0-9·・\\-_\]\{1,(\d+)\}/.exec(源码); return m ? Number(m[1]) : null })(),
+          短编号最长: (() => { const m = /\/\^\[A-Za-z\]\[A-Za-z0-9\]\{0,(\d+)\}\$\//.exec(源码); return m ? Number(m[1]) + 1 : null })(),
         }
         const 判 = {
           意见上限: 实得.意见上限 === 期望.意见上限,
           交活上限: 实得.交活上限 === 期望.交活上限,
-          编号最长: 实得.编号最长 === 期望.编号最长,
-          在办上限: 实得.在办上限 === 期望.在办上限,
+          编号最长: 实得.编号最长 === 期望.编号最长 && 实得.短编号最长 === 期望.短编号最长,
+          在办限额: 实得.在办上限解释器侧 === 期望.在办上限解释器侧
+            && 实得.在办上限世界侧 === 期望.在办上限世界侧,
         }
         const 不过 = Object.entries(判).filter(([, v]) => !v).map(([k]) => k)
         // 【2026-12-13 lead7·可证覆盖】证明机只认「纯函数 + # out: + # 用例」三样齐的程序。
@@ -89,8 +98,12 @@ export function createFeature(host) {
             let 弱设计 = 0, 弱真弱 = 0
             for (const f of 名) {
               const t = readFileSync(join(p, f), 'utf8')
+              // 【2026-12-15 工位7·E354837】「只查用例二字」→ 试真文件、真读入。
+              //   :111 对每一个程序都 readFileSync，文件不在/读不了就走 catch(return null)，
+              //   整个 可证覆盖 变 null —— 比「数一个假」更容易发现。这是本闸的真判据。
               const o = /^#\s*out\s*[:：]/mi.test(t)
-              const c = /^#\s*用例\s*[:：]/mi.test(t)
+              //   用例须两侧都有：左=入、右=期望；只有右边的是「无入参」型，也认（左端空合法，见 prove.mjs:89）。
+              const c = /^#\s*用例\s*[:：][^\n]*=>\s*\S/mi.test(t)
               const 设计型 = /fixture\s*固定|入只占位|^#\s*in\s*[:：]\s*0\b|^#\s*参与轴\s*[:：]\s*无/mi.test(t)
               if (o) 有out += 1
               if (c) 有用例 += 1
@@ -122,6 +135,17 @@ export function createFeature(host) {
               覆盖率: 名.length ? Math.round((两者 / 名.length) * 100) + '%' : '0%',
               强用例, 弱用例, 弱设计型: 弱设计, 弱真弱, 有参与轴,
               强度说明: '强=参与轴上有非零（能分辨参数敏感）；声明「无」或未声明时退回旧口径（入含非零）。有参与轴＝声明了 regN 位的程序数。覆盖率≠强度。',
+              // 【2026-12-15】该跑＝只写了用例行、却从没被 sf_prove 跑过（progs 的 _自证记录.json 里没有它）。
+              //   证明机（prove.mjs:59-60）把「从没证过」单独列出来，是因为它从不回写缓存 —— 这里不改它，只把这个数报出来。
+              //   判据同 prove.mjs:59-60（侧）—— 两个本子任一记过就不算从没跑过；一个都不看会把该跑高报一倍。
+              该跑: (() => {
+                let 已证 = {}
+                try { 已证 = JSON.parse(readFileSync(join(dir, '_自证记录.json'), 'utf8')) || {} } catch (error) { 已证 = {} }
+                let 缓存 = {}
+                try { 缓存 = JSON.parse(readFileSync(join(dir, '_tmp', 'prove-cache.json'), 'utf8')) || {} } catch (error) { 缓存 = {} }
+                return 名.filter((f) => { const n = f.replace(/\.wu$/, ''); return n && !(n in 已证) && !(n in 缓存)
+                  && /^#\s*用例\s*[:：][^\n]*=>\s*\S/mi.test(readFileSync(join(p, f), 'utf8')) }).length
+              })(),
             }
           } catch (error) { return null }
         })()
@@ -370,11 +394,11 @@ export function createFeature(host) {
           ...(拦下.总 ? { 拦下 } : {}),
           ...(壳网实况 ? { 壳网: 壳网实况 } : {}),
           接下来读三样: [
-            'sf_意见箱 {工位:"' + (想 || '7') + '"} —— 你面前的筐',
-            'sf_派活自检 —— 口径与可证覆盖，一条命令',
-            'sf_证明 {增量:true} —— 哪些程序该重证（只报清单不跑）',
+            'sf_inbox {工位:"' + (想 || '7') + '"} —— 你面前的筐（旧名 sf_意见箱，已废）',
+            'sf_paihua_check —— 口径与可证覆盖，一条命令（旧名 sf_派活自检，已废）',
+            'sf_prove {增量:true} —— 哪些程序该重证（只报清单不跑；旧名 sf_证明，已废）',
           ],
-          一条规矩: '别读整块工位板：它今天 150+ 标签。要什么就用 sf_上岗/sf_意见箱/sf_派活自检 取，别整块读。',
+          一条规矩: '别读整块工位板：它今天 150+ 标签。要什么就用 sf_start/sf_inbox/sf_paihua_check 取，别整块读。',
           口径: '只读；不重算建议工位（筐总计是全世界的意·，不是只你那个筐的分派结果）。',
         }
       },

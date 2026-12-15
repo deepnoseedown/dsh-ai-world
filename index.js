@@ -1,4 +1,22 @@
-﻿/**
+/**
+ * ═══════════════════════════════════════════════════════════════════════════
+ * 【铁律 · 永不删除 · 2026-12-16 工位7 补记在文件最顶】
+ *
+ * 工具名必须 ASCII：只能 a-zA-Z0-9_-
+ * 中文只许进 description、回执文本、注释——不许进 name 字段。
+ *
+ * 为什么：工具名随 tools[] 数组一起发到 API 网关，网关逐条校验；
+ *   一个不合规，整份请求 400，整轮对话不开始——看起来像整个 DSH 崩了。
+ *
+ * 实证：2026-12-13 07:34~09:45 加入 sf_命中率 / sf_报窗 / sf_自证 / sf_钟报，
+ *   隐伏三天，2026-12-15 严格网关上线后一次性引爆。
+ * 2026-12-16 又查出六个漏网的：sf_链体检 / sf_连线候选 / sf_探针 / sf_扫板 / sf_整理 / sf_提炼须知，
+ *   已改为 sf_chaincheck / sf_linkcand / sf_probe / sf_boardsweep / sf_tidy / sf_distill。
+ *
+ * 新加子功能前，先在 features/<名>.mjs 里搜 `name:` 确认是纯 ASCII 再装。
+ * 这条同时记在 子榜·工位7、子榜·解释器0、须知·解释器0 三处（东风·永不删除·工具名必须ASCII）。
+ * ═══════════════════════════════════════════════════════════════════════════
+ *
  * dsh-ai-world — host half.
  *
  * The merge of two plugins that each owned exactly one stage of the window:
@@ -37,6 +55,8 @@ import { buildManual } from './wire/manual.mjs'
 import { evalLayoutRule } from './wire/rule-eval.mjs'
 // 保存前闸 / 备份轮转 / 版本回退告警。判据纯函数，有单测（wire/test/safety.test.mjs）。
 import { readBaseline, evaluateShrink, refuseShape, appendSafetyLog, snapshotRotate, SAFETY_LOG } from './wire/safety.mjs'
+// 短号/解帖全仓唯一实现在 features/box.mjs，别再就地抄。
+import { 短号 as 箱短号, 解帖 as 箱解帖 } from './features/box.mjs'
 
 // safety.mjs 不自己 import node:fs（那样单测得去 mock 模块），所以这里把用得到的 fs 口交过去。
 // sec B3：编号归一（全角→半角、去尾空格、统一大写）。放模块顶层，避免块内 TDZ。
@@ -49,11 +69,7 @@ function 规整编号(s) {
     .toUpperCase()
 }
 // 意见短号（BE1）：意· 标签 → E+6 位。领取、箱里过滤、过期判定三处必须同一算法，否则对不上号。
-function 意见短号(标签) {
-  let h = 0x811c9dc5
-  for (const ch of String(标签 || '')) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0 }
-  return 'E' + String(h % 1000000).padStart(6, '0')
-}
+const 意见短号 = (标签) => 箱短号(标签, 'E')   // 【2026-12-15】算法在 features/box.mjs，这里只是薄封装
 // 2026-12-12 序5：租约＝待-<编号>:<谁>:<目标> → 领-<编号>:<截止秒>:<谁>:<目标>；判据＝第二段纯数字(≥6位)才算，老标签没数字段按可领不误伤；到期由领取分支 扫过期租约() 改回 待- 并记 动作:回收。
 const 租约秒 = 7200
 function 租约解析(t) {
@@ -518,6 +534,52 @@ function cameFromOwnPage(req) {
   }
 }
 
+// 信道判据在模块级：/board 与 /letters 都要用，写在 registerAgentTools 里另一边访问不到。
+function 算信道详(all, opts) {
+  const 含已读 = !!(opts && opts['含已读'])
+  const 已读 = new Set()
+  const 帖 = []
+  for (const e of (all || [])) {
+    if (!e || e.removed) continue
+    for (const t of (e.tags || []).map(String)) {
+      const r = /^读[·:：]\s*(R\d{6})$/.exec(t)
+      if (r) 已读.add(r[1])
+      else if (t.startsWith('帖·') || t.startsWith('帖:') || t.startsWith('帖：')) 帖.push(t)
+    }
+  }
+  const 解 = [], 世 = []
+  // 一封信存两份（发件人+收件人），按号去重；不去重面板数虚高。
+  const 见过 = new Set()
+  for (const t of 帖) {
+    const p = 箱解帖(t)
+    if (!p) continue
+    // 【2026-12-15 lead9·信道 v2】v2 自带 号（段2），v1 才用 短号(t,'R') 现算。
+    const 号 = p.v === 2 && p.号 ? p.号 : 箱短号(t, 'R')
+    if (见过.has(号)) continue
+    见过.add(号)
+    // v2 帖自带读秒；v1 只能靠独立的 读·R… 标记。任一为真即已读。
+    const 已 = (p.读秒 && p.读秒 > 0) || 已读.has(号)
+    if (!含已读 && 已) continue
+    // 【2026-12-15 lead9·用户裁定改判据】面板那两个数原来按「谁发的」算：
+    //   解 = 解释器0 发的、世 = 工位7 发的 ⟹ 与「我这边还有几封没读」完全不是一件事。
+    //   用户原话：「信 解3 = 接收世界侧那边未读的来信还有3封；世1 = 接受解释器那边未读的来信还有一封」。
+    //   现在按「谁该读、还没读」算：
+    //     解 = 收件人是解释器0，且未被读  → 解释器那边欠着的未读
+    //     世 = 收件人是工位7，且未被读    → 世界侧这边欠着的未读
+    //   注意 本函数只在 含已读 为假时已过滤掉读过的，所以这里留下的都还没读。
+    const 是解收 = p.致 === '解释器0'
+    const 是世收 = p.致 === '工位7'
+    const 项 = { 自: p.自, 致: p.致, 时: p.秒, 号, 已读: 已, 正文: p.正文, 格式: p.v }
+    if (是解收) 解.push(项)        // 解释器侧欠着的未读来信
+    else if (是世收) 世.push(项)   // 世界侧欠着的未读来信
+  }
+  return { 解, 世 }
+}
+function 算信道(all) {
+  const { 解, 世 } = 算信道详(all)
+  return { 解释器侧未读: 解.length, 世界侧未读: 世.length }
+}
+
   if (typeof ctx.effect !== 'function') return
   ctx.effect(() => {
     // 【接入 DSH 宿主准入层】（2026-12-10 应商店复核要求，维护者 held 本 PR 的理由）
@@ -644,16 +706,8 @@ function cameFromOwnPage(req) {
           const world = placeWorldFor(dir, { world: await import(wireModuleUrl('world.mjs')) })
           const 箱表 = await import(new URL('./features/box.mjs', import.meta.url).href)
           const 算箱 = 箱表.算箱
-          const 短号 = (t) => {
-            let h = 0x811c9dc5
-            for (const ch of String(t || '')) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0 }
-            return 'E' + String(h % 1000000).padStart(6, '0')
-          }
-          const 帖号 = (t) => {
-            let h = 0x811c9dc5
-            for (const ch of String(t || '')) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0 }
-            return 'R' + String(h % 1000000).padStart(6, '0')
-          }
+          // 短号只在 features/box.mjs 定义一次；这里直接引用，不再就地抄一遍。
+          const 短号 = (t) => 箱表.短号(t, 'E')
           const now = Date.now()
           const 活租 = new Set()
           const all = world.list() || []
@@ -676,14 +730,9 @@ function cameFromOwnPage(req) {
             }
           }
           const 箱 = { 解释器: 0, 世界侧: 0 }
-          const 已读 = new Set()
-          const 帖 = []
           for (const e of all) {
             if (!e || e.removed) continue
             for (const t of (e.tags || []).map(String)) {
-              const r = /^读[·:：]\s*(R\d{6})$/.exec(t)
-              if (r) 已读.add(r[1])
-              if (t.startsWith('帖·')) { 帖.push(t); continue }
               if (!t.startsWith('意·')) continue
               // 在办的不算「没做」——已被领走，面板再报会让人以为没人接。
               if (活租.has(短号(t))) continue
@@ -695,25 +744,69 @@ function cameFromOwnPage(req) {
               if (箱[k] !== undefined) 箱[k] += 1
             }
           }
-          let 解释器侧未读 = 0
-          let 世界侧未读 = 0
-          for (const t of 帖) {
-            const m = /^帖·致([^·]+)·自([^·]+)·/.exec(t)
-            if (!m) continue
-            if (已读.has(帖号(t))) continue
-            // 【2026-12-14 lead8 定为「领导间信道」口径】只看两位领导之间那条：解释器侧未读＝致 解释器0 且未读，世界侧未读＝致 工位7 且未读；工位帖与解释器通知不算。
-            const 向 = String(m[1] || '').trim()
-            if (向 === '解释器0' || 向 === '解释器') 解释器侧未读 += 1
-            else if (向 === '工位7') 世界侧未读 += 1
-          }
-          json(res, 200, { ok: true, 箱, 信: { 解释器侧未读, 世界侧未读 } })
+          json(res, 200, { ok: true, 箱, 信: 算信道(all) })
         } catch (error) {
           json(res, 200, { ok: false, error: String((error && error.message) || error) })
         }
       },
     }))
 
-    // 【2026-12-14 lead8·信窗】两个按钮（我的信 / 那边的信）只读扫 帖·致X·自Y·秒·正文：向=out 取自工位7，向=in 取致工位7，最近 8 条。
+// 信窗与 /board 共用 算信道详，别各写一套。
+    // 【2026-12-15 lead9·用户裁定「删就删呗」】点一下就消失：删这封信的 帖· 与对应 读·R…
+    //   用户原话是「删就删呗，信是什么宝贵的东西吗」⟹ 两栏都能删，不区分谁发的。
+    //   这是第一个真正写世界的信道路由；其余（/board /letters）仍是只读。
+    disposers.push(register({
+      kind: 'exact',
+      path: '/dsh-ai-world/letters/del',
+      handler: async (req, res) => {
+        try {
+          const q = (() => { try { return new URL(req.url || '/', 'http://x').searchParams } catch (error) { return null } })()
+          const 号 = q ? String(q.get('号') || '').trim() : ''
+          if (!/^R\d{6}$/.test(号)) { json(res, 200, { ok: false, error: '号 必须是 R<六位>' }); return }
+          const dir = wireWorldDir(ctx) || resolveWorkspaceDir(ctx) || ''
+          if (!dir) { json(res, 200, { ok: false, error: '没有世界目录' }); return }
+          const world = placeWorldFor(dir, { world: await import(wireModuleUrl('world.mjs')) })
+          const 箱表2 = await import(new URL('./features/box.mjs', import.meta.url).href)
+          const 短号2 = (t) => 箱表2.短号(t, 'R')
+          const 要删 = new Map()   // id -> { 帖:[], 读:[] }
+          for (const e of (world.list() || [])) {
+            if (!e || e.removed) continue
+            for (const t of (e.tags || []).map(String)) {
+              const p = 箱表2.解帖(t)
+              const r = /^读[·:：]\s*(R\d{6})$/.exec(t)
+              if (!p && !r) continue
+              const k = p ? 短号2(t) : r[1]
+              if (k !== 号) continue
+              const id = String(e.id)
+              if (!要删.has(id)) 要删.set(id, { 帖: [], 读: [] })
+              if (p) 要删.get(id).帖.push(t); else 要删.get(id).读.push(t)
+            }
+          }
+          if (!要删.size) { json(res, 200, { ok: false, error: '没有这封信（号对不上）', 号 }); return }
+          let 改动 = 0
+          for (const [id, v] of 要删) {
+            const ent = world.get(id)
+            if (!ent) continue
+            const 原 = (ent.tags || []).map(String)
+            const 新 = 原.filter((t) => !v.帖.includes(t) && !v.读.includes(t))
+            if (新.length === 原.length) continue
+            const rr = world.update(id, { tags: 新 })
+            if (!rr || rr.success !== true) { json(res, 200, { ok: false, error: '写入被拒', 细节: rr && (rr.violated_constraints || rr.error) }); return }
+            改动 += v.帖.length
+          }
+          if (改动 === 0) { json(res, 200, { ok: false, error: '没有可删的帖标签（可能已删）', 号 }); return }
+          const 校验 = await import(new URL('./wire/checkers.mjs', import.meta.url).href)
+          persistWireWorld(dir, world, 校验.runAll, {})
+          json(res, 200, {
+            ok: true, 号, 删除帖: 改动,
+            清掉读号: [...要删.values()].reduce((n, v) => n + v.读.length, 0),
+            版本: world.worldVersion(),
+          })
+        } catch (error) {
+          json(res, 200, { ok: false, error: String((error && error.message) || error) })
+        }
+      },
+    }))
     disposers.push(register({
       kind: 'exact',
       path: '/dsh-ai-world/letters',
@@ -724,18 +817,21 @@ function cameFromOwnPage(req) {
           const dir = wireWorldDir(ctx) || resolveWorkspaceDir(ctx) || ''
           if (!dir) { json(res, 200, { ok: false, error: '没有世界目录' }); return }
           const world = placeWorldFor(dir, { world: await import(wireModuleUrl('world.mjs')) })
-          const 帖 = []
-          for (const e of (world.list() || [])) {
-            if (!e || e.removed) continue
-            for (const t of (e.tags || []).map(String)) {
-              const m = /^帖·致([^·]+)·自([^·]+)·(\d+)·([\s\S]*)$/.exec(t)
-              if (!m) continue
-              if (向 === 'out' ? m[2] !== '工位7' : m[1] !== '工位7') continue
-              帖.push({ 自: m[2], 致: m[1], 时: Number(m[3]), 正文: String(m[4] || '').slice(0, 240) })
-            }
-          }
-          帖.sort((a, b) => b.时 - a.时)
-          json(res, 200, { ok: true, 向, 条数: 帖.length, 列表: 帖.slice(0, 8) })
+          const all = world.list() || []
+          // 【2026-12-15 lead9·用户裁定】「解的信」只列未读：收件人是解释器、还没有被读的那些。
+          //   原来列全部（含已读）+ 只截前 8 条，用户点开看到的和上面那个数对不上。
+          const 单 = 算信道详(all, { 含已读: true })
+          const 选 = (向 === 'out' ? 单.世 : 单.解)
+            .filter((x) => !x.已读)
+            .slice()
+            .sort((a, b) => b.时 - a.时)
+          json(res, 200, {
+            ok: true, 向, 条数: 选.length, 未读: 选.filter((x) => !x.已读).length,
+            列表: 选.slice(0, 8).map((x) => ({
+              自: x.自, 致: x.致, 时: x.时, 号: x.号, 已读: x.已读,
+              正文: x.正文.slice(0, 240),
+            })),
+          })
         } catch (error) {
           json(res, 200, { ok: false, error: String((error && error.message) || error) })
         }
@@ -2878,9 +2974,38 @@ export function apply(ctx, rawConfig) {
       return v
     }
     const 原注册 = ctx.tools && typeof ctx.tools.register === 'function' ? ctx.tools.register.bind(ctx.tools) : null
+    // 【工具名闸 · 2026-12-16 工位7】两层，各管一段：
+    //   ① 这一层给 ctx.tools.register 打补丁 —— 管主 ctx 上的注册（55 处 ctx.tools.register 都走它）。
+    //   ② subfeature 装载口另有检查（本文件后面 tools 数组那段）—— 管子功能，因为套娃不经过这里。
+    //   为什么必须两层：套娃注册走 ctx.plugin((inner) => inner.tools.register(t))，
+    //   **inner 是另一个对象，补丁盖不到**（《攻略·套娃的已知漏洞》C5：子插件不接收 ctx）。
+    //   实测证据：2026-12-16 把 ② 临时关掉后，工具名 sf_套娃测试 直接装进了表；
+    //   又试过给 ctx.plugin 包一层想让 inner 也带闸，同样拦不住。
+    //   ⟹ 守的点只能是「装载口」——它在本插件代码里，不经过 cordis。
+    const 工具名合规 = (name) => /^[a-zA-Z0-9_-]+$/.test(String(name))
+    const 拒不合规 = (t) => {
+      if (!t || typeof t.name !== 'string' || 工具名合规(t.name)) return
+      throw new Error(
+        '[工具名闸] 工具名 "' + t.name + '" 不合规：只能含 a-z A-Z 0-9 _ -（当前含非 ASCII 字符）。'
+        + ' 工具名会随 tools[] 发给模型 API，网关拒收时整份请求作废、整轮对话不开始。'
+        + ' 中文请写进 description；改名后用 reload 生效。',
+      )
+    }
+    // 把一个 ctx 的 tools.register 包成带闸版（幂等：同一个 ctx 只包一次）
+    const 包闸 = (目标) => {
+      if (!目标 || !目标.tools || typeof 目标.tools.register !== 'function') return
+      if (目标.tools.register.__闸了) return
+      const 原 = 目标.tools.register.bind(目标.tools)
+      const 包 = (t) => { 拒不合规(t); return 原(t) }
+      包.__闸了 = true
+      目标.tools.register = 包
+    }
+    包闸(ctx)
     if (原注册) {
       ctx.tools.register = (t) => {
         if (!t || typeof t.execute !== 'function') return 原注册(t)
+        // 下面这条与 包闸 里的拒合格同义，保留是为了「非工具对象（无 execute）」也照原样放行。
+        拒不合规(t)
         // 【工具名闸 · 2026-12-15】名字随 tools[] 发给模型 API，网关按 ^[a-zA-Z0-9_-]+$ 校验：
         //   第 24 个不合规 → 整份请求 400 → 整轮对话不开始 → 看起来"整个 DSH 崩了"。
         //   实测：sf_命中率/sf_报窗/sf_自证/sf_钟报 隐伏三天后引爆。
@@ -2985,6 +3110,39 @@ export function apply(ctx, rawConfig) {
           }
         }
         const id = String(agent.id)
+        // 【2026-12-15 lead9·坑2：临时文件散放】
+        //   攻略判据是「工作区下只剩一个 _tmp」，靠人跑 Get-ChildItem 查。
+        //   现在改成在闸里当场判：子代理写文件/改文件时，路径必须落在 `_tmp\<它的 id>\` 下面。
+        //   不拦世界目录、插件目录、工作区根——那些落一个文件就是垃圾，下一任满盘找还不敢删。
+        {
+          const 名0 = String((exec && exec.name) || '')
+          if (/^(write|edit|apply_patch)$/i.test(名0)) {
+            const 参 = (exec && exec.args) || {}
+            const 路 = String(参.file_path || 参.path || 参.file || 参.target || '')
+            if (路) {
+              const 正 = 路.replace(/\\/g, '/')
+              const 区 = String((exec && exec.cwd) || '').replace(/\\/g, '/')
+              const 是工作区内 = 区 ? 正.startsWith(区.replace(/\/?$/, '/')) : false
+              if (是工作区内 && !/\/_tmp\//.test(正)) {
+                return '子代理写的文件不在 _tmp 里：' + 路 + '\n'
+                  + '规矩：唯一根 _tmp\\，一人一格 _tmp\\<你的派活 id>\\，分 out\\（交付）与 junk\\（脚本、日志）。'
+                  + '世界目录、插件目录、工作区根一律不许落临时文件——落一个，下一任满盘找还不敢删。'
+              }
+            }
+          }
+        }
+        // 【2026-12-15 lead9·坑1：子代理自称「已存进世界」】
+        //   攻略里这条一直靠人眼看回执：「回执里出现『已存进世界』就是闸漏了或它在编」。
+        //   实测 ju-ce 曾声称存 9 个实体，wire_find 命中 0。人眼看不过来，改成机器当场拦。
+        //   只拦「子代理」，根会话不受影响；只拦陈述句形态的落库声明，不误伤「未存」「不能存」。
+        {
+          const 说存了 = String((exec && (exec.result || exec.output)) || '')
+          if (说存了 && /已(?:经)?(?:存进|写入|落进|落盘到)世界|已存进世界|saved to world/i.test(说存了)) {
+            return '子代理不许声称已写世界：你的回执里出现了「已存进世界」这类句子。'
+              + '子代理只做取证与产出文件；要落世界请把结论交回领导者，由它执行。'
+              + '（这不是你写错了——是这道闸不认子代理的落库声明。）'
+          }
+        }
         const n = (配额计数.get(id) || 0) + 1
         配额计数.set(id, n)
         const 上限 = 取上限()
@@ -2993,6 +3151,10 @@ export function apply(ctx, rawConfig) {
             + '①已完成的部分 ②未完成清单（每条给地址或一句判据）③本次用掉几次。'
             + '要继续的部分由领导者另派一批，不要试图绕过这个限制。'
         }
+        // 【2026-12-15 lead9·已撤】连败熔断曾放在这里，同日按用户裁定撤掉：
+        //   用户原话「你派之前先数一次，每派一次活都数一次，你还怎么派活」「设计你把它取消掉」。
+        //   理由：子代理数量该由人手动监督，不该再往闸里叠一层我需要维护的计数器。
+        //   撤掉的是「连败计数 + 第 4 次拒调」这一层，配额那层（上文 n > 上限）保持不动。
         return undefined
       })
       // 【守卫必须随 fiber 卸下】注册在 root 作用域的 guard 不被自动追踪：插件重载后旧闸还活着，
@@ -3015,12 +3177,12 @@ export function apply(ctx, rawConfig) {
         text: [
           '这个工作区里有一个知识世界（dsh-ai-world 插件）：',
           // 上岗提醒只进系统提示、只对根会话（种子要留不可淘汰的知识，流程不够格）；路径一律 wireWorldDir(ctx) 运行时算，不写死。
-          '· 根助手开工：`sf_名册` 与 `wire complaints` 各跑一次' + (() => {
+          '· 根助手开工：`sf_roster` 与 `wire complaints` 各跑一次' + (() => {
             try { const d = wireWorldDir(ctx); return d ? '（dir:"' + d + '"）' : '（默认世界目录）' } catch (error) { return '（默认世界目录）' }
           })() + '，报"本任名单+队列长度"再干活；**队列就是意见箱**：派活＝在意见箱里有一条 `意·`（或 `分派:{片段,工位}` 落成），再接单的人`领-<片段>`；不再另挂 `待-`。',
           // 【2026-12-13 第6任·用户要求】新对话一建好就知道"我有一个工位、有几条主线、选一条"：
           //   不写进这里，新助手会以为"什么都要做"，把四个域同时抱进上下文（今天就是这么撑爆的）。
-          '· 你有一个工位（`sf_名册` 的 常驻/专长域 那一行）。开工先看 `sf_意见箱` 的 **箱汇总**——现在只剩**两箱**：`解释器`（只改 qiyuan/main.c/各种库sss 才解决的）｜`世界侧`（其余全在这儿：场程序与判据、index.js/wire/features、标签出处坐标、布局）。世界侧内部按工位专长域分派（1 验证账·2 程序·3 壳网·4 知识段·5 布局·7 派活）；吾语/插件底/数据 三个词已降为标签，不再当箱。',
+          '· 你有一个工位（`sf_roster` 的 常驻/专长域 那一行）。开工先看 `sf_inbox` 的 **箱汇总**——现在只剩**两箱**：`解释器`（只改 qiyuan/main.c/各种库sss 才解决的）｜`世界侧`（其余全在这儿：场程序与判据、index.js/wire/features、标签出处坐标、布局）。世界侧内部按工位专长域分派（1 验证账·2 程序·3 壳网·4 知识段·5 布局·7 派活）；吾语/插件底/数据 三个词已降为标签，不再当箱。',
           '· 注意力纪律（世界内编程的判据）：回执里出现**实体表 / 坐标表 / delta 正文**，就是还在搬原料——只运结论（数、锚、哈希）。一条回执 **>4KB** 就该拆成几个结论再回；判据不是「省了多少」，是**字节数还随不随世界规模涨**。',
           '· 有异议/缺什么：wire_complain {功能:"plugin-audit", 助手:"<你的名字>", 类别:"缺|坏|难用", 意见:"≤60字"}（意见里的半角 , 与 | 会自动换成全角，其余标点照常）。',
           // 【接活先读工位7】（2026-12-12）：半句换掉每单 30 行重述；只对子代理说，根助手自己就是写那包的人。
@@ -3042,10 +3204,10 @@ export function apply(ctx, rawConfig) {
           '· 意见箱只留未处理：做完的用 wire_resolve 删掉（自己不能结自己的单；确属自误判才 自签:true）。',
           // 【2026-12-13 第6任·意见箱那条「DSH升级后无自检」】升级/重载后索引可能落后或格式变了，
           //   先跑两条只读再干活：壳网对账三句判断 + 一条 wire 只读。一行提前，省下当天所有"读数对不上"。
-          '· DSH 升级或插件重载后先自检：跑 `sf_壳网对账`（看 闭合/残留/滞后）＋一条 `wire` 只读；闭合或残留非 0，先修索引再干活。',
+          '· DSH 升级或插件重载后先自检：跑 `sf_shellnet_check`（看 闭合/残留/滞后）＋一条 `wire` 只读；闭合或残留非 0，先修索引再干活。',
           // 【2026-12-13 lead7】口径别再靠人眼比攻略：装了 sf_派活自检 的世界，一条命令出四条判据与实得值。
           //   值现取 index.js 源码，不抄文档；只报「口径漂没漂」，不判断业务对错。
-          '· 派活口径自检（装了 `sf_派活自检` 的世界）：一条命令报 意见60/交活80、编号≤8、在办≤5、可派=意·−在办，另报 孤儿租约/完无主；不过就说明源码常量与文档漂了，先改口径再派活。',
+          '· 派活口径自检（装了 `sf_paihua_check` 的世界）：一条命令报 意见60/交活80、编号≤8、在办≤5、可派=意·−在办，另报 孤儿租约/完无主；不过就说明源码常量与文档漂了，先改口径再派活。',
         ].join('\n'),
       })
     }
@@ -6160,22 +6322,61 @@ function registerAgentTools(ctx, toysOn = false) {
         return { ok: false, error: 'wire modules failed to load: ' + ((error && error.message) || error) }
       }
       const world = placeWorldFor(dir, mods)
-      const snap = world.replayTo(world.worldVersion())
-      if (!snap.ok) return { ok: false, dir, ...snap }
+      // 【2026-12-15 lead9·查不到刚写的标签】原来这里走 `world.replayTo(version)` 取快照。
+      //   快照与 placeWorldFor 返回的常驻内存世界不是同一个东西：刚 wire_tag 写进去的标签
+      //   在内存世界里，快照里还没有 ⟹ 回执 ok:true、未处理数涨了，`wire find` 却命中 0。
+      //   实测三次（意·世界_领导 4 条 / 派· 前缀 / 刚写的规矩条），每次都得怀疑自己写错。
+      //   现在直接用内存世界的 list()（与 /board、sf_letter、算箱 同一份数据）：
+      //   写完之后立刻能查到。replayTo 只在 list 不可用时兜底。
+      let 实体列 = null
+      try { 实体列 = (world.list() || []).filter((e) => e && !e.removed) } catch (error) { 实体列 = null }
+      if (!实体列) {
+        const snap = world.replayTo(world.worldVersion())
+        if (!snap.ok) return { ok: false, dir, ...snap }
+        实体列 = snap.entities
+      }
       const want = String(a.tag || '').trim()
       const sub = String(a['含'] || '').trim()
-      if (!want && !sub) return { ok: false, dir, error: '给 tag（精确）或 含（子串）' }
+      if (!want && !sub) return { ok: false, dir, error: '给 tag（精确，或结尾带 * 当前缀）或 含（子串）' }
+      // 【E371991 工位7·find 2026-12-15】tag 原来是纯精确匹配：`tag:"帖·"` 回 命中:0，
+      //   而世界里有 `帖·…` 若干条 —— 查不到和查错长得一样（静默失败）。
+      //   现在两条路，都不改「精确有命中」时的行为（如 `子榜` 仍 12 条）：
+      //   ① 结尾 `*` = 显式前缀：tag:"帖·*"；
+      //   ② 精确 0 命中而前缀有命中时自动兜底，并在回执里写 命中方式:"前缀兜底"，不再静默。
+      const 单标签 = !Array.isArray(a.tag)
+      const 星 = 单标签 && want.endsWith('*')
+      const 干 = 星 ? want.replace(/\*+$/, '') : want
+      let 前缀 = 星
+      if (!星 && 单标签 && 干) {
+        const 有精 = 实体列.some((e) => {
+          const ts = (e.tags || []).map(String)
+          return ts.includes(want) || String(e.id) === want
+        })
+        if (!有精) {
+          前缀 = 实体列.some((e) => {
+            const ts = (e.tags || []).map(String)
+            return ts.some((t) => t.startsWith(干)) || String(e.id).startsWith(干)
+          })
+        }
+      }
       const limit = Number(a.limit) > 0 ? Number(a.limit) : 30
       const census = {}
       const hits = []
-      for (const e of snap.entities) {
+      for (const e of 实体列) {
         const tags = (e.tags || []).map(String)
         for (const t of tags) census[t] = (census[t] || 0) + 1
         // 2026-12-12 第4任（hunter 的建议①）：`tag` 允许传**数组** = 全部都要（交集）。
         //   以前只认单标签，「界面20:4 且 过核:1」这种交集只能拉全量回来自己筛，还容易被 格长-* 混进来。
         const 要全 = Array.isArray(a.tag) ? a.tag.map(String).filter(Boolean) : []
         // 2026-12-12（hunter A10）：tag 与 id 相等也算命中（那个串是 id 不是标签），数组模式下每项同判。
-        const 命中单 = (t) => tags.includes(t) || String(e.id) === String(t)
+        // 2026-12-15（E371991）：前缀模式（显式 `*` 或兜底）按 startsWith 比，其余仍逐字比。
+        const 命中单 = (t) => {
+          const s = String(t)
+          if (s === '*') return tags.length > 0 || Boolean(e.id)
+          const 柄 = s.endsWith('*') ? s.replace(/\*+$/, '') : (前缀 ? 干 : null)
+          if (柄 !== null) return tags.some((x) => x.startsWith(柄)) || String(e.id).startsWith(柄)
+          return tags.includes(s) || String(e.id) === s
+        }
         const okTag = 要全.length ? 要全.every(命中单) : (want && 命中单(want))
         const okSub = sub && tags.some((t) => t.includes(sub))
         // 【id 也要能被 含 搜到】prober2 实测：实体 id 是 `功能·probe2`，tags 里只存 `probe2`，
@@ -6197,15 +6398,21 @@ function registerAgentTools(ctx, toysOn = false) {
             tags: (a.全标签 ? tags.slice() : [...tags].sort((x, y) => (/^(待|领|完)[-－]/.test(y) ? 1 : 0) - (/^(待|领|完)[-－]/.test(x) ? 1 : 0)).slice(0, 5)).map(显),
             标签数: tags.length,
             ...(!a.全标签 && tags.length > 5 ? { 多余标签: tags.length - 5 } : {}),
-            命中因: 因 + '：' + (okTag ? String(want) : String(sub)),
+            命中因: 因 + '：' + (okTag ? String(want) : String(sub)) + (okTag && 前缀 ? (星 ? '（前缀）' : '（前缀兜底）') : ''),
             // 2026-12-12（hunter）：tag 传数组时列出所有要求的标签（原来按整串比，命中标签恒空）。
-            命中标签: (要全.length ? 要全.filter((t) => tags.includes(t)) : tags.filter((t) => (okTag ? t === want : t.includes(sub)))).slice(0, 3).map(显),
+            命中标签: (要全.length ? 要全.filter((t) => tags.includes(t)) : tags.filter((t) => (okTag ? (前缀 ? t.startsWith(干) : t === want) : t.includes(sub)))).slice(0, 3).map(显),
           })
         }
       }
       const top = Object.entries(census).sort((x, y) => y[1] - x[1]).slice(0, 15)
       return {
         ok: true, dir, 命中: hits.length, 结果: hits.slice(0, limit),
+        // E371991：命中方式写出来，别让「前缀兜底」也变成一次静默。
+        ...(前缀 ? { 命中方式: 星 ? '前缀（tag 结尾 *）' : '前缀兜底（精确无命中，自动按前缀查）' } : {}),
+        // E371991：0 命中时给出下一步，而不是只回一个空数组。
+        ...(hits.length === 0
+          ? { 提示: 'tag 是精确匹配；按前缀查请写 tag:"' + (干 || '词') + '*"（本次已自动试过前缀，同样无命中）；按子串查用 含' }
+          : {}),
         // 【2026-12-13 lead7·seed-f 实撞】命中数恰好等于 limit 时，「就这些」与「还有更多」原来长得一模一样，
         //   有人据此判「目标不存在」差点丢掉真目标。截断时必须显式说「共几条、回了几条」。
         ...(hits.length > limit ? { 截断: '共 ' + hits.length + ' 条，只回了前 ' + limit + ' 条；要全量请传更大的 limit' } : {}),
@@ -7355,7 +7562,10 @@ function registerAgentTools(ctx, toysOn = false) {
             'id：' + e1.id,
             '类型：' + String(e1.type || ''),
             '位置：[' + (e1.bbox || []).join(', ') + ']',
-            '标签：' + (ts.join(' / ') || '（无）'),
+            // 【2026-12-15】只列前 40 条标签，其余报数——全拼进去 280 标签就是 12KB。全量看 tags 字段。
+            '标签(' + ts.length + ')：' + (ts.length > 40
+              ? ts.slice(0, 40).join(' / ') + ' …（还有 ' + (ts.length - 40) + ' 条未列；全量看回执的 tags 字段）'
+              : ts.join(' / ')),
             '赞：' + n,
           ].join('\n')
           // 【原始几何读不回来 = 写进去看不见】wire_update 收 vertices/edges/faces 并原样存进实体
@@ -8005,6 +8215,21 @@ function registerAgentTools(ctx, toysOn = false) {
     const tools = Array.isArray(feat && feat.tools) ? feat.tools : []
     if (!tools.length) throw new Error('模块没带 tools')
     if (tools.some((t) => !t || !t.name)) throw new Error('有工具缺 name')
+    // 【2026-12-16 工位7 · 把规矩搬进闸】「东风·永不删除·工具名必须ASCII」这条一直只是**叮嘱**：
+    //   记在 子榜·工位7、子榜·解释器0、须知·解释器0 三处，却从没有一行代码检查过它。
+    //   后果实测两次：2026-12-13 sf_命中率/sf_报窗/sf_自证/sf_钟报 隐伏三天，12-15 严格网关上线整份 400；
+    //   2026-12-16 又查出 sf_链体检/sf_连线候选/sf_探针/sf_扫板/sf_整理/sf_提炼须知 六个漏网。
+    //   ⟹ 在此拒收：工具名含非 ASCII（含中文），装的时候就报，不等网关 400 才发现。
+    //   判据是「一个不合规整份请求 400，整轮对话不开始」——代价太大，必须在装载口拦。
+    const 非ASCII = tools.filter((t) => t && t.name && !/^[A-Za-z0-9_-]+$/.test(String(t.name)))
+    if (非ASCII.length) {
+      throw new Error(
+        '工具名必须 ASCII（只能 a-zA-Z0-9_-）：'
+        + 非ASCII.map((t) => String(t.name)).join(' / ')
+        + ' ⟹ 因工具名随 tools[] 发 API，网关校验，一个不合规整份请求 400、整轮对话不开始。'
+        + '把中文移到 description，name 改成 ASCII 再装（例：sf_链体检 → sf_chaincheck）',
+      )
+    }
     const before = new Map(tools.map((t) => [t.name, ctx.tools.get(t.name)]))
     const fiber = ctx.plugin((inner) => { for (const t of tools) inner.tools.register(t) })
     await new Promise((r2) => setTimeout(r2, 0))
@@ -8396,9 +8621,9 @@ function registerAgentTools(ctx, toysOn = false) {
     const 净名 = 原名.replace(/·/g, '_').replace(/\s+/g, ' ').trim().slice(0, 24)
     return 净名 || String((助手 && 助手.id) || '')
   }
-  // 【2026-12-15 lead·口径】未处理数(tags) 只数「传进来的那一个实体的 意· 标签」，不是全世界总数。
-  //   实测踩过：wire_resolve 回执写「未处理数 21」，我把这个数当成全世界剩 21，而全世界其实是 37。
-  //   注意：这里是模块作用域，拿不到 execute() 里的 world，所以全世界口径必须由调用方把 world 传进来。
+  // 未处理数(tags) 只数传入那一个实体的 意·；全世界口径用 全世界未处理数(world)。
+  // 信道三事实：帖·致X·自Y·秒·正文 ／ 读·<R号> ／ R号=整条标签 fnv1a%1e6。只认 解释器0 ⇄ 工位7。
+  // 哈希与解帖在 features/box.mjs（唯一一份）；算信道详 在模块级，/board 与 /letters 共用。
   const 未处理数 = (tags) => (tags || []).map(String).filter((t) => t.startsWith('意·')).length
   const 全世界未处理数 = (w) => {
     let n = 0
@@ -8606,9 +8831,9 @@ function registerAgentTools(ctx, toysOn = false) {
         dir: { type: 'string', description: '世界存档目录，默认工作区' },
         功能: { type: 'string', description: '被吐槽的实体 id 或标签原文' },
         助手: { type: 'string', description: '提意见的助手实体 id 或标签原文' },
-        意见: { type: 'string', description: '≤60 字：哪里 / 什么情况下' },
+        意见: { type: 'string', description: '≤90 字：哪里 / 什么情况下 / 期望什么（解释器类要带命令名）' },
   // 2026-12-12（rookie 实测）：类别三义——投诉/领取/交活；内容触发（领-、完-X:）与类别同分支，别按旧描述填"其他"。
-        类别: { type: 'string', description: '内容对就够，不必记类别名。**队列就是意见箱**：以「领-<某条意见的片段或编号>」开头＝认领那条意见（意见留在箱里、在办期间箱里隐藏、过期自动回箱，留 2 小时租约）；领取时可用 租期秒 自报租期。以「完-<编号>:<结论>」开头＝交活（≤80 字，自动入工作史、释放名额）。投诉才写 缺 / 坏 / 难用 / 其他（≤60 字）。注意：老的 待-<编号> 编号式派活已废弃，只作历史标签兼容，不要再用。' },
+        类别: { type: 'string', description: '内容对就够，不必记类别名。**队列就是意见箱**：以「领-<某条意见的片段或编号>」开头＝认领那条意见（意见留在箱里、在办期间箱里隐藏、过期自动回箱，留 2 小时租约）；领取时可用 租期秒 自报租期。以「完-<编号>:<结论>」开头＝交活（≤80 字，自动入工作史、释放名额）。投诉才写 缺 / 坏 / 难用 / 其他（≤90 字）。注意：老的 待-<编号> 编号式派活已废弃，只作历史标签兼容，不要再用。' },
       租期秒: { type: 'number', description: '仅领取用：租约秒数，默认 7200（2 小时），上限 7 天' },
        // 【2026-12-13 第6任·吸收 Agent Teams 的原理】不搬它的板，只把它管协同的两件事变成世界的闸：
        //   写域（谁在写哪些文件）与依赖（这张单要等谁先交活）。两条都挂在领-E 租约上，账仍是同一本。
@@ -8802,18 +9027,46 @@ function registerAgentTools(ctx, toysOn = false) {
                   领取: 'wire_complain {功能:"' + String(中0.实体.id) + '", 助手:"<工位N·名>", 意见:"领-' + 正号 + '"}',
                 }
               }
-              if (在办 >= 5) {
-                // 【2026-12-13 第6任·t2 指出】满额时只回一句"满了"，不说是谁占着——领的人无从知道等谁。
-                //   把在办清单（编号/助手/剩余秒）直接带回去，省一轮追问。
-                const 在办单 = []
+              // 【2026-12-15 lead9·用户裁定：在办按区各数各的】
+              //   原来全队一个上限 5：解释器那边占满 4 个，世界侧就连 1 单都领不进去。
+              //   现在分两区各算各的：解释器侧 ≤3，世界侧 ≤6。
+              //   判区看领单人的署名（`工位N·名` 归世界侧；`解释器N·名` / 含 `解释器` 归解释器侧），
+              //   认不出的一律按世界侧算（默认不收紧）。
+              {
+                const 谁0 = String((助手 && (作者署名 ? 作者署名(助手) : 助手.id)) || '')
+                const 是解释器 = /解释器/i.test(谁0)
+                const 分区 = 是解释器 ? '解释器侧' : '世界侧'
+                const 本区上限 = 是解释器 ? 3 : 6
+                let 本区在办 = 0
                 for (const e of world.all()) {
                   if (!e || e.removed) continue
                   for (const t of (e.tags || []).map(String)) {
                     const m = /^领[-－]\s*(E\d{6})[:：]\s*(\d{6,})[:：]([^:：]*)/.exec(t)
-                    if (m && Number(m[2]) * 1000 > now) 在办单.push({ 编号: m[1], 谁: String(m[3] || '').trim(), 剩余秒: Math.round((Number(m[2]) * 1000 - now) / 1000) })
+                    if (!m || !(Number(m[2]) * 1000 > now)) continue
+                    const 谁t = String(m[3] || '').trim()
+                    const 该解释器 = /解释器/i.test(谁t)
+                    if (该解释器 === 是解释器) 本区在办 += 1
                   }
                 }
-                return { ok: false, dir, error: '全队在办已满 5 件，等有交活再领', 在办, 在办清单: 在办单.slice(0, 8) }
+                if (本区在办 >= 本区上限) {
+                  const 在办单 = []
+                  for (const e of world.all()) {
+                    if (!e || e.removed) continue
+                    for (const t of (e.tags || []).map(String)) {
+                      const m = /^领[-－]\s*(E\d{6})[:：]\s*(\d{6,})[:：]([^:：]*)/.exec(t)
+                      if (!m || !(Number(m[2]) * 1000 > now)) continue
+                      const 谁t = String(m[3] || '').trim()
+                      if (/解释器/i.test(谁t) === 是解释器) {
+                        在办单.push({ 编号: m[1], 谁: 谁t, 剩余秒: Math.round((Number(m[2]) * 1000 - now) / 1000) })
+                      }
+                    }
+                  }
+                  return {
+                    ok: false, dir,
+                    error: 分区 + '在办已满 ' + 本区上限 + ' 件，等有交活再领（另一区的名额不互通）',
+                    分区, 在办: 本区在办, 本区上限, 在办清单: 在办单.slice(0, 8),
+                  }
+                }
               }
               const 中 = 意见们[0]
               // 【2026-12-13 lead7·解释器侧提的分线闸】线:场程序 = 改 progs/*.wu 或世界实体才解决，归世界侧写；
@@ -9059,9 +9312,7 @@ function registerAgentTools(ctx, toysOn = false) {
       // 【2026-12-13 第6任·实验撞出来的】原正则允许小写开头，于是 `sys:...`、`main.c:...` 这类
       //   普通意见被误判成交活（new1 实测：一条「吾语缺口 sys:count…」被记进工作史当交活）。
       //   交活只认：类别=交活｜完- 前缀｜大写开头的旧编号（R6C/AU1）。小写开头的词不是单号。
-      // 【2026-12-15 lead·E314876 放-E 主动放弃口】误领了不该领的单，原来只能干等 2 小时租约到期，
-      //   期间这条被租约占着、箱里看不见、别人也领不了。这里给一个明确放弃的口：
-      //   `放-E<号>` → 删掉该号所有未过期的 领-E 标签（意· 原样保留，立刻回箱让人能重新领），记一行工作史 动作:放。
+// 误领单可主动放弃（放-E号），不必干等租约到期。
       if (/^放[-－]\s*E\d{6}/.test(意见)) {
         const 放号 = (意见.match(/^放[-－]\s*(E\d{6})/) || [])[1]
         const 谁放 = String(a['助手'] || '').trim()
@@ -9093,7 +9344,8 @@ function registerAgentTools(ctx, toysOn = false) {
       const 是交活 = String(a['类别'] || '').trim() === '交活' || /^(完[-－]\s*)?[A-Z][A-Z0-9]{0,7}\s*[:：]/.test(意见) || /^完[-－]/.test(意见)
       // 【2026-12-13 第6任·用户放宽】意见 40 → 60 字：结单即删、不占地方，60 字够写清一次事件。
       //   交活仍是 80（要带数或址，本来就该比一条意见长）。
-      const 上限字 = 是交活 ? 80 : 60
+// 意见上限 90（交活 80 不变）：解释器类必带命令字串，60 写不下三段。
+      const 上限字 = 是交活 ? 80 : 90
       // 【2026-12-14 lead8】交活「结论 ≤80 字」原量整条含 `完-E123456:` 前缀（光编号 11 字），85 字结论被误拒 ⟹ 改成只量结论。
       const 量长 = 是交活
         ? [...String(意见).replace(/^完[-－]\s*[^:：]*[:：]?\s*/, '')].length
@@ -9160,13 +9412,28 @@ function registerAgentTools(ctx, toysOn = false) {
           }
         }
         if (!编号) return { ok: false, dir, error: '交活 的写法是 「<编号>:<一行结论>」' }
-        // 2026-12-13（AY1）：编号放宽成「字母开头、字母数字混合、总长 ≤8」——R6C/R6D 这类原来能领不能交，六个子代理卡在租约上。
-        if (!/^[A-Za-z][A-Za-z0-9]{0,7}$/.test(编号)) {
-          return { ok: false, dir, error: '交活被拒：编号不合格式，只认 字母开头、字母数字混合、总长 ≤8（A1 / ZA9 / R6C），收到「' + 编号 + '」', 收到: 编号 }
+        // 【2026-12-15 lead9·E344406】编号原来只认「字母开头、字母数字、总长≤8」，
+        //   而派活的人常用中文单名（`派·内盒·一号`）⟹ 挂单格式与交活格式对不上，单永远交不了。
+        //   实测：`完-派·内盒·一号:…` 被拒，子代理只好改用工位标签绕路。
+        //   现在两种都收：
+        //     ① 短编号（保持原判据，老账不受影响）：`A1` / `ZA9` / `R6C` / `E123456`
+        //     ② 中文单名：全角汉字、字母、数字、`·` `·` `-` `_`，总长 ≤ 16（够 `派·内盒·一号`）
+        //   为什么不再只认①：闸的目的是「能对上单」，不是「编号长得像什么」。
+        const 短编号 = /^[A-Za-z][A-Za-z0-9]{0,7}$/.test(编号)
+        const 中文名 = /^[\u4e00-\u9fa5A-Za-z0-9·・\-_]{1,16}$/.test(编号) && /[\u4e00-\u9fa5]/.test(编号)
+        if (!短编号 && !中文名) {
+          return {
+            ok: false, dir,
+            error: '交活被拒：编号不合格式。只认两种——'
+              + '① 短编号：字母开头、字母数字、总长 ≤8（A1 / ZA9 / R6C）；'
+              + '② 中文单名：含汉字，可带 ·－_ ，总长 ≤16（派·内盒·一号）。收到「' + 编号 + '」',
+            收到: 编号,
+          }
         }
         const 旧 = (目标e.tags || []).map(String)
         // 2026-12-12 序4（用户裁定改软闸）：来源对不上只提醒不拦（返工比防冒领日常）；来源＝榜上有 待-/领- 或 任务-<编号> 未结算。
         let 来源警告 = null
+        let 写域警告 = null   // 【2026-12-15 lead9·E490550】交活端的写域警告，块内算、块外报
         {
           const 可交 = 旧.filter((t) => /^(待|领)[-－]/.test(String(t)))
             .map((t) => 规整编号(String(t).replace(/^(待|领)[-－]\s*/, '').split(/[:：]/)[0]))
@@ -9182,14 +9449,105 @@ function registerAgentTools(ctx, toysOn = false) {
         }
         // 2026-12-12（hunter/audit30）：交活覆盖同编号旧结论、一单一结论；去重按归一后编号比（完-z1 与 完-Z1 同一条）。
         const 同单 = (t) => { const m = /^(待|领|完)[-－]\s*([^:：]*)/.exec(String(t)); return !!m && 规整编号(m[2]) === 编号 }
-        const 新 = 旧.filter((t) => !同单(t))
+        // 【2026-12-15 lead9·交活即出箱】原来 同单 只清 待-/领-/完-，不清 `意·` ——
+        //   而 `意·` 才是队列本体（sf_inbox 扫的就是它）⟹ 交活之后那条意见还挂在箱里，
+        //   于是「这本单已经做完了」和「这本单还没人做」在世界里同时为真。
+        //   实测：E523414（读信自动标读）已交活、已结单，sf_inbox 仍在「本轮」里推它。
+        //   现在按短号比：`意·` 算出来的 E 短号 == 本次交活的编号，就一并从标签里去掉。
+        //   只动**同号**那一条；其它意见不受影响（短号是内容函数，撞号概率极低且碰撞已另有处理）。
+        const 是本想 = /^E\d{6}$/.test(编号)
+        const 意见同号 = (t) => {
+          const s = String(t)
+          if (!/^意[·:：]/.test(s)) return false
+          if (!是本想) return false
+          return 意见短号(s) === 编号
+        }
+        const 出箱 = 旧.filter((t) => 意见同号(t)).length
+        // 【2026-12-15 lead9·转单不算做完】用户抓到的：我拿「领单 + 完-E<号>:转X」把 11 条
+        //   自己不做的事从队列里推走了，队列数从 23 掉到 12，看着像做完了。
+        //   病根：「转给别人」和「做完了」在账上是同一个词（完-），都会出箱。
+        //   现在分两态：结论正文里出现 `转` / `转给` / `转解释器` 时——
+        //     ① 不用 完- 落账，改用 转-E<号>:<结论>（谁也不许拿它冒充做完）
+        //     ② **不出箱**：那条 意· 原样留在队列里，提示语写明已转给谁
+        //   这样队列数只说一件事：还有几条真的没做完。
+        const 是转单 = /(^|[\s:：])转(给|到|解释器|插件底|内核|库位)/.test(String(意见 || ''))
+        const 出箱有效 = 是转单 ? 0 : 出箱
+        const 新 = 是转单
+          ? 旧.filter((t) => !同单(t))          // 只清 领-/待-/旧完-，意· 留着
+          : 旧.filter((t) => !同单(t) && !意见同号(t))
         // audit30 实测：交活时若自己带了 完- 前缀，会叠成 完-完-A16（下轮按 完- 切就切错）。先剥掉。
-        const 完 = '完-' + 意见.replace(/^完[-－]\s*/, '')
+        // 【2026-12-15 lead9】转单不落 完-，落 转- ：账上不许可把「推给别人」写成「做完了」。
+        const 完 = (是转单 ? '转-' : '完-') + 意见.replace(/^(完|转)[-－]\s*/, '')
+        // 结论正文（剥掉「完-<编号>:」前缀）——闸与报窗都要用，提到块外
+        const 体 = 完.replace(/^完[-－]\s*[A-Za-z][A-Za-z0-9]{0,7}\s*[:：]\s*/, '')
         // 交活硬闸：结论没有数也没有文件/行号就拒收（否则只能信、不能核）
         {
-          const 体 = 完.replace(/^完[-－]\s*[^:：]*[:：]?\s*/, '')
-          const 有数 = /\d/.test(体)
+// 只剥「完-<合法编号>:」；编号不合格就不剥，让闸看到完整结论。（体 已在块外算好）
+          // 【E848131 2026-12-16 工位7】原判据 `/\d/` 太松：只要有一个数字就算「有数」——
+          //   「改好了 2」「修了 3 处」全过。实测 1033 行里 448 条是这种「有数无址」，
+          //   只能信、不能复审，闸等于只拦了「无数无址」这一类。
+          //   新判据：数必须是**能核对的数**——数后面跟单位/计量词，或者数带着对比关系。
+          //     过：X=2 与手算一致 ／ 实测25·97 ／ 反例0 ／ 从3降到0 ／ 17模块只装2个
+          //     不过：改好了2 ／ 修了3处 ／ 共2次 ／ 已做2
+          //   为什么不是「有数就必须有址」：很多合法的结论就是纯数值（实测 25、反例 0），
+          //   强行要求文件址会逼人造假。要拦的是「光有数字没有可核对对象」。
+          //   量的对比只认**明确的对比词**：到/至/→/降到/升到/变为/变成/涨到/跌到/降到，
+          //   以及逗号以外的中缀。不认「2，另修了3」这种两句并列（那是两个孤数，不是对比）。
+          //   再补一条：**带标签的成组数**也是可核对的（甲3乙0丙7 ／ 遮蔽 3 判断 2 ／ 总贴45未读12）。
+          //   判据：同一个短串里出现 ≥2 个「字+数字」或「数字+字」对，说明它报的是一组量，不是一句空话。
+          const 数对个数 = (体.match(/[\u4e00-\u9fa5A-Za-z_]\s*\d/g) || []).length
+          //   【2026-12-16 补量词】原表漏了「封」（信）、「探针」「通道」「接口」这些域内量词，
+          //   实测把自己一条合格的交活拒了（「4封读秒早的信」不算数）。量词表按「这东西能被数」补，
+          //   不是按中文常见度补——所以新域出现新量词时，要能想起来来这里加。
+          const 有数 = (数对个数 >= 2)
+            || /([A-Za-z_\u4e00-\u9fa5]{1,8}\s*[=＝]\s*-?\d)|(\d\s*[=＝]\s*-?\d)|(\d+\s*(?:到|至|→|降到|升到|涨到|跌到|变为|变成)\s*-?\d+)|(实测|反例|计数|收敛|差值|偏差|命中|留存|覆盖|通过|失败|退回|拒收|警告|报错)\s*[:：]?\s*\d|(\d+)\s*(条|处|行|次|个|份|项|字|字节|层|站|段|场|位|格|模块|程序|封|探针|通道|接口|节点|实体|链|边|支|套|版|轮|遍|颗|枚|张|页|篇)/.test(体)
           const 有址 = /(\.md|\.mjs|\.wu|\.js|\.jsonl|\.json|\.py|index\.js|:\d+|L\d+|第\d+行)/.test(体)
+// 行号要验真：文件名:行号 超过该文件行数就拒（越界说明引用是编的）。
+          let 行号越界 = ''
+          {
+            const 引 = String(体).match(/([\w.\-\\/]+\.(?:js|mjs|wu|json|jsonl|md|py|ts))[:：](\d+)|L(\d+)/g) || []
+            const 世界根0 = String(dir || '')
+            const 工作区根0 = 世界根0 ? dirname(世界根0) : ''
+// 插件文件不在世界目录下——插件根(ROOT)必须进搜索路径，否则行号闸静默失效。
+            const 插件根0 = String(ROOT || '')
+            const 找文件 = (名) => {
+              const 试 = []
+              if (isAbsolute(名)) 试.push(名)
+              else {
+                if (插件根0) 试.push(join(插件根0, 名))
+                if (工作区根0) 试.push(join(工作区根0, 名))
+                if (世界根0) 试.push(join(世界根0, 名))
+                试.push(名)
+              }
+              for (const x of 试) { try { if (existsSync(x)) return x } catch (e) { /* 下一个 */ } }
+              return ''
+            }
+            for (const r of 引) {
+              const m = /^([\w.\-\\/]+\.(?:js|mjs|wu|json|jsonl|md|py|ts))[:：](\d+)$/.exec(r)
+              const 名 = m ? m[1] : ''
+              const 行 = m ? Number(m[2]) : Number(String(r).replace(/^L/, ''))
+              if (!名 || !行) continue
+              const 真路 = 找文件(名)
+              if (!真路) continue
+              let 总 = 0
+              try { 总 = String(readFileSync(真路, 'utf8')).split(/\r?\n/).length } catch (e) { continue }
+              if (行 > 总) { 行号越界 = 名 + ':' + 行 + '（该文件只有 ' + 总 + ' 行）'; break }
+            }
+          }
+          if (行号越界) {
+            try {
+              appendFileSync(String(dir) + '/_交活拒收.jsonl', JSON.stringify({
+                ts: new Date().toISOString(), 编号, 助手: String(a['助手'] || ''), 因: '行号越界',
+                收到: String(体.slice(0, 80)).replace(/无数无址|领错实体|超字数|动码无回滚|回滚文件不存在|行号越界/g, '…'),
+              }) + '\n', 'utf8')
+            } catch (error) { /* 记账失败不挡拒收 */ }
+            return {
+              ok: false, dir,
+              error: '交活拒收：引用的行号不存在（' + 行号越界 + '）',
+              怎么办: '核对行号再交；行号对不上说明你引的那段已经挪了位置',
+              收到: 体.slice(0, 60),
+            }
+          }
           if (!有数 && !有址) {
             // 【2026-12-14 lead8】闸要能被数出来：拒一次落一行 _交活拒收.jsonl（只记编号/助手/结论现场，不写世界、不改榜）。
             try {
@@ -9208,8 +9566,99 @@ function registerAgentTools(ctx, toysOn = false) {
             }
           }
           // 【2026-12-14 lead8·闸判据扩展】提到文件的交活必须带回滚路径（回滚/备份/bak），否则拒为「动码无回滚」；查数类不受影响。
-          const 动码 = /(\.wu|\.mjs|\.js|index\.js|wire\/|features\/|progs\/)/.test(体)
-          if (动码 && !/(回滚|备份|bak)/i.test(体)) {
+          // 【2026-12-15 解释器0】去掉了 .js/\.mjs —— 它们让「查数类」全线误判成「动码」：
+          //   9425 的 有址 里 .js/.mjs 本身就是合格地址，所以写「main.c:14308」「index.js:11124」这种
+          //   纯核实结论必然 动码=true，被逼去编一个回滚点。验收岗实测撞了 2 次（动码无回滚 21→23 全是误阻）。
+          //   留 .wu/progs/ 是真写行为（吾语程序带行为、改了要能退）；features//wire/ 要看目录归属，见下行 动码真改。
+          const 动码 = /(\.wu|progs\/|features\/|wire\/)/.test(体)
+          // 真正的「改了这份文件」：路径后面紧跟 行号 且行号前 8 字里有 改/加/删/写在/落在。
+          //   引用（main.c:14308 井号行整行丢弃）不命中；改动（改在 index.js:9725）命中。
+          const 动码真改 = (() => {
+            const 段 = String(体).match(/([\w.\-\\/]+)\.(?:js|mjs|wu|c|h|json|jsonl|md|py|ts)[:：]\d+|[\w.\-\\/]+\.(?:js|mjs|wu|c|h|json|jsonl|md|py|ts)/g) || []
+            for (const s of 段) {
+              const i = String(体).indexOf(s)
+              if (i < 0) continue
+              const 前 = String(体).slice(Math.max(0, i - 8), i)
+              if (/改|加|删|写在|落在/.test(前)) return true
+            }
+            return false
+          })()
+          const 须回滚 = 动码 || 动码真改
+          // 【2026-12-15 lead9·E490550 写域闸补到交活这端】
+          //   原来写域冲突只在「领取」时查（上面 写.length 那段），而实测 91% 的交活压根没有领单
+          //   ⟹ 那部分完全不防撞车。现在交活时按结论里提到的文件再查一次：
+          //   盯着同一份文件的人如果还有别家在办（别人的 领-E 未过期且写域覆盖这个文件），
+          //   就**只警告不拦**（拒收会把已经做完的活白扔；撞车本身该在领取时避免）。
+          //   （写域警告 已在块外声明：9470 那行是残留，删）
+          if (动码) {
+            try {
+              const 本单文件 = []
+              const 扫名 = String(体).match(/([\w.\-]+\.(?:js|mjs|wu|json|jsonl|md|py|ts))/g) || []
+              for (const n of 扫名) { const x = String(n).toLowerCase(); if (!本单文件.includes(x)) 本单文件.push(x) }
+              if (本单文件.length) {
+                for (const e of world.all()) {
+                  if (!e || e.removed) continue
+                  for (const t of (e.tags || []).map(String)) {
+                    const m = /^领[-－]\s*E(\d{6})[:：]\s*(\d{6,})[:：]([\s\S]*)$/.exec(t)
+                    if (!m || Number(m[2]) * 1000 <= now) continue
+                    if (m[1] === String(编号).replace(/^E/, '')) continue      // 自己这张单不算
+                    const 他写 = (/｜写:([^｜]*)/.exec(m[3]) || [])[1]
+                    if (!他写) continue
+                    const 他域 = 他写.split(/[；,，、]/).map((s) => String(s).replace(/\\/g, '/').replace(/^\.\//, '').trim().toLowerCase()).filter(Boolean)
+                    for (const f of 本单文件) {
+                      for (const w of 他域) {
+                        if (f === w || f.endsWith('/' + w) || w.endsWith('/' + f) || (w.endsWith('/') && f.startsWith(w))) {
+                          写域警告 = { 文件: f, 占着: 'E' + m[1], 他写: w, 说明: '你交的这份文件正被别人写；若两边都真改了，先合再交' }
+                          break
+                        }
+                      }
+                      if (写域警告) break
+                    }
+                    if (写域警告) break
+                  }
+                  if (写域警告) break
+                }
+              }
+            } catch (error) { /* 查不到就不警告，不猜 */ }
+          }
+// 回滚要验真：结论里带 .bak 路径的，问磁盘在不在；不在就拒。
+          let 回滚假路径 = ''
+          if (动码) {
+            const 候选 = String(体).match(/[A-Za-z]:[\\/][^\s，。；、）)]*\.bak[^\s，。；、）)]*|[\w.-]+[\\/][^\s，。；、）)]*\.bak[^\s，。；、）)]*/g) || []
+// 相对路径不能靠 cwd 解（插件进程 cwd 不是工作区），依次试 插件根/工作区根/世界根。
+            const 世界根 = String(dir || '')
+            const 工作区根 = 世界根 ? dirname(世界根) : ''
+            const 都试 = (p) => {
+              const 拼 = []
+              if (isAbsolute(p)) 拼.push(p)
+              else {
+                if (工作区根) 拼.push(join(工作区根, p))
+                if (世界根) 拼.push(join(世界根, p))
+                拼.push(p)
+              }
+              for (const x of 拼) { try { if (existsSync(x)) return true } catch (e) { /* 下一条 */ } }
+              return false
+            }
+            for (const c of 候选) {
+              const p = String(c).replace(/[\\/]+$/, '')
+              if (!都试(p)) { 回滚假路径 = p; break }
+            }
+          }
+          if (动码 && 回滚假路径) {
+            try {
+              appendFileSync(String(dir) + '/_交活拒收.jsonl', JSON.stringify({
+                ts: new Date().toISOString(), 编号, 助手: String(a['助手'] || ''), 因: '回滚文件不存在',
+                收到: String(体.slice(0, 80)).replace(/无数无址|领错实体|超字数|动码无回滚|回滚文件不存在/g, '…'),
+              }) + '\n', 'utf8')
+            } catch (error) { /* 记账失败不挡拒收 */ }
+            return {
+              ok: false, dir,
+              error: '交活拒收：结论里写的回滚文件不在盘上（' + 回滚假路径 + '）',
+              怎么办: '先真拍一份再交：wugyu progs/快照哨.wu 或 cp 到 _tmp/；只想写文件名不写路径也可以，那就别写路径',
+              收到: 体.slice(0, 60),
+            }
+          }
+          if (须回滚 && !/(回滚|备份|bak)/i.test(体)) {
             try {
               appendFileSync(String(dir) + '/_交活拒收.jsonl', JSON.stringify({
                 ts: new Date().toISOString(), 编号, 助手: String(a['助手'] || ''), 因: '动码无回滚',
@@ -9236,15 +9685,36 @@ function registerAgentTools(ctx, toysOn = false) {
             return {
               ok: false, dir,
               error: '交活拒收：结论提到吾语程序，但没有用例（判据别人复算不了）',
-              怎么办: '补「用例：<入>→<出>」或「sf_证明 N/N 一致」再交——程序名一出现，判据就要能被人重跑',
+              怎么办: '补「用例：<入>→<出>」或「sf_prove N/N 一致」再交——程序名一出现，判据就要能被人重跑',
               收到: 体.slice(0, 60),
             }
           }
         }
         if (!新.includes(完)) 新.push(完)
-        // 【2026-12-15 lead·E670788 拒收升规则】同一类拒收重复出现，说明那条闸只会「事后说不行」，
-        //   不让人事先知道；这里在回执里点名「该类已拒 N 次」，让人自己决定要不要升成 wire_rule。
-        //   只读 _交活拒收.jsonl 数次数，不自动升（升规则是判断，不该由代码替人做）。
+        // 【2026-12-15 lead9·报窗并入交活】用户裁定：报窗跟交活是两套，子代理嫌麻烦就只写交活不写报窗
+        //   （2026-12-15 实测：8 个子代理全部用聊天回执，一条报窗都没写）。
+        //   现在交活这一下**顺手写一条报窗**，一条标签带齐单号/时间/结论/地址：
+        //     `报·E<号>·<秒>·<结论>` —— 去掉结果里已有的重复，最多 60 字（80 字留给交活本身）。
+        //   父级读窗只读这一条，就不必再读聊天里那几百字。
+        {
+          try {
+            const 秒 = Math.floor(Date.now() / 1000)
+            const 窗内容 = String(体).replace(/\s+/g, ' ').trim().slice(0, 60)
+            if (窗内容) {
+              const 旧窗 = 新.filter((t) => !/^报[·:：]\s*E\d{6}[·:：]/.test(String(t)) || !String(t).includes('E' + 编号))
+              新.length = 0
+              for (const t of 旧窗) 新.push(t)
+              新.push('报·E' + 编号 + '·' + 秒 + '·' + 窗内容)
+              // 一位最多留 8 条报窗，老的掉（掉进 _工作史，不丢证据）
+              const 窗们 = 新.filter((t) => /^报[·:：]/.test(String(t)))
+              if (窗们.length > 8) {
+                const 该掉 = new Set(窗们.slice(0, 窗们.length - 8))
+                for (let i = 新.length - 1; i >= 0; i--) if (该掉.has(新[i])) 新.splice(i, 1)
+              }
+            }
+          } catch (error) { /* 报窗写不进不影响交活主体 */ }
+        }
+// 同类拒收重复出现说明闸只会事后说不行——记进 _交活拒收.jsonl 升成规则。
         let 拒类计数 = null
         try {
           const 史 = readFileSync(String(dir) + '/_交活拒收.jsonl', 'utf8').split(/\r?\n/).filter(Boolean)
@@ -9290,7 +9760,13 @@ function registerAgentTools(ctx, toysOn = false) {
         // 2026-12-12（种子 L1003「对账越紧，假账越纯」）：只量只标不拦；量的是结论正文不是整条意见（编号带数字会把全部误判成可复算）。
         const 结论体 = 意见.replace(/^完[-－]\s*/, '').replace(/^[^:：]+[:：]?\s*/, '')
         const 可对账 = /\d/.test(结论体) || /(\.md|\.mjs|\.wu|\.js|\.jsonl|index\.js|:\d+|L\d+|第\d+行)/.test(结论体)
-        return { ok: true, dir, act: '交活', 记下: 完, 榜单: String(目标e.id), 史档: '_工作史.jsonl', ...(来源警告 ? { 警告: 来源警告 } : {}), ...(归档 ? { 归档 } : {}), ...(拒类计数 ? { 拒类累计: 拒类计数 } : {}), ...(可对账 ? {} : { 只有断言: '不可对账：这条结论里既没有数也没有址，别人只能信。下次带个数或一个文件:行' }) }
+// 交活时目标工位报窗一条 报· 都没有 → 标 未交活。
+        let 窗空警告 = null
+        try {
+          const 报数 = (目标e.tags || []).map(String).filter((t) => /^报[·:：]/.test(t)).length
+          if (报数 === 0) 窗空警告 = '未交活：该工位报窗里一条 报· 都没有（sf_报窗 也没写过）。结论已入 _工作史，但对面看不到一行摘要'
+        } catch (error) { /* 数不出来就不标 */ }
+        return { ok: true, dir, act: 是转单 ? '转单' : '交活', 记下: 完, 榜单: String(目标e.id), 史档: '_工作史.jsonl', ...(是转单 ? { 转单: true, 说明: '转单不算做完：那条 意· 仍留在队列里，队列数不变。真要它出箱，等接手的人交活。' } : {}), ...(出箱有效 ? { 出箱: 出箱有效 } : {}), ...(来源警告 ? { 警告: 来源警告 } : {}), ...(写域警告 ? { 写域警告 } : {}), ...(归档 ? { 归档 } : {}), ...(拒类计数 ? { 拒类累计: 拒类计数 } : {}), ...(窗空警告 ? { 未交活: 窗空警告 } : {}), ...(可对账 ? {} : { 只有断言: '不可对账：这条结论里既没有数也没有址，别人只能信。下次带个数或一个文件:行' }) }
       }
       // 【署名用作者自己给的名字，不再换成 id】2026-12-10 意见「作者名被自动换id」：
       //   自动注册的作者 id 是 assistant-<哈希>，写进标签后意见箱里没人看得懂是谁提的。
@@ -9308,23 +9784,40 @@ function registerAgentTools(ctx, toysOn = false) {
         world.update(String(e.id), { tags })
       }
       const tag = '意·' + 助手名 + '·' + 类别 + '·' + 意见
-      // 【2026-12-13 第6任·时效】世界不存标签的时间戳，箱里的"最老 5 条"其实按实体顺序——名不副实。
-      //   给每条意见配一条 日<E号>:<unix秒>，箱按它排；结单时一并删（同号）。
+      // 【2026-12-15 lead9·把路修平：挂错实体的意见自动改投】
+      //   现象：往 `子榜·工位N` 写 意· 也写得进去，但 ①排队数照算（sf_inbox 扫全世界）
+      //   ②领不到（领取只查 plugin-audit）⟹ 队列数虚高，且那一条永远是孤儿。
+      //   2026-12-15 实测：子榜·工位7 上挂着 2 条孤儿意见，只有我在工位实体上看得到。
+      //   现在：目标不是 plugin-audit 时，自动改写到 plugin-audit，并在回执里点名叫住这次改投。
+      //   不拒——拒掉会让写的人以为失败了，而它其实只是想提一条意见。
+      let 目标实体 = 目标
+      let 改投自 = null
+      try {
+        const 是意见池 = (id) => String(id) === 'plugin-audit'
+        if (!是意见池(目标实体.id)) {
+          const 池 = world.get('plugin-audit')
+          if (池 && !池.removed) { 改投自 = String(目标实体.id); 目标实体 = 池 }
+        }
+      } catch (error) { /* 取不到池就按原目标写，不挡 */ }
       const 日标 = '日' + 意见短号(tag) + ':' + Math.floor(Date.now() / 1000)
-      const tags = (目标.tags || []).map(String)
+      const tags = (目标实体.tags || []).map(String)
       if (tags.includes(tag)) {
-        return { ok: true, dir, 跳过: '同一条意见已经在箱里（未处理数 ' + 未处理数(tags) + '）', 功能: String(目标.id), tag }
+        return {
+          ok: true, dir, 跳过: '同一条意见已经在箱里（未处理数 ' + 未处理数(tags) + '）', 功能: String(目标实体.id), tag,
+          ...(改投自 ? { 改投: { 原目标: 改投自, 实投: 'plugin-audit', 为什么: '意见只存 plugin-audit：写在别处的领不到，队列数也会虚高' } } : {}),
+        }
       }
       tags.push(tag)
       if (!tags.includes(日标)) tags.push(日标)
-      const rb = world.edit([{ op: 'update', id: String(目标.id), patch: { tags } }])
+      const rb = world.edit([{ op: 'update', id: String(目标实体.id), patch: { tags } }])
       if (!rb || rb.success !== true) {
         return { ok: false, dir, error: '写入被拒', 原因: (rb && rb.error_code) || 'unknown',
           细节: ((rb && rb.violated_constraints) || []).slice(0, 5) }
       }
       const saved = persistWireWorld(dir, world, mods.checkers && mods.checkers.runAll, a)
       return {
-        ok: true, dir, 功能: String(目标.id), 助手: String(助手.id), 类别, 意见, tag,
+        ok: true, dir, 功能: String(目标实体.id), 助手: String(助手.id), 类别, 意见, tag,
+        ...(改投自 ? { 改投: { 原目标: 改投自, 实投: 'plugin-audit', 为什么: '意见只存 plugin-audit：写在别处的领不到，队列数也会虚高' } } : {}),
         // 【报「缺」的时候顺手指路】2026-12-11 待办：AI 说「缺」往往是在要一个读侧能力，
         //   而套娃机制里读侧能力是可以现装的（subfeature），不说这句它会去写代码重造。
         ...(类别 === '缺' ? { 指向: '报「缺」多半是读侧需求 —— 先看能不能用 subfeature install 装一个子功能顶上，再考虑写代码' } : {}),
@@ -9458,13 +9951,16 @@ function registerAgentTools(ctx, toysOn = false) {
             ok: true, dir, 功能: String(目标.id), 已自签: hits[0],
             改成: '自签·' + hits[0],
             说明: '没删：它是你自己提的，改写成了「自签·…」，箱里仍看得见，日志里也留着。',
-            未处理数: 未处理数(next), 全世界未处理: 全世界未处理数(world), 版本: world.worldVersion(),
+            本实体剩余: 未处理数(next), 全世界剩余: 全世界未处理数(world), 版本: world.worldVersion(),
             已存盘: saved && saved.ok ? true : (saved && saved.error) || false,
           }
         : {
             ok: true, dir, 功能: String(目标.id), 已删: hits[0],
+// 本实体剩余 / 全世界剩余 分开报，别只给一个「未处理数」让人误读成全世界。
+            本实体剩余: 未处理数(next),
+            全世界剩余: 全世界未处理数(world),
             ...(未交结 ? { 未交: true, 提示: '这条没有交活记录就结了（强制），工作史记成 结·未交' } : {}),
-            未处理数: 未处理数(next), 全世界未处理: 全世界未处理数(world), 版本: world.worldVersion(),
+            版本: world.worldVersion(),
             已存盘: saved && saved.ok ? true : (saved && saved.error) || false,
           }
     },
@@ -9651,14 +10147,13 @@ function registerAgentTools(ctx, toysOn = false) {
       let 在办 = 0
       for (const e of all) {
         const ts2 = (e.tags || []).map(String)
-        const 名2 = 名表.get(String(e.id))
-          || ts2.find((x) => x.startsWith('插件·') || x.startsWith('功能·'))?.slice(3)
-          || ts2[0] || e.id
+// 意见箱「名」没有 md 标题时用实体 id，不回退到首标签（那样所有意见同名）。
+        const 名2 = 名表.get(String(e.id)) || null
         for (const t of ts2) {
           if (t.startsWith('意·')) {
             if (活租号.has(意见短号(t))) { 在办 += 1; continue }
-            意.push({ 实体: String(e.id), 名: String(名2), 标签: t })
-          } else if (t.startsWith('已修·') || t.startsWith('不做·')) 修.push({ 实体: String(e.id), 名: String(名2), 标签: t })
+            意.push({ 实体: String(e.id), 名: 名2 || String(e.id), 板首标签: ts2[0] || '', 标签: t })
+          } else if (t.startsWith('已修·') || t.startsWith('不做·')) 修.push({ 实体: String(e.id), 名: 名2 || String(e.id), 标签: t })
         }
       }
       const n = Number(a.limit) > 0 ? Math.trunc(Number(a.limit)) : 3
@@ -10856,7 +11351,29 @@ function registerAgentTools(ctx, toysOn = false) {
               if (码) 候选.push({ id: e.id, 码 })
             }
           } catch (error2) { 扫错 = (error2 && error2.message) || String(error2) }
-          if (!候选.length) return { ok: false, dir, error: '找不到程序: ' + progPath + '（也没有 应用:' + progName + ' 的程序盒子）' + (扫错 ? '；扫实体时出错: ' + 扫错 : '') }
+          if (!候选.length) {
+// 找不到程序时点名原因（中文名不可用 / 拼错）并列 progs 现有程序。
+            let 提示 = ''
+            if (/[^\x00-\x7F]/.test(String(progName || ''))) {
+              提示 += '；⚠ 程序名含非 ASCII 字符——吾语程序名只认 [A-Za-z0-9_-]，中文名存得进去但读不回来'
+            }
+            let 现有 = []
+            try {
+              const 目录 = join(dir, 'progs')
+              for (const f of readdirSync(目录)) {
+                if (!f.toLowerCase().endsWith('.wu')) continue
+                if (f.startsWith('.') || f.includes('.bak')) continue
+                现有.push(f.replace(/\.wu$/i, ''))
+              }
+            } catch (error4) { /* progs 不存在就不列 */ }
+            if (现有.length) {
+              现有.sort()
+              提示 += '；progs 下现有 ' + 现有.length + ' 个程序，前 12 个: ' + 现有.slice(0, 12).join(' / ')
+            } else {
+              提示 += '；progs 目录是空的或不存在（先照 模板.wu 写一个）'
+            }
+            return { ok: false, dir, error: '找不到程序: ' + progPath + '（也没有 应用:' + progName + ' 的程序盒子）' + 提示 + (扫错 ? '；扫实体时出错: ' + 扫错 : '') }
+          }
           if (候选.length > 1) return { ok: false, dir, error: '有 ' + 候选.length + ' 个程序盒子都叫 应用:' + progName + '（' + 候选.slice(0, 3).map((c) => c.id).join(' / ') + '），不知道用哪个' }
           const m2 = 候选[0].码.match(/^程序码\s*[:：]\s*(?:v([A-Za-z0-9]+)\s*[:：]\s*)?(.*)$/)
           try { raw = Buffer.from((m2 && m2[2]) || '', 'base64url').toString('utf8') } catch (error3) {
@@ -13175,8 +13692,37 @@ function registerAgentTools(ctx, toysOn = false) {
     } catch (error) { /* 读不到就用默认 1000 */ }
     return 字数档.阈
   }
+  // 【2026-12-15 lead9·回执三态】世界侧的致命毛病不是报错，是「失败与成功长得一样」：
+  //   · wire_tag 改完回 摘要.改了:0（其实是 0 个实体被改，但版本在动）
+  //   · wire find 查不到返回 命中:0，与「这个标签本来就不存在」同形
+  //   · 领-E 造号被拒，回「榜上没有可领的」
+  //   · 删一封同号信删掉了两封
+  //   板上早有规矩「正确的回执与错误的回执不能长得一样」，但没落到任何一条代码路径。
+  //   这里给所有只读回执补一个统一的 `态` 字段，三选一，永不缺省：
+  //     态:"成"  查到了东西 / 操作成功
+  //     态:"空"  查的路径对，但这个条件下一条都没有（不是错）
+  //     态:"错"  参数不对 / 模块没加载 / 落盘失败
+  //   判定顺序：先看 ok===false ⟹ 错；再看常见计数键全为 0 且无结果 ⟹ 空；否则 成。
+  const 判态 = (v) => {
+    if (!v || typeof v !== 'object') return '错'
+    if (v.ok === false) return '错'
+    if (v.error) return '错'
+    for (const k of ['命中', '结果', '实体', '条数', '已删', '读了', '本次', '窗内']) {
+      if (k in v) {
+        const arr = Array.isArray(v[k]) ? v[k].length : Number(v[k])
+        if (arr > 0) return '成'
+      }
+    }
+    // 有明确的成功信号但计数为 0 ⟹ 空
+    for (const k of ['命中', '结果', '条数', '已删']) if (k in v) return '空'
+    return '成'
+  }
   const 附警报 = (值) => {
-    const s = JSON.stringify(值)
+    // 只给对象补 态；数组/原始值原样透传（那几个 op 的回执本来就是数组）
+    const 值2 = (值 && typeof 值 === 'object' && !Array.isArray(值) && !('态' in 值))
+      ? { ...值, 态: 判态(值) }
+      : 值
+    const s = JSON.stringify(值2)
     const 块 = [{ type: 'text', text: s }]
     if (s.length > 取字数阈()) 块.push({ type: 'text', text: 'token就是命' })
     return 块

@@ -3,7 +3,7 @@
 //   工作史里只有流水。这个工具把两者合起来，一句话答。
 // 契约 v1：只读（world 是 readOnlyView），不给 ctx；装：subfeature {act:"install", 名:"名册", 模块:"roster.mjs"}
 import { readFileSync } from 'node:fs'
-import { 算箱 } from './box.mjs'
+import { 算箱, 短号 as 公共短号 } from './box.mjs'
 
 export const needs = ['moduleUrl', 'defaultDir', 'worldFor']
 
@@ -224,12 +224,8 @@ export function createFeature(host) {
         const t0 = Date.now()
         const 史 = 读史明细(dir)
         const now秒 = Math.floor(Date.now() / 1000)
-        // 短号：与 index.js:52 / inbox.mjs 同算法（FNV-1a → E+6）。三处必须同源，否则对不上号。
-        const 短号 = (t) => {
-          let h = 0x811c9dc5
-          for (const ch of String(t || '')) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0 }
-          return 'E' + String(h % 1000000).padStart(6, '0')
-        }
+        // 短号：算法在 features/box.mjs（全仓唯一一份）。2026-12-15 收口——原来这里抄了一份。
+        const 短号 = (t) => 公共短号(t, 'E')
         const 意号 = new Set()      // 还在箱里的意见短号（领了但没过期时 意· 也还在）
         const 领E = []              // {实体, 编号, 截止, 过期}
         const 完E = new Set()

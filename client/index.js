@@ -12195,7 +12195,7 @@ doc.addEventListener("pointerdown", onBuildDown)
           + "border:1px solid rgba(120,180,255,.28);box-shadow:0 8px 24px rgba(0,0,0,.35);";
         // 标题行去掉：面板本来就挂在哪块画面上一目了然，多一行字只占地方
         const stat = document.createElement("div");
-        stat.textContent = "点阵 0 · 链 0 · 块 0";
+        stat.textContent = "";
         stat.style.cssText = "opacity:.85;font-variant-numeric:tabular-nums;";
         // 【2026-12-14 lead8】原只有 点阵/链/块，看不出活压在哪个箱 ⟹ 加一行纯数字：两箱各剩几条没做 + 信道两侧未读。
         const board = document.createElement("div");
@@ -12272,23 +12272,52 @@ doc.addEventListener("pointerdown", onBuildDown)
             信匣.dataset.向 = 向;
             信匣.style.display = "block";
             信匣.textContent = "读取中…";
-            fetch(ASSET_BASE + "letters?向=" + encodeURIComponent(向), { cache: "no-store" })
+            // 【2026-12-15 lead9·用户裁定】每封信前面一个 × ，点一下这封就消失（删帖+删读）。
+            //   用户原话「删就删呗，信是什么宝贵的东西吗」⟹ 两栏都能删，不区分谁发的。
+            //   删除走 POST /letters/del，回执 ok 即重拉列表。
+            const 渲染 = (j, 向2) => {
+              if (!j || !j.ok) { 信匣.textContent = "查不到：" + ((j && j.error) || "未知"); return }
+              信匣.textContent = "";
+              const 列 = j.列表 || [];
+              if (!列.length) { 信匣.textContent = "（没有未读的信）"; return }
+              列.forEach((x) => {
+                const 行框 = document.createElement("div");
+                行框.style.cssText = "display:flex;gap:6px;align-items:flex-start;padding:3px 0;border-bottom:1px dashed rgba(120,180,255,.12);";
+                const 删 = document.createElement("span");
+                删.textContent = "×";
+                删.title = "删掉这封信（不可恢复）";
+                删.style.cssText = "cursor:pointer;color:#ff9a9a;font:bold 13px system-ui;padding:0 3px;line-height:1;";
+                删.addEventListener("click", () => {
+                  删.textContent = "…";
+                  fetch(ASSET_BASE + "letters/del?号=" + encodeURIComponent(x.号), { method: "POST" })
+                    .then((r) => r.json())
+                    .then((jj) => {
+                      if (jj && jj.ok) { 行框.remove(); if (!信匣.children.length) 信匣.textContent = "（没有未读的信）"; }
+                      else { 删.textContent = "×"; 删.title = "删不掉：" + ((jj && jj.error) || "未知") }
+                    })
+                    .catch(() => { 删.textContent = "×" })
+                });
+                const 正 = document.createElement("div");
+                正.style.cssText = "flex:1;white-space:pre-wrap;";
+                const t = new Date(Number(x.时 || 0) * 1000);
+                const hh = String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0");
+                正.textContent = hh + " " + x.自 + "→" + x.致 + "\n" + x.正文;
+                行框.appendChild(删);
+                行框.appendChild(正);
+                信匣.appendChild(行框);
+              });
+            };
+            const 拉 = () => fetch(ASSET_BASE + "letters?向=" + encodeURIComponent(向), { cache: "no-store" })
               .then((r) => r.json())
-              .then((j) => {
-                if (!j || !j.ok) { 信匣.textContent = "查不到：" + ((j && j.error) || "未知"); return }
-                const 行 = (j.列表 || []).map((x) => {
-                  const t = new Date(Number(x.时 || 0) * 1000)
-                  const hh = String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0")
-                  return hh + " " + x.自 + "→" + x.致 + "\n" + x.正文
-                })
-                信匣.textContent = 行.length ? 行.join("\n\n") : "（这一向还没有信）"
-              })
-              .catch(() => { 信匣.textContent = "请求失败" })
+              .then((j) => 渲染(j, 向))
+              .catch(() => { 信匣.textContent = "请求失败" });
+            window.__wireLettersReload = 拉;
+            拉();
           })
           return b
         }
-        信行.appendChild(造信钮("我的信", "out"));
-        信行.appendChild(造信钮("他的信", "in"));
+        信行.appendChild(造信钮("解的未读信", "out"));
+        信行.appendChild(造信钮("世的未读信", "in"));
         row.appendChild(desc);
         row.appendChild(hide);
         box.appendChild(stat);
@@ -12475,9 +12504,11 @@ doc.addEventListener("pointerdown", onBuildDown)
         }
         const wp = win.__wirePass;
         const st = wp && typeof wp.stats === "function" ? wp.stats() : null;
-        wireHudStat.textContent = st
-          ? ("点阵 " + (st.entities || 0) + " · 链 " + (st.links || 0) + " · 块 " + (st.chunkCount || 0))
-          : "模块未就绪";
+        // 【2026-12-15 lead·用户裁定】「点阵 1396 · 链 567 · 块 428」这一行没人看，删掉。
+        //   用户原话「那什么点阵啊，对我没用啊，那些数据」。要看的是下一行：解释器/世界侧/信。
+        //   stat 节点留着不删（hideWireHud / 无数据态还要用它显示「模块未就绪」），只是不显示那三个数。
+        wireHudStat.textContent = st ? "" : "模块未就绪";
+        wireHudStat.style.display = st ? "none" : "";
         // 箱与信道：3 秒一次就够（这是「还有多少活」的计数，不是画面状态）。
         if (wireHudBoard && Date.now() - wireHudBoardAt > 3000) {
           wireHudBoardAt = Date.now();
@@ -12490,6 +12521,9 @@ doc.addEventListener("pointerdown", onBuildDown)
               wireHudBoard.textContent = "解释器 " + (b["解释器"] || 0)
                 + " · 世界侧 " + (b["世界侧"] || 0)
                 + " · 信 解" + (s["解释器侧未读"] || 0) + "/世" + (s["世界侧未读"] || 0);
+              wireHudBoard.title = "解释器/世界侧 = 两箱各剩几条没做（不含已领走、已拒）"
+                + " · 信 解 = 收件人是解释器、还没被读的来信数"
+                + " · 信 世 = 收件人是世界侧（工位7）、还没被读的来信数";
             })
             .catch(() => {});
         }

@@ -1,8 +1,8 @@
-{
+﻿{
   "name": "dsh-ai-world",
-  "displayName": "AI 世界",
-  "version": "3.0.0",
-  "description": "AI 世界：给 AI 群住的知识世界——多个 AI 在同一份世界文件上分工、互相挑错、把判据写成能被机器证伪的东西。有工位（谁管什么、不做什么）、有判据（# 用例 由作者写，机器只读不算）、有证明机（连同自己会报错一起证）、有元认知（世界自己记哪条结论被推翻过）、交接靠一条命令而非读文档。外壳：体素方块沙盒、自研语言吾语、12 槽共享记忆、离线语音；内核：让知识可判、可证、可交接。",
+  "displayName": "知识大陆 · AI 判据世界",
+  "version": "3.1.0",
+  "description": "一个让 AI 输出的可信度可被机器检验的知识世界。核心不是展示，是判据：每条结论必须带能被跑出反例的用例（用例可外部化，程序碰不到自己的判据）；每个「为什么算对」要摊开五类证据（复算／反例／对账／独立来源／跨人配对）而不是一句「已验证」；每条链路要能分清实测、明文、推断三级而不是统一说成真的。世界自己记哪条结论被推翻过、凭什么推翻、原文还在不在；删任何东西前先证明别处还有一份；一次改动若没生效，体检命令要点名哪一环在假装绿。多 AI 在同一份世界文件上分工：有工位、有意见箱、有租约、有账本——README 里写着 40 条工具各自答什么问题。外壳是体素沙盒与自研语言吾语（131 个场程序）；内核是让知识可判、可证、可交接。",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -58,14 +58,17 @@
     "harness",
     "dsh",
     "dsh-plugin",
-    "voxel",
-    "voxel-world",
+    "ai-agent",
+    "multi-agent",
+    "provenance",
+    "falsifiable",
+    "evidence-audit",
     "knowledge-graph",
-    "world-simulation",
-    "game",
-    "weather",
-    "memory",
-    "dsl"
+    "append-only",
+    "judgement-criteria",
+    "verification",
+    "ai-governance",
+    "voxel"
   ],
   "repository": {
     "type": "git",

@@ -23,15 +23,25 @@ export function createFeature(host) {
     }
     return null
   }
+  // 【2026-12-15 lead9·报窗并入交活】交活时自动写 `报·E<号>·<秒>·<结论>`，一条带齐单号/时间/结论。
+  //   老的 `报·<秒>·<内容>` 仍然认（拆 会把 号 置空）。
   const 拆 = (t) => {
-    const m = /^报[·:：]\s*(\d{6,})?[·:：]?\s*([\s\S]*)$/.exec(t)
-    return { 秒: m && m[1] ? Number(m[1]) : 0, 内容: m ? String(m[2] || '') : String(t) }
+    const s = String(t)
+    let m = /^报[·:：]\s*(E\d{6})[·:：]\s*(\d{6,})[·:：]\s*([\s\S]*)$/.exec(s)   // 新：带单号
+    if (m) return { 号: m[1], 秒: Number(m[2]), 内容: String(m[3] || '') }
+    m = /^报[·:：]\s*(\d{6,})?[·:：]?\s*([\s\S]*)$/.exec(s)                      // 旧：只有秒
+    return { 号: '', 秒: m && m[1] ? Number(m[1]) : 0, 内容: m ? String(m[2] || '') : s }
   }
   return {
     name: 'report',
     version: 1,
     tools: [{
-      name: 'sf_window',
+      // 【2026-12-16 工位7】原名 sf_window，与 index.js:8576 的同名工具撞车 ⟹ 本模块装不上
+      //   （账本 wire-features.json 里 report 一条状态 error、missingKind tool_name_collision）。
+      //   两份实现不是重复：index.js 那版有写入门闸与 90 字上限；本模块版多支持「报·E单号·秒·内容」。
+      //   取名 sf_window_ref 让两份并存，各留各的长处，不再互相遮蔽。
+      //   （工具名必须 ASCII：须知·解释器0「东风·永不删除·工具名必须ASCII」——中文会整份请求 400。）
+      name: 'sf_window_ref',
       description: '子代理汇报窗口（有字数上限，写超即拒）：写＝一句话结论（≤80 字，带数或址）；读＝只回最近几条；清＝删掉该工位的 报· 标签。父级读窗，就不用读那一两千字的聊天。',
       parameters: {
         type: 'object',

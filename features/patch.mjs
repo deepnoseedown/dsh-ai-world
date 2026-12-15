@@ -1,0 +1,126 @@
+// 子功能：局部替换（sf_patch）—— 改一行，不动整份文件。
+//
+// 为什么要有：2026-12-16 本任整晚改插件，全靠系统 edit/write。系统 edit 的两个老毛病：
+//   ① 改完没有回读，写没写进去、写了几处，全靠人再看一遍；
+//   ② 整份 write 一次写错就全毁（本任今晚真撞过：切 prove.mjs 切错边界，文件从 15819B 变 14807B，
+//      靠备份才救回来）。助手日常工具箱 33 件里也没有局部替换——只有整份写与追加。
+//
+// 本工具做三件，缺一不可：
+//   ① 唯一匹配：old_string 必须在文件里恰好出现 1 次，0 次或多于 1 次一律拒绝（不猜、不 replaceAll）。
+//   ② 先备份：写到 <工作区>\_tmp\<工位>\backup\<文件名>.bak-<时间戳>，大小不符直接抛错。
+//   ③ 改完回读：重新读文件，核对 old 已消失、new 已出现，并比对文件长度变化是否等于预期差值。
+//
+// 契约：会写盘。仅在 确认:true 时才真写；不给确认只做 ①②③ 的试算并回执（默认安全）。
+export const needs = ['defaultDir']
+
+export function createFeature(host) {
+  return {
+    name: 'patch',
+    version: 1,
+    tools: [{
+      name: 'sf_patch',
+      description: '局部替换（改一行不动整份）：old_string 必须在文件里恰好出现 1 次，0 次或多于 1 次一律拒绝；写前自动备份到 _tmp\\<工位>\\backup\\；写后回读核对 old 已消失、new 已出现、长度差等于预期。默认只试算不写盘，确认:true 才真写。用途：替代系统 edit 的无回读与 write 的整份覆盖。',
+      parameters: {
+        type: 'object',
+        properties: {
+          文件: { type: 'string', description: '要改的文件绝对路径' },
+          old_string: { type: 'string', description: '要被替换的原文（必须在文件里恰好出现 1 次）' },
+          new_string: { type: 'string', description: '替换成什么（可以为空串＝删除）' },
+          工位: { type: 'string', description: '备份落 _tmp\\<工位>\\backup\\，默认 7lead' },
+          确认: { type: 'boolean', description: 'true = 真写盘。不给只试算（默认安全）' },
+        },
+        required: ['文件', 'old_string'],
+        additionalProperties: false,
+      },
+      output: { schema: { type: 'object' }, render: (a, v) => [{ type: 'text', text: JSON.stringify(v) }] },
+      async execute(args) {
+        const a = args || {}
+        const { readFileSync, writeFileSync, copyFileSync, mkdirSync, existsSync, statSync } = await import('node:fs')
+        const { dirname, basename, join } = await import('node:path')
+        const 文件 = String(a['文件'] || '').trim()
+        const oldS = String(a.old_string == null ? '' : a.old_string)
+        const newS = String(a.new_string == null ? '' : a.new_string)
+        const 工位 = String(a['工位'] || '7lead').trim() || '7lead'
+        const 确认 = a['确认'] === true
+        if (!文件) return { ok: false, error: '缺 文件' }
+        if (!oldS) return { ok: false, error: '缺 old_string（不许空替换）' }
+        if (oldS === newS) return { ok: false, error: 'old 与 new 相同，无需替换' }
+        if (!existsSync(文件)) return { ok: false, error: '文件不存在：' + 文件 }
+
+        let 原 = ''
+        try { 原 = readFileSync(文件, 'utf8') } catch (error) {
+          return { ok: false, error: '读不到（编码?）：' + ((error && error.message) || String(error)) }
+        }
+        // ① 唯一匹配
+        let 次 = 0
+        let at = -1
+        for (let i = 原.indexOf(oldS); i !== -1; i = 原.indexOf(oldS, i + 1)) { 次 += 1; if (at < 0) at = i }
+        if (次 === 0) return { ok: false, 匹配次数: 0, error: 'old_string 在文件里出现 0 次——没改（不猜近似匹配）' }
+        if (次 > 1) {
+          // 给出前两次出现位置的行号，让人自己加长锚串
+          const 行号 = (pos) => 原.slice(0, pos).split('\n').length
+          const 第二 = 原.indexOf(oldS, at + 1)
+          return {
+            ok: false, 匹配次数: 次,
+            error: 'old_string 出现 ' + 次 + ' 次，拒绝替换（不 replaceAll）。前两次在第 ' + 行号(at) + ' 行与第 ' + 行号(第二) + ' 行——把锚串加长到只匹配一处再试',
+          }
+        }
+        const 新 = 原.slice(0, at) + newS + 原.slice(at + oldS.length)
+        const 预期差 = newS.length - oldS.length
+        const 行号at = 原.slice(0, at).split('\n').length
+
+        if (!确认) {
+          return {
+            ok: true, 试算: true, 文件, 匹配次数: 1, 命中行: 行号at,
+            长度: { 前: 原.length, 后: 新.length, 差: 预期差 },
+            原文前3行: 原.split('\n').slice(Math.max(0, 行号at - 2), 行号at + 1).map((s) => s.slice(0, 100)),
+            提示: '这是试算，一个字节没写。确认:true 才真写（会先备份到 _tmp\\' + 工位 + '\\backup\\）',
+          }
+        }
+
+        // ② 先备份
+        const 备份目录 = join('E:\\DeepSeek 工作区', '_tmp', 工位, 'backup')
+        try { mkdirSync(备份目录, { recursive: true }) } catch (error) { /* 已存在 */ }
+        const ts = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
+        const 备份 = join(备份目录, basename(文件) + '.bak-' + ts)
+        try { copyFileSync(文件, 备份) } catch (error) {
+          return { ok: false, error: '备份失败，拒绝写入：' + ((error && error.message) || String(error)) }
+        }
+        const 原大小 = statSync(文件).size
+        const 备大小 = statSync(备份).size
+        if (原大小 !== 备大小) {
+          return { ok: false, error: '备份大小不符（源 ' + 原大小 + ' / 备份 ' + 备大小 + '），拒绝写入', 备份 }
+        }
+
+        // 写
+        try { writeFileSync(文件, 新, 'utf8') } catch (error) {
+          return { ok: false, error: '写盘失败：' + ((error && error.message) || String(error)), 备份 }
+        }
+
+        // ③ 改完回读
+        //   【2026-12-16 工位7】v1 判据错：查「回内容里还有没有 oldS」。
+        //   当 newS 以 oldS 打头（如把「// 注释」改成「// 注释（补一句）」）时，
+        //   oldS 必然仍出现在 newS 里 ⟹ 永远误报「old还在」，明明改对了也报失败（本任实测撞到）。
+        //   改判据：直接和「预期内容 新」逐字节比。等价、更强、且不受包含关系影响。
+        let 回 = ''
+        try { 回 = readFileSync(文件, 'utf8') } catch (error) {
+          return { ok: false, error: '写后回读失败（文件可能已损坏）', 备份 }
+        }
+        const 与预期相同 = 回 === 新
+        const 实差 = 回.length - 原.length
+        return {
+          ok: 与预期相同 && 实差 === 预期差, 文件, 命中行: 行号at, 备份,
+          长度: { 前: 原.length, 后: 回.length, 差: 实差, 预期差 },
+          回读: { 与预期逐字节相同: 与预期相同 },
+          判: (与预期相同 && 实差 === 预期差)
+            ? '改对了：回读内容与预期逐字节相同'
+            : '回读不符——用备份回滚，别在这份上继续改',
+          回滚: 'Copy-Item "' + 备份 + '" "' + 文件 + '" -Force',
+          口径: '唯一匹配；先备份后写；写后与预期内容逐字节比对。不给 确认:true 只试算不写盘。',
+        }
+      },
+    }],
+  }
+}
+
+export default createFeature

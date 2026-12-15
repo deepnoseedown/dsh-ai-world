@@ -72,8 +72,13 @@ function indexTable() {
 }
 
 // 语法关键字：不是力晶，但可以出现在"动作位"
+// 【2026-12-16 解释器0·E761844】补 '环尾'/'endloop'。它们是 main.c:7699 早就在的别名
+//   （别名表 {"环尾","endloop"}），实现在 L13798-L13824（显式循环体结束 + 循环栈出栈，
+//   支持嵌套，最多 32 层），帮助文本 L3703-3709 明写三种写法。
+//   本表只登记了开始键 '循环'、漏了配对的结束键 ⟹ 正确的程序被报「不认识」，
+//   而世界标签与上一任交接都说「环尾已实现」——三者矛盾，按指引写就撞墙。
 const KEYWORDS = new Set([
-  'cycle', '循环', 'then', 'and', 'with', 'or', 'cross', 'fuse', 'xor', 'maybe',
+  'cycle', '循环', '环尾', 'endloop', 'then', 'and', 'with', 'or', 'cross', 'fuse', 'xor', 'maybe',
   'cause', 'confound', 'oscillate', 'up', 'down', 'leap', 'rescue', 'import',
   'when_eq', 'when_lt', 'when', 'exit_program', 'pain', 'connect', 'balance',
   'pressure', 'fluctuation', 'crystal', 'void',
@@ -184,6 +189,32 @@ export function lintWuyu(source) {
         if (Number(r[1]) > 15) add(lineNo, '错误', `寄存器只有 reg0~reg15，你写了 reg${r[1]}`)
       }
 
+      // 【2026-12-15 解释器·领导】域晶 / 络晶 的中文名与取值，以前**运行时才炸或静默失效**：
+      //   2026-12-15 实测 main.c 里 crystal:domain 与 crystal:net 的参数分支直接 strcpy，
+      //   中文名不翻译 → 晶:域(空)、晶:络(网) 写了等于没写，程序照跑但不报错。
+      //   现在解释器侧已修（补了域名专用表与 络→net），但**写错名字仍是静默的**：
+      //   域晶只认 7 个域名，络晶只认 ring/tunnel/net 三类有行为，其余写下去不报错。
+      //   这里在写代码时就把名字拦住，别等到运行时靠回执发现。
+      if (/^(晶:域|crystal:domain)$/.test(name) && inside !== undefined) {
+        const dom = inside.split(',').pop().trim().replace(/^["']|["']$/g, '')
+        const DOMAINS = new Set(['空', '时', '数', '动', '感', '价', '社', '空域', '时域', '数域', '动域', '感域', '价域', '社域',
+          'space_domain', 'time_domain', 'quantity_domain', 'motion_domain', 'perception_domain', 'value_domain', 'social_domain'])
+        if (!DOMAINS.has(dom)) {
+          add(lineNo, '错误', `域晶只认 7 个域：空/时/数/动/感/价/社（或 space_domain 等全名），你写了「${dom}」——写错不会报错，只是永远按 4096 跑`)
+        }
+      }
+      if (/^(晶:络|crystal:net)$/.test(name) && inside !== undefined) {
+        const topo = inside.split(',').pop().trim().replace(/^["']|["']$/g, '')
+        const TOPOS = new Set(['环', '网', '隧道', '链', 'ring', 'net', 'tunnel', 'chain'])
+        if (!TOPOS.has(topo)) {
+          add(lineNo, '警告', `络晶「${topo}」没有行为：现只有 环(ring)/网(net)/隧道(tunnel) 真生效，链(chain) 是默认值，其余写下去等于没写`)
+        }
+      }
+      // crystallize / seed 的节点名只认字面量，写 regN 运行时才报——这里提前拦。
+      if (/^(sys:)?crystallize$/.test(name) && inside !== undefined && /\breg\d+\b/.test(inside.split(',')[1] || '')) {
+        add(lineNo, '错误', 'crystallize 的节点名只认字面量，不能写 regN（不同取值会复用同一节点）；要动态名请把序号拼进字面量')
+      }
+
       // 参数个数
       if (inside !== undefined) {
         const n = COMMA_TOP(inside)
@@ -253,7 +284,18 @@ export function lintWuyu(source) {
     if (idCall) {
       const arg = idCall[1].trim()
       if (/^\d+$/.test(arg)) {
-        add(lineNo, '警告', `id 参数写的是裸数字 ${arg}（= 字面节点号）。要寄存器里的 id 请写 regN`)
+        add(lineNo, '错误', `id 参数写的是裸数字 ${arg}（= 字面节点号）。要寄存器里的 id 请写 reg${arg}`)
+      }
+    }
+
+    // ⑤b 「打印寄存器却写成裸数字」= 静默打错值（main.c:3751-3755 printnum 走全域口径
+    //   「裸数字＝字面量，读寄存器必须写 regN」）。实测 sys:printnum(9) 打出 9、reg9 打出 0，
+    //   两者都 ok，跑起来不报错 —— 正是静默错值那一类，所以这条给「错误」不给「提示」。
+    const pCall = line.match(/\b(?:sys[::]|系统[::])?(?:printnum|打数)\s*[（(]\s*([^,，）)]*)/)
+    if (pCall) {
+      const arg = pCall[1].trim()
+      if (/^\d+$/.test(arg)) {
+        add(lineNo, '错误', `sys:printnum(${arg}) 打的是字面量 ${arg}（不报错）。要打印寄存器里的值请写 reg${arg}`)
       }
     }
 

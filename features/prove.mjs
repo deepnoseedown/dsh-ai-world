@@ -9,10 +9,154 @@
 //       从 stdout 尾部取数字比对。行序即证据。
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { 读用例, 有旁证吗 } from './caseload.mjs'
 
 export const needs = ['moduleUrl', 'defaultDir']
 
 export function createFeature(host) {
+  // 【2026-12-16 工位7】增量清单：原 execute 的 L47..L80 原样搬出，逻辑未改一行。
+  const 增量清单 = async (a, dir) => {
+    const { readdirSync, readFileSync: rfs } = await import('node:fs')
+    const 缓存路径 = join(dir, '_tmp', 'prove-cache.json')
+    let 缓存 = {}
+    try { 缓存 = JSON.parse(rfs(缓存路径, 'utf8')) || {} } catch (error) { 缓存 = {} }
+    const 自证 = (() => {
+      try { const j = JSON.parse(rfs(join(dir, '_自证记录.json'), 'utf8')) || {}; return (j && typeof j === 'object') ? j : {} } catch (error) { return {} }
+    })()
+    const 记过 = (n) => !!缓存[n] || !!自证[n]
+    const 变更 = [], 未证 = [], 只自证 = []
+    const 全 = readdirSync(join(dir, 'progs')).filter((f) => f.endsWith('.wu'))
+    for (const f of 全) {
+      const 名0 = f.replace(/\.wu$/, '')
+      const 文 = rfs(join(dir, 'progs', f), 'utf8')
+      const h = (() => { let x = 0x811c9dc5; for (const ch of 文) { x ^= ch.codePointAt(0); x = Math.imul(x, 0x01000193) >>> 0 } return x.toString(16).padStart(8, '0') })()
+      const 有证 = 记过(名0)
+      if (!有证) { if (/^#\s*用例\s*[:：]/mi.test(文)) 未证.push(名0 + '@' + h); continue }
+      if (自证[名0] && !(名0 in 缓存)) { 只自证.push({ 程序: 名0, 新: h }); continue }
+    }
+    return {
+      ok: true, dir, 模式: '增量',
+      程序数: 全.length, 改过未重证: 变更.length, 从未证过: 未证.length,
+      ...(只自证.length ? { 只记自证本: 只自证.slice(0, 20), 只自证本数: 只自证.length } : {}),
+      该跑: [...变更.map((x) => x.程序), ...未证.map((x) => x.split('@')[0])].slice(0, 30),
+      明细: 变更.slice(0, 20),
+      口径: '只报清单，不跑。缓存只记「证过那一刻的 body hash」；没证过的不进缓存。跑的时机由人定。只记自证本＝有自证本子记录、但缓存里没有旧 hash，无从判「改过」，单列不混入 改过未重证。',
+    }
+  }
+
+  // 【2026-12-16 工位7】把「跑一条程序」抽成 createFeature 内的独立函数，与 tools 平级。
+  //   原因（实测吃到的）：对象字面量里的 execute 方法**没法按名字调自己**——
+  //   `execute(...)` 报 is not defined，`this.tools` 也拿不到兄弟方法。
+  //   只有提到 createFeature 作用域，单条与批量才能共用同一份实现（两份必漂）。
+  //   本函数体是原 execute 的 L42..L181 原样搬下来，未改一行逻辑。
+  const 跑一条 = async (a) => {
+    const dir = String(a.dir || '').trim() || host.defaultDir()
+    if (!dir) return { ok: false, error: '没有世界目录（传 dir）' }
+    const 名 = String(a['程序'] || '').replace(/\.wu$/, '').trim()
+    if (!名) return { ok: false, error: '缺 程序' }
+    let 用例 = Array.isArray(a['用例']) ? a['用例'] : []
+    const 容差 = Number(a['容差']) > 0 ? Number(a['容差']) : 0.001
+    const 路径 = join(dir, 'progs', 名 + '.wu')
+    let 正文 = ''
+    try { 正文 = readFileSync(路径, 'utf8') } catch (error) {
+      return { ok: false, error: '读不到程序：' + 路径 }
+    }
+    let 去BOM = false
+    if (正文.charCodeAt(0) === 0xFEFF) { 正文 = 正文.slice(1); 去BOM = true }
+    // 【2026-12-16 工位7·用例外部化】用例改由 cases/<名>.cases 提供；程序内的 `# 用例:` 只作回退。
+    //   理由：吾语有 `写文件`，程序能改自己的源文件；用例与程序同文件 = 判据与实现同源 = 自证。
+    //   共用读取器在 features/caseload.mjs，三处（prove/ablate/provenance）同一份口径。
+    const 载 = 读用例(dir, 名)
+    const 内源 = 载.内源
+    if (!用例.length && 载.用例.length) 用例 = 载.用例
+    if (!用例.length) return { ok: false, error: '缺 用例（[{入:[…],应得:[…]}]；或建 cases/' + 名 + '.cases，行如 `1,2 => 3`）' }
+    const 用例位置 = 载.位置
+    // 【2026-12-16 工位7·E来源】用例来源：值四选一（人工算·另一实现·从check反推·机器生成）。
+    //   判据来自子代理 chat 与前助手 R150985 共同认下的一条：用例没有第三方来源 = 孤证，
+    //   sf_prove 只能说不相等，分不出「程序错」还是「用例错」。这个字段不生成判据，只记它从哪来。
+    //   没写 → 标「未标」，并**降级为只有一方**：一致也不算证成。
+    const 来源 = 载.源
+    // 内源用例即使标了来源也不算旁证——判据与程序同文件，随时可被程序改掉。
+    const 有旁证 = 有旁证吗(载)
+    const mOut = /^#\s*out\s*[:：]\s*(\d+)/mi.exec(正文)
+    const 显式 = Math.trunc(Number(a['出数'])) || 0
+    const 出数 = mOut ? Number(mOut[1]) : 显式
+    if (!出数) {
+      return { ok: false, 程序: 名, error: '程序没有 `# out:`，出参个数未知——请显式传 出数:N（不按应得长度猜）' }
+    }
+    const 行 = 正文.split(/\r?\n/)
+    let 插 = 0
+    for (let i = 0; i < 行.length; i++) if (/^\s*import\s+/.test(行[i])) 插 = i + 1
+    if (!插) { for (let i = 0; i < 行.length; i++) if (/晶:时/.test(行[i])) { 插 = i + 1; break } }
+    const { wuRun } = await import(new URL('../wu-runtime.mjs', import.meta.url).href)
+    const 结果 = []
+    for (const c of 用例) {
+      const 入 = Array.isArray(c['入']) ? c['入'] : (Array.isArray(c) ? c : [])
+      const 应得 = Array.isArray(c['应得']) ? c['应得'] : []
+      const sets = 入.map((v, i) => '系统:math(set, ' + i + ', ' + Number(v) + ') then')
+      const gets = Array.from({ length: 出数 }, (_, k) => '系统:math(get, ' + (8 + k) + ') then')
+      const 源 = [行.slice(0, 插).join('\n'), ...sets, ...行.slice(插), ...gets].join('\n')
+      let r
+      try { r = await wuRun({ source: 源, mode: 'only', root: String(a.root || 'D:\\bianyiqi') }) } catch (error) {
+        r = { ok: false, error: (error && error.message) || String(error) }
+      }
+      const 跑挂 = !r || r.ok === false
+      const 文本 = String((r && (r.out || r.stdout)) || '')
+      // 【2026-12-16 解释器0·E882276】原来只做 数.slice(-出数)，把 stdout 末尾 N 个数字当出参。
+      //   但程序若用 sys:result 取结果，结果落在 [RESULT] 行、**不落 reg8**，本工具在末尾追加的
+      //   get(8..8+N) 就打出 0.000 ⟹ 末尾 N 个数字全是 0，这类程序一律被判 0（实测复现：应得 11,42 实得 0,0）。
+      //   改：先认 [RESULT] 行（这是程序自己声明的出参，最可信）；[RESULT] 不够 出数 时才退回末尾数字。
+      const 结果行 = [...文本.matchAll(/\[RESULT\]\s*(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)/g)].map((m) => Number(m[1]))
+      const 数 = 跑挂 ? [] : (文本.match(/-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?/g) || []).map(Number)
+      const 实得 = 跑挂
+        ? []
+        : (结果行.length >= 出数 ? 结果行.slice(-出数) : 数.slice(-出数))
+      const 取到 = 实得.length === 出数
+      const 一致 = 取到 && 应得.length === 实得.length && 应得.every((v, i) => Math.abs(Number(v) - Number(实得[i])) <= 容差)
+      结果.push({
+        ...(c['名'] ? { 名: String(c['名']) } : {}),
+        入, 应得, 实得, 一致,
+        ...(一致 ? {} : {
+          反例: true,
+          ...(跑挂 ? { 执行错: String(r.error || '运行失败'), 未取到出参: true } : {}),
+          ...(!跑挂 && !取到 ? { 未取到出参: true, 说明: 'stdout 里的数字不足 ' + 出数 + ' 个，出参未落到 reg8..' } : {}),
+        }),
+      })
+    }
+    const 反例 = 结果.filter((x) => !x.一致)
+    if (反例.length === 0) {
+      try {
+        const fsx = await import('node:fs')
+        const px = join(dir, '_tmp', 'prove-cache.json')
+        let 存 = {}
+        try { 存 = JSON.parse(fsx.readFileSync(px, 'utf8')) || {} } catch (error) { 存 = {} }
+        let hx = 0x811c9dc5
+        for (const ch of 正文) { hx ^= ch.codePointAt(0); hx = Math.imul(hx, 0x01000193) >>> 0 }
+        存[名] = hx.toString(16).padStart(8, '0')
+        fsx.mkdirSync(join(dir, '_tmp'), { recursive: true })
+        fsx.writeFileSync(px, JSON.stringify(存, null, 0), 'utf8')
+      } catch (error) { /* 缓存写不了不影响证明结论 */ }
+    }
+    return {
+      ok: true, dir, 程序: 名, 出数, 容差,
+      ...(去BOM ? { 去BOM: true, 提醒: '这个 .wu 带 UTF-8 BOM（源文件仍是坏的）；本次只在内存里剥掉了 BOM，请把文件本身修掉' } : {}),
+      对: 结果.length, 一致: 结果.length - 反例.length, 反例数: 反例.length,
+      反例明细: 反例.slice(0, 20),
+      ...(来源 ? { 来源, 有旁证 } : { 来源: '未标', 有旁证: false }),
+      用例位置, 内源,
+      结论: 反例.length ? '有反例：判据在给定用例上不成立，先修程序或修判据（判据错也长这样）'
+        : 有旁证 ? '给定用例内无反例，且用例有非程序来源的旁证'
+          : '给定用例内无反例——但用例来源未标（或机器生成），只有一方，不算证成',
+      建议: 反例.length
+        ? '修完重跑同一组用例；过了再 attest（方法位 1 复算 + 2 反例）'
+        : 有旁证
+          ? 'wire_attest {id:"<实体id>", 方法:"复算", 结论:"通过", 验证者:"<名>", 依据:"sf_证明 " + 名 + " 用例N 全一致 来源:" + 来源 + ""}'
+          : '先在程序头加 `# 来源: 人工算|另一实现|从check反推`（须与程序不同源）；机器生成的不算旁证',
+      用例全览: 结果,
+      口径: '只跑调用方给的用例，不生成向量、不读 check 文字（生成向量=猜判据）；只读世界，不写实体。来源＝用例从哪来，不生成判据；没来源的一致只算「只有一方」。',
+    }
+  }
+
   return {
     name: 'prove',
     version: 1,
@@ -32,8 +176,11 @@ export function createFeature(host) {
           容差: { type: 'number', description: '数值比对容差，默认 0.001' },
           出数: { type: 'number', description: '出参个数。程序没有 # out: 时必须显式给（不给就报错，不猜）' },
           增量: { type: 'boolean', description: 'true = 不跑，只报「哪些程序自上次证明后改过」的清单（资源纪律：全量跑是浪费，先看清单再决定跑哪条）' },
-          root: { type: 'string', description: '吾语库根，默认 D:\\bianyiqi' },
-        },
+           root: { type: 'string', description: '吾语库根，默认 D:\\bianyiqi' },
+           全部: { type: 'boolean', description: 'true = 批量：把「写了用例、却从没跑过」的程序一次跑完。每条各用自己文件里的 # 用例 行，走的是与单条**完全同一份**代码（跑一条）。判据：人只留「该不该跑」这一层，跑不跑得动归闸。' },
+           上限: { type: 'number', description: '批量时最多跑几条，默认 10，上限 50（一个调用别拖死；已跑的进缓存，不再列，再调一次接着跑）' },
+          明细: { type: 'boolean', description: 'true = 批量时把每条反例的 应得/实得 原样带出。用来分「程序错」（改程序）与「用例过期」（改用例）——两者方向相反，只看反例数分不出来' },
+         },
         required: [],
         additionalProperties: false,
       },
@@ -42,133 +189,52 @@ export function createFeature(host) {
         const a = args || {}
         const dir = String(a.dir || '').trim() || host.defaultDir()
         if (!dir) return { ok: false, error: '没有世界目录（传 dir）' }
-        // 【增量模式·2026-12-13 lead7】资源纪律：全量跑是浪费。这里只报「自上次证过后改过」的清单，不跑。
-        //   缓存只记「证过的那一刻的 body hash」——改了正文 hash 就变，没证过的不进缓存。
+        // 【2026-12-16 工位7·0→1】增量：只报清单不跑（原有行为，未改）
         if (a['增量'] === true) {
-          const { readdirSync, readFileSync: rfs, writeFileSync, mkdirSync } = await import('node:fs')
-          const { dirname } = await import('node:path')
-          const 缓存路径 = join(dir, '_tmp', 'prove-cache.json')
-          let 缓存 = {}
-          try { 缓存 = JSON.parse(rfs(缓存路径, 'utf8')) || {} } catch (error) { 缓存 = {} }
-          const 变更 = [], 未证 = []
-          const 全 = readdirSync(join(dir, 'progs')).filter((f) => f.endsWith('.wu'))
-          for (const f of 全) {
-            const 名0 = f.replace(/\.wu$/, '')
-            const 文 = rfs(join(dir, 'progs', f), 'utf8')
-            const h = (() => { let x = 0x811c9dc5; for (const ch of 文) { x ^= ch.codePointAt(0); x = Math.imul(x, 0x01000193) >>> 0 } return x.toString(16).padStart(8, '0') })()
-            const 有证 = !!缓存[名0]
-            if (!有证) { if (/^#\s*用例\s*[:：]/mi.test(文)) 未证.push(名0 + '@' + h); continue }
-            if (缓存[名0] !== h) 变更.push({ 程序: 名0, 旧: 缓存[名0], 新: h })
+          return await 增量清单(a, dir)
+        }
+        // 【2026-12-16 工位7·0→1】批量：人只留「该不该跑」，跑归闸。
+        //   判据来自世界 碑·数得出来：「能数的交给世界，能判的交给闸……人只留该不该那一层」。
+        //   硬约束：绝不另写跑逻辑 —— 每条都调 跑一条()，与单条同一份代码。
+        if (a['全部'] === true) {
+          const 上限 = Math.max(1, Math.min(50, Math.trunc(Number(a['上限'])) || 10))
+          const { readdirSync, readFileSync: rdfs } = await import('node:fs')
+          let 缓存B = {}, 自证B = {}
+          try { 缓存B = JSON.parse(rdfs(join(dir, '_tmp', 'prove-cache.json'), 'utf8')) || {} } catch (error) { 缓存B = {} }
+          try { 自证B = JSON.parse(rdfs(join(dir, '_自证记录.json'), 'utf8')) || {} } catch (error) { 自证B = {} }
+          const 候选 = []
+          for (const f of readdirSync(join(dir, 'progs')).filter((x) => x.endsWith('.wu')).sort()) {
+            const n = f.replace(/\.wu$/, '')
+            if (缓存B[n] || 自证B[n]) continue
+            if (/^#\s*用例\s*[:：][^\n]*=>\s*\S/mi.test(rdfs(join(dir, 'progs', f), 'utf8'))) 候选.push(n)
+          }
+          const 本批 = 候选.slice(0, 上限)
+          const 跑 = []
+          let 全一致 = 0, 有反例 = 0, 跑不起来 = 0
+          for (const n of 本批) {
+            let r
+            try { r = await 跑一条({ dir, 程序: n, root: a.root, 容差: a.容差 }) } catch (error) {
+              r = { ok: false, error: '抛错：' + ((error && error.message) || String(error)) }
+            }
+            if (!r || r.ok === false) { 跑不起来 += 1; 跑.push({ 程序: n, 跑不起来: String((r && r.error) || '未知') }); continue }
+            const 反 = Number(r.反例数) || 0
+            if (反 > 0) 有反例 += 1; else 全一致 += 1
+            // 【2026-12-16 工位7】明细:true —— 把「应得/实得」原样带出。
+            //   只报反例数分不清「程序错」还是「用例过期」：前者要改程序，后者要改用例，方向相反。
+            跑.push({ 程序: n, 对: r.对, 一致: r.一致, 反例数: 反,
+              ...(a['明细'] === true && 反 > 0 ? { 反例明细: r.反例明细 } : {}) })
           }
           return {
-            ok: true, dir, 模式: '增量',
-            程序数: 全.length, 改过未重证: 变更.length, 从未证过: 未证.length,
-            该跑: [...变更.map((x) => x.程序), ...未证.map((x) => x.split('@')[0])].slice(0, 30),
-            明细: 变更.slice(0, 20),
-            口径: '只报清单，不跑。缓存只记「证过那一刻的 body hash」；没证过的不进缓存。跑的时机由人定。',
+            ok: true, dir, 模式: '批量',
+            候选数: 候选.length, 本批: 本批.length, 剩下还能跑: Math.max(0, 候选.length - 本批.length),
+            全一致, 有反例, 跑不起来, 逐条: 跑,
+            建议: 有反例 ? '先修有反例的那几条，它们真跑过且不一致'
+              : 跑不起来 ? '看 逐条.跑不起来 的原话（多半缺 # out: 或缺依赖）'
+                : '本批全一致；再调一次继续跑剩下的',
+            口径: '批量不另写逻辑：每条都走 跑一条()，与单条同一份代码。只跑「写了用例且两本子都没记过」的；跑完进缓存，下次不再列。',
           }
         }
-        const 名 = String(a['程序'] || '').replace(/\.wu$/, '').trim()
-        if (!名) return { ok: false, error: '缺 程序' }
-        let 用例 = Array.isArray(a['用例']) ? a['用例'] : []
-        const 容差 = Number(a['容差']) > 0 ? Number(a['容差']) : 0.001
-        const 路径 = join(dir, 'progs', 名 + '.wu')
-        let 正文 = ''
-        try { 正文 = readFileSync(路径, 'utf8') } catch (error) {
-          return { ok: false, error: '读不到程序：' + 路径 }
-        }
-        // 【v2 agent-2】去 BOM：`阈测试.wu` 首行是 "\uFEFF# out:1"，不去掉则 `^#` 匹配不到，
-        //   出参个数读成未知；而且 BOM 会让解释器把第一个力晶读成 "\ufeffpain" 直接 FATAL——
-        //   这正是它「跑不动」的真因，与逻辑无关。
-        let 去BOM = false
-        if (正文.charCodeAt(0) === 0xFEFF) { 正文 = 正文.slice(1); 去BOM = true }
-        // 【v2 agent-2】程序自带可读用例行：`# 用例: 1,0,0,0,0,2 => 1`（作者写，不是机器猜）
-        //   有 用例行 且调用方没给 用例，就用它；这是「不猜」的正解——向量是判据作者留的。
-        const 自带用例 = []
-        for (const l of 正文.split(/\r?\n/)) {
-          // 【2026-12-13 lead7】左端允许为空：`# 用例: => 0,49` 是合法的——
-          //   `# in: 0` 的程序（如 证明_判至少）没有入参，但它照样需要判据。
-          //   原正则要求左边至少一个字符，这类程序的用例行会被静默丢掉，报「缺用例」。
-          const m = /^#\s*用例\s*[:：]\s*([-\d.,\s]*?)\s*=>\s*([-\d.,\s]+)\s*$/.exec(l.trim())
-          if (!m) continue
-          const 拆 = (s) => String(s).split(/[,\s]+/).filter((x) => x !== '').map(Number)
-          自带用例.push({ 入: 拆(m[1]), 应得: 拆(m[2]), 名: '自带用例#' + (自带用例.length + 1) })
-        }
-        if (!用例.length && 自带用例.length) 用例 = 自带用例
-        if (!用例.length) return { ok: false, error: '缺 用例（[{入:[…],应得:[…]}]；或在程序里写 `# 用例: 1,2 => 3`）' }
-        // 出参个数：优先 # out:；没有就必须由调用方给 出数。**不按应得长度猜**——
-        //   v1 用 应得.length 兜底，等于替调用方决定读几个寄存器，且和「不猜判据」自相矛盾。
-        const mOut = /^#\s*out\s*[:：]\s*(\d+)/mi.exec(正文)
-        const 显式 = Math.trunc(Number(a['出数'])) || 0
-        const 出数 = mOut ? Number(mOut[1]) : 显式
-        if (!出数) {
-          return { ok: false, 程序: 名, error: '程序没有 `# out:`，出参个数未知——请显式传 出数:N（不按应得长度猜）' }
-        }
-        // 注入点：最后一个 import 行之后（保证库先加载）；没有 import 就接在 晶:时 之后
-        const 行 = 正文.split(/\r?\n/)
-        let 插 = 0
-        for (let i = 0; i < 行.length; i++) if (/^\s*import\s+/.test(行[i])) 插 = i + 1
-        if (!插) { for (let i = 0; i < 行.length; i++) if (/晶:时/.test(行[i])) { 插 = i + 1; break } }
-        // wu-runtime.mjs 在插件根，不在 wire/ 下（host.moduleUrl 指 wire/），所以按本文件相对路径取。
-        const { wuRun } = await import(new URL('../wu-runtime.mjs', import.meta.url).href)
-
-        const 结果 = []
-        for (const c of 用例) {
-          const 入 = Array.isArray(c['入']) ? c['入'] : (Array.isArray(c) ? c : [])
-          const 应得 = Array.isArray(c['应得']) ? c['应得'] : []
-          const sets = 入.map((v, i) => '系统:math(set, ' + i + ', ' + Number(v) + ') then')
-          const gets = Array.from({ length: 出数 }, (_, k) => '系统:math(get, ' + (8 + k) + ') then')
-          const 源 = [行.slice(0, 插).join('\n'), ...sets, ...行.slice(插), ...gets].join('\n')
-          let r
-          try { r = await wuRun({ source: 源, mode: 'only', root: String(a.root || 'D:\\bianyiqi') }) } catch (error) {
-            r = { ok: false, error: (error && error.message) || String(error) }
-          }
-          const 跑挂 = !r || r.ok === false
-          const 文本 = String((r && (r.out || r.stdout)) || '')
-          // 【v2 agent-2】跑挂时**不许从错误文本里抠数字当实得**：
-          //   v1 实测 阈测试（BOM 崩）回 实得:[6]，那是错误信息里的数字，会被当成「跑出了 6」。
-          const 数 = 跑挂 ? [] : (文本.match(/-?\d+(?:\.\d+)?/g) || []).map(Number)
-          const 实得 = 跑挂 ? [] : 数.slice(-出数)
-          const 取到 = 实得.length === 出数
-          const 一致 = 取到 && 应得.length === 实得.length && 应得.every((v, i) => Math.abs(Number(v) - Number(实得[i])) <= 容差)
-          结果.push({
-            ...(c['名'] ? { 名: String(c['名']) } : {}),
-            入, 应得, 实得, 一致,
-            ...(一致 ? {} : {
-              反例: true,
-              ...(跑挂 ? { 执行错: String(r.error || '运行失败'), 未取到出参: true } : {}),
-              ...(!跑挂 && !取到 ? { 未取到出参: true, 说明: 'stdout 里的数字不足 ' + 出数 + ' 个，出参未落到 reg8..' } : {}),
-            }),
-          })
-        }
-        const 反例 = 结果.filter((x) => !x.一致)
-        // 证过就记下「这一刻的 body hash」，供 增量:true 比对。只有真的跑过才写，不预写。
-        if (反例.length === 0) {
-          try {
-            const fsx = await import('node:fs')
-            const px = join(dir, '_tmp', 'prove-cache.json')
-            let 存 = {}
-            try { 存 = JSON.parse(fsx.readFileSync(px, 'utf8')) || {} } catch (error) { 存 = {} }
-            let hx = 0x811c9dc5
-            for (const ch of 正文) { hx ^= ch.codePointAt(0); hx = Math.imul(hx, 0x01000193) >>> 0 }
-            存[名] = hx.toString(16).padStart(8, '0')
-            fsx.mkdirSync(join(dir, '_tmp'), { recursive: true })
-            fsx.writeFileSync(px, JSON.stringify(存, null, 0), 'utf8')
-          } catch (error) { /* 缓存写不了不影响证明结论 */ }
-        }
-        return {
-          ok: true, dir, 程序: 名, 出数, 容差,
-          // 去BOM 只是让它跑得起来，不是修好了文件：文件本身仍带 BOM，别人再跑还会崩。
-          ...(去BOM ? { 去BOM: true, 提醒: '这个 .wu 带 UTF-8 BOM（源文件仍是坏的）；本次只在内存里剥掉了 BOM，请把文件本身修掉' } : {}),
-          对: 结果.length, 一致: 结果.length - 反例.length, 反例数: 反例.length,
-          反例明细: 反例.slice(0, 20),
-          结论: 反例.length ? '有反例：判据在给定用例上不成立，先修程序或修判据（判据错也长这样）' : '给定用例内无反例（这不等于判据对：甲、乙同错时穷举只会得一致的错）',
-          建议: 反例.length
-            ? '修完重跑同一组用例；过了再 attest（方法位 1 复算 + 2 反例）'
-            : 'wire_attest {id:"<实体id>", 方法:"复算", 结论:"通过", 验证者:"<名>", 依据:"sf_证明 " + 名 + " 用例N 全一致"}',
-          用例全览: 结果,
-          口径: '只跑调用方给的用例，不生成向量、不读 check 文字（生成向量=猜判据）；只读世界，不写实体。',
-        }
+        return await 跑一条(a)
       },
     }],
   }

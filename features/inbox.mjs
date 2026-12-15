@@ -7,10 +7,35 @@
 export const needs = ['moduleUrl', 'defaultDir', 'worldFor']
 
 import { readFileSync } from 'node:fs'
-import { 算域, 算箱 } from './box.mjs'
+import { 算域, 算箱, 短号 as 公共短号 } from './box.mjs' 
 
 // 类别 → 工位（只建议，不自动派）：坏→1、缺→3、难用→4、其他→7
 const 工位表 = { 坏: '1', 缺: '3', 难用: '4', 其他: '7' }
+
+// 【2026-12-15 lead9·意见箱升级：自动归类 / 自动去重 / 自动过期】
+//   用户判据：「任务箱其实是一个自动打标签机器……意见箱不能只是一个功能，应该是一个完善的程序，
+//   可以不断升级的程序。」三件事都放在这里，规则集中、可单点改，不再散在 index.js 各处。
+//
+// ① 自动归类：意见正文自带类前缀（`解释器:` / `基建债:` / `收尾:` / `验行号闸:` …）就取它当类；
+//    没有前缀才退回 算箱() 的启发式。这样「解释器:」与「解释器0:」不会再被前两字切成两类。
+const 类前缀 = (文) => {
+  const m = /^\s*([\u4e00-\u9fa5A-Za-z0-9]{2,8})\s*[:：]/.exec(String(文 || ''))
+  return m ? m[1] : ''
+}
+
+// ② 自动去重：同一条知识常被挂两处（plugin-audit + 某工位板）。指纹只取「正文去掉前缀后」的
+//    归一化结果，同内容不同挂点 → 同一指纹。只**标注**重复，不删——删要人点头。
+const 指纹 = (文) => String(文 || '')
+  .replace(/^[\u4e00-\u9fa5A-Za-z0-9]{2,8}\s*[:：]\s*/, '')   // 去类前缀
+  .replace(/[\s，。；、：:·,.;]/g, '')
+  .slice(0, 60)
+
+// ③ 自动过期：正文里点名了一个已交活的编号（`E123456` 且榜上有 完-E123456）→ 视为「已做」。
+//    只从队列里隐去并单列，不删标签（证据还在）。
+const 提号 = (文) => {
+  const m = String(文 || '').match(/E(\d{6})/g) || []
+  return m.map((x) => x.slice(1))
+}
 
 export function createFeature(host) {
   const 世界 = async (dir) => {
@@ -72,11 +97,8 @@ export function createFeature(host) {
           }
         }
         // ② BE1：箱里过滤在办——每条 意· 算同一个短哈希 E+6；存在未过期 领-E<号> 的就跳过不显示，单独报「在办 N 条」。
-        const 箱短号 = (t) => {
-          let h = 0x811c9dc5
-          for (const ch of String(t || '')) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0 }
-          return 'E' + String(h % 1000000).padStart(6, '0')
-        }
+        //   实现来自 box.mjs 的 短号（全仓唯一一份），不再就地抄。
+        const 箱短号 = (t) => 公共短号(t, 'E')
         // 按 日 戳排序：老意见（无戳）在前，新意见在后；同戳保持原顺序（Array.sort 稳定）。
         列.sort((a, b) => (日表.get(箱短号(a.标签)) || 0) - (日表.get(箱短号(b.标签)) || 0))
         const 在办号 = new Set()
@@ -90,6 +112,42 @@ export function createFeature(host) {
         const 显示列 = 列.filter((x) => !在办号.has(箱短号(x.标签)))
         const 在办数 = 列.length - 显示列.length
         列 = 显示列
+        // 【2026-12-15 lead9·升级②③】自动归类（类前缀）+ 自动去重（指纹）+ 自动过期（点名号已完）
+        //   ① 类：有前缀用前缀，没有才用原类别
+        //   ② 去重：同指纹多条 → 保留最早一条，其余进 重复 清单（不删标签）
+        //   ③ 过期：正文点的 E 号已经有 完-E → 进 已做 清单，从队列隐去
+        for (const x of 列) {
+          const p = 类前缀(x.意见)
+          if (p) x.类 = p
+          x.指纹 = 指纹(x.意见)
+        }
+        const 完号集 = new Set()
+        // 【2026-12-15 lead9·转单不算做完】`转-E<号>` 是「推给别人」，不能进 完号集，
+        //   否则「已做」这条规则会把转出去的单也当成做完了。
+        const 转号集 = new Set()
+        for (const e of (world.list() || [])) {
+          if (!e || e.removed) continue
+          for (const t of (e.tags || []).map(String)) {
+            const m4 = /^完[-－]\s*E(\d{6})/.exec(t)
+            if (m4) 完号集.add(m4[1])
+            const m5 = /^转[-－]\s*E(\d{6})/.exec(t)
+            if (m5) 转号集.add(m5[1])
+          }
+        }
+        const 已做 = []
+        const 去重后 = []
+        const 见指纹 = new Map()   // 指纹 → 代表条
+        const 重复 = []
+        for (const x of 列) {
+          const 已做号 = 提号(x.意见).find((n) => 完号集.has(n))
+          if (已做号) { 已做.push({ 编号: 已做号, 意见: x.意见.slice(0, 40) }); continue }
+          const 代 = 见指纹.get(x.指纹)
+          if (代) { 重复.push({ 重复于: 代.编号, 意见: x.意见.slice(0, 40) }); continue }
+          x.编号 = 箱短号(x.标签)
+          见指纹.set(x.指纹, x)
+          去重后.push(x)
+        }
+        列 = 去重后
         // 【2026-12-14 lead8·解释器0 提议的收件规矩】拒-<编号>:<理由·归谁>
         //   拒不是不干，是把「该谁干」钉下来：①不是改 main.c/各种库sss 能解决的 → 指到具体位
         //   ②重复或已有答案 → 指原单号 ③形态不合理 → 给替代方案。
@@ -145,6 +203,14 @@ export function createFeature(host) {
         const 工位名 = String(a['工位'] || '').trim()
         const 分类 = { 缺: 0, 坏: 0, 难用: 0, 其他: 0 }
         for (const x of 列) 分类[x.类别] += 1
+        // 【2026-12-15 lead9·修正】「自动归类」上一版只写了 x.类 却没人读它 —— 回执里的 分类 仍然只有
+        //   缺/坏/难用/其他 四格，等于规矩写进了死字段。现在单独出 按前缀 一栏，按 x.类 汇总；
+        //   四格 分类 保持原样（老看板跟脚本都靠它），新增不替换。
+        const 按前缀 = {}
+        for (const x of 列) {
+          const k = x.类 || '(无前缀)'
+          按前缀[k] = (按前缀[k] || 0) + 1
+        }
         // 回执先按域分组、域内再按类别（BH1）。
         const 域组 = new Map()
         for (const x of 列) {
@@ -341,6 +407,10 @@ export function createFeature(host) {
           域汇总,
           域: 域明细,
           分类,
+          按前缀,
+          ...(已做.length ? { 已做: 已做.length, 已做行: 已做.slice(0, 10) } : {}),
+          ...(转号集.size ? { 已转出: 转号集.size, 转出说明: '转-E 是推给别人，不算做完；对应的 意· 仍在本轮里' } : {}),
+          ...(重复.length ? { 重复: 重复.length, 重复行: 重复.slice(0, 10) } : {}),
           建议,
           本轮,
           还有,
