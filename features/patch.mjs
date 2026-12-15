@@ -48,9 +48,17 @@ export function createFeature(host) {
         if (!existsSync(文件)) return { ok: false, error: '文件不存在：' + 文件 }
 
         let 原 = ''
+        let 有BOM = false
         try { 原 = readFileSync(文件, 'utf8') } catch (error) {
           return { ok: false, error: '读不到（编码?）：' + ((error && error.message) || String(error)) }
         }
+        // 【2026-12-16 工位7 · BOM 处理】Node 的 readFileSync(f,'utf8') **不剥 BOM**，
+        //   会把 \uFEFF 当成正文第一个字符留在字符串里。两个后果：
+        //   ① 若要替换的是文件开头（如 package.json 的 `{`），old_string 匹配不上或带进去了；
+        //   ② 写回时 BOM 原样带着走——package.json 带 BOM 会让 npm publish 直接解析失败（本项目实测）。
+        //   ⟹ 读时剥掉并记下来，写时**原样恢复**：本没有 BOM 的文件不会被我们加上，
+        //     本来就带 BOM 的文件也不会被我们悄悄抹掉（那同样是改动别人的东西）。
+        if (原.charCodeAt(0) === 0xFEFF) { 有BOM = true; 原 = 原.slice(1) }
         // ① 唯一匹配
         let 次 = 0
         let at = -1
@@ -92,8 +100,8 @@ export function createFeature(host) {
           return { ok: false, error: '备份大小不符（源 ' + 原大小 + ' / 备份 ' + 备大小 + '），拒绝写入', 备份 }
         }
 
-        // 写
-        try { writeFileSync(文件, 新, 'utf8') } catch (error) {
+        // 写（BOM 原样恢复：原来有就写回，原来没有就不加）
+        try { writeFileSync(文件, (有BOM ? '\uFEFF' : '') + 新, 'utf8') } catch (error) {
           return { ok: false, error: '写盘失败：' + ((error && error.message) || String(error)), 备份 }
         }
 
@@ -106,6 +114,8 @@ export function createFeature(host) {
         try { 回 = readFileSync(文件, 'utf8') } catch (error) {
           return { ok: false, error: '写后回读失败（文件可能已损坏）', 备份 }
         }
+        // 回读同样剥 BOM 再比：不剥的话，文件本来带 BOM 时「回」会比「新」多一个字符，永远报不一致。
+        if (回.charCodeAt(0) === 0xFEFF) 回 = 回.slice(1)
         const 与预期相同 = 回 === 新
         const 实差 = 回.length - 原.length
         return {
