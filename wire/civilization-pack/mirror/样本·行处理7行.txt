@@ -1,0 +1,7 @@
+ERROR 数据库连接超时
+INFO 服务已启动
+WARN 缓存命中率偏低
+ERROR 磁盘写入失败
+INFO 定时任务完成
+WARN 队列积压 12
+ERROR 认证失败

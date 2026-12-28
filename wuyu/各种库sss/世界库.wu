@@ -1,0 +1,104 @@
+# 占用: reg9..reg15
+# ══ 占用槽总表（2026-12-12 13号；世界侧 #3：寄存器契约没文档化，只能靠踩）══
+# 复制/sh/装数/比大/等于/判等 → 无或 reg13/15；
+# 取位/截整/除整/除取整/签名四位/比常数 → reg12/13/15；
+# 计一/选 → reg11/12/13/15；
+# 世界_与/世界_或/世界_非 **本库已补**（2026-12-13 14号，意见箱 E501163；与 基础库sssss 的 与/或/非 同义）。
+#   2026-12-14 解释器3·库索引（矿脉 P3-4）：原名 与/或/非 与 基础库 撞名、被先载入者静默吃掉，
+#   故本库这三条改名 世界_与/世界_或/世界_非（基础库 保留规范名）；body 一字未动。
+# argmax/argmin/minregs/maxregs/sumregs/divint/clampreg/getat → 无占用（解释器原生）。
+# 调用方规则：要把中间结果留住，别放 reg11/12/13/15。
+#
+# 世界库.wu —— 算子库（实验 lib-exp-1 提议件，未落地）
+# 调用形：名(参1,参2,参3,参4,参5) then   （半角逗号切参；#wave/#amber/#scar/#crystal/#hook = 第1..5 参，文本替换；一个力晶最多 5 参）
+# 装常数    (参1=目标寄存器号, 参2=数字字面量)                     → reg参1 = 参2
+# 比较归零一(参1=寄存器号, 参2=寄存器号, 参3=目标寄存器号)          → sys:cmp 的 -1/0/1 归一成 0/1（1 当且仅当 参1>参2），写 reg参3
+# 位或      (参1=0/1 的寄存器号, 参2=0/1 的寄存器号, 参3=目标寄存器号) → reg参3 = a|b（a+b-ab）
+# 暂存：比较归零一 用 reg10/12/13，位或 用 reg9/10；参与目标别取这些
+#       （实测踩过：中间答案存 reg12，第二次 比较归零一 把它当暂存冲成 0，位或 读到 0）
+# 参数必须写全：少给后面某个实参，体内会留下字面量 #scar 之类——现在 cmp/sumregs/clampreg/divint 会直接报「少给了实参」
+装常数:
+sys:math(set, #wave, #amber) then
+
+比较归零一:
+sys:cmp(10, reg#wave, reg#amber) then sys:math(set, 12, 0) then sys:math(addto, 12, reg10) then sys:math(set, 13, 0) then sys:math(addto, 13, reg12) then sys:math(multo, 12, reg13) then sys:math(addto, 12, reg13) then sys:math(set, 13, 2) then sys:math(divto, 12, reg13) then sys:math(set, #scar, 0) then sys:math(addto, #scar, reg12) then
+
+位或:
+sys:math(set, 9, 0) then sys:math(addto, 9, reg#wave) then sys:math(multo, 9, reg#amber) then sys:math(set, 10, 0) then sys:math(addto, 10, reg#wave) then sys:math(addto, 10, reg#amber) then sys:math(subto, 10, reg9) then sys:math(set, #scar, 0) then sys:math(addto, #scar, reg10) then
+
+# ═════ 2026-12-12 13号·扩库三条（按世界侧出现次数） ═════
+# 求和 / 最值：起止寄存器区间，一个原语搞定（原解释器侧 sys:sumregs / sys:maxregs）
+# 参数位：求和(起reg, 止reg, 目标reg) → 结果落目标reg；最值 同参
+# 返回位：reg=目标reg（体内 math(get) 打印一次）
+# 暂存：无（解释器侧循环，不占暂存位）
+求和:
+sys:sumregs(#wave, #amber, #scar) then sys:math(get, #scar) then
+
+最值:
+sys:maxregs(#wave, #amber, #scar) then sys:math(get, #scar) then
+
+# 签名四位：a,b,c,d 四个 0-9 的数按 ×1000/×100/×10/×1 编成一个数
+# 参数位：签名四位(a, b, c, d, 目标reg) —— 实参写 regN 就是取寄存器值（如 签名四位(reg1,reg2,reg3,reg4,9)），写裸数字就是字面量
+# 返回位：reg=目标reg
+# 暂存：reg15（体内当乘法暂存，调用方别把中间结果放 reg15）
+签名四位:
+sys:math(set, #hook, #wave) then
+sys:math(multo, #hook, 1000) then
+sys:math(set, 15, #amber) then sys:math(multo, 15, 100) then sys:math(addto, #hook, reg15) then
+sys:math(set, 15, #scar) then sys:math(multo, 15, 10) then sys:math(addto, #hook, reg15) then
+sys:math(set, 15, #crystal) then sys:math(addto, #hook, reg15) then
+sys:math(get, #hook) then
+
+# 比常数：比较归零一的变体，第二参直接给字面量（省掉先装常数）
+# 参数位：比常数(寄存器号, 字面量, 目标reg) —— #wave=寄存器号 #amber=字面量 #scar=目标reg
+# 返回位：reg=目标reg（1 当且仅当 reg#wave > 字面量；相等 0；小于 -1）
+# 暂存：reg15
+比常数:
+sys:math(set, 15, #amber) then sys:cmp(#scar, #wave, reg15) then sys:math(get, #scar) then
+
+# ═════ 2026-12-12 13号·周期表预判（最大概率会用到的四个） ═════
+# 取位：签名四位 的逆运算——从整数里取某一位（权=1000/100/10/1）
+# 参数位：取位(数, 权, 目标reg) —— #wave=数(**传 reg0 这种寄存器名或字面量**) #amber=权 #scar=目标
+# 返回位：reg=目标（体内 math(get) 打印）；暂存：reg15
+取位:
+sys:math(set, 12, #wave) then sys:math(divto, 12, #amber) then sys:math(floorto, 12) then
+sys:math(set, 13, reg12) then sys:math(divto, 13, 10) then sys:math(floorto, 13) then
+sys:math(set, 15, reg13) then sys:math(multo, 15, 10) then
+sys:math(subto, 12, reg15) then sys:math(set, #scar, reg12) then sys:math(get, #scar) then
+
+# 选：按条件挑一个（无分支版三目）——条件>0 取甲，否则取乙
+# 参数位：选(条件reg, 甲, 乙, 目标reg) —— 条件写 regN；甲/乙写 regN 即取寄存器值（选(reg7,reg5,reg6,8) 可用），写裸数字即字面量
+# 返回位：reg=目标；暂存：reg12/13/15
+选:
+sys:math(set, 15, 0) then sys:cmp(15, #wave, reg15) then
+sys:math(set, 12, #amber) then sys:math(multo, 12, reg15) then
+sys:math(set, 13, 1) then sys:math(subto, 13, reg15) then
+sys:math(set, 11, #scar) then sys:math(multo, 11, reg13) then
+sys:math(set, #crystal, #amber) then sys:math(multo, #crystal, reg15) then
+sys:math(addto, #crystal, reg11) then sys:math(get, #crystal) then
+
+# 计一：条件>0 时给计数器 +1（格场里数"满足条件的格"）
+# 参数位：计一(条件reg, 计数reg) —— #wave=条件reg #amber=计数reg
+# 返回位：reg=计数reg（原地加一）；暂存：reg15
+计一:
+sys:math(set, 15, 0) then sys:cmp(15, #wave, reg15) then
+sys:clampreg(15, 0, 1, 15) then
+sys:math(addto, #amber, reg15) then sys:math(get, #amber) then
+
+# 限幅：把值夹进 [低, 高]（低/高是字面量）
+# 参数位：限幅(值reg, 低, 高, 目标reg) —— #wave=值reg #amber=低 #scar=高 #crystal=目标
+# 返回位：reg=目标
+限幅:
+sys:clampreg(#wave, #amber, #scar, #crystal) then sys:math(get, #crystal) then
+
+# ── 世界_与/世界_或/世界_非（原 与/或/非；2026-12-13 14号 世界侧 E501163；与 基础库sssss 106~119 同义；
+#    2026-12-14 矿脉 P3-4 改名避开重名）──
+# 参数位：#wave=甲 #amber=乙（/目标） #scar=目标；暂存 reg12/13/15
+世界_与:
+sys:math(set, 12, #wave) then sys:math(multo, 12, #amber) then sys:math(set, 15, 0) then sys:cmp(#scar, 12, 15) then sys:math(get, #scar) then
+
+世界_或:
+sys:math(set, 12, #wave) then sys:math(addto, 12, #amber) then sys:math(set, 15, 0) then sys:cmp(#scar, 12, 15) then sys:math(get, #scar) then
+
+世界_非:
+sys:math(set, 15, 0) then sys:cmp(13, #wave, reg15) then sys:math(set, #amber, 1) then sys:math(subto, #amber, reg13) then sys:clampreg(#amber, 0, 1, #amber) then sys:math(get, #amber) then

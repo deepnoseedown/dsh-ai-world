@@ -1,0 +1,166 @@
+# 用途: 认知_可靠承诺诊 —— 从Dijkstra反推的承诺认知：先证明不会被以后推翻（单调前提/下界保证+未检查候选不越界）才敢固化承诺；前提破/反例出现→撤回重评并抑制旧承诺；有旧诺时只有新证据严格更强才改，旧诺仍可靠则不追新
+# v: 3
+# 口径: 无
+# in: 5 => reg0=cur当前候选当前最优度；reg1=mono单调前提位(1=下界保证成立/0=未证或破)；reg2=un未检查候选仍可能达到的上界分；reg3=ev新证据强度；reg4=oldStr旧承诺依据强度(0=无旧承诺)
+# out: 5 => reg8=裁决D(0继续观察/1固化承诺/2撤回重评)；reg9=原因码R(0未证观察/1维持旧诺/2证据更强立诺或升级/3前提破撤回/4无证据暂不固化)；reg10=置信余量M；reg11=承诺强度C；reg12=改诺位U(1=新立或升级承诺/0=维持或不立)
+# 认知链卡: ①认知动作=承诺（在不确定世界中何时敢把暂定结论固化为承诺）+抑制（过期旧承诺不得赖着不走）+更新（仅更强证据可改诺）+回退（前提破/反例→撤回重评）；不是求最短路，不求新值，只裁「敢不敢许、要不要撤、够不够改」。
+# 认知链卡·成立条件: 敢固化须同时具备 单调前提/下界保证成立(mono=1) 且 未检查候选上界不超当前(cur≥un)——即已证明未来证据不可能翻案；有旧诺还须新证据严格更强(ev>oldStr)才改，否则维持旧诺（不因新消息抖动）。旧诺在前提仍成立时即使ev=0也维持（旧理由还在）。
+# 认知链卡·失效边界: 单调前提破(mono=0)或未检查候选上界越过当前(cur<un)或出现反例 → P=0：无旧诺绝不敢固化(继续观察)，有旧诺必须撤回重评并抑制旧承诺（即使新证据再强也不能保它）；证据与旧诺等强不算更强→不改；ev=0且无旧诺不立空诺；cur/un/ev/oldStr只信外部给数，不验读数真伪。
+# 认知链卡·可迁移场景: 探索-利用中的安全固化（只在可证明无更优未检分支时锁定方案）、缓存/结论升格为制度的闸、承诺式接口/契约发布前检查、过早优化抑制、过期计划/旧政策在前提失效时强制撤回、旧推荐在新证据未更强时保持稳定。
+# 认知链卡·外部用例与反例: 人工手推14例见下与.cases；关键反例：mono=0 时 ev=95 很强且有旧诺(80)→必须撤回归D2/R3而非保诺；cur<un 时旧诺必须撤回；ev=40/70弱于旧诺→维持旧诺不改(C70,U0)；ev=70=old70等强不算更强→维持；ev=90>old70→升级C90,U1；无旧诺 P=1 ev=0→D0/R4不立空诺。
+# 用例: 80,1,60,70,0 => 1,2,20,70,1
+# 用例: 60,1,50,0,0 => 0,4,10,0,0
+# 用例: 90,0,40,80,0 => 0,0,0,0,0
+# 用例: 50,1,70,80,0 => 0,0,0,0,0
+# 用例: 50,1,50,30,0 => 1,2,0,30,1
+# 用例: 80,1,60,40,70 => 1,1,20,70,0
+# 用例: 80,1,60,70,70 => 1,1,20,70,0
+# 用例: 85,1,60,90,70 => 1,2,25,90,1
+# 用例: 90,0,40,95,80 => 2,3,0,0,0
+# 用例: 55,1,70,90,60 => 2,3,0,0,0
+# 用例: 70,1,50,0,40 => 1,1,20,40,0
+# 用例: 50,1,50,0,0 => 0,4,0,0,0
+# 用例: 50,0,50,0,0 => 0,0,0,0,0
+# 用例: 100,1,0,100,99 => 1,2,100,100,1
+# check: 承诺闸：P=mono×[cur≥un]，等号算过（50,1,50,30,0→M0仍立诺）；P=1无旧诺ev>0→D1/R2（80,1,60,70,0→C70,U1）；P=1无旧诺ev=0→D0/R4（60,1,50,0,0→M10仍不立空诺）；P=0且无旧诺→D0/R0（mono=0或cur<un，哪怕ev=80也不敢固化）；P=0且有旧诺→D2/R3/C0（90,0,40,95,80：新证据95很强也不能保旧诺；55,1,70,90,60：未检查上界70越过cur55同样撤回）；P=1有旧诺：stronger严格ev>oldStr→D1/R2/升级（85,...,90,70→C90,U1），ev≤oldStr→D1/R1/维持不改（ev40<70与ev70=70都C70,U0；ev0仍维持旧诺C40）；C=comm×max(oldStr,ev)，U=comm×stronger；M=P×max(cur−un,0)，前提不成立M=0
+# 模式: call
+# 背景: wire_ask「可靠承诺诊/Dijkstra/先证明不会被以后推翻/单调前提/撤回重评」无同名程序，仅命中 section-896be3755423（归档先证明没东西在跑）、推理链种子、子榜工位7；wire find 承诺命中 承诺代真律/串行承诺等认知文本，Dijkstra=0，程序名=0；信念更新诊只做先验→后验不裁固化承诺；证据合议裁决出方向态不裁撤回；弃权闸裁是否输出不管旧承诺抑制；缺「先证不翻案才固化+过期旧诺抑制+更强才改」的承诺闸
+# 寄存器: 入参 reg0..4原地夹取；geM→reg5，P→reg6，hasOld→reg7，stronger→reg8，evPos→reg9；comm→reg1，W=(1-P)×hasOld→reg5，D/R/M/C/U暂存安全位11..15；内观骨·自检偏差(C 对基线oldStr/容差0) 触发轨迹，只占1,2,3,5..10，不碰0,4,11..15；最后重排到reg8..12
+# 认知链卡·主路径: 内观骨·自检偏差(cur对un、ev对oldStr)+情感骨·效价标定_读 判 geM/stronger/evPos；D/R 由它们合成；删任一步判决变
+# 边界: cur/un/ev/oldStr只认外部给数，不验读数真伪、不产生候选、不搜索；mono是外部给定的是否已证下界保证位；等号cur=un算不越界但不给余量(M0)；证据更强是严格>，等强不升级；旧诺前提仍成立且ev=0仍维持；D=2只对有旧诺者，撤回后C=0/U=0；不写世界不改候选
+# 来源: 人工算
+# 来源说明: 按承诺闸口径逐例手推14例（P/M/D/R/C/U），不跑程序抄数
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参夹取
+sys:clampreg(0, 0, 100, 0) then
+sys:clampreg(1, 0, 1, 1) then
+sys:clampreg(2, 0, 100, 2) then
+sys:clampreg(3, 0, 100, 3) then
+sys:clampreg(4, 0, 100, 4) then
+
+# 0b 备份 mono→12 un→13 ev→14；cur 留 reg0、oldStr 留 reg4（力晶不写0/4）
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:math(set, 14, reg3) then
+
+# 1 内观+情感：stronger=[ev>oldStr] → 15
+sys:crystallize(log, 谈承诺_旧) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg4) then
+sys:math(set, 6, 0) then
+sys:math(vset, reg1, 1, reg6) then
+自检偏差(reg14, 谈承诺_旧) then
+sys:math(set, 10, reg8) then
+效价标定_读(谈承诺_旧极, reg10) then
+sys:math(set, 15, reg8) then
+sys:clampreg(15, 0, 1, 15) then
+
+# 2 情感：evPos=[ev>0] → 11
+效价标定_读(谈承诺_ev极, reg14) then
+sys:math(set, 11, reg8) then
+sys:clampreg(11, 0, 1, 11) then
+
+# 3 内观+情感：geM=[cur≥un] → 5
+sys:crystallize(log, 谈承诺_界) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg13) then
+sys:math(set, 6, 0) then
+sys:math(vset, reg1, 1, reg6) then
+自检偏差(reg0, 谈承诺_界) then
+sys:math(set, 10, reg8) then
+效价标定_读(谈承诺_极, reg10) then
+sys:math(set, 5, reg8) then
+sys:math(addto, 5, 1) then
+sys:clampreg(5, 0, 1, 5) then
+
+# 4 还原入参并落位：P=geM×mono→6；hasOld=[oldStr>0]→7；stronger→8；evPos→9
+sys:math(set, 1, reg12) then
+sys:math(set, 2, reg13) then
+sys:math(set, 3, reg14) then
+sys:math(set, 8, reg15) then
+sys:math(set, 9, reg11) then
+sys:math(multo, 5, reg1) then
+sys:math(set, 6, reg5) then
+sys:math(set, 10, 0) then
+sys:cmp(10, reg4, reg10) then
+sys:clampreg(10, 0, 1, 7) then
+
+# 3 comm=P×(hasOld OR evPos)→reg1；W=(1−P)×hasOld→reg5
+sys:math(set, 1, reg7) then
+sys:math(addto, 1, reg9) then
+sys:clampreg(1, 0, 1, 1) then
+sys:math(multo, 1, reg6) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg6) then
+sys:math(multo, 5, reg7) then
+
+# 4 D=comm+2W→reg11
+sys:math(set, 10, reg5) then
+sys:math(multo, 10, 2) then
+sys:math(addto, 10, reg1) then
+sys:math(set, 11, reg10) then
+
+# 5 R=3W + P×hasOld×(1−stronger) + 2×P×stronger + 4×P×(1−hasOld)×(1−stronger) → reg12
+sys:math(set, 14, reg5) then
+sys:math(multo, 14, 3) then
+sys:math(set, 10, 1) then
+sys:math(subto, 10, reg8) then
+sys:math(set, 12, reg6) then
+sys:math(multo, 12, reg7) then
+sys:math(multo, 12, reg10) then
+sys:math(addto, 14, reg12) then
+sys:math(set, 12, reg6) then
+sys:math(multo, 12, reg8) then
+sys:math(multo, 12, 2) then
+sys:math(addto, 14, reg12) then
+sys:math(set, 13, 1) then
+sys:math(subto, 13, reg7) then
+sys:math(set, 12, reg6) then
+sys:math(multo, 12, reg13) then
+sys:math(multo, 12, reg10) then
+sys:math(multo, 12, 4) then
+sys:math(addto, 14, reg12) then
+sys:math(set, 12, reg14) then
+
+# 6 M=P×max(cur−un,0)→reg13
+sys:math(set, 5, reg0) then
+sys:math(subto, 5, reg2) then
+sys:clampreg(5, 0, 100, 5) then
+sys:math(multo, 5, reg6) then
+sys:math(set, 13, reg5) then
+
+# 7 C=comm×(oldStr+max(ev−oldStr,0))→reg14
+sys:math(set, 5, reg3) then
+sys:math(subto, 5, reg4) then
+sys:clampreg(5, 0, 100, 5) then
+sys:math(addto, 5, reg4) then
+sys:math(multo, 5, reg1) then
+sys:math(set, 14, reg5) then
+
+# 8 U=comm×stronger→reg15
+sys:math(set, 5, reg1) then
+sys:math(multo, 5, reg8) then
+sys:math(set, 15, reg5) then
+
+# 9 真实轨迹：内观骨·自检偏差，承诺强度C对基线=旧承诺强度oldStr/容差0 自检
+sys:crystallize(log, 可靠承诺_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg4) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 1, reg5) then
+自检偏差(reg14, 可靠承诺_基) then
+
+# 10 出参重排：8=D 9=R 10=M 11=C 12=U
+sys:math(set, 8, reg11) then
+sys:math(set, 9, reg12) then
+sys:math(set, 10, reg13) then
+sys:math(set, 11, reg14) then
+sys:math(set, 12, reg15) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

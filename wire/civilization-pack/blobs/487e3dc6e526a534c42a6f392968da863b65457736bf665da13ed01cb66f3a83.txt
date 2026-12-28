@@ -1,0 +1,3 @@
+## 五、后记（2026-12-28）
+
+交检回执已收并已按嘱从世界删除；回执 B1–B10 的修订落在 `卷·认知参照系切换器·v3·1修订卷·2026·12·28` 与 `tools/refswitch_v3.mjs`（v3.1，黄金测试 13 项通过；data 层另落 `tools/refswitch_data.mjs`）。本卷上文的数仍是修订前基线；复算与再检以 v3.1 修订卷为准（`node tools/refswitch_v3.mjs --calibrate`、`--test`）。

@@ -1,0 +1,44 @@
+# 用途: 链满体检 —— 导入前先问：这份 链_导入.tsv 里，谁的出向要撞 16 条硬上限
+# v: 1
+# 出处: E846146。壳网导入链 link_count>=16 直接丢（main.c:4840「源节点链已满」），
+#   且只报「第 N 行坏」不报「是哪个 from 被丢了几条」。所以要在 14 就报警，提前 2 条留修的时间。
+# 口径: 出向 = 同一 from 在文件里出现的行数（无表头，每行 from<TAB>to；空行/# 行跳过）。
+#   阈 14：只有 >14 才算超限（=14 不报，14+2=16 才丢第一条）。
+# 模式: call
+# in: 0
+# out: 3
+# check: 出=[超限id个数, 最大出向数, 最大出向的那个id]，落 reg8/reg9/reg10；超限 id 全列打到 stdout（一行「id<TAB>出向」）。
+#   反例1: 取一份全 ≤14 的 tsv → 第一个出参必须是 0（不许恒定输出）。
+#   反例2: 把某个 from 复制到 15 行 → 必须出 1 / 15 / 该 id。
+#   反例3: 恰好 14 行不许算超限（边界；差一就报会把「还能再导一条」说成「已经满了」）。
+# 用例: 真数据 链_导入.tsv（182 行 / 143 个不同 from / 最大出向 10）=> 0,10,2120653242  ✔实测
+# 用例: _tmp/E846146/case_over14.tsv（999999999×15 · 777777777×17 · 555555555×14 · 111111111×1）
+#   => 2,17,777777777，全列两行「777777777<TAB>17」「999999999<TAB>15」  ✔实测（=14 那条不报，边界过）
+# ⚠ 三条实测坑（v1 踩过，改之前先读）：
+#   ① sys:linerange 会把 reg8 覆写成本次行数——出参得在它之后装，否则 0 被冲成 1（第一版就是 1.000 冒充 0）。
+#   ② sys:into 只认「最近一次 explore 的槽且整串是数」；紧跟 run_command 的第一次会退回壳网节点 id。
+#      所以「个数/最大出向」改走 linecount / countfile 两条不碰槽的路，只剩 id 用一次槽读。
+#   ③ cmd 是 936 代码页：命令行里的中文参数会被吃掉（实测 case_超14.tsv → case_瓒?4.tsv，ENOENT）。
+#      宿主脚本的实参一律 ASCII。
+# ⚠ 跑法：wu_run 必须 allowDanger:true。两个会碰本机的原语，都有理由，别当顺手：
+#   ① file_copy —— 把宿主脚本拷到 ASCII 路径（cmd 用 936 代码页，中文路径进去就乱码）；
+#   ② run_command —— 跑 node 做分组。
+#   为什么要宿主做：吾语的 count/countfile/strcount 的「针」只能是字面量，字符串进不了寄存器，
+#   所以「按 from 列分组」在吾语里不可表达；解释器自己也是这个口径（main.c:5803
+#   「全量行数/分组请用宿主库 分组.mjs」）。分组这一步留在 progs/链满体检_宿主.mjs。
+# 回滚: 删 progs/链满体检.wu 与 progs/链满体检_宿主.mjs 即回滚；世界零改动（不建实体、不改 _派生/）。
+痛苦 then
+晶:时(爆, 999) then
+sys:file_copy("E:/DeepSeek 工作区/知识大陆/progs/链满体检_宿主.mjs", "E:/DeepSeek 工作区/_tmp/E846146/chain_host.mjs") then
+sys:run_command(D:\node\node.exe E:\DEEPSE~1\_tmp\E846146\chain_host.mjs) then
+sys:linecount("E:/DeepSeek 工作区/_tmp/E846146/超限个数.txt") then
+系统:math(set, 11, reg8) then
+sys:countfile("E:/DeepSeek 工作区/_tmp/E846146/最大出向.txt", "#") then
+系统:math(set, 9, reg8) then
+sys:explore(file, "E:/DeepSeek 工作区/_tmp/E846146/最大出向id.txt") then
+sys:into(10) then
+sys:linerange("E:/DeepSeek 工作区/_tmp/E846146/超限全列.txt", 1, -1) then
+系统:math(set, 8, reg11) then
+系统:math(get, 8) then
+系统:math(get, 9) then
+系统:math(get, 10) then

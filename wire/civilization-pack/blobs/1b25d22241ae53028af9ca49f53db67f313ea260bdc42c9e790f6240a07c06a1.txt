@@ -1,0 +1,11 @@
+### 14.2 19 骨架 = 七夸克的两两组合
+
+```
+一 观察 explore+contrast     二 结构 link+crystallize   三 演化 contrast+push
+四 度量 contrast+weigh       五 连接 link+crystallize   六 固化 crystallize+weigh
+七 驱动 push+contrast        八 修复 weigh+push        九 防护 context+weigh
+十 获取 explore+crystallize 十一 释放 push+context      十二 创造 context+crystallize
+十三 递归 crystallize+explore 十四 约束 context+weigh   十五 投影 explore+link
+十六 对撞 contrast+push      十七 沉默 context         十八 回响 explore+push
+十九 捐赠 link+crystallize
+```

@@ -1,0 +1,13 @@
+## 011 dc.get_screen_size｜获取屏幕宽高
+
+髓：dc.get_screen_size：获取屏幕宽高（模块 desktop_control.DesktopController，对应 Windows API GetSystemMetrics / GetDesktopWindow）；参数：无；返回：(宽度, 高度)；示例：w, h = self.dc.get_screen_size()；用途：计算画布中心、定位鼠标。
+链：# 011 dc.get_screen_size → 函数名 get_screen_size → 所在模块 desktop_control.DesktopController → 对应Windows API GetSystemMetrics / GetDesktopWindow → 功能 获取屏幕宽高 → 参数 无 → 返回值 (宽度, 高度) → 示例代码 w, h = self.dc.get_screen_size() → 来源文件 ai_desktop_agent.py → 用途 计算画布中心、定位鼠标
+判据：查 #011 条目是否给全原文所给字段：函数名 get_screen_size；所在模块 desktop_control.DesktopController；对应 Windows API GetSystemMetrics / GetDesktopWindow；功能 获取屏幕宽高；参数、返回值、示例代码；来源文件 ai_desktop_agent.py；用途 计算画布中心、定位鼠标。
+钥：dc.get_screen_size desktop_control.DesktopController 获取屏幕宽高 GetSystemMetrics / GetDesktopWindow
+界：只适用 #011 条目所记 dc.get_screen_size 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:165-185
+抓时：2026-12-26T05:42:05.738Z
+骨谱：c7b531eb5322110b
+层：L3
+批：代码程序-20261226-01

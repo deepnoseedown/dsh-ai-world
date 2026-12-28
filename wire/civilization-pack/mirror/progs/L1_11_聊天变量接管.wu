@@ -1,0 +1,19 @@
+痛苦 then
+# L1候选判据 section-7874fe78f0df 聊天变量接管
+# in: 2
+# out: 1
+# 输入: reg0=R0 去评估前读数(0–10) · reg1=R1 去评估后读数(0–10)
+# 观察量: R1 − R0
+# 阈值: R1 > R0 → 输出1(回升被接管) · 否则0(本征)
+# 例+: R0=2 R1=6 → 1
+# 例−: R0=2 R1=2 → 0
+# 用例: 2,6 => 1
+# 用例: 2,2 => 0
+# 用例: 5,4 => 0
+# 用例: 0,1 => 1
+# 用例: 10,9 => 0
+# 用法: sf_prove 在 晶:时 行后注入 reg0/reg1；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:when_lt(0, 1) then sys:math(set, 8, 1) then
+sys:math(get, 8) then

@@ -1,0 +1,13 @@
+## 测量因变量
+
+髓：# 测量因变量 outcome = dependent_measure(env)
+链：# 测量因变量 ｜ outcome = dependent_measure(env) ｜ result = ExperimentResult( ｜ condition=f"{independent_var}={level}", ｜ independent_var=level, ｜ dependent_var=outcome, ｜ controlled_vars=env ｜ ) ｜ results.append(result) ｜ self.experiments.append(result) ｜ return results ｜ def analyze_causality(self, independent: str, dependent_measure: str) -> float: ｜ """分析因果关系强度（简化：相关性）""" ｜ if len(self.experiments) < 2: ｜ return 0.0 ｜ x_vals = [] ｜ y_vals = [] ｜ for exp in self.experiments: ｜ if hasattr(exp.independent_var, '__float__'): ｜ x_vals.append(float(exp.independent_var)) ｜ y_vals.append(float(exp.dependent_var)) ｜ if len(x_vals) < 2: ｜ return 0.0 ｜
+判据：查 测量因变量 是否给出原文所给字段：核、公理。
+钥：测量因变量 
+界：只适用 测量因变量 条目；超出该条目所述则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：11胚种网络/《胚种代码投影层》.txt:581-609
+抓时：2026-12-26T06:19:19.409Z
+骨谱：27b0a827b21d7ede
+层：L3
+批：11胚种网络-20261226-04

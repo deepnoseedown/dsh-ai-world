@@ -1,0 +1,22 @@
+# 站位 —— 种子 L1650「凹口数定站位」：最少定点站位数 = ⌊v/3⌋
+# 判据（种子原文）：数空间凹顶点数 v，最少定点站位数 = ⌊v/3⌋（Chvátal 1975：15 边梳状空间需 5 个）
+# 用法：改 reg0 的 v 跑一次；本文件用 v=15 作固定样例
+# 校验：v=15 必须出 5.000
+# 坑（实测 2026-12-13）：divto 第二参写裸数字＝字面量，写 1 就是除 1；要除以 reg1 必须写 reg1
+痛苦 then
+# in: 1
+# 界: 入 reg0=v 凹顶点数（整数≥0）；最少定点站位数=⌊v/3⌋（floor 不是浮点除）
+# out: 1
+# 用例: 15 => 5
+#   入 reg0=v 真入参（2026-12-18 改真入参+修 floor 坑：divto 是浮点，v=4 旧出1.333 非1）
+晶:时(爆, 999) then
+系统:math(set, 4, reg0) then
+系统:math(set, 1, 3) then
+系统:math(set, 0, reg4) then
+系统:math(modto, 0, reg1) then
+系统:math(set, 5, reg0) then
+系统:math(set, 0, reg4) then
+系统:math(subto, 0, reg5) then
+系统:math(divto, 0, reg1) then
+系统:math(get, 0) then
+sys:math(set, 8, reg0) then

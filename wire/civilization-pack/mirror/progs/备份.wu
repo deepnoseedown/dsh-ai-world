@@ -1,0 +1,13 @@
+# 备份 —— 改代码前那一下，用吾语做，不用宿主文件工具
+# 用法：wu_run allowDanger:true 跑（复制属写盘原语，宿主闸默认拦）
+# 判据：查文件存在 = 1.000；备份大小与源文件相同
+# in: 0
+# out: 0
+# 出参: 仅打印未落 reg（2026-12-14 工位4·notes 补头；落值待做）
+痛苦 then
+晶:时(爆, 999) then
+import 助手日常工具箱sssss then
+import 基础库sssss then
+复制文件("C:/Users/88888888/.dsh/profiles/desktop/local-packages/dsh-ai-world/index.js", "E:/DeepSeek 工作区/_tmp/ph-lead/backup/index.js.bak-wuyu") then
+查文件存在("E:/DeepSeek 工作区/_tmp/ph-lead/backup/index.js.bak-wuyu") then
+系统:math(get, 0) then

@@ -1,0 +1,34 @@
+# 用途: 场
+# v: 3
+# 模式: run
+# in: 5
+# out: 1
+# 入标签: 偏;稳健
+# 用例: 1,0,0,0,0 => -999
+# check: 出＝**偏 ÷ 稳健**（两个已落标签的比），己与邻居都不参与。稳健=0 时按 1 算（防除零）；两标签都缺（都为 0）⇒ 出 −999；常规通道（无标签注入）下出 −999，不代表判据为 0
+#   62＝偏 310 而稳健 5｜1＝两者相当｜0＝偏 0（没有离群邻）
+# 用法：wu_world {act:"run", 程序:"标签比场", 含标签:["场·格信号"], 写回:{标签:"偏比"}, 带格:true}
+# 为什么需要它（hunter 报的真需求 #5）：`偏` 与 `稳健` 都挂在块上，但 run 只喂「己+四邻」，
+#   **标签进不了寄存器** ⇒ 「两个已落标签做比/做差」此前无人能算。
+#   现在靠程序头 `# 入标签: 偏;稳健` —— 宿主按列出的顺序把标签值落 reg5、reg6。
+# 界（v2 修·实测）：**别用 `限幅` 保护分母**。v1 写 `限幅(6,1,999999,6)`，结果全场出 0——
+#   `限幅` 体内占了 5，把刚注入的 偏(reg5) 冲成 0，于是 0/1=0。改用 比大+加法把 0 抬成 1：
+#   比大(6,0,11) → 11=[稳健>0]；12=1−11；reg6 += reg12 ⟹ 稳健 0 → 1，非 0 不动。
+# 界二：稳健=0 时比值退化成 偏 本身（除数是 1），读的时候要么配 稳健>0 一起看，要么只信 界一那三个值。
+# 界三：标签缺失 → 宿主给 0，与「真的是 0」同形（这是 0 的两种来源，分不开）。v3 起：偏与稳健**都为 0** 时出 −999（真 0 标签也落进 −999，仍分不开，只是出口从 0 换成 −999）。
+import 世界库
+import 基础库sssss
+痛苦 then
+sys:math(set, 9, 0) then sys:math(addto, 9, reg5) then
+sys:math(set, 10, 0) then sys:math(addto, 10, reg6) then
+比大(6, 0, 11) then
+装常数(12, 1) then
+sys:math(subto, 12, reg11) then
+sys:math(addto, 6, reg12) then
+sys:math(divto, 5, reg6) then
+sys:math(set, 13, 0) then sys:math(addto, 13, reg5) then
+sys:math(abs, 9) then sys:math(abs, 10) then
+sys:math(addto, 9, reg10) then
+sys:math(set, 8, -999) then
+sys:math(set, 0, reg9) then sys:math(set, 1, 0) then
+如 then sys:math(set, 8, reg13) then

@@ -1,0 +1,52 @@
+## 链 20 · 只读事务不写、不改、不能饿死写
+
+**知识来源**：Reed 1979；MVCC 教科书内容
+**我看到的实例**：`bbolt` 的并发模型（README + `db.go`）
+
+**问题**
+多个读者 + 一个写者，怎么共存？最简单的方案当然是全都加锁，但读会阻塞写，写也会阻塞读。
+
+**想法**
+**写者创建新副本，读者继续看旧副本。**（copy-on-write）
+
+```
+读者 A ──► 看 meta0（Txid=5）
+写者   ──► 往新页写，完成后 meta1（Txid=6）
+读者 A ──► 还是看 meta0，完全不受影响
+```
+
+**凭什么这样想是对的**
+
+- **读者永远不阻塞**：它看的是一份不可变的快照
+- **写者只在 commit 时短暂持锁**：`DB.Begin(true)` 拿 rwlock，`tx.close()` 释放
+- **代价是空间**：旧页在读者用完前**不能被回收**
+
+**代价在这里显形 —— README 明写了：**
+
+> *Try to avoid long running read transactions. Bolt uses copy-on-write so old pages cannot be reclaimed while an old transaction is using them.*
+
+**一个开了一小时还没关的只读事务，会挡住一小时的旧页回收。** 数据库文件只增不减。
+
+**还有一个更狠的：**
+
+> *Byte slices returned from Bolt are only valid during a transaction. Once the transaction has been committed or rolled back then the memory they point to can be reused by a new page or can be unmapped... you'll see an `unexpected fault address` panic.*
+
+**`Bucket.Get()` 返回的是 mmap 里的切片 —— 零拷贝，但生命周期 = 事务。** 出了事务就是你拿到的悬垂指针。
+
+**这个设计把「零拷贝」和「生命周期」绑死在了一起：**
+
+| 选择 | 代价 |
+| - | - |
+| 返回引用（bbolt 做的） | 零分配，但**跨事务使用直接 panic**，不是 nullptr 而是段错误 |
+| 返回副本 | 安全，但每次读都分配 |
+
+**bbolt 选了前者，并且把后果明确写在 README 的 Caveats 里。**
+
+**可迁移的**
+
+> **copy-on-write 的三条铁律：**
+> **① 读者永远看不可变快照**
+> **② 旧副本在最后一个读者离开前不能回收**
+> **③ 提供了零拷贝的引用，就必须同时规定它的生命周期**
+
+> **第三条最容易被忘 —— 忘了就是「偶尔段错误」，而且查不出。**

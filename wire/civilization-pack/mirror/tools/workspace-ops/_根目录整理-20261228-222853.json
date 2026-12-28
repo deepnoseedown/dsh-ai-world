@@ -1,0 +1,262 @@
+{
+    "stamp":  "20261228-222853",
+    "workspace":  "E:\\DeepSeek 工作区",
+    "moves":  [
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\_垃圾回收.mjs",
+                      "target":  "E:\\DeepSeek 工作区\\Dsh AI world知识大陆\\tools\\workspace-ops\\_垃圾回收.mjs",
+                      "bytes":  null,
+                      "sha256":  "843841500E4AB263E93A6DA1D686A32E4EBECE010D14EF95CD843FAB89554098",
+                      "action":  "moved-to-world-tools",
+                      "reason":  "活动运维工具：工作区垃圾仓 TTL 回收器"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\_自限.mjs",
+                      "target":  "E:\\DeepSeek 工作区\\Dsh AI world知识大陆\\tools\\workspace-ops\\_自限.mjs",
+                      "bytes":  null,
+                      "sha256":  "8F1C261FCC4CF2679CB4ACF149F9CF60C0A85B34081A7FD0E27C5BC6588A3AC8",
+                      "action":  "moved-to-world-tools",
+                      "reason":  "活动运维工具：自限闸"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\_当前任.json",
+                      "target":  "E:\\DeepSeek 工作区\\Dsh AI world知识大陆\\tools\\workspace-ops\\_当前任.json",
+                      "bytes":  null,
+                      "sha256":  "459458B04FB5F6430012EAAF3337A5F7E4986943BA20802E733154E2E503A347",
+                      "action":  "moved-to-world-tools",
+                      "reason":  "自限闸随附当前任状态"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\_自限账.jsonl",
+                      "target":  "E:\\DeepSeek 工作区\\Dsh AI world知识大陆\\tools\\workspace-ops\\_自限账.jsonl",
+                      "bytes":  null,
+                      "sha256":  "BDD69D0C71A4ADD22AC94C5C251174431953B260B783169D148FBB3A8A44CFEE",
+                      "action":  "moved-to-world-tools",
+                      "reason":  "自限闸账本"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\_工作史.mjs",
+                      "target":  "E:\\DeepSeek 工作区\\Dsh AI world知识大陆\\tools\\workspace-ops\\_工作史.mjs",
+                      "bytes":  null,
+                      "sha256":  "A5F13651B3447B116D37A3E761DA46844CA7B851AA76C764D42DCAC82AF52DAD",
+                      "action":  "moved-to-world-tools",
+                      "reason":  "活动运维工具：工作史查询"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\_摄取管道.mjs",
+                      "target":  "E:\\DeepSeek 工作区\\Dsh AI world知识大陆\\tools\\workspace-ops\\_摄取管道.mjs",
+                      "bytes":  null,
+                      "sha256":  "C49A9FF93A777E5C1A23B74593B7EDC1D372155DEC9D60670DCAD55B21F577DD",
+                      "action":  "moved-to-world-tools",
+                      "reason":  "活动运维工具：摄取管道"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\_验账依赖.mjs",
+                      "target":  "E:\\DeepSeek 工作区\\Dsh AI world知识大陆\\tools\\workspace-ops\\_验账依赖.mjs",
+                      "bytes":  null,
+                      "sha256":  "F6980FF78F02A1618B6E931D2178041667434337454455140B2677C2AADE06A6",
+                      "action":  "moved-to-world-tools",
+                      "reason":  "活动运维工具：验账依赖过期哨"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\_验账依赖快照.json",
+                      "target":  "E:\\DeepSeek 工作区\\Dsh AI world知识大陆\\tools\\workspace-ops\\_验账依赖快照.json",
+                      "bytes":  null,
+                      "sha256":  "68E1E0E701F655E1269E7044B1CCA3F10E88973725EF69FBE32CDA2B34937378",
+                      "action":  "moved-to-world-tools",
+                      "reason":  "验账依赖快照"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\_验证链体检.mjs",
+                      "target":  "E:\\DeepSeek 工作区\\Dsh AI world知识大陆\\tools\\workspace-ops\\_验证链体检.mjs",
+                      "bytes":  null,
+                      "sha256":  "1E4CBF87A20BADA5B5833EB53FBD3DBA59CE56598B0B76F78B118449DB18146D",
+                      "action":  "moved-to-world-tools",
+                      "reason":  "活动运维工具：验证深度体检"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\_成本账.mjs",
+                      "target":  "E:\\DeepSeek 工作区\\junk\\workspace-root-triage-20261228-222853\\_成本账.mjs",
+                      "bytes":  null,
+                      "sha256":  "FF6459AB8A8BA2A7B8693FC03E504AF635663A3873B47D974B32B17784DC3D40",
+                      "action":  "junk-obsolete-tool",
+                      "reason":  "过时工具：依赖不存在的 _派活账.jsonl"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\_派活.mjs",
+                      "target":  "E:\\DeepSeek 工作区\\junk\\workspace-root-triage-20261228-222853\\_派活.mjs",
+                      "bytes":  null,
+                      "sha256":  "42818E763879400D1BDD048884B59D01BAEDF95DFE0375BA39A9700BC9793569",
+                      "action":  "junk-obsolete-tool",
+                      "reason":  "过时工具：旧派活队列已并入意见箱"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\_派活队列.json",
+                      "target":  "E:\\DeepSeek 工作区\\junk\\workspace-root-triage-20261228-222853\\_派活队列.json",
+                      "bytes":  null,
+                      "sha256":  "30AD5242A0C0BB9BC79733FAAE6DE6DBCE7433178840DAB6996E401D04EC0340",
+                      "action":  "junk-obsolete-queue",
+                      "reason":  "旧派活队列快照，无活动引用"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\_hint_cool.txt",
+                      "target":  "E:\\DeepSeek 工作区\\junk\\workspace-root-triage-20261228-222853\\_hint_cool.txt",
+                      "bytes":  null,
+                      "sha256":  "67A1B8D1DDF071A423C03C012D1026437F65BA17577D397D986EE66045DC36BC",
+                      "action":  "junk-runtime-residue",
+                      "reason":  "0 字节运行残留"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\_hint_last.txt",
+                      "target":  "E:\\DeepSeek 工作区\\junk\\workspace-root-triage-20261228-222853\\_hint_last.txt",
+                      "bytes":  null,
+                      "sha256":  "EEB42B1997204591B15D6F1B08DD7DCE55031708202EAD53D884A067338A07D4",
+                      "action":  "junk-runtime-residue",
+                      "reason":  "0 字节运行残留"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\_hint_streak.txt",
+                      "target":  "E:\\DeepSeek 工作区\\junk\\workspace-root-triage-20261228-222853\\_hint_streak.txt",
+                      "bytes":  null,
+                      "sha256":  "6861D4970B1BBFDC8695AA45F55B80AAD086141DC5F93B6B315828633BC895EE",
+                      "action":  "junk-runtime-residue",
+                      "reason":  "0 字节运行残留"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\场状态sssss.txt",
+                      "target":  "E:\\DeepSeek 工作区\\junk\\workspace-root-triage-20261228-222853\\场状态sssss.txt",
+                      "bytes":  null,
+                      "sha256":  "E8BD5723FD3C644DAC7D75D77CFFE6A5DE37ACE89C018526B7E8D4295CE6CF19",
+                      "action":  "junk-runtime-residue",
+                      "reason":  "解释器场状态运行残留"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\_shell_obs.jsonl",
+                      "target":  "E:\\DeepSeek 工作区\\junk\\workspace-root-triage-20261228-222853\\_shell_obs.jsonl",
+                      "bytes":  null,
+                      "sha256":  "52D36E0B4CCB63267002D61839C42351CD103499ED4A33A6D1DF132BB3A1695A",
+                      "action":  "junk-runtime-log",
+                      "reason":  "解释器壳网观察日志残留"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\_跑计数.jsonl",
+                      "target":  "E:\\DeepSeek 工作区\\junk\\workspace-root-triage-20261228-222853\\_跑计数.jsonl",
+                      "bytes":  null,
+                      "sha256":  "71E90088C6BB5B5D5BDDD98170B48C6EFA942D5962FEA005786CD0D60ADD9E2E",
+                      "action":  "junk-runtime-log",
+                      "reason":  "运行计数日志残留"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\_证型历史.tsv",
+                      "target":  "E:\\DeepSeek 工作区\\junk\\workspace-root-triage-20261228-222853\\_证型历史.tsv",
+                      "bytes":  null,
+                      "sha256":  "32B4EF112B775D0BDD5CD8FC72D9902D78ECBC7FBF93F00DFB934F8CD245D24A",
+                      "action":  "junk-runtime-log",
+                      "reason":  "解释器证型历史残留"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\医案记录sssss.txt",
+                      "target":  "E:\\DeepSeek 工作区\\junk\\workspace-root-triage-20261228-222853\\医案记录sssss.txt",
+                      "bytes":  null,
+                      "sha256":  "39DA76BF0D8F49492FEDB15466E2C2255BE8652A27FB2FB9C75E082E098A9AD1",
+                      "action":  "junk-runtime-log",
+                      "reason":  "解释器医案日志残留"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\debug.log",
+                      "target":  "E:\\DeepSeek 工作区\\junk\\workspace-root-triage-20261228-222853\\debug.log",
+                      "bytes":  null,
+                      "sha256":  "E46DF277A472B2616FEDDEDF92FCF59AC4F12A0FD8D7E5F647E3688B7D557C86",
+                      "action":  "junk-debug-log",
+                      "reason":  "旧调试日志"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\插件合并心得2.txt",
+                      "target":  "E:\\DeepSeek 工作区\\junk\\workspace-root-triage-20261228-222853\\插件合并心得2.txt",
+                      "bytes":  null,
+                      "sha256":  "4796169E85E4CB3DE096E1C2FF889CA5026B4361C7BE6A239ED9AEAC3996876E",
+                      "action":  "junk-already-in-world",
+                      "reason":  "已沉淀入世界的经验原文"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\插件实战-沉淀.md",
+                      "target":  "E:\\DeepSeek 工作区\\junk\\workspace-root-triage-20261228-222853\\插件实战-沉淀.md",
+                      "bytes":  null,
+                      "sha256":  "1DC4EE68CF1A3742620067145BC73562408942AC3671DC5174A92C6E08897206",
+                      "action":  "junk-already-in-world",
+                      "reason":  "已沉淀入世界的经验原文"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\插件修改与瘦身心得.txt",
+                      "target":  "E:\\DeepSeek 工作区\\junk\\workspace-root-triage-20261228-222853\\插件修改与瘦身心得.txt",
+                      "bytes":  null,
+                      "sha256":  "30564F4C79669A0BA39247716139ADE71B6F682A3AB1794C21A980EBD6884572",
+                      "action":  "junk-already-in-world",
+                      "reason":  "已沉淀入世界的经验原文（世界副本补了 ## 分段标题）"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\用户进步日志.md",
+                      "target":  "E:\\DeepSeek 工作区\\junk\\workspace-root-triage-20261228-222853\\用户进步日志.md",
+                      "bytes":  null,
+                      "sha256":  "FF7508161FB5DEB91702C9F5F07789C5E84A2DED0CD04E418227298D1A7DA004",
+                      "action":  "junk-already-in-world",
+                      "reason":  "已沉淀入世界的经验原文（世界副本补了 ## 分段标题）"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\程序结构采掘 ·skill.txt",
+                      "target":  "E:\\DeepSeek 工作区\\junk\\workspace-root-triage-20261228-222853\\程序结构采掘 ·skill.txt",
+                      "bytes":  null,
+                      "sha256":  "C731E5097E64C42C0643C509A8AD0A0CC5E1ADDFD873096EF35A478516EA1737",
+                      "action":  "junk-already-in-world",
+                      "reason":  "世界已有 程序结构采掘·skill·v0·1，重复"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\创世大陆-操作手册.md",
+                      "target":  "E:\\DeepSeek 工作区\\junk\\workspace-root-triage-20261228-222853\\创世大陆-操作手册.md",
+                      "bytes":  null,
+                      "sha256":  "FDAA38F09AC225719F26B9F26930BD1E570EA9AA41EADA69A411046BE3BD044F",
+                      "action":  "junk-duplicate-doc",
+                      "reason":  "与插件 voxel/MANUAL.md 字节相同"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\建筑公理.md",
+                      "target":  "E:\\DeepSeek 工作区\\junk\\workspace-root-triage-20261228-222853\\建筑公理.md",
+                      "bytes":  null,
+                      "sha256":  "BE9E99F0AF2767C24F63DB97D6F20978947555C803FCA8A63F720A42C66FED0B",
+                      "action":  "junk-duplicate-doc",
+                      "reason":  "与插件 voxel/AXIOMS.md 字节相同"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\鱼的一天.md",
+                      "target":  "E:\\DeepSeek 工作区\\junk\\workspace-root-triage-20261228-222853\\鱼的一天.md",
+                      "bytes":  null,
+                      "sha256":  "05198EBB559853302CAB63715BA3CA471967733C41D94198DD7D3F2059BF4072",
+                      "action":  "junk-outdated-doc",
+                      "reason":  "根目录为旧版；插件 voxel/FISH.md 较新"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\世界·一页.md",
+                      "target":  "E:\\DeepSeek 工作区\\junk\\workspace-root-triage-20261228-222853\\世界·一页.md",
+                      "bytes":  null,
+                      "sha256":  "B3AE15E9CE75FA0CF068D13B778699D951D28A7E926984A2B6889583D8E6674C",
+                      "action":  "junk-outdated-doc",
+                      "reason":  "旧版一页说明；世界检索无对应"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\世界OS·操作手册.md",
+                      "target":  "E:\\DeepSeek 工作区\\junk\\workspace-root-triage-20261228-222853\\世界OS·操作手册.md",
+                      "bytes":  null,
+                      "sha256":  "8F376FA9818E71F15F18A21A63B8D8825EAB9B2B768C11DE9B9B3EFD1BCC0288",
+                      "action":  "junk-outdated-doc",
+                      "reason":  "仍写旧目录 知识大陆；世界检索无对应"
+                  },
+                  {
+                      "source":  "E:\\DeepSeek 工作区\\知识大陆·两代判据合并报告-20261208.md",
+                      "target":  "E:\\DeepSeek 工作区\\junk\\workspace-root-triage-20261228-222853\\知识大陆·两代判据合并报告-20261208.md",
+                      "bytes":  null,
+                      "sha256":  "14A5ED141622443BCBF9631CD829E09938D22CA7C4C7ADCE5F7C6E2EB9B3D2E9",
+                      "action":  "junk-outdated-doc",
+                      "reason":  "旧一次性报告；世界检索无对应"
+                  }
+              ]
+}

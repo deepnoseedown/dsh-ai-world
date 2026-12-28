@@ -1,0 +1,11 @@
+# 用途: 光脑_波导 —— 传输/损耗: 复振幅乘透射率 t
+# v: 1
+# in: 3 => reg0=re，reg1=im，reg2=t(0..1)
+# out: 2 => reg8=re*t，reg9=im*t
+# 来源: 人工算（工位1_lead16 2026-12-20 光脑基建：波导/损耗）
+痛苦 then
+晶:时(爆,999) then
+sys:math(set,8,reg0) then
+sys:math(multo,8,reg2) then
+sys:math(set,9,reg1) then
+sys:math(multo,9,reg2) then

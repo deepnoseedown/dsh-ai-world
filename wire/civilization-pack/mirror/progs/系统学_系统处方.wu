@@ -1,0 +1,20 @@
+# 用途: 系统学_系统处方 —— 清理带宽读数→处置处方（补15 系统治疗第一步：读→处）
+# v: 1
+# in: 2
+# out: 3
+# 界: 入 reg0=清理带宽值0..3（来自系统学_清理带宽 reg8） reg1=规则反噬指数0..100（来自系统学_双域相变仪 reg10）；出 reg8=处方码(0重建/退出·1开最小删除口·2扩口/加删除激励·3保持巡检) reg9=治系统优先位(1=带宽<3) reg10=反噬预警位(1=反噬指数≥70·L0)
+# check: reg8=reg0；reg9=1 iff reg0<3；reg10=1 iff reg1≥70
+# 来源: 人工算——补15系统治疗空缺（核心主库 L470-474）＋清理带宽公理（L288-296）＋双域相变仪（规则反噬指数）；处方阈为 L0 操作化
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 8, reg0) then
+sys:math(set, 9, 0) then
+sys:math(set, 6, 3) then
+sys:when_lt(0, 6) then sys:math(set, 9, 1) then
+sys:math(set, 10, 0) then
+sys:math(set, 6, 70) then
+sys:when_ge(1, 6) then sys:math(set, 10, 1) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then

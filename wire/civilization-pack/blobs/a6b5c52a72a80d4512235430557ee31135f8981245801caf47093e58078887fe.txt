@@ -1,0 +1,7 @@
+### 1.4 `features/*.mjs`（`sf_*` 子功能）
+
+- 契约：模块必须 `export const needs = [...]`（白名单：moduleUrl/defaultDir/worldFor/dirTag/readAxisVocab/readAxisCoords 等）并 `export createFeature(host)` 返回 `{tools:[...]}`。
+- `subfeature` 工具负责装/卸/列/审计：`install` 动态 import（带 `?t=Date.now()`）→ `ctx.plugin(...)` 注册 → 逐名 `ctx.tools.get` 验身份 → 记账本 → 世界记 `功能·<名>` 实体；`remove` dispose fiber → 账本标 missing → 世界标「已卸」。
+- 四份账：内存 SUBFEATURES / 账本 `~/.dsh/wire-features.json` / 世界 `功能·` 实体 / 工具表。`audit` 对五栏，能查出「半挂」（账本 ok 但工具此刻不在表里）。
+- 启动恢复：`setTimeout(0)` 读账本，对 `状态==='ok' && 模块` 的项重走 `loadAndRegister`。**重载插件后 `sf_*` 可能短暂未注册**，等恢复完再调；重载恢复不了「半挂」——那种必须 remove 再 install。
+- 当前实测：`features/` 下 43 个 `.mjs`（另有 `demo.client.js`），账本 42 个键全 ok、共 48 个工具名；insight/letter/letteraudit 在账本里，box 是共用模块不是功能。

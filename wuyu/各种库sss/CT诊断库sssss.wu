@@ -1,0 +1,57 @@
+# 占用: 无
+# CT诊断库sssss.wu
+save 各种库sss\CT诊断库sssss.wu
+诊断_比喻滥用:
+sys:shell_find(明灯) then sys:shell_find(灯塔) then sys:shell_find(钥匙) then sys:shell_find(桥梁) then sys:shell_find(阶梯) then sys:shell_find(摇篮) then sys:shell_find(港湾) then fuse then sys:stack_push(比喻滥用) then
+
+诊断_思维绝对:
+sys:shell_find(一定要) then sys:shell_find(必须) then sys:shell_find(必然) then sys:shell_find(所有) then sys:shell_find(永远) then fuse then sys:stack_push(思维绝对) then
+
+诊断_论据贫血:
+sys:shell_find(司马迁) then sys:shell_find(爱迪生) then sys:shell_find(居里夫人) then sys:shell_find(牛顿) then sys:shell_find(贝多芬) then fuse then sys:stack_push(论据贫血) then
+
+诊断_逻辑恐吓:
+sys:shell_find(万丈深渊) then sys:shell_find(必然失败) then sys:shell_find(毫无希望) then sys:shell_find(死路一条) then sys:shell_find(万劫不复) then fuse then sys:stack_push(逻辑恐吓) then
+
+诊断_情感标签:
+sys:shell_find(十分感动) then sys:shell_find(热泪盈眶) then sys:shell_find(心潮澎湃) then sys:shell_find(感慨万千) then sys:shell_find(激动不已) then fuse then sys:stack_push(情感标签) then
+
+诊断_细节失明:
+sys:shell_find(看到) then sys:shell_find(听到) then sys:shell_find(闻到) then sys:shell_find(触到) then sys:shell_find(尝到) then fuse then sys:stack_push(细节失明) then
+
+诊断_格式崩坏:
+sys:shell_find(此致) then sys:shell_find(敬礼) then sys:shell_find(称呼) then sys:shell_find(落款) then sys:shell_find(日期) then fuse then sys:stack_push(格式崩坏) then
+
+诊断_人称紊乱:
+sys:shell_find(我) then sys:shell_find(你) then sys:shell_find(他) then sys:shell_find(我们) then sys:shell_find(他们) then fuse then sys:stack_push(人称紊乱) then
+
+诊断_词汇贫乏:
+sys:shell_find(努力) then sys:shell_find(坚持) then sys:shell_find(奋斗) then sys:shell_find(成功) then sys:shell_find(梦想) then fuse then sys:stack_push(词汇贫乏) then
+
+诊断_逻辑断裂:
+sys:shell_find(但是) then sys:shell_find(然而) then sys:shell_find(不过) then sys:shell_find(因为) then sys:shell_find(所以) then fuse then sys:stack_push(逻辑断裂) then
+
+诊断_结论脱节:
+sys:shell_find(总之) then sys:shell_find(综上所述) then sys:shell_find(所以) then sys:shell_find(因此) then fuse then sys:stack_push(结论脱节) then
+
+诊断_详略失当:
+sys:shell_find(详细) then sys:shell_find(简单) then sys:shell_find(重点) then sys:shell_find(关键) then fuse then sys:stack_push(详略失当) then
+
+诊断_审题失焦:
+sys:shell_find(题目) then sys:shell_find(主题) then sys:shell_find(中心) then sys:shell_find(核心) then fuse then sys:stack_push(审题失焦) then
+
+诊断_立意扁平:
+sys:shell_find(我们要) then sys:shell_find(应该) then sys:shell_find(必须) then sys:shell_find(一定要) then fuse then sys:stack_push(立意扁平) then
+
+诊断_价值悬浮:
+sys:shell_find(伟大复兴) then sys:shell_find(中国梦) then sys:shell_find(新时代) then sys:shell_find(正能量) then fuse then sys:stack_push(价值悬浮) then
+
+诊断_批判失语:
+sys:shell_find(但是) then sys:shell_find(然而) then sys:shell_find(另一方面) then sys:shell_find(相对) then fuse then sys:stack_push(批判失语) then
+
+诊断_隐喻脱轨:
+sys:shell_find(象征) then sys:shell_find(寓意) then sys:shell_find(比喻) then sys:shell_find(好比) then fuse then sys:stack_push(隐喻脱轨) then
+
+诊断_结构窒息:
+sys:shell_find(第一) then sys:shell_find(第二) then sys:shell_find(第三) then sys:shell_find(最后) then sys:shell_find(总之) then fuse then sys:stack_push(结构窒息) then
+@@@

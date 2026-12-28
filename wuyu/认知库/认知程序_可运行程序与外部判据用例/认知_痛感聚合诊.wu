@@ -1,0 +1,83 @@
+# 用途: 认知_痛感聚合诊 —— 认知病理学 #8 痛感分拆隔离律的应用：4 个渠道的抱怨数；总数过阈但没有任何单渠道过阈 → 痛感被分拆、怀疑不聚合
+# v: 1
+# 口径: 内观骨·自检偏差（总数 S vs 聚合阈值 T）给总数越阈位；逐渠道比 T（严格 >）数「超阈渠道数」；聚合位=总数过阈且至少一渠道过阈；分拆位=总数过阈但零渠道过阈
+# in: 5 => reg0=a；reg1=b；reg2=c；reg3=d（四个渠道的痛感/意见条数）；reg4=T（聚合阈值）
+# out: 4 => reg8=总数 S；reg9=超阈渠道数；reg10=聚合位；reg11=分拆位
+# 用例: 12,10,8,6,30 => 36,0,0,1
+# 用例: 40,5,0,0,30 => 45,1,1,0
+# 用例: 10,10,10,10,30 => 40,0,0,1
+# 用例: 5,5,5,5,30 => 20,0,0,0
+# 用例: 30,1,1,1,30 => 33,0,0,1
+# 用例: 0,0,0,0,10 => 0,0,0,0
+# check: 总数 S=a+b+c+d；总数过阈= S>T（严格大于）；超阈渠道=各渠道>T的个数；聚合=总数过阈且超阈渠道≥1；分拆=总数过阈且超阈渠道=0
+# 模式: call
+# 来源种子: 认知病理学 · 种子库 #8 痛感分拆隔离律「系统靠拆分痛感隔离怀疑，而非修复缺陷；分流失效则载荷聚合，重构通路打开。」
+# 来源说明: 按种子定义手推（总量超过阈值但分流后没有任何单一出口达到阈值→怀疑无法汇聚）；数值为示例；世界实况可代 意见箱 解释器/世界侧 等条数
+# 寄存器: 自检偏差占 1,2,3,5..10，不碰 reg0/4/11..15 → 入参存 11=a 12=b 13=c 14=d 15=T；总数存 4；总数过阈位存 0
+# 已知边界: 严格 >T 才算过阈（恰等阈不算，见 30,1,1,1）；只量是否分拆，不判「谁在拆」也不自动聚合；渠道数固定 4
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=a 12=b 13=c 14=d 15=T
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:math(set, 14, reg3) then
+sys:math(set, 15, reg4) then
+
+# 1 总数 S = a+b+c+d → reg4
+sys:math(set, 4, reg11) then
+sys:math(addto, 4, reg12) then
+sys:math(addto, 4, reg13) then
+sys:math(addto, 4, reg14) then
+
+# 2 总数过阈位 = (S > T) → reg0
+sys:math(set, 6, reg15) then
+sys:cmp(2, reg4, reg6) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 0, reg2) then
+
+# 3 基线节点：槽0=T 槽1=0
+sys:crystallize(log, 痛感聚合_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg15) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 1, reg5) then
+
+# 4 内观骨：总数 S vs T（自检偏差；dev 不直接出参，用它触发轨迹）
+自检偏差(reg4, 痛感聚合_基) then
+
+# 5 超阈渠道数：逐渠道 cmp(渠道,T) 严格 > → clamp 0/1 → 累加 → reg5
+sys:math(set, 5, 0) then
+sys:cmp(2, reg11, reg15) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(addto, 5, reg2) then
+sys:cmp(2, reg12, reg15) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(addto, 5, reg2) then
+sys:cmp(2, reg13, reg15) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(addto, 5, reg2) then
+sys:cmp(2, reg14, reg15) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(addto, 5, reg2) then
+
+# 6 聚合位 = 总数过阈(reg0) × 有超阈渠道(reg3)；分拆位 = 总数过阈 × (1−有超阈渠道)(reg7)
+sys:math(set, 3, reg5) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 6, reg0) then
+sys:math(multo, 6, reg3) then
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg3) then
+sys:math(multo, 7, reg0) then
+
+# 7 出参：8=总数 9=超阈渠道数 10=聚合位 11=分拆位
+sys:math(set, 10, reg6) then
+sys:math(set, 11, reg7) then
+sys:math(set, 8, reg4) then
+sys:math(set, 9, reg5) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then

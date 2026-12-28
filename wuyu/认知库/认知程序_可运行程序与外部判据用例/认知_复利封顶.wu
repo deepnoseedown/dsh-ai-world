@@ -1,0 +1,48 @@
+# 用途: 认知_复利封顶 —— 数据驱动 N 轮，每轮把固定增量 d 累进同一节点（演化骨·累进封顶），上限处饱和，读出终值/末轮变化/饱和位
+# v: 1
+# 口径: 时晶·爆 regN 的单动作环体（cycle then 紧跟一个力晶，不写 环尾）× 演化骨·累进封顶（差+晶：候选 a+d 与上下界对比后夹界）
+# in: 3 => reg0=N（轮数），reg1=d（每轮增量），reg2=hi（上界）
+# out: 4 => reg8=终值 a；reg9=末轮实际变化 Δ；reg10=末轮饱和位（0/1）；reg11=轮数 N
+# 用例: 3,4,10 => 10,2,1,3
+# 用例: 2,3,10 => 6,3,0,2
+# 用例: 5,4,10 => 10,0,1,5
+# 用例: 1,0,5 => 0,0,0,1
+# 用例: 3,-2,5 => 0,0,1,3
+# check: a=0,lo=0 起，每轮 a'=clamp(a+d,0,hi)，Δ=a'-a，饱和=candidate越界；N=3,d=4,hi=10 → 4,8,10 终值10 末Δ2 饱和1
+# 模式: call
+# 为什么用单动作循环：多动作环体里调库力晶只跑1圈（已投意见箱）；单动作 cycle then + 力晶、不写环尾 → 实测按 N 圈跑（认知1 验证）
+# 依赖: import 认知库/各骨细分专题力晶库/累进库sssss then（累进封顶，别的写者补的专题库）
+# 槽约定: 节点 复利封顶_锚 槽0=累计a（本力晶写） 槽1=上界hi 槽2=下界lo=0
+# 寄存器: 累进封顶 占 1,2,3,5..15（不碰 reg0/reg4）；故 reg0=d、reg4=N；每轮调用后 reg8/9/10 为当轮终值/Δ/饱和
+# 已知边界: 下界固定 0；d 固定；环体为单动作所以无法在环内另行累计，输出只取末轮读数与终值
+# 来源: 人工算
+# 来源说明: 按 累进封顶 语义（a'=clamp(a+d,lo,hi)，Δ=a'-a，越界饱和=1）手推，不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库/各骨细分专题力晶库/累进库sssss then
+
+# 0 入参：N → reg4（循环次数）；d → reg0；hi 放 reg2 备用
+sys:math(set, 4, reg0) then
+sys:math(set, 0, reg1) then
+
+# 1 初始化锚节点：槽0=0（累计初值） 槽1=hi 槽2=0（下界）
+sys:crystallize(log, 复利封顶_锚) then
+sys:into(1) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 0, reg5) then
+sys:math(set, 5, reg2) then
+sys:math(vset, reg1, 1, reg5) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 2, reg5) then
+
+# 2 数据驱动循环：爆 reg4 次，环体只有一个力晶（累进封顶）；不写环尾
+晶:时(爆, reg4) then
+cycle then
+累进封顶(reg0, 复利封顶_锚) then
+
+# 3 出参：reg8=终值（最后一轮 reg8 已是它） reg9=末轮Δ reg10=末轮饱和位；reg11=轮数 N
+sys:math(set, 11, reg4) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then

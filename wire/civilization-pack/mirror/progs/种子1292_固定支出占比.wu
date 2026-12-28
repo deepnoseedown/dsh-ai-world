@@ -1,0 +1,38 @@
+痛苦 then
+# in: 6
+# 界: 入 reg0=工资 reg1=房租 reg2=折旧 reg3=月流水 reg4=老板周工时 reg5=淡季占旺季%
+# out: 2
+# 用例: 12000,8000,2000,60000,15,70 => 1,0
+#   入 reg0..5 真入参（2026-12-18 由 fixture 改真入参；原 fixture 见备份 .bak-20261218-0516）
+晶:时(爆, 999) then
+# check: 入 reg0..5=[工资,房租,折旧,月流水,周工时,淡季%]（2026-12-18 改真入参）。# out: 2 只读 reg8,reg9=[身份已转,多雇帮手]。校验：(12000,8000,2000,60000,15,70)→[1,0]｜(12000,8000,2000,60000,45,70)→[0,1]｜(1000,1000,0,100000,15,50)→[0,0]
+系统:console_print("== 种子第1292行 固定支出占比判身份转移 ==") then
+系统:console_print("判据 固定支出占比=(工资+房租+折旧)/月流水; >35% 且 周工时<20 且 淡季/旺季>=60% => 身份已转; >35% 且 周工时>40 => 只是多雇帮手") then
+系统:console_print("用法 入 reg0=工资 reg1=房租 reg2=折旧 reg3=月流水 reg4=老板周工时 reg5=淡季占旺季%") then
+系统:math(set, 6, reg0) then 系统:math(addto, 6, reg1) then 系统:math(addto, 6, reg2) then
+系统:math(set, 7, reg6) then 系统:math(divto, 7, reg3) then 系统:math(multo, 7, 100) then
+系统:console_print("占比% =") then 系统:math(get, 7) then
+系统:math(set, 8, 0) then
+系统:math(set, 0, reg7) then 系统:math(subto, 0, 35) then 系统:math(set, 1, 0) then
+系统:when then 系统:math(set, 8, 1) then
+系统:when_eq then 系统:math(set, 8, 0) then
+系统:math(set, 9, 0) then
+系统:math(set, 0, reg4) then 系统:math(set, 1, 20) then
+系统:when_lt then 系统:math(set, 9, 1) then
+系统:math(set, 10, 1) then
+系统:math(set, 0, reg5) then 系统:math(subto, 0, 60) then 系统:math(set, 1, 0) then
+系统:when_lt then 系统:math(set, 10, 0) then
+系统:math(set, 11, 0) then
+系统:math(set, 0, reg4) then 系统:math(subto, 0, 40) then 系统:math(set, 1, 0) then
+系统:when then 系统:math(set, 11, 1) then
+系统:when_eq then 系统:math(set, 11, 0) then
+系统:math(set, 12, reg8) then 系统:math(multo, 12, reg9) then 系统:math(multo, 12, reg10) then
+系统:math(set, 13, reg8) then 系统:math(multo, 13, reg11) then
+系统:console_print("占比>35 =") then 系统:math(get, 8) then
+系统:console_print("工时<20 =") then 系统:math(get, 9) then
+系统:console_print("淡季>=60 =") then 系统:math(get, 10) then
+系统:console_print("工时>40 =") then 系统:math(get, 11) then
+系统:console_print("身份已转 =") then 系统:math(get, 12) then
+系统:console_print("只是多雇帮手 =") then 系统:math(get, 13) then
+sys:math(set, 8, reg12) then
+sys:math(set, 9, reg13) then

@@ -1,0 +1,12 @@
+痛苦 then
+晶:时(爆,999) then
+# 用途: 光脑_复振幅_检波 —— |z|²=re²+im²（光学基建）
+# v: 1
+# in: 2 => reg0=re，reg1=im
+# out: 1 => reg8=|z|²
+# 来源: 人工算（工位1_lead16 2026-12-20 复振幅基建）
+sys:math(set,8,reg0) then
+sys:math(multo,8,reg0) then
+sys:math(set,9,reg1) then
+sys:math(multo,9,reg1) then
+sys:math(addto,8,reg9) then

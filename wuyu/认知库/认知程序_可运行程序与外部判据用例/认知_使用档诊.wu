@@ -1,0 +1,101 @@
+# 用途: 认知_使用档诊 v2 —— 知识资产自动使用档：输入改为壳网净自动想起 n_auto=max(0,hit−like)，不再用手动采纳数当门槛；可问位/净自动想起/信用够位 → U 档、缺项码、可推荐位
+# v: 2
+# 口径: 内观骨·自检偏差（净自动想起 n_auto vs 基线0、容差2：dev=n_auto；常想起位 H=|dev|>2 即 n_auto>=3，前提 n_auto 已clamp非负）+ 算术：Q=可问位；P=[n_auto>0]；C=信用够位；U0=1−Q；U1=Q×(1−P)；U2=Q×P×(1−H×C)；U3=Q×P×H×C；U档=U1+2×U2+3×U3；缺项码=U0+2×U1+2×U2×(1−H)+3×U2×H；可推荐位=U3
+# in: 3 => reg0=可问位（0/1）；reg1=n_auto（壳网净自动想起=max(0,hit−like)，>=0整数；负值按0）；reg2=信用够位（0/1）
+# out: 3 => reg8=U档（0 U0可问未过/1 U1可问但净想起0/2 U2偶尔想起或常想起但信用不够/3 U3常想起且信用够可推荐）；reg9=缺项码（0无/1可问未过/2自动想起未达常想起/3信用不够或有争议）；reg10=可推荐位（U3为1否则0）
+# 用例: 0,0,0 => 0,1,0
+# 用例: 0,5,1 => 0,1,0
+# 用例: 1,0,0 => 1,2,0
+# 用例: 1,0,1 => 1,2,0
+# 用例: 1,1,0 => 2,2,0
+# 用例: 1,1,1 => 2,2,0
+# 用例: 1,2,1 => 2,2,0
+# 用例: 1,3,0 => 2,3,0
+# 用例: 1,3,1 => 3,0,1
+# 用例: 1,5,1 => 3,0,1
+# 用例: 1,-1,1 => 1,2,0
+# 用例: 0,-1,1 => 0,1,0
+# check: 自动想起档口径（6.14）：0次没想起 U1；1–2次偶尔想起 U2缺项2；≥3次常想起且信用够 U3；≥3次但信用0 U2缺项3；可问位0优先U0缺项1；只判自动使用档，不用手动采纳/点赞当门槛。边界：n_auto=2未达常想起（1,2,1→2,2,0）；n_auto=3恰达常想起且信用1→U3（1,3,1→3,0,1）；n_auto=3信用0→U2缺项3（1,3,0→2,3,0）；负值按0（1,-1,1→1,2,0）；0,5,1可问未过仍U0
+# 模式: call
+# 背景: 2026-12-19 世界侧意见箱领单 E847793（工位7·lead·价值发现 支持请求，world 124449）：把使用档诊/资产处置诊输入从手动采纳改为壳网净自动想起=max(0,hit−like)，详见价值卡 6.14；不要点赞/采纳当门槛
+# 寄存器: 入参存 11=可问位 12=n_auto 13=信用够位；自检偏差占 1,2,3,5..10（不碰0,4,11..15），自检后 reg8=n_auto、reg9=H；Q→reg0 U0→reg1 P→reg3 C→reg4 U1→reg5 H×C→reg6 U3→reg7 U2→reg10；结果 14=U档 15=缺项码 7=可推荐位；最后出 8..10
+# 边界: 可问位/信用够位只定义0/1；n_auto 由外层从壳网 c3=hit、c4=like 算 max(0,hit−like) 后传入，本程序不直接读 SQLite/pipe 文本；n_auto 被clamp到[0,999999999]；缺项码优先报未达常想起（H=0）再报信用；只判自动使用档，不判有价值；程序不编数
+# 来源: 人工算
+# 来源种子: 许愿单·认知程序·2026-12-19 愿一（E936914）+ 价值卡与估值试验 6.14 自动使用信号（壳网 hit−like，自动想起档 0/1–2/≥3；常想起且信用够才可推荐）
+# 来源说明: 按 6.14 自动使用口径重写：U0可问未过；U1净想起0；U2偶尔想起或常想起信用不够；U3常想起且信用够。与程序实现不同源
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=可问位 12=n_auto 13=信用够位；n_auto 负值clamp到0
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:clampreg(12, 0, 999999999, 12) then
+
+# 1 基线：槽0=0 槽1=2（容差2>0）；内观骨·自检偏差(n_auto, 0) → reg8=n_auto，reg9=常想起位 H（|n_auto|>2 即>=3）
+sys:crystallize(log, 使用档_想起基) then
+sys:into(1) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 0, reg5) then
+sys:math(set, 5, 2) then
+sys:math(vset, reg1, 1, reg5) then
+自检偏差(reg12, 使用档_想起基) then
+
+# 2 指示位：Q=可问位→reg0；U0=1−Q→reg1；P=[n_auto>0]→reg3；C=信用够位→reg4
+sys:math(set, 0, reg11) then
+sys:clampreg(0, 0, 1, 0) then
+sys:math(set, 1, 1) then
+sys:math(subto, 1, reg0) then
+sys:math(set, 2, 0) then
+sys:cmp(3, reg8, reg2) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 4, reg13) then
+sys:clampreg(4, 0, 1, 4) then
+
+# 3 分支位：U1=Q×(1−P)→reg5；H×C→reg6；U3=Q×P×H×C→reg7；U2=Q×P×(1−H×C)→reg10
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg3) then
+sys:math(multo, 5, reg0) then
+sys:math(set, 6, reg9) then
+sys:math(multo, 6, reg4) then
+sys:math(set, 7, reg0) then
+sys:math(multo, 7, reg3) then
+sys:math(multo, 7, reg6) then
+sys:math(set, 10, 1) then
+sys:math(subto, 10, reg6) then
+sys:math(multo, 10, reg0) then
+sys:math(multo, 10, reg3) then
+
+# 4 U档=U1+2×U2+3×U3 → reg14
+sys:math(set, 14, reg5) then
+sys:math(set, 15, reg10) then
+sys:math(multo, 15, 2) then
+sys:math(addto, 14, reg15) then
+sys:math(set, 15, reg7) then
+sys:math(multo, 15, 3) then
+sys:math(addto, 14, reg15) then
+
+# 5 缺项码=U0+2×U1+2×U2×(1−H)+3×U2×H → reg15
+sys:math(set, 15, reg1) then
+sys:math(set, 2, reg5) then
+sys:math(multo, 2, 2) then
+sys:math(addto, 15, reg2) then
+sys:math(set, 2, 1) then
+sys:math(subto, 2, reg9) then
+sys:math(set, 3, reg10) then
+sys:math(multo, 3, reg2) then
+sys:math(multo, 3, 2) then
+sys:math(addto, 15, reg3) then
+sys:math(set, 3, reg10) then
+sys:math(multo, 3, reg9) then
+sys:math(multo, 3, 3) then
+sys:math(addto, 15, reg3) then
+
+# 6 出参 8=U档 9=缺项码 10=可推荐位
+sys:math(set, 8, reg14) then
+sys:math(set, 9, reg15) then
+sys:math(set, 10, reg7) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then

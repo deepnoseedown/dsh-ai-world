@@ -1,0 +1,23 @@
+# 用途: 认知_寄存器堆 —— 4×1位，1R1W，seq2
+# v: 1
+# 口径: 入 addr(0..3), write_en(0/1), data(0/1)；初值 [0,1,0,0]；we=1 写 data；出 reg8=读回
+# in: 3 => reg0=addr，reg1=write_en，reg2=data
+# out: 1 => reg8=读回值
+# 来源: 人工算（工位1_lead16 2026-12-20 寄存器堆骨架）
+痛苦 then
+晶:时(爆,999) then
+sys:math(set,3,reg0) then
+sys:math(set,4,reg1) then
+sys:math(set,5,reg2) then
+sys:seqlen(2) then
+sys:math(set,0,reg8) then
+sys:math(set,1,0) then
+sys:when_eq then sys:seqput(0,2,0) then
+sys:when_eq then sys:seqput(1,2,1) then
+sys:when_eq then sys:seqput(2,2,0) then
+sys:when_eq then sys:seqput(3,2,0) then
+sys:math(set,0,reg4) then
+sys:math(set,1,1) then
+sys:when_eq then sys:seqput(reg3,2,reg5) then
+sys:seqat(9,2,reg3) then
+sys:math(set,8,reg9) then

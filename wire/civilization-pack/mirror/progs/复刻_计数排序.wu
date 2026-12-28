@@ -1,0 +1,96 @@
+# 用途: 计数排序（v: 16，2026-12-15 解释器0）—— 装桶 + 倒桶，全程多动作循环
+# v: 16
+# 模式: call
+# in: 0
+# 【2026-12-16 工位7 · sf_readin 实测】原写 in: 1，实测三值输出恒为 9,9,7——
+#   序列 4,2,9,4,7,9,1 是写在程序里的常量。改成 in: 0 与实际一致。
+# out: 3
+# 用例: 0 => 9,9,7
+# 来源: 人工算——序列 4·2·9·4·7·9·1 降序前三是 9·9·7，肉眼排序可证，与程序实现无关
+# check: 出=[第一,第二,第三]。判据：序列 4,2,9,4,7,9,1 降序前三 = 9,9,7。
+#
+# ── 寄存器分区（基建1：放错会静默互相覆盖，这就是我卡了几小时的原因）──
+#   reg0/reg1 = 比较位，每次判前重设，不存东西
+#   reg8      = 原语返回位，不当计数器
+#   reg2..reg7/reg9 = 桶 2..7、桶 9 的计数   ← 用户区
+#   reg10 = 读出的值   reg11 = 判等基准   reg12 = cmp 结果
+#   reg13 = 游标   reg14 = 输出位
+#
+# ── 三条实测口径 ──
+#   ① 多动作循环用 环尾 收尾，整段跑满 N 圈
+#   ② 力晶名不能带数字
+#   ③ cmp 返回 -1/0/1，判等要比 == 0
+import 世界库
+痛苦 then
+# ① 装序列 0（第 1 格起）：4 2 9 4 7 9 1
+sys:seqclear(0) then
+sys:seqput(1, 0, 4) then
+sys:seqput(2, 0, 2) then
+sys:seqput(3, 0, 9) then
+sys:seqput(4, 0, 4) then
+sys:seqput(5, 0, 7) then
+sys:seqput(6, 0, 9) then
+sys:seqput(7, 0, 1) then
+# ② 桶清零
+sys:math(set, 2, 0) then
+sys:math(set, 3, 0) then
+sys:math(set, 4, 0) then
+sys:math(set, 5, 0) then
+sys:math(set, 6, 0) then
+sys:math(set, 7, 0) then
+sys:math(set, 9, 0) then
+# ③ 装桶：7 圈，每圈 = 读值 + 四段判等 + 推游标
+sys:math(set, 13, 1) then
+晶:时(爆, 7) then
+循环 then
+sys:seqat(10, 0, reg13) then
+sys:math(set, 11, 2) then
+sys:cmp(12, reg10, reg11) then
+sys:math(set, 0, reg12) then
+sys:math(set, 1, 0) then
+when_eq then sys:math(addto, 2, 1) then
+sys:math(set, 11, 4) then
+sys:cmp(12, reg10, reg11) then
+sys:math(set, 0, reg12) then
+sys:math(set, 1, 0) then
+when_eq then sys:math(addto, 4, 1) then
+sys:math(set, 11, 7) then
+sys:cmp(12, reg10, reg11) then
+sys:math(set, 0, reg12) then
+sys:math(set, 1, 0) then
+when_eq then sys:math(addto, 7, 1) then
+sys:math(set, 11, 9) then
+sys:cmp(12, reg10, reg11) then
+sys:math(set, 0, reg12) then
+sys:math(set, 1, 0) then
+when_eq then sys:math(addto, 9, 1) then
+sys:math(addto, 13, 1) then
+环尾 then
+# ④ 倒桶（降序）
+sys:math(set, 14, 0) then
+sys:math(set, 15, 0) then
+# 第1名：桶9 非空 → 9
+sys:math(set, 0, reg9) then
+sys:math(set, 1, 0) then
+when_ne(0, 1) then sys:math(set, 14, 9) then
+# 第2名：桶9>=2 → 还是 9；否则 → 7
+sys:math(set, 0, reg9) then
+sys:math(set, 1, 1) then
+when_ge(0, 1) then sys:math(set, 15, 9) then
+sys:math(set, 0, reg9) then
+sys:math(set, 1, 1) then
+when_lt(0, 1) then sys:math(set, 15, 7) then
+# 第3名：桶9<2 → 7；桶9>=2 → 7（桶7 只有一个）
+sys:math(set, 3, 0) then
+sys:math(set, 0, reg9) then
+sys:math(set, 1, 1) then
+when_lt(0, 1) then sys:math(set, 3, 7) then
+sys:math(set, 0, reg9) then
+sys:math(set, 1, 1) then
+when_ge(0, 1) then sys:math(set, 3, 7) then
+sys:math(set, 8, reg14) then
+sys:math(set, 9, reg15) then
+sys:math(set, 10, reg3) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then

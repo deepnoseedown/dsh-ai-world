@@ -1,0 +1,9 @@
+## 经验·表体系批量准入三道预检
+
+髓：表体系批量准入前先跑 intake_guard：髓数字、围栏、数字标题、root撞、账换行 一次预检。
+链：候选JSON → intake_guard.guard → 稿 → sf_intake_grade → wire_admit → sf_diancang_import → wire_tag → wire_link → wire_ask → 账 → 删源。
+判据：guard 过 = 髓数字0 + 围栏0 + parseDocTree 节点数=##段数+1 + rootPreview 不撞；账逐行 parse 通过。
+界：只适用批量表体系/多 md 准入；单篇小文不适用。
+招法：稿前跑 `_tmp\lead-公理种子体系-20261226\intake_guard.mjs`：①髓里 \d+量词（判级地方）→改中文数或改措辞；②链里 ```（docImport 围栏吞节）→换 '''；③ ^\d+\.\d+ 等数字行→被当标题多切节；④文件名 slug>28字→rootId 撞名（rootPreview）；⑤账 append 前补换行。
+坑：成堆闸 单md≥30段→--每份25；同骨被 preflight 截 top20→用 sf_intake_check 全量；同骨先 cover 新句→有新才1条补差 + wire_link kind=补差；补后8/8不是可问率，主数只认初测；根撞→短名重导+删孤儿+重tag。
+证据：43批+4补差；条1367/实体1368；初测268/376=71.3%，补后375/376；返工46；围栏3批150处；数字标题2批；root撞1批。

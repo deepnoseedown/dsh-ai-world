@@ -1,0 +1,57 @@
+痛苦 then
+# 认知参照系切换器_桥三档 —— 阈值审卷 候选读法 v1 的可复算程序
+# v: 1
+# 模式: call
+# in: 2
+# out: 2
+# 输入: reg0=似(0..1) · reg1=预判匹配(0/1)
+# 输出: reg8=判(0直跳 1预判跳 2试探跳 3中转) · reg9=已定(0/1)
+# 判据: 似>0.8→直跳；否则 预判=1 且 似>0.7→预判跳；否则 似>0.6→试探跳；否则中转
+# 域: 似∈[0,1]；预判∈{0,1}；边界照「>」严格不等号
+# 来源: 卷·认知参照系切换器·阈值审卷·2026·12·28 候选读法 v1
+# 用例: 0.85,0 => 0,1
+# 用例: 0.85,1 => 0,1
+# 用例: 0.75,1 => 1,1
+# 用例: 0.75,0 => 2,1
+# 用例: 0.65,1 => 2,1
+# 用例: 0.6,1 => 3,0
+# 用例: 0.8,1 => 1,1
+# 用例: 0.8,0 => 2,1
+# 用例: 0.7,1 => 2,1
+# 用例: 0.7,0 => 2,1
+# 用例: 0.5,0 => 3,0
+# 用例: 0,0 => 3,0
+晶:时(爆, 999) then
+sys:math(set, 8, 3) then
+sys:math(set, 9, 0) then
+sys:math(set, 4, 0.5) then
+# -- 直跳：似 > 0.8（when_lt 反着写：0.8 < 似）
+sys:math(set, 5, 0.8) then
+sys:math(set, 2, 0) then
+sys:when_lt(reg5, reg0) then sys:math(set, 2, 1) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg9) then
+sys:math(multo, 3, reg2) then
+sys:when_lt(reg4, reg3) then sys:math(set, 8, 0) then
+sys:when_lt(reg4, reg3) then sys:math(set, 9, 1) then
+# -- 预判跳：预判=1 且 似 > 0.7 且 未定
+sys:math(set, 5, 0.7) then
+sys:math(set, 2, 0) then
+sys:when_lt(reg5, reg0) then sys:math(set, 2, 1) then
+sys:math(multo, 2, reg1) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg9) then
+sys:math(multo, 3, reg2) then
+sys:when_lt(reg4, reg3) then sys:math(set, 8, 1) then
+sys:when_lt(reg4, reg3) then sys:math(set, 9, 1) then
+# -- 试探跳：似 > 0.6 且 未定
+sys:math(set, 5, 0.6) then
+sys:math(set, 2, 0) then
+sys:when_lt(reg5, reg0) then sys:math(set, 2, 1) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg9) then
+sys:math(multo, 3, reg2) then
+sys:when_lt(reg4, reg3) then sys:math(set, 8, 2) then
+sys:when_lt(reg4, reg3) then sys:math(set, 9, 1) then
+sys:math(get, 8) then
+sys:math(get, 9) then

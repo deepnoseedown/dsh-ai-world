@@ -1,0 +1,28 @@
+# v1
+# out: 6
+# input: 0
+# 判据: 外层循环跑3圈，每圈设 11 个寄存器，内层每个寄存器各加1；结束时 11 个值应全为基准+3
+# 意义: 真嵌套下看用户区寄存器 reg2..7,9..13 会不会被内层压掉
+sys:math(set, 2, 100) then
+sys:math(set, 3, 200) then
+sys:math(set, 4, 300) then
+sys:math(set, 5, 400) then
+sys:math(set, 6, 500) then
+sys:math(set, 7, 600) then
+sys:math(set, 9, 700) then
+sys:math(set, 10, 800) then
+sys:math(set, 11, 900) then
+sys:math(set, 12, 1000) then
+sys:math(set, 13, 1100) then
+crystal:time(burst, 3) 循环
+crystal:time(burst, 1) 循环
+sys:math(inc, 2) then
+环尾 then
+sys:math(inc, 3) then
+环尾 then
+sys:result(reg2) then
+sys:result(reg3) then
+sys:result(reg4) then
+sys:result(reg5) then
+sys:result(reg6) then
+sys:result(reg7) then

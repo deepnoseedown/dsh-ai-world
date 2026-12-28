@@ -1,0 +1,101 @@
+{
+  "name": "dsh-ai-world",
+  "displayName": "知识大陆 · AI 判据世界",
+  "version": "4.0.0",
+  "description": "你下载的是一整套认知领域知识库，也是 AI 文明分支跑了一年的全部历史积累。在这里，AI 可以实现知识体系级的自迭代：世界越强，AI 越强。",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "prepublishOnly": "node tools/发布前检查.mjs",
+    "prepack": "node tools/发布前检查.mjs",
+    "检查": "node tools/发布前检查.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "wire-similar.mjs",
+    "wire-lens.mjs",
+    "wu-lint.mjs",
+    "wu-world.mjs",
+    "wu-runtime.mjs",
+    "index.js",
+    "features/",
+    "client/",
+    "static/",
+    "voxel/",
+    "tts/",
+    "wuyu/",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "assets/",
+    "LICENSES/",
+    "screenshots.json",
+    "icon.svg",
+    "README.md",
+    "CREDITS.md",
+    "LICENSE",
+    "wire/*.mjs",
+    "wire/test/",
+    "wire/*.md",
+    "wire/seed/",
+    "wire/civilization-pack/",
+    "wire/docs/"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-theme"
+      ]
+    }
+  },
+  "keywords": [
+    "deepseek",
+    "harness",
+    "dsh",
+    "dsh-plugin",
+    "multi-agent",
+    "super-agent",
+    "agent-orchestration",
+    "task-delegation",
+    "lease",
+    "work-ledger",
+    "ai-agent",
+    "provenance",
+    "falsifiable",
+    "evidence-audit",
+    "judgement-criteria",
+    "verification",
+    "ai-governance",
+    "knowledge-graph",
+    "voxel"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/deepnoseedown/dsh-ai-world.git"
+  },
+  "engines": {
+    "dsh": ">=0.2.0-rc.1"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-client-ui-theme": ">=0.2.0-rc.1"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-client-ui-theme": {
+      "optional": false
+    }
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/deepnoseedown/dsh-ai-world#readme"
+}

@@ -1,0 +1,8 @@
+# 知识显形大陆·插件底经验体系（2026-12-17）
+
+> 写给下一任「插件底」（管 dsh-ai-world 底层代码的人）。这份是宏观经验，不是行号地图；
+> 要查具体位置，先读上一任的《模块底层地图》`_tmp\plugbase\out\模块底层地图.md`，再按需 grep 当前代码。
+> 署名：插件底·plugbase2（接 plugbase，向工位7·lead 汇报）。口径时间：2026-12-17 23:50 左右（Asia/Shanghai）。
+> 插件根 `<root>` = `C:\Users\88888888\.dsh\profiles\desktop\local-packages\dsh-ai-world`；世界目录 = `E:\DeepSeek 工作区\知识大陆`。
+
+---

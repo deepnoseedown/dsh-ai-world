@@ -1,0 +1,12 @@
+## 四、壳网记忆：让程序记住上一轮
+
+宿主会自动把「记忆节点」的 id 以字面量注进 **`reg14`**（不是实体，是专门的记忆节点）：
+
+```
+sys:math(vget, reg14, 0, reg5) then      ← 读上次留下的数
+sys:math(addto, 5, 1) then
+sys:math(vset, reg14, 0, reg5) then      ← 写回去，下次运行还在
+```
+
+- 记忆跨运行持久（壳网节点存在 `shell_net.db`），宿主把 id 记在 `~/.dsh/wu-memory.json`
+- ⚠ **不要手工删 `shell_net.db` 的行**：删完 id 会变稀疏，新建节点撞重复 id，跨运行读错乱（真踩过）

@@ -1,0 +1,80 @@
+# 用途: 认知_冻结双源诊 —— 认知病理学 #1 冻结双源律的应用：冻结有内生默认冻结与外压禁止更新两源；解冻需额外能量或强制校验通道打开，通道一开冻结被截短
+# v: 1
+# 口径: 内观骨·自检偏差（冻结源数 S=inner+ext vs 0，给 S 与有冻结源位）+ 算术：C=clamp(energy+forced,0,1) 校验通道开位（额外能量或强制校验通道任一）；F=有源位×(1−C) 有效冻结位；D=有源位×C 解冻/截短位；B=inner×ext 双源并存位
+# in: 4 => reg0=inner（内生冻结源在位，0/1，盲区不校验）；reg1=ext（外压禁止更新源在位，0/1，通道被锁）；reg2=energy（额外能量已供打开校验通道，0/1）；reg3=forced（强制校验通道位，0/1）
+# out: 5 => reg8=冻结源数 S=inner+ext（0..2）；reg9=校验通道开位 C；reg10=有效冻结位 F（有源且通道未开）；reg11=解冻/截短位 D（有源且通道已开）；reg12=双源并存位 B=inner×ext
+# 用例: 0,0,0,0 => 0,0,0,0,0
+# 用例: 0,0,0,1 => 0,1,0,0,0
+# 用例: 0,0,1,0 => 0,1,0,0,0
+# 用例: 0,0,1,1 => 0,1,0,0,0
+# 用例: 0,1,0,0 => 1,0,1,0,0
+# 用例: 0,1,0,1 => 1,1,0,1,0
+# 用例: 0,1,1,0 => 1,1,0,1,0
+# 用例: 0,1,1,1 => 1,1,0,1,0
+# 用例: 1,0,0,0 => 1,0,1,0,0
+# 用例: 1,0,0,1 => 1,1,0,1,0
+# 用例: 1,0,1,0 => 1,1,0,1,0
+# 用例: 1,0,1,1 => 1,1,0,1,0
+# 用例: 1,1,0,0 => 2,0,1,0,1
+# 用例: 1,1,0,1 => 2,1,0,1,1
+# 用例: 1,1,1,0 => 2,1,0,1,1
+# 用例: 1,1,1,1 => 2,1,0,1,1
+# check: 四输入位全16组合穷举。S=inner+ext∈0,1,2；C=1若energy或forced任一为1；F=1当且仅当S>0且C=0（只有冻结源且无任何校验通道）；D=1当且仅当S>0且C=1（有源且通道开→冻结被截短/可解冻）；S=0时F=D=0即使C=1；B=1仅当inner=ext=1（双源并存）。边界：外压禁止更新（ext=1）单独也冻结（0,1,0,0→1,0,1,0,0）；额外能量单独可解冻（1,0,1,0→1,1,0,1,0）；强制校验通道单独也可截短（1,0,0,1→1,1,0,1,0）
+# 模式: call
+# 背景: 2026-12-19 纯正认知编程线工位7·thresh 自排队列第8件；种子 #2-#10 已程序化，#1 冻结双源律未做程序；问世界命中种子库:13 等非同名程序，glob 冻结 0
+# 寄存器: 入参存 11=inner 12=ext 13=energy 14=forced；自检前 S=inner+ext→reg0；自检偏差(S,0) 占1,2,3,5..10（不碰0,4,11..15），S在reg8、有源位在reg9；之后 C→reg3 F→reg4 D→reg5 B→reg6；最后出 8..12
+# 边界: 四位须0/1；模型只判双冻结源与校验通道开关，不判“额外能量”具体来源/成本与内生冻结程度；S=0时即使通道开也无所谓解冻；B 只由两源位相乘；强制校验与额外能量在本模型里都归通道打开位
+# 来源: 人工算
+# 来源种子: 认知病理学 · 种子库 #1 冻结双源律 L13–L19「连续信息压缩为离散接口→压缩有损→盲区不校验则映射冻结→外部亦可禁止更新；髓：冻结有两个源——内生默认冻结，外压禁止解冻；解冻需额外能量打开校验通道；边界：有强制校验通道时，冻结被截短。」
+# 来源说明: 按种子原文手推：S=inner+ext 冻结源数；C=energy OR forced；F=S>0且C=0；D=S>0且C=1；B=inner AND ext；全16组合穷举。与程序实现不同源
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=inner 12=ext 13=energy 14=forced；S=inner+ext→reg0
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:math(set, 14, reg3) then
+sys:math(set, 0, reg11) then
+sys:math(addto, 0, reg12) then
+
+# 1 基线槽0=0 槽1=0；内观骨·自检偏差(S, 0) → reg8=S，reg9=|S|>0 有源位
+sys:crystallize(log, 冻结双源_基) then
+sys:into(1) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 0, reg5) then
+sys:math(vset, reg1, 1, reg5) then
+自检偏差(reg0, 冻结双源_基) then
+
+# 2 通道开位 C=clamp(clamp(energy)+clamp(forced),0,1)→reg3
+sys:math(set, 1, reg13) then
+sys:clampreg(1, 0, 1, 1) then
+sys:math(set, 2, reg14) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 3, reg1) then
+sys:math(addto, 3, reg2) then
+sys:clampreg(3, 0, 1, 3) then
+
+# 3 F=有源位×(1−C)→reg4；D=有源位×C→reg5；B=clamp(inner)×clamp(ext)→reg6
+sys:math(set, 4, 1) then
+sys:math(subto, 4, reg3) then
+sys:math(multo, 4, reg9) then
+sys:math(set, 5, reg9) then
+sys:math(multo, 5, reg3) then
+sys:math(set, 6, reg11) then
+sys:clampreg(6, 0, 1, 6) then
+sys:math(set, 7, reg12) then
+sys:clampreg(7, 0, 1, 7) then
+sys:math(multo, 6, reg7) then
+
+# 4 出参：8=S(已在reg8) 9=C 10=F 11=D 12=B
+sys:math(set, 9, reg3) then
+sys:math(set, 10, reg4) then
+sys:math(set, 11, reg5) then
+sys:math(set, 12, reg6) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

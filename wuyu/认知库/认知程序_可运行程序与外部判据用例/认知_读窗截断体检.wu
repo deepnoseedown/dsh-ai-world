@@ -1,0 +1,102 @@
+# 用途: 认知_读窗截断体检 —— 只读数值体检：文件字节对读窗是否截断、槽内计数与对照法是否一致，给可信位/风险码
+# v: 1
+# 模式: call
+# in: 4 => reg0=文件字节S，reg1=读窗W(常4096)，reg2=槽内计数C，reg3=另一法对照D
+# out: 8 => reg8=覆盖%，reg9=截断位T，reg10=未读字节U，reg11=计数差A，reg12=差值位M，reg13=可信心V，reg14=风险码K，reg15=读窗W
+# 判据: 覆盖%=floor(100*min(S,W)/S)，S=0按满覆盖100；T=[S>W]（严格大于，S=W不截断）；U=max(S-W,0)；A=|C-D|；M=[C≠D]；V=(1−T)*(1−M)（截断或计数不一致→0；截断时数不可信，必须用对照法）；K=T+2*M（位0=截断1，位1=计数不一致2；0无风险/1仅截断/2仅计数差/3两者）
+# 口径: sys:explore 只读前4096B之类读窗会用 W 表示；C是槽内可见计数，D是槽外另一法对照（如全文/独立复算）；W本身原样回显到reg15
+# 认知层: sys:contrast(S,W)→sys:weigh(time)→固一枚(读窗截断体检_静默已核)，只用七夸克原语与认知库sssss固一枚；无explore/console_last/中间RESULT，只有末尾8条result，避免烧token
+# 寄存器: 入参先存节点槽0..3；认知层后取回 reg4=S reg5=W reg6=C reg7=D；中间只占0..3、8..14，最后一次性排 reg8..15
+# 来源: 人工算（按上述公式手推）
+# 来源说明: 覆盖、截断、未读、差值、可信心、风险码逐例手推，不看程序实现；不读文件不做IO
+# check: 未截断一致→覆盖100、T0、U0、A0、M0、V1、K0；截断少计→覆盖81、T1、U904、A20、M1、V0、K3；S=W→T0、覆盖100；未截断但C≠D→T0、M1、V0、K2；截断且C=D→T1、M0、V0、K1；S=0→覆盖100、V1
+# 用例: 1000,4096,100,100 => 100,0,0,0,0,1,0,4096
+# 用例: 5000,4096,80,100 => 81,1,904,20,1,0,3,4096
+# 用例: 4096,4096,512,512 => 100,0,0,0,0,1,0,4096
+# 用例: 2000,4096,95,100 => 100,0,0,5,1,0,2,4096
+# 用例: 5000,4096,80,80 => 81,1,904,0,0,0,1,4096
+# 用例: 0,4096,0,0 => 100,0,0,0,0,1,0,4096
+# 用例: 100,0,0,5 => 0,1,100,5,1,0,3,0
+# 回滚: 新建文件；删本文件与同名.cases即回滚；不改库/main.c/其他程序
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# ── 一 · 入参先存节点槽0..3；再做静音认知核（无explore/无console_last/无中间RESULT）──
+sys:crystallize(log, 认知_读窗截断体检_存档) then
+sys:into(15) then
+sys:math(vset, reg15, 0, reg0) then
+sys:math(vset, reg15, 1, reg1) then
+sys:math(vset, reg15, 2, reg2) then
+sys:math(vset, reg15, 3, reg3) then
+sys:contrast(reg0, reg1) then
+sys:weigh(time) then
+固一枚(认知_读窗截断体检_静默已核) then
+
+# ── 二 · 从存档取回工作入参：reg4=S reg5=W reg6=C reg7=D ──
+sys:crystallize(log, 认知_读窗截断体检_存档) then
+sys:into(1) then
+sys:math(vget, reg1, 0, reg4) then
+sys:math(vget, reg1, 1, reg5) then
+sys:math(vget, reg1, 2, reg6) then
+sys:math(vget, reg1, 3, reg7) then
+
+# ── 三 · 截断位T=[S>W] → reg9；未读U=max(S-W,0) → reg10 ──
+sys:cmp(2, reg4, reg5) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 9, reg2) then
+sys:math(set, 8, reg4) then
+sys:math(subto, 8, reg5) then
+sys:math(set, 3, 0) then
+sys:cmp(2, reg8, reg3) then
+sys:math(set, 0, reg2) then
+sys:math(set, 1, 0) then
+sys:when_lt then sys:math(set, 8, 0) then
+sys:math(set, 10, reg8) then
+
+# ── 四 · 计数差A=|C−D| → reg11；差值位M=[C≠D] → reg12 ──
+sys:math(set, 11, reg6) then
+sys:math(subto, 11, reg7) then
+sys:math(abs, 11) then
+sys:math(set, 3, 0) then
+sys:cmp(2, reg11, reg3) then
+sys:math(set, 12, reg2) then
+
+# ── 五 · 可信心V=(1−T)*(1−M) → reg13；风险码K=T+2M → reg14 ──
+sys:math(set, 2, 1) then
+sys:math(subto, 2, reg9) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg12) then
+sys:math(multo, 2, reg3) then
+sys:math(set, 13, reg2) then
+sys:math(set, 2, reg12) then
+sys:math(multo, 2, 2) then
+sys:math(addto, 2, reg9) then
+sys:math(set, 14, reg2) then
+
+# ── 六 · 覆盖%=floor(100*min(S,W)/S)，S=0按100；min(S,W)=S−U；用S+[S==0]安全防除0后对S=0回填100 ──
+sys:math(set, 3, 0) then
+sys:math(set, 0, reg4) then
+sys:math(set, 1, 0) then
+sys:when_eq then sys:math(set, 3, 1) then
+sys:math(set, 2, reg4) then
+sys:math(addto, 2, reg3) then
+sys:math(set, 8, reg4) then
+sys:math(subto, 8, reg10) then
+sys:math(multo, 8, 100) then
+sys:math(divto, 8, reg2) then
+sys:math(floorto, 8) then
+sys:math(set, 0, reg4) then
+sys:math(set, 1, 0) then
+sys:when_eq then sys:math(set, 8, 100) then
+
+# ── 七 · 读窗W→reg15；机可读出参（仅末尾8条RESULT）──
+sys:math(set, 15, reg5) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then
+sys:result(reg14) then
+sys:result(reg15)

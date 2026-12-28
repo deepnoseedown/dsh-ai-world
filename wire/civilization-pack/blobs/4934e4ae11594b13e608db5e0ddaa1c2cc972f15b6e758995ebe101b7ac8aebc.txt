@@ -1,0 +1,13 @@
+## 042 fs.writeFile｜写入/创建文件
+
+髓：fs.writeFile：写入/创建文件（模块 fs，对应 Windows API WriteFile + CreateFileW）；参数：路径、内容、编码；返回：无；示例：fs.writeFile("a.txt","内容")；用途：保存配置、写入文本、存储数据。
+链：# 042 fs.writeFile → 函数名 writeFile → 所在模块 fs → 对应Windows API WriteFile + CreateFileW → 功能 写入/创建文件 → 参数 路径、内容、编码 → 返回值 无 → 示例代码 fs.writeFile("a.txt","内容") → 来源文件 openclaw-connection.js → 用途 保存配置、写入文本、存储数据
+判据：查 #042 条目是否给全原文所给字段：函数名 writeFile；所在模块 fs；对应 Windows API WriteFile + CreateFileW；功能 写入/创建文件；参数、返回值、示例代码；来源文件 openclaw-connection.js；用途 保存配置、写入文本、存储数据。
+钥：fs.writeFile fs 写入/创建文件 WriteFile + CreateFileW
+界：只适用 #042 条目所记 fs.writeFile 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:866-876
+抓时：2026-12-26T05:42:05.738Z
+骨谱：da979b85bd422d7f
+层：L3
+批：代码程序-20261226-01

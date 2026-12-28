@@ -1,0 +1,35 @@
+痛苦 then
+# in: 4
+# 界: 入 reg0=A客单价(分) reg1=B客单价(分) reg2=小菜克重漂移(千分比) reg3=漂移上限(千分比)；A≤0或漂移超限→作废
+# out: 1
+# 用例: 5000,5600,10,30 => 1
+#   入 reg0..3 真入参（2026-12-18 由 fixture 改真入参；原 fixture 见备份 .bak-20261218-0542）
+晶:时(爆, 999) then
+# 种子577 削减版｜判据一条不改：差(B-A)/A ≥8%→1 成立，<3%→2 不成立，其间→0 未定；漂移超上限 或 A≤0→3 作废
+# 只改 reg0..reg3：A客单价(分)｜B客单价(分)｜小菜克重漂移(千分比)｜漂移上限(千分比,建议30)
+# slim-577：判据位用 配方库sssss（判至少/判至多/二选一）；原 6 段 when_eq 码改成一次 二选一 嵌套，作废最后压过一切
+import 各种库sss/配方库sssss then
+系统:math(set, 15, 0) then
+系统:math(set, 4, reg1) then 系统:math(subto, 4, reg0) then 系统:math(set, 9, reg4) then 系统:math(multo, 9, 1000) then
+系统:math(set, 5, reg0) then 系统:math(multo, 5, 80) then 系统:math(set, 6, reg0) then 系统:math(multo, 6, 30) then
+系统:cmp(13, reg2, reg3) then 系统:cmp(14, reg15, reg0) then
+系统:console_print("免费先上·削峰判定") then
+系统:console_print("A先给 客单价(分):") then 系统:math(get, 0) then
+系统:console_print("B后给 客单价(分):") then 系统:math(get, 1) then
+系统:console_print("实差(B-A,分):") then 系统:math(get, 4) then
+系统:console_print("实差x1000:") then 系统:math(get, 9) then
+系统:console_print("8%门槛(Ax80):") then 系统:math(get, 5) then
+系统:console_print("3%门槛(Ax30):") then 系统:math(get, 6) then
+# 判据位：reg7=方向(B>A)｜reg10=差<3%｜reg11=差≥8%｜reg13=作废(漂移超限 或 A≤0)
+系统:cmp(7, reg4, reg15) then 系统:clampreg(7, 0, 1, 7) then 系统:cmp(10, reg6, reg9) then 系统:clampreg(10, 0, 1, 10) then
+判至少(reg9, reg5) then 系统:math(set, 11, reg8) then
+判至少(reg13, 1) then 系统:math(set, 13, reg8) then 判至少(reg14, 0) then 系统:math(addto, 13, reg8) then 系统:clampreg(13, 0, 1, 13) then
+# 结果码 0未定 1成立 2不成立 3作废：reg10 再并「方向反」，二选一 嵌套出码
+判至多(reg7, 0) then 系统:math(addto, 10, reg8) then 系统:clampreg(10, 0, 1, 10) then
+二选一(reg10, 2, 0) then 系统:math(set, 12, reg8) then 二选一(reg11, 1, reg12) then 二选一(reg13, 3, reg8) then 系统:math(set, 12, reg8) then
+系统:math(set, 0, reg12) then
+系统:math(set, 1, 1) then 系统:when_eq then 系统:console_print("判定=成立｜先上小菜削掉 ≥8% 峰值单") then
+系统:math(set, 1, 2) then 系统:when_eq then 系统:console_print("判定=不成立｜差<3% 或方向反") then
+系统:math(set, 1, 3) then 系统:when_eq then 系统:console_print("判定=作废｜分量漂移超限 或 A非正") then
+系统:math(set, 1, 0) then 系统:when_eq then 系统:console_print("判定=未定｜差在3%~8%，加样再判") then
+sys:math(set, 8, reg12) then

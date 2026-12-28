@@ -1,0 +1,9 @@
+# v1
+# out: 1
+# input: 1
+# 【2026-12-16 工位7 · sf_readin 实测】这里 input: 1 的意思是「须由 wu_world call --memory true 注入 reg14」，
+#   不是「程序读第 0 号轴」——程序只读 reg14，而 sf_readin 注入的是 reg0..，所以测不到。
+#   本程序的真用途：验 reg14 记忆槽在 call 段到底注不注入（原意见 E212314 的对照组）。
+# 判据: reg14 非 0 则记忆节点已注入；reg14 为 7（探针固化值）即确认注入成功
+# 用法: wu_world call prog:T5reg14 --memory true 输入 [1]
+sys:result(reg14) then

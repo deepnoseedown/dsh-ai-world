@@ -1,0 +1,17 @@
+### 三条读法
+
+**① 别只看 `zheng`，看 `formula_locks`**
+证型是"最终判决"，锁是"实际锁了哪些"。一次运行可能同时锁着好几种证的公式 ——
+判"脾虚"的同时"系统崩溃"那条也锁了，说明它离崩溃不远，而只看证型会漏掉。
+
+**② `lock_coverage` 不是"确定度"**
+它是**覆盖率**：这个证型的公式里，有几成被锁住了。3/3 = 1.00 只说明"该锁的全锁了"，不说明"判得准"。
+（历史实现里它叫 `confidence`，那个名字是误导，已改名。）
+
+**③ 零证据时不该有结论**
+```
+steps == 0 且 unique_channels == 0  ⟹  zheng: null, formula_locks: [], lock_coverage: null, locks_suppressed: true
+```
+如果你看到 `locks_suppressed: true`，就是"这次没测出东西"，**不要当成"程序很好"**。
+
+---

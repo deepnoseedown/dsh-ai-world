@@ -1,0 +1,93 @@
+# 用途: 认知_意见体检总检 —— 同一真实意见箱快照的双轨总检：默认静音出8数；op=1保留原认知层回显
+# v: 5
+# 模式: run
+# in: 1 => reg0=响度开关 op（缺省/空输入/0=静音版；首入=1/op=1=响度版）；固定读 D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt（33行/5075字节，sha256 0022B2A3…B8474）
+# out: 8 => reg8=总字节 reg9=总行数 reg10=缺 reg11=坏 reg12=难用 reg13=其他 reg14=判据条数 reg15=验收条数
+# 开关示例: wu_world call 实体 app-认知_意见体检总检 输入[] 或 输入[0] → 静音（只出8数，不跑会回显的力晶）；输入[1] → 响度版（补跑 看一眼/看判/称记/固一枚 等原认知层，保留回显）；两版出数同为 5075,33,23,7,2,1,6,0。直跑无入参 reg0=0 亦静音
+# 对照依据(同快照原四程序实跑):
+#   文本感官全诊 => 5075,33,153,153,1,0,69,10（取总字节5075、行数33）
+#   当班一页   => 33,23,7,2,1,6,0,0（取四类23,7,2,1；判据6/验收0与逐条同值）
+#   逐条意见体检 => 33,6,0,0,0,6,2,14（取带判据6、带验收0；本快照每行每词至多1次，全文countfile次数=含词行数，故静音轨不再跑会打印[取行]/意文本的 linerange 循环）
+#   趋势回读_纯正 => 33,22,11,11,1,11,0,3（静音轨由 linecount 33 三等分算 11/22/33，复算两轮增量11/11、趋势差0；不调会回显4条 RESULT 的 较昔量，保证首批8 RESULT 仍是本程序出参）
+# 口径: 总字节=sys:size；总行数=sys:linecount；四类及判据/验收=sys:countfile 对 ·缺·/·坏·/·难用·/·其他·/判据/验收 的全文次数；前三源同快照同词同值，判据6验收0
+# 认知层(双轨): 默认静音核 sys:contrast(33,5075)→sys:weigh(time)→固一枚(总检静默已核)（无 explore/console_last/linerange，不出长回显或RESULT）；op=1 才执行 看一眼/看判/称记/固一枚 + sys:explore/contrast/weigh/crystallize 原认知层，并以 sys:linerange(快照,1,10) 原样回显前10条意文本（仅响度版）。只 import 认知库sssss，不调程序当力晶；全程只有末尾8条 sys:result
+# 寄存器: reg0=op，入节点槽0存op；默认核后计算 bytes→reg5、lines→reg9；趋势算完即弃，再 countfile 填 reg10..15，最后 reg8=reg5
+# 来源: 人工算 + 原四程序实跑对齐
+# 来源说明: 直接读快照复核：5075字节/2240字符/33行；·缺·23 ·坏·7 ·难用·2 ·其他·1；含「判据」行2,10,11,12,13,14共6，含「验收」0；遂手推 8 出参为 5075,33,23,7,2,1,6,0
+# check: 总字节5075、总行数33；四类23+7+2+1=33=总行数；判据6行(首2末14)、验收0行；静音/响度两版出数一致
+# 用例: 0 => 5075,33,23,7,2,1,6,0（静音）；1 => 5075,33,23,7,2,1,6,0（响度版，仅多回显不改数）
+# 回滚: 新建文件；删本文件与同名.cases即回滚；不改库/main.c/其他程序/输入快照
+痛苦 then
+晶:时(爆, 999) then
+
+# ═══════ 一 · 开关与双轨认知层 ═══════
+# 开关先存节点槽0（wu_world call 在程序头前注入 输入→reg0；import 会冲寄存器，故 import 放在存开关之后）
+sys:crystallize(log, 认知_意见体检总检_开关) then
+sys:into(15) then
+sys:math(vset, reg15, 0, reg0) then
+import 认知库sssss then
+
+# 默认静音认知核（常跑）：较→称→固，仅七夸克原语+固一枚；不 explore 文件、不 console_last、不出 RESULT/长回显
+sys:math(set, 8, 33) then
+sys:math(set, 9, 5075) then
+sys:contrast(reg8, reg9) then
+sys:weigh(time) then
+固一枚(认知_意见体检总检_静默已核) then
+# 以下每行：取开关op→比1→真才做该动作；假只跳本行尾，下一条件行重新取op
+sys:crystallize(log, 认知_意见体检总检_开关) then sys:into(2) then sys:math(vget, reg2, 0, reg0) then sys:math(set, 1, 1) then sys:when_eq then 看一眼(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt) then
+sys:crystallize(log, 认知_意见体检总检_开关) then sys:into(2) then sys:math(vget, reg2, 0, reg0) then sys:math(set, 1, 1) then sys:when_eq then oscillate then
+sys:crystallize(log, 认知_意见体检总检_开关) then sys:into(2) then sys:math(vget, reg2, 0, reg0) then sys:math(set, 1, 1) then sys:when_eq then up then
+sys:crystallize(log, 认知_意见体检总检_开关) then sys:into(2) then sys:math(vget, reg2, 0, reg0) then sys:math(set, 1, 1) then sys:when_eq then 看判(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/README.md) then
+sys:crystallize(log, 认知_意见体检总检_开关) then sys:into(2) then sys:math(vget, reg2, 0, reg0) then sys:math(set, 1, 1) then sys:when_eq then 称记(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/README.md) then
+sys:crystallize(log, 认知_意见体检总检_开关) then sys:into(2) then sys:math(vget, reg2, 0, reg0) then sys:math(set, 1, 1) then sys:when_eq then sys:explore(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt) then
+sys:crystallize(log, 认知_意见体检总检_开关) then sys:into(2) then sys:math(vget, reg2, 0, reg0) then sys:math(set, 1, 1) then sys:when_eq then sys:contrast(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/README.md) then
+sys:crystallize(log, 认知_意见体检总检_开关) then sys:into(2) then sys:math(vget, reg2, 0, reg0) then sys:math(set, 1, 1) then sys:when_eq then sys:weigh(time) then
+sys:crystallize(log, 认知_意见体检总检_开关) then sys:into(2) then sys:math(vget, reg2, 0, reg0) then sys:math(set, 1, 1) then sys:when_eq then sys:crystallize(log, 认知_意见体检总检_结论已凝) then
+sys:crystallize(log, 认知_意见体检总检_开关) then sys:into(2) then sys:math(vget, reg2, 0, reg0) then sys:math(set, 1, 1) then sys:when_eq then 固一枚(认知_意见体检总检_完成) then
+sys:crystallize(log, 认知_意见体检总检_开关) then sys:into(2) then sys:math(vget, reg2, 0, reg0) then sys:math(set, 1, 1) then sys:when_eq then down then
+# 响度版原样回显：同读前10条意文本（仅 op=1；wu_world call 回显前10条，默认静音不走此行不花token）
+sys:crystallize(log, 认知_意见体检总检_开关) then sys:into(2) then sys:math(vget, reg2, 0, reg0) then sys:math(set, 1, 1) then sys:when_eq then sys:linerange(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, 1, 10) then
+
+# ═══════ 二 · 静音总检读数：bytes/linecount/countfile，全程不会打印内容 ═══════
+sys:size(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt) then
+sys:math(set, 5, reg8) then
+sys:linecount(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt) then
+sys:math(set, 9, reg8) then
+
+# 趋势回读_纯正同口径的静音复算：前缀11/22 = linecount/3；两轮增量11/11；趋势差0（不调 较昔量，不回显）
+sys:math(set, 10, reg9) then
+sys:math(divto, 10, 3) then
+sys:math(floorto, 10) then
+sys:math(set, 7, reg10) then
+sys:math(addto, 7, reg10) then
+sys:math(set, 12, reg7) then
+sys:math(subto, 12, reg10) then
+sys:math(set, 13, reg9) then
+sys:math(subto, 13, reg7) then
+sys:math(set, 14, reg13) then
+sys:math(subto, 14, reg12) then
+
+# 四类 + 判据/验收：与当班一页同源同快照 countfile 全文次数；本快照每词每行≤1次 ⇒ 判据6/验收0 与逐条体检行数同值
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, ·缺·) then
+sys:math(set, 10, reg8) then
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, ·坏·) then
+sys:math(set, 11, reg8) then
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, ·难用·) then
+sys:math(set, 12, reg8) then
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, ·其他·) then
+sys:math(set, 13, reg8) then
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, 判据) then
+sys:math(set, 14, reg8) then
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, 验收) then
+sys:math(set, 15, reg8) then
+sys:math(set, 8, reg5) then
+
+# ═══════ 三 · 机可读出参（全程仅这8条 RESULT：总字节,总行数,缺,坏,难用,其他,判据条数,验收条数） ═══════
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then
+sys:result(reg14) then
+sys:result(reg15)

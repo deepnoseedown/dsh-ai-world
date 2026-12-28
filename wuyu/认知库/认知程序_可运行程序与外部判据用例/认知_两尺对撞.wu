@@ -1,0 +1,58 @@
+# 用途: 认知_两尺对撞 —— 两把尺子（两个独立读数）对同一量：内观骨·自检偏差给差与冲突位，另给相对差%
+# v: 1
+# 口径: 内观骨·自检偏差（读B−尺A；|差|>tol→冲突位1）+ 算术：相对差%=|差|*100/A（A=0 保底 0）
+# in: 3 => reg0=A（第一把尺读数）；reg1=B（第二把尺读数）；reg2=tol（容忍差）
+# out: 3 => reg8=差 B−A；reg9=冲突位(|差|>tol)；reg10=相对差%
+# 用例: 100,80,10 => -20,1,20
+# 用例: 50,50,5 => 0,0,0
+# 用例: 0,5,10 => 5,0,0
+# 用例: 100,95,5 => -5,0,5
+# 用例: 100,80,20 => -20,0,20
+# 用例: 200,150,10 => -50,1,25
+# check: |差|==tol 不算冲突（100,95,5 → 冲突0）；A=0 相对差保底0不除零；世界用法：同一问题的两来源读数为A/B，冲突位1即两尺打架
+# 模式: call
+# 背景: 对撞骨缺「没人反驳」——77声称已验而验证者名0；这把两把尺子摆到一起，冲突位=两尺不一致
+# 寄存器: 自检偏差占 1,2,3,5..10（不碰 11..15）→ A/B/tol 存 11/12/13；差/冲突存 14/15
+# 已知边界: 只量冲突、不判谁对；两尺同错照样冲突位0（同源不算独立复现）
+# 来源: 人工算
+# 来源说明: 按 自检偏差 定义（dev=B−A，|dev|>tol→1）手推，不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=A 12=B 13=tol
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+
+# 1 基线节点：槽0=A 槽1=tol
+sys:crystallize(log, 两尺对撞_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg11) then
+sys:math(vset, reg1, 1, reg13) then
+
+# 2 内观骨：B 对 A → 差 / 冲突位；搬 14/15
+自检偏差(reg12, 两尺对撞_基) then
+sys:math(set, 14, reg8) then
+sys:math(set, 15, reg9) then
+
+# 3 相对差% = |差|*100/A（A=0 保底0）
+sys:math(set, 10, reg14) then
+sys:math(abs, 10) then
+sys:math(multo, 10, 100) then
+sys:math(set, 5, reg11) then
+sys:math(set, 6, 0) then
+sys:cmp(2, reg5, reg6) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(multo, 10, reg2) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg2) then
+sys:math(addto, 3, reg11) then
+sys:math(divto, 10, reg3) then
+
+# 4 出参
+sys:math(set, 8, reg14) then
+sys:math(set, 9, reg15) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then

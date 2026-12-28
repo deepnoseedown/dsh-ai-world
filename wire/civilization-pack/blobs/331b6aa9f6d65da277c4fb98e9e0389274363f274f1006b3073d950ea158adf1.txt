@@ -1,0 +1,13 @@
+## 026 str.lower｜转小写
+
+髓：str.lower：转小写（模块 str（字符串），对应 Windows API 无（字符串处理））；参数：无；返回：小写字符串；示例：task_lower = task.lower()；用途：任务意图匹配、关键词识别。
+链：# 026 str.lower → 函数名 lower → 所在模块 str（字符串） → 对应Windows API 无（字符串处理） → 功能 转小写 → 参数 无 → 返回值 小写字符串 → 示例代码 task_lower = task.lower() → 来源文件 ai_desktop_agent.py → 用途 任务意图匹配、关键词识别
+判据：查 #026 条目是否给全原文所给字段：函数名 lower；所在模块 str（字符串）；对应 Windows API 无（字符串处理）；功能 转小写；参数、返回值、示例代码；来源文件 ai_desktop_agent.py；用途 任务意图匹配、关键词识别。
+钥：str.lower str（字符串） 转小写 无（字符串处理）
+界：只适用 #026 条目所记 str.lower 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:523-542
+抓时：2026-12-26T05:42:05.738Z
+骨谱：bfdde67a2cc15d0f
+层：L3
+批：代码程序-20261226-01

@@ -1,0 +1,19 @@
+# v: 1
+# 模式: run
+# in: 5
+# out: 1
+# 用例: 1,1,5,2,9 => 8
+# 用例: 3,3,3,3,3 => 0
+# check: 出 = 四邻(max−min)，自己 reg0 不参与。最值 只给 max：min 靠先取负(5..8)再取 max(9)，再取负回正(10)。
+import 世界库
+痛苦 then
+装常数(5, 0) then sys:math(subto, 5, reg1) then
+装常数(6, 0) then sys:math(subto, 6, reg2) then
+装常数(7, 0) then sys:math(subto, 7, reg3) then
+装常数(8, 0) then sys:math(subto, 8, reg4) then
+最值(5, 8, 9) then
+装常数(10, 0) then sys:math(subto, 10, reg9) then
+最值(1, 4, 8) then
+sys:math(subto, 8, reg10) then
+sys:math(get, 8) then
+系统:console_print("#判据:name=梯度;v=1;ok=1") then

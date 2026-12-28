@@ -1,0 +1,12 @@
+## 认知链117·通知只在「上下文真的变了」时发一次
+
+髓：**通知的判据是「接收者最后一次看到的状态」变了，不是「发送者的状态」变了**——两者在中间有多层缓存时会不一致
+链：`An appended user selection also records one plugin-sourced user/message notice, but ONLY WHEN the last logged request header described the OTHER state, so the model is told exactly when its context changed and never redundantly.`；点进入→通知，点退出→通知，点进入→通知→日志里一串通知→**模型每次看历史都在读这些，大部分是噪音**；---；cubes `storage.js` `Cell`+`Persister`+`PersistencePool`（值变更→标脏→批量刷盘·链条怎么设计没理清）｜cubes `world.js` 光照传播（26 条射线·队列·反射率·反向 AO·**没看透「间接光」怎么近似**）｜cubes `world-render.js` `RenderBundle`（「什么时候重算」和「重算什么」分开·模式没抽象出来）｜noa `world.js` 三条队列+`done1/2/3`+删除跑两遍（已写进手册 3.1b·**但没实际跑过**）｜noa `terrainMesher` 反向 AO（面被挡但背面也空→算 0·**为什么这样对没想通**）｜noa `terrainMesher` 为什么 `maskCache` 是模块级 `Int16Array(16)` 还要按需扩容（**复用的边界没想清**）；cubes（二阶）8 条链（链 1-8）·真实死代码 9 处裸 log·需拆函数 4 个（150-260 行）·错法「**结构长歪了**」｜noa（三阶）10 条（链 9-18）·1 个字段·0 个·「**错得看不出来**」｜bbolt（三阶·二）**13 条（链 19-31）**·未扫·未扫·「**错一次就永久损坏**」；cubes 长歪了→拆，能救｜noa 看不出来→调预算，能忍｜bbolt 永久损坏→**只能「设计成不可能错」**；越往下，靠「事后修」越不管用，只能靠「事前设计」——**这也是为什么 bbolt 的收获最多:它的不确定性最高，所以每个设计决定都必须说清理由**；🔶晶[收口一句] **记代码是抄，
+判据：不是比「上一次 set」，而是比**「模型最后一次看到的状态」**:模型上次被调用时请求头说 `active=false`，现在 `active=true`→变了→通知；而不是「用户上次 set 的是 false，现在 set 的是 true」（这期间可能已经通知过了）
+界：失效：只有一个接收者、不存在中间缓存时。
+
+来源：认知链库.md:1065-1112
+抓时：2026-12-19T09:12:16.913Z
+骨谱：261516b7c0e15a7f
+层：L3
+批：白嫖资源改造库-20261219

@@ -1,0 +1,13 @@
+## 附录核心代码骨架与终旨
+
+髓：附录给模拟器核心代码骨架：CognitiveFieldSolver（场方程离散化与辛积分）、compute_chern_number、classify_field、plot_phase_diagram、extract_macro_law；终旨：此模拟器非预测外物，是文明自观之镜与自造之炉，在认知宇宙相图中择路而行逢界则跃。
+链：附录代码: CognitiveFieldSolver→compute_chern_number→classify_field→plot_phase_diagram→extract_macro_law→使用示例 constants=(0.412,0.087,1.618,0.225,−0.318,1j) → 终旨: 自观之镜、自造之炉 → 择路而行逢界则跃
+判据：查代码骨架是否含场方程求解器、陈数计算、场解分类、相图绘制、宏观定律拟合五个函数；查终旨是否写自观之镜与自造之炉、择路而行逢界则跃。
+钥：函数 5 个；示例常数 6 个
+界：只适用于该附录代码骨架与示例；若要求生产级代码则骨架不成立。未实测，L3。
+
+来源：等级、数学/《认知宇宙第一性原理模拟器协议》.txt:102-219
+抓时：2026-12-26T05:33:42.639Z
+骨谱：190e0b522cd48ab9
+层：L3
+批：等级数学-20261226-09

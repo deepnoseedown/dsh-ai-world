@@ -1,0 +1,26 @@
+痛苦 then
+# L1候选判据 section-ac88fcd32224 拿走比给上贵
+# in: 3
+# out: 1
+# 输入: reg0=WTP 给出的出价(元/件) · reg1=WTA 拿走的要价(元/件) · reg2=n 抽走后重排件数(件)
+# 观察量: Δ = WTA − WTP
+# 阈值: Δ>0 且 n≥1 → 输出1(拿走上贵) · 否则0
+# 例+: 500,800,3 → 1
+# 例−: 500,500,3 → 0；500,800,0 → 0
+# 用例: 500,800,3 => 1
+# 用例: 500,500,3 => 0
+# 用例: 500,800,0 => 0
+# 用例: 800,500,3 => 0
+# 用例: 500,800,1 => 1
+# 用法: sf_prove 在 晶:时 行后注入 reg0/reg1/reg2；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 3, reg1) then
+sys:math(subto, 3, reg0) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg3) then
+sys:when_lt(0, 1) then sys:math(set, 8, 1) then
+sys:math(set, 0, reg2) then
+sys:math(set, 1, 1) then
+sys:when_lt(0, 1) then sys:math(set, 8, 0) then
+sys:math(get, 8) then

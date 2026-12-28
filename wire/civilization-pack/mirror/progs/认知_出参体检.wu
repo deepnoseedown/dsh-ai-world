@@ -1,0 +1,82 @@
+# 用途: 认知_出参体检 —— 内观骨·自检分级 × 七夸克原语：核对声明出数、实得出数、告警数、截断位，给出可信位与等级
+# v: 1
+# 口径: 真七夸克执行体（自检分级=差+衡+晶）；只检测不纠正；节点 出参体检_零基 每跑由本程序初始化
+# in: 4 => reg0=声明出数D，reg1=实得出数A，reg2=告警数W(>=0)，reg3=截断位T(0/1)
+# out: 8 => reg8=声明数D，reg9=实得数A，reg10=缺口G=|D−A|，reg11=可信位C，reg12=缺位位M，reg13=告警数W，reg14=截断位T，reg15=等级L
+# 判据: 读数R=G+W+T；自检分级节点槽0=基线0、槽1=预警阈0、槽2=告警阈1；L=[R>0]+[R>1]（0无异常/1单异常/2重异常或叠加）；C=1当且仅当L=0，等价于D==A且W=0且T=0；M=1当且仅当G>0；G取绝对差，少给与多给都算缺口/不对齐
+# 用法: 调用前把入参放 reg0..3；程序末尾打印的最后 8 条 [RESULT] 为出参顺序 reg8..reg15；reg0..3 最后恢复为原输入
+# 寄存器纪律: 输入原件存 11..14；自检分级占 1,2,5..10（8=等级,9=偏差）；缺口存 4，暂存 5..7、15；出参最后一次性排到 reg8..15
+# 用例: 3,3,0,0 => 3,3,0,1,0,0,0,0
+# 用例: 3,0,0,0 => 3,0,3,0,1,0,0,2
+# 用例: 3,3,1,0 => 3,3,0,0,0,1,0,1
+# 用例: 3,3,0,1 => 3,3,0,0,0,0,1,1
+# 用例: 3,2,0,0 => 3,2,1,0,1,0,0,1
+# 用例: 2,3,0,0 => 2,3,1,0,1,0,0,1
+# check: 3/3 无异常→可信1等级0；3/0 空出→缺口3、缺位位1、可信0、等级2；3/3 但告警1或截断1→可信0、等级1；缺口1→等级1；告警1+截断1→等级2；多给也计缺口、可信0；reg0..3保持原输入
+# 来源: 人工算
+# 来源说明: 按 自检分级 定义手推（等级=[|R−0|>0]+[|R−0|>1]），再按可信条件 C=[D==A且W==0且T==0] 与 M=[|D−A|>0] 直接导出，不看程序实现
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# ── 一 · 原件存入 11..14（自检分级不碰）──
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:math(set, 14, reg3) then
+
+# ── 二 · 缺口 G=|声明−实得| → reg4；异常读数 R=G+W+T → reg15 ──
+sys:math(set, 4, reg11) then
+sys:math(subto, 4, reg12) then
+sys:math(abs, 4) then
+sys:math(set, 15, reg4) then
+sys:math(addto, 15, reg13) then
+sys:math(addto, 15, reg14) then
+
+# ── 三 · 初始化内观骨自检分级节点：槽0=基线0，槽1=预警阈0，槽2=告警阈1 ──
+sys:math(set, 5, 0) then
+sys:math(set, 6, 1) then
+sys:crystallize(log, 出参体检_零基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg5) then
+sys:math(vset, reg1, 1, reg5) then
+sys:math(vset, reg1, 2, reg6) then
+
+# ── 四 · 调内观骨自检分级：#wave 走 reg+15（读数在 reg15；节点名仍按字面量）──
+自检分级(reg+15, 出参体检_零基) then
+
+# ── 五 · 由等级/缺口导出两个位：可信位=[等级==0]，缺位位=[缺口>0] ──
+sys:math(set, 5, 0) then
+sys:cmp(2, reg4, reg5) then
+sys:math(set, 6, reg2) then
+sys:math(set, 7, reg8) then
+sys:clampreg(7, 0, 1, 7) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg7) then
+
+# ── 六 · 恢复原输入 reg0..3（自检分级冲过 1/2，这里全部按原件还原）──
+sys:math(set, 0, reg11) then
+sys:math(set, 1, reg12) then
+sys:math(set, 2, reg13) then
+sys:math(set, 3, reg14) then
+
+# ── 七 · 出参重排到 reg8..reg15（最后 8 条 RESULT 即证明机读的连续 8 位）──
+sys:math(set, 15, reg8) then
+sys:math(set, 7, reg11) then
+sys:math(set, 8, reg7) then
+sys:math(set, 7, reg12) then
+sys:math(set, 9, reg7) then
+sys:math(set, 10, reg4) then
+sys:math(set, 7, reg5) then
+sys:math(set, 5, reg6) then
+sys:math(set, 11, reg7) then
+sys:math(set, 12, reg5) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then
+sys:result(reg14) then
+sys:result(reg15) then

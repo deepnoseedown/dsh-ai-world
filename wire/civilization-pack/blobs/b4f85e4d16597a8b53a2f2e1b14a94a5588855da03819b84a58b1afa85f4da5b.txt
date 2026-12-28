@@ -1,0 +1,12 @@
+## 认知链89·适配器可以抛异常，但运行时在交出去之前把它变成终态
+
+髓：**流式协议必须保证「永远有一个终态」**——适配器可以抛，但运行时要在交出去之前把它翻译成终态，而不是让异常穿出去
+链：`block-start`（index·blockType）｜`text-delta`｜`reasoning-delta`｜`tool-call-delta`（id·argumentsDelta）｜`block-end`（block）｜`usage`（TokenUsage）｜**`finish`（reason·replayState?）**；①**Block indexes correlate interleaved deltas**（块索引把交错的 delta 关联起来）②**Adapters emit usage before the terminal finish and nothing afterward** ③**An adapter implementation may throw, but `LlmRuntime.stream()` normalizes that failure to a terminal `error` or `aborted` finish before exposing it**；流最怕「流到一半没了」:适配器直接抛异常→消费者收到 5 个块后**不知道是流结束了还是断了**；DSH 做法:适配器抛→运行时捕获→转成终态 `finish`（`reason='error'/'aborted'`）→消费者看到的永远是「完整的流，只是最后那个 finish 说失败了」⟹ 消费者只有一种处理方式:读块直到 `finish`，不需要 `try/catch` 包住整个流；终态之后不能再有数据——**否则「已结束」这个状态会被推翻**
+判据：①有没有明确的终态事件（finish/close/end）（没有→消费者只能靠超时）②实现方抛异常会怎样（穿给消费者→不知道流是否完整）③终态之后还能发事件吗（能→「已结束」会被推翻）
+界：失效：请求-响应式（非流）接口
+
+来源：认知链库.md:776-785
+抓时：2026-12-19T09:12:16.913Z
+骨谱：ea6ec7b8d2d9e239
+层：L3
+批：白嫖资源改造库-20261219

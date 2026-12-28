@@ -1,0 +1,17 @@
+## 3. 改动从哪生效（最容易翻车的一层）
+
+髓：文件改了不等于生效，生效由模块加载方式决定：静态 import 吃缓存、动态 import 换新码。
+链：改文件 → 看它在静态 import 还是 mtime 动态加载 → 静态交 lead 重载、动态下次调用即用、features 先 remove 再 install → 实调看回执。
+判据：看实调回执是否已是新结果、看工具表是否已重新注册，判断生效没生效。
+边界：本表不套用数据与配置文件（每次读盘即时生效）；反之静态模块误当动态改会假失效，否则白改。
+钥：改 index.js 或静态 import 模块必须让 lead 重载；子代理不要自己试 plugin_manager。
+
+1. **`index.js` 与静态 import**：Node ESM 按 URL 缓存，无 mtime 失效。`index.js` 顶层静态 import 的 wire 模块包括 compact-policy、identity、triggers、shop-rank、slim、manual、rule-eval、safety、wu-runtime、wu-world、wire-lens、wire-similar、derive；另外 `index.js` 静态 import 了 `features/box.mjs`。改这些文件，**不重载插件就还是旧码且不报错**。重载由 lead 用 `plugin_manager`（先 `enabled:false` 再 `true`）或重启 DSH；子代理调用会被拒，不要自己试，直接告诉 lead「改了 index.js/某静态模块，请重载」。
+2. **重载后的现象**：世界对象从日志重建；子功能按账本自动恢复，刚重载时 `sf_*` 可能短暂未注册（等一拍再调）；工具 schema 冻结在会话里，验证新注册看实际调用回执或新会话工具表。
+3. **动态 wire 模块**：`wireModuleUrl` 用 `?t=statSync(abs).mtimeMs`，改完下一次调用即新码（大多数 wire_* 的 mods 如此）。
+4. **features**：每次 install 用 `?t=Date.now()` 动态 import，所以改完 `features/x.mjs` 要 `subfeature remove` 再 `install`。只覆盖文件不 remove：install 会因「已经装过了」被拒，旧 fiber 继续跑旧码。
+5. **features 之间的 import 缓存坑（本任踩过）**：`features/box.mjs` 被 `index.js` 静态 import，也被 insight/inbox/handoff/paihua/roster 以 `import ... from './box.mjs'` 静态引入——它们拿到的是缓存旧导出；只有 `letter.mjs`/`letteraudit.mjs` 用 `await import('./box.mjs?t=' + Date.now())` 重取新导出。所以改了 `box.mjs` 的导出后：letter/letteraudit remove+install 即生效，但 index.js/insight/inbox 等要用新导出必须重载插件（或让它们也带查询串动态取）。别以为「box 是共用模块，改完全都新」。
+6. **数据/配置**（`_触发器.json`、`_派活配额.json`、身份文件）：每次调用读盘，改完即生效，不用重载。
+7. **client/static**：刷新页面/HMR；与宿主工具无关。
+
+---

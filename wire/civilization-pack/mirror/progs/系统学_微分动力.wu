@@ -1,0 +1,37 @@
+# 用途: 系统学_微分动力 —— 微分侧两方程＋临界相变判据（🔥微×⬆️升×(1−税)）
+# v: 1
+# in: 4
+# out: 4
+# 界: 入 reg0=压流W(0..2) reg1=适应税T(0..1) reg2=存在饥渴H(0..1) reg3=升维冲动S(0..1)；出 reg8=🚀微×100 reg9=🚀压×100 reg10=临界相变位(1=W(1−T)>1) reg11=高税警戒位(1=T≥0.7·L0)
+# check: reg8=100*r2*r3*(1−r1)；reg9=100*r0*(1−r1)；reg10=1 iff r0*(1−r1)>1；reg11=1 iff r1≥0.7
+# 来源: 人工算——微分世界观·V2 核心方程 🚀=⚔️🌊×(1−🪱🔶)（L49）、微分原始动力方程 🚀=🔥微×⬆️升×(1−税)（L143）、临界判据 ⚔️🌊>1/(1−🪱🔶)（L87）
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+# reg6 = 1−税
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg1) then
+# reg8 = 100*H*S*(1−T)
+sys:math(set, 8, reg2) then
+sys:math(multo, 8, reg3) then
+sys:math(multo, 8, reg6) then
+sys:math(multo, 8, 100) then
+# reg9 = 100*W*(1−T)
+sys:math(set, 9, reg0) then
+sys:math(multo, 9, reg6) then
+sys:math(multo, 9, 100) then
+# reg10 临界相变位：W*(1−T) > 1
+sys:math(set, 14, reg0) then
+sys:math(multo, 14, reg6) then
+sys:math(set, 10, 0) then
+sys:math(set, 7, 1) then
+sys:when_lt(7, 14) then sys:math(set, 10, 1) then
+# reg11 高税警戒位：T≥0.7
+sys:math(set, 11, 0) then
+sys:math(set, 7, 0.7) then
+sys:when_ge(1, 7) then sys:math(set, 11, 1) then
+# 出四数
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then

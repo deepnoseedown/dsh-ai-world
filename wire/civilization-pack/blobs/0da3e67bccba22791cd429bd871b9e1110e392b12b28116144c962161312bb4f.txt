@@ -1,0 +1,12 @@
+## 认知链88·不读内容，也能保证「元数据和内容对齐」
+
+髓：跨边界的私有数据，靠**「位置对齐」共享，不靠「结构共享」**——框架只需知道数量，不需要知道内容
+链：`ReplayEnvelope { response: unknown（响应级私有元数据）; blocks?: readonly unknown[]（块级私有元数据，一个块一条） }`；`Both halves stay opaque to the harness; only the split is shared vocabulary, so assembly can keep stored metadata aligned with stored content without reading either half.`；组装丢弃了第 3 个块→一起丢 `blocks[3]`｜条目数和块数不匹配→**整个信封作废（不猜）**｜适配器说「我的元数据和块结构无关」→省略 `blocks`，整包原样带过；框架解析元数据（需知道每个适配器的内部结构·**不可能**，因为适配器是插件）｜元数据不带位置（无需知道·但**无法对齐**）｜**元数据带位置、内容不透明（只需数量·代价为零）**；`entries whose length does not match the emitted block count discard the whole envelope`——不猜哪条对哪条；**这不是「尽力对齐」，是「对齐不了就整体作废」**（链 18:宁可给确定的坏结果）
+判据：①框架需要理解插件的私有数据吗（需要→插件就没法独立演化）②如果不对齐，靠什么保证（不能只靠「尽力」，要有「不匹配就作废」）③有没有「我这部分和结构无关」的出口（没有→简单适配器被迫造无意义的数组）
+界：失效：私有数据由框架自己产生
+
+来源：认知链库.md:765-775
+抓时：2026-12-19T09:12:16.913Z
+骨谱：e88b694d5d5b3cd7
+层：L3
+批：白嫖资源改造库-20261219

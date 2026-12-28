@@ -1,0 +1,119 @@
+# 用途: 认知_摄取六率仪表 —— 信息摄取 v2 六率（一次通过/判级种子/返工/重复/可问/有验）纯数字仪表；分母0→0不编
+# v: 1
+# 口径: 23骨·内观骨（置信折算触发轨迹）+ 算术：各率=分子*100/分母（分母=0→0）；不取整，保留小数
+# in: 12 => reg0=提交条数S；reg1=首轮准入通过P；reg2=已判级J；reg3=首轮判种子Z；reg4=改过再投R；reg5=候选条数C；reg6=同骨或重名D；reg7=试问题数Q；reg8=陌生问法top3命中H；reg9=L1条数；reg10=L2条数；reg11=准入条数A
+# out: 6 => reg8=一次通过率% P/S；reg9=判级种子率% Z/J；reg10=返工率% R/S；reg11=重复率% D/C；reg12=可问率% H/Q；reg13=有验率% (L1+L2)/A
+# 用例: 20,16,18,15,2,18,4,10,7,2,4,14 => 80,83.3333,10,22.2222,70,42.8571
+# 用例: 0,0,0,0,0,0,0,0,0,0,0,0 => 0,0,0,0,0,0
+# 用例: 10,10,10,10,0,10,0,10,10,0,0,10 => 100,100,0,0,100,0
+# 用例: 13,13,13,12,0,13,0,8,5,0,0,13 => 100,92.3077,0,0,62.5,0
+# 用例: 10,8,8,6,1,8,2,5,3,1,2,6 => 80,75,10,25,60,50
+# check: ①一次通过=P/S ②判级种子=Z/J ③返工=R/S ④重复=D/C ⑤可问=H/Q ⑥有验=(L1+L2)/A；分母0→该率0（不除零）。判级种子率取首轮判种子/已判级（v2已把条/批分出）
+# 模式: call
+# 背景: 信息摄取助手 v2 六率定义（世界 99158 吞吐账口径）：web3 判级种子率 .923、读人 .857；条/批与单位成本是旁值不是率（另由外骨骼算）
+# 寄存器: 先把 H/L1/L2/A 搬到 12..15，J 搬到 11；reg0..7 原计数保留；reg8..10 做计算 scratch；六率逐条 sys:result(reg8) 打印
+# 已知边界: 纯数字；不读文件；条/批、单位成本（核心工具调用数/准入条数；token缺[未]）不在本程序；分母为负不保证；分子/分母按调用方给的计数
+# 来源: 人工算
+# 来源说明: 按信息摄取助手 2026-12-18 v2 六率定义手推，不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+import 认知库/各骨细分专题力晶库/内观细库sssss then
+import 认知库/各骨细分专题力晶库/度量细库sssss then
+
+# 0 先把后面要用的输入搬到安全位：H=12 L1=13 L2=14 A=15 J=11
+sys:math(set, 12, reg8) then
+sys:math(set, 13, reg9) then
+sys:math(set, 14, reg10) then
+sys:math(set, 15, reg11) then
+sys:math(set, 11, reg2) then
+
+# 1 一次通过率% = P*100/S → 结果 reg8 并打印
+sys:math(set, 9, reg0) then
+sys:math(set, 10, 0) then
+sys:cmp(2, reg9, reg10) then
+sys:math(set, 8, reg1) then
+sys:math(multo, 8, 100) then
+sys:math(multo, 8, reg2) then
+sys:math(set, 9, reg0) then
+sys:math(set, 10, 1) then
+sys:math(subto, 10, reg2) then
+sys:math(addto, 9, reg10) then
+sys:math(divto, 8, reg9) then
+sys:result(reg8) then
+
+# 2 判级种子率% = Z*100/J → 打印
+sys:math(set, 9, reg11) then
+sys:math(set, 10, 0) then
+sys:cmp(2, reg9, reg10) then
+sys:math(set, 8, reg3) then
+sys:math(multo, 8, 100) then
+sys:math(multo, 8, reg2) then
+sys:math(set, 9, reg11) then
+sys:math(set, 10, 1) then
+sys:math(subto, 10, reg2) then
+sys:math(addto, 9, reg10) then
+sys:math(divto, 8, reg9) then
+sys:result(reg8) then
+
+# 3 返工率% = R*100/S → 打印
+sys:math(set, 9, reg0) then
+sys:math(set, 10, 0) then
+sys:cmp(2, reg9, reg10) then
+sys:math(set, 8, reg4) then
+sys:math(multo, 8, 100) then
+sys:math(multo, 8, reg2) then
+sys:math(set, 9, reg0) then
+sys:math(set, 10, 1) then
+sys:math(subto, 10, reg2) then
+sys:math(addto, 9, reg10) then
+sys:math(divto, 8, reg9) then
+sys:result(reg8) then
+
+# 4 重复率% = D*100/C → 打印
+sys:math(set, 9, reg5) then
+sys:math(set, 10, 0) then
+sys:cmp(2, reg9, reg10) then
+sys:math(set, 8, reg6) then
+sys:math(multo, 8, 100) then
+sys:math(multo, 8, reg2) then
+sys:math(set, 9, reg5) then
+sys:math(set, 10, 1) then
+sys:math(subto, 10, reg2) then
+sys:math(addto, 9, reg10) then
+sys:math(divto, 8, reg9) then
+sys:result(reg8) then
+
+# 5 可问率% = H*100/Q → 打印（H 在 reg12）
+sys:math(set, 9, reg7) then
+sys:math(set, 10, 0) then
+sys:cmp(2, reg9, reg10) then
+sys:math(set, 8, reg12) then
+sys:math(multo, 8, 100) then
+sys:math(multo, 8, reg2) then
+sys:math(set, 9, reg7) then
+sys:math(set, 10, 1) then
+sys:math(subto, 10, reg2) then
+sys:math(addto, 9, reg10) then
+sys:math(divto, 8, reg9) then
+sys:result(reg8) then
+
+# 6 有验率% = (L1+L2)*100/A → 打印（L1=13 L2=14 A=15）
+sys:math(set, 8, reg13) then
+sys:math(addto, 8, reg14) then
+sys:math(set, 9, reg15) then
+sys:math(set, 10, 0) then
+sys:cmp(2, reg9, reg10) then
+sys:math(multo, 8, 100) then
+sys:math(multo, 8, reg2) then
+sys:math(set, 9, reg15) then
+sys:math(set, 10, 1) then
+sys:math(subto, 10, reg2) then
+sys:math(addto, 9, reg10) then
+sys:math(divto, 8, reg9) then
+sys:result(reg8) then
+
+# 7 认知层轨迹：内观细库·置信折算 + 度量细库·择高（都不打印 RESULT；输出已在前）
+sys:contrast(reg0, reg1) then
+置信折算(reg0, reg1) then
+择高(reg0, reg1) then

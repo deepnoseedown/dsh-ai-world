@@ -1,0 +1,33 @@
+# 用途: 闸退率 —— 交活硬闸的「拒收 ÷ 交活」一个百分数，附稳定的违规位
+# v: 2
+# 口径: 拒收数取 _交活拒收.jsonl 的 ts 行数；交活数取 _工作史.jsonl 里 完- 出现次数；率＝floor(100×拒÷交)，交为 0 时分母按 1
+# in: 0
+# out: 1
+# check: 出=[违规] 落 reg8；违规=1 表示 率 > 100（拒得比交得多，说明数法或账本坏了）。率本身只打印，不进断言
+# 用例: => 0
+# 判据: 率每天在变，写死期望明天就假红；只把「率不超过 100」做成出参
+# 本程序用到的原语（给语言侧留档）: countfile ×2（回填 reg8）· cmp · clampreg · divto · floorto · multo · addto/subto
+# 写法坑: 打印寄存器必须写 regN（`math(set, 8, reg9)`）；写成裸数字 9 是字面量 9，不是寄存器——v1 就这么错了一格
+痛苦 then
+晶:时(爆, 999) then
+sys:countfile("E:/DeepSeek 工作区/知识大陆/_交活拒收.jsonl", "ts") then
+系统:math(set, 5, reg8) then
+sys:countfile("E:/DeepSeek 工作区/知识大陆/_工作史.jsonl", "完-") then
+系统:math(set, 6, reg8) then
+系统:math(set, 3, 1) then
+系统:cmp(2, reg6, reg3) then
+系统:clampreg(2, 0, 1, 2) then
+系统:math(set, 3, reg6) then
+系统:math(addto, 3, 1) then
+系统:math(subto, 3, reg2) then
+系统:math(set, 9, reg5) then
+系统:math(multo, 9, 100) then
+系统:math(divto, 9, reg3) then
+系统:math(floorto, 9) then
+系统:math(set, 8, reg9) then
+系统:math(get, 8) then
+系统:math(set, 3, 100) then
+系统:cmp(2, reg9, reg3) then
+系统:clampreg(2, 0, 1, 2) then
+系统:math(set, 8, reg2) then
+系统:math(get, 8) then

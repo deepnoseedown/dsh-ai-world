@@ -1,0 +1,36 @@
+### 视角一：他做了什么
+
+**问题**
+一个体素渲染库，有多个可选的顶点格式：
+- Mode 0：32 字节/quad，只用顶点属性，最容易跑通
+- Mode 1：20 字节/quad，用 texture buffer
+- 未来：低到 6 字节/quad，但砍功能
+
+**使用者该从哪个开始？**
+
+**他的做法**
+
+```
+INTEGRATION ARC
+
+Step 1. define STBVOX_CONFIG_MODE to 0
+        只用顶点属性和 uniform，最容易跑通。
+        需要 32 字节/quad，要缩小某些表以避免撞 uniform 限制。
+
+Step 2. define STBVOX_CONFIG_MODE to 1
+        用 texture buffer 存 quad 数据，降到 20 字节/quad。
+
+Step 3. define STBVOX_CONFIG_PREFER_TEXBUFFER
+        部分 uniform 改存 texture buffer，
+        避免某些硬件上的慢路径（从 uniform 收集非均匀数据）。
+```
+
+**三步，每步都从「已经跑通」的状态开始，只改一个配置宏。**
+
+**凭什么这样想是对的**
+
+- **第一步选的是「最容易跑通的」，不是「最优的」**
+- 每一步都是**只改一行 define**，其余代码不动
+- **32 → 20 是压缩，20 → 同字节但换存储方式，是避开慢路径**
+
+**每一步都有明确的收益，不是为了优化而优化。**

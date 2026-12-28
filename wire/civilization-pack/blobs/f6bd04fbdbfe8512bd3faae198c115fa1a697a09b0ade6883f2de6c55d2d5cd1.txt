@@ -1,0 +1,6 @@
+## 一张卡的四步（找→读→验→交）
+
+1. 找：`sf_diancang_work {问:"问题/任务"}` 或 `sf_diancang_views`（十三镜）/ `sf_diancang_map`（体系根·卷）。
+2. 读：按候选的读法 `wire_source {实体:"id", 行数:40}` 分页读；`全段:true` 才整段。
+3. 验：`sf_verdict {实体:"id"}` 看凭什么算对；要改正文用 `wire_update` 带 `expected_hash` + `正文`，改后 `sf_diancang_verify`。
+4. 交：`wire_complain 完-E…` 或工作史/编年史留一条（带 id 与依据）。

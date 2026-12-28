@@ -1,0 +1,9 @@
+## 经验·机械层工具化·wire_tag_many与wire_ask_batch·2026-12-26
+
+髓：机械层的 237 次 wire_tag / 119 次 wire_ask 已收成两个批量口：wire_tag_many 一批一次 world.edit（一次调用），wire_ask_batch 一批一次调用回 top3 矩阵。读侧 wire_ask_batch 是套娃（features/intake_batch.mjs → 功能·intake_batch），写侧 wire_tag_many 留 index.js。
+
+链：候选 → 稿 → grade → admit → sf_diancang_import → idmap（import 的 mapping 直接落盘）→ tagplan → wire_tag_many（一次交整批）→ wire_link → wire_ask_batch（8 问一次）→ 账 → 删源 → sf_health。
+
+判据：wire_tag_many 回 应用==待改条数 且 版本前<版本后；wire_ask_batch 回 中/总 与 逐问 top；subfeature list 有 intake_batch 且 功能·intake_batch 现役。
+
+界：wire_tag_many 一次≤500 条（world.edit 一批）；wire_ask_batch 一次≤200 问；读侧套娃不能写世界（host.worldFor 只读），写侧不进套娃。

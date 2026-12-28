@@ -1,0 +1,4 @@
+## 链 41 · 合并的阈值要按「页的类型」分开定
+
+**知识来源**：滞回（hysteresis）；控制论与缓存淘汰
+**我看到的实例**：`LMDB/mdb.c` 的 `mdb_rebalance`（Howard Chu，2011–）

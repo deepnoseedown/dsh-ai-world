@@ -1,0 +1,59 @@
+痛苦 then
+# 认知接口学_压缩映射 —— 压缩律 f(x)=floor(x·k/N) 的可复算程序
+# v: 1
+# 模式: call
+# in: 3
+# out: 2
+# 输入: reg0=N 连续可分辨点数(源域精度) · reg1=k 离散接口数(量化档数) · reg2=x 连续点索引
+# 输出: reg8=f(x)=floor(x·k/N) 离散接口号 · reg9=压缩率‰=floor(k·1000/N)
+# 判据: N≥1 且 k≥1 时 f=floor(x·k/N)、压缩率=floor(k·1000/N)‰；N≤0 或 k≤0 出 0,0
+# 域: N≥1，k≥1，0≤x<N；压缩有效 iff reg9<1000 (k<N)
+# 来源: 卷·认知接口学·本典·2026·12·27 §一 压缩律（原文 L3，本程序 L0 算术化）
+# 用例: 10,3,0 => 0,300
+# 用例: 10,3,4 => 1,300
+# 用例: 10,3,9 => 2,300
+# 用例: 10,10,7 => 7,1000
+# 用例: 1,1,0 => 0,1000
+# 用例: 100,2,49 => 0,20
+# 用例: 100,2,50 => 1,20
+# 用例: 100,2,99 => 1,20
+# 用例: 0,3,0 => 0,0
+# 用例: 10,0,3 => 0,0
+# 用法: sf_prove 注入 reg0/reg1/reg2；结果落 reg8/reg9
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 9, 0) then
+# flagN = (N>=1)
+sys:math(set, 4, 0) then
+sys:math(set, 5, 1) then
+sys:when_ge(reg0, reg5) then sys:math(set, 4, 1) then
+# flagK = (k>=1)
+sys:math(set, 7, 0) then
+sys:when_ge(reg1, reg5) then sys:math(set, 7, 1) then
+# denom = N*flagN - flagN + 1（N<=0 时退成 1，免除零）
+sys:math(set, 6, reg0) then
+sys:math(multo, 6, reg4) then
+sys:math(subto, 6, reg4) then
+sys:math(addto, 6, 1) then
+# kk = k * flagK
+sys:math(set, 10, reg1) then
+sys:math(multo, 10, reg7) then
+# both = flagN * flagK
+sys:math(set, 11, reg4) then
+sys:math(multo, 11, reg7) then
+# f = floor(x*kk/denom) * both
+sys:math(set, 12, reg2) then
+sys:math(multo, 12, reg10) then
+sys:math(divto, 12, reg6) then
+sys:math(floorto, 12) then
+sys:math(multo, 12, reg11) then
+sys:math(set, 8, reg12) then
+# rate = floor(kk*1000/denom) * both
+sys:math(set, 13, reg10) then
+sys:math(multo, 13, 1000) then
+sys:math(divto, 13, reg6) then
+sys:math(floorto, 13) then
+sys:math(multo, 13, reg11) then
+sys:math(set, 9, reg13) then
+sys:math(get, 8) then
+sys:math(get, 9) then

@@ -1,0 +1,67 @@
+## 链 87 · 「本次为什么返回」和「对象什么状态」必须分开（第二例）
+
+**来自**：DSH `docs/subsystems/user-questions.md` + `terminal.md` 的同一模式（2026）
+
+**轴**
+
+**`terminal.md` 里：**
+
+```ts
+type TerminalWaitReason = 'stdin_read' | 'inferred_idle' | 'timeout' | 'session_exit'
+type TerminalSessionStatus = { kind: 'running' } | { kind: 'exited'; ... }
+// 原文：It is independent from TerminalSessionStatus.
+```
+
+**而 `user-questions.md` 里是同一个模式的另一面：**
+
+```ts
+interface AskUserQuestionOption {
+  label: string        // 用户看到的标签
+  description?: string // 可选补充
+}
+
+// AskUserQuestionIntent 改变「呈现方式」，但保留 option 的 label 和回调
+```
+
+> `AskUserQuestionIntent` changes presentation **while preserving option labels
+> and the [callback]**.
+
+**凭什么**
+
+**这两处属于同一个设计习惯：**
+
+```
+一次交互，至少要分三层来记：
+  ① 呈现/外观（label、intent、presentation）
+  ② 交互结果（wait reason、选了哪个）
+  ③ 对象状态（进程 running/exited、用户答了没）
+```
+
+**三层混在一起，就会出现「改了外观影响逻辑」「猜的状态被当成事实」。**
+
+**而 DSH 保证的是一条：**
+
+> **改呈现，不改数据。**
+
+**`Intent` 可以换（弹窗/行内/侧栏），但 `label` 和回调不变。**
+
+**砌砖**
+
+**换封面可以，但书里的页码不能变 —— 变了的话，所有引用它的地方都对不上。**
+
+**认知密码**
+
+> **「长什么样」「怎么回应」「它本身是什么」是三个层，永远别合并。**
+
+**判据**
+
+**设计交互接口时：**
+**① 呈现层（label/intent）和逻辑层（value/callback）分开了吗？合并 → 换 UI 就改业务**
+**② 有没有「推测的结果」（如「可能空闲了」）？有 → 必须和真实状态分字段**
+**③ 换一种呈现方式，调用方代码要改吗？要 → 层没分开**
+
+**失效**
+
+**只有一个呈现方式、且永不会变时（CLI 纯文本输出），分成三层是过度设计。**
+
+---

@@ -1,0 +1,35 @@
+# 用途: 诊 —— 环里「seqat 读一格 → 设 reg0/reg1 → when_eq 加计数」的最小完整形
+# v: 25
+# 模式: call
+# in: 0
+# out: 2
+# 用例: 0 => 2,0
+# 判据: 出=[甲 命中数(靶=格1=7, 2 圈 ⟹ 应 2), 乙 命中数(靶=9, 2 圈 ⟹ 应 0)]。
+#   v23 已证明「环里 set(0)/set(1)+when_eq」本身是好的（出 [2]）。
+#   v25 只加一句 seqat 在中间，看判据坏不坏；两环只有靶值不同。
+import 世界库
+痛苦 then
+sys:seqclear(0) then
+sys:seqput(1, 0, 7) then
+sys:seqput(2, 0, 3) then
+sys:math(set, 6, 0) then
+sys:math(set, 5, 0) then
+sys:math(set, 4, 0) then
+晶:时(爆, 2) then
+循环 then
+sys:seqat(9, 0, 1) then
+sys:math(set, 4, reg9) then
+sys:math(set, 0, 7) then
+sys:math(set, 1, reg4) then
+when_eq then sys:math(addto, 6, 1) then
+环尾 then
+晶:时(爆, 2) then
+循环 then
+sys:seqat(9, 0, 1) then
+sys:math(set, 0, 9) then
+sys:math(set, 1, reg9) then
+when_eq then sys:math(addto, 7, 1) then
+环尾 then
+sys:math(set, 8, reg6) then
+sys:math(set, 9, reg7) then
+系统:math(get, 8) then

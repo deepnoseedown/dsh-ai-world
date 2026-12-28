@@ -1,0 +1,48 @@
+## 778 YB-⏳ Windows API调用规律总纲
+
+髓：90条Windows API→8条调用规律→任何新Windows API都能猜着用。
+链：8规律——
+命名规律(Create生/Get查/Set改/Enum遍历，看名字猜功能)，参数规律(第一个是句柄/路
+径，最后是错误码，知道参数填什么)，返回值规律(成功给东西失败给0，写完代码就知道对
+不对)，配对规律(Create配Close/Open配Close，知道用完要关)，家族规律(同类API参数一
+致，认识一个就认识一群)，节奏规律(文件=打开→读写→关，鼠标=位置+动作，知道怎么串
+流程)，错误规律(失败调GetLastError，知道崩了怎么办)，安全规律(越危险权限越高，知道
+哪些要管理员)。每规律配在Windows API表里的证据、能做什么。
+级别：L6
+---
+＃780-#781 YB-🌌 Web API调用规律总纲（大模型版+补充验证）
+髓：13家大模型Web API，调用规律高度统一——
+URL结构、认证、请求体、返回体、错误码，全是通的。学会一家，就会六家。
+内容：
+· 
+13家验证(#780)：URL结构(/v1/chat/completions是主流，阿里/智谱/字节/MiniMax/Ki
+mi/零一/OpenRouter/SiliconFlow共8家)，认证方式(Bearer 
+<token>是绝对主流，9家)，请求体(model+messages是标配，13家均有)，返回体(choic
+es[0].message.content是标准，Claude/Gemini路径略深但语义一致)，错误码(401/403/
+429三件套，13家通用)，限流(RPM/TPM成对出现，12家用RPM，Gemini用RPD)。
+· 
+认证方式绝对统一(#781)：Bearer族9家，URL参数族1家(Gemini)，签名族3家(腾讯/讯飞/
+百度)。Bearer <token>已成行业标准。
+· 
+请求体标准模板：{"model":"xxx","messages":[{"role":"user","content":"xxx"}]}。差异：
+Claude强制max_tokens，Gemini用contents+parts，讯飞三层结构。本质：都是用户输
+入的变体。
+· 
+返回体标准模板：{"choices":[{"message":{"content":"xxx"}}]}。差异：Claude用content
+[0].text，Gemini用candidates[0].content.parts[0].text。规律：路径可深可浅，最后都指
+向content。
+· 错误码三件套：401(认证失败)100%，403(权限/余额不足)100%，429(限流)100%。
+· 最硬的一句：13家大模型Web API，调用规律完全一致——
+model+messages是标准输入，choices+content是标准输出，401/403/429是标准错误
+。这套语法已经焊死在行业里。
+级别：L7
+---
+卷七：API设计学（4张）
+判据：查 #778 表是否列全基元（原文见链）
+界：级别：L6；只适用本表；原文未给界，缺[未]；未实测，L3。
+
+来源：已搬到word/#754-#786.txt:328-367
+抓时：2026-12-26T04:23:24.074Z
+骨谱：ba585dd485ee57b7
+层：L3
+批：基元学-20261226-28

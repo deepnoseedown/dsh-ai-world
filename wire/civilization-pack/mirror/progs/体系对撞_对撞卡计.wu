@@ -1,0 +1,157 @@
+# 用途: 体系对撞学_对撞卡计(v0 草稿) —— 对撞卡模板里只承重「可算的一步」：七类候选状态编码 → 分类统计 + 下一步码；只计票，不判据、不判真伪
+# v: 0
+# 口径: 入 reg0..reg6 = 七类候选状态编码，按序 默认设定｜边界极限｜隐含关系｜本质同一｜结构同构｜功能映射｜生长路径；
+#   编码 = 过候选条数×10 + 缺[未]条数（1=0过1缺｜10=1过0缺｜12=1过2缺｜0=该类无候选）
+#   reg7 = 不过条数（人工判后合计，整卡一个数，不分类）
+#   出 reg8=总候选数 reg9=过候选数 reg10=缺[未]数 reg11=缺类数(编码为0的类数) reg12=不过数(抄reg7) reg13=下一步码
+#   下一步码: 0落壳(七类齐且无缺[未]/不过)｜1补证(七类齐·有缺[未])｜2补类(有缺类)｜3复核(有不过)｜4重对撞(总候选=0)
+#   优先级(高→低): 4重对撞 > 3复核 > 2补类 > 1补证 > 0落壳
+#   边界: 程序不校验编码合法性（缺[未]须≤9）；不判四闸三件；不读原文；不生成候选
+# in: 8
+# out: 6
+# check: reg8=Σ(类编码)｜reg9=Σ(十位)｜reg10=Σ(个位)｜reg11=计数0编码类数｜reg12=reg7｜reg13 按优先级：总候选=0→4；不过>0→3；缺类>0→2；缺[未]>0→1；否则0
+# 用例: 0,0,0,0,0,0,0,0 => 0,0,0,7,0,4
+# 用例: 10,10,10,10,10,10,10,0 => 7,7,0,0,0,0
+# 用例: 1,1,10,1,1,10,1,0 => 7,2,5,0,0,1
+# 用例: 10,0,0,0,0,0,0,0 => 1,1,0,6,0,2
+# 用例: 10,10,10,10,10,10,10,2 => 7,7,0,0,2,3
+# 用例: 12,10,0,20,3,0,10,1 => 10,5,5,2,1,3
+# 用例: 0,0,0,0,0,0,0,1 => 0,0,0,7,1,4
+# 用例: 20,10,10,10,10,10,10,0 => 8,8,0,0,0,0
+# 来源: 分支丁草稿（_tmp/学科发展工/分支丁/对撞卡计.wu）＋本任实跑复核；模板=卷·体系对撞学·对撞卡模板·2026·12·27；口径仿 progs/因果链_推演路由_v2.wu（只给候选/计数/下一步码，不添阈值）
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+# 1) 默认出零；reg12=不过数(抄reg7)；reg7 改作常数10
+sys:math(set, 8, 0) then
+sys:math(set, 9, 0) then
+sys:math(set, 10, 0) then
+sys:math(set, 11, 0) then
+sys:math(set, 12, reg7) then
+sys:math(set, 7, 10) then
+# 2.1 类0 默认设定
+sys:math(set, 14, reg0) then
+sys:math(set, 13, reg14) then
+sys:math(divto, 13, reg7) then
+sys:math(floorto, 13) then
+sys:math(set, 15, reg13) then
+sys:math(multo, 15, reg7) then
+sys:math(subto, 14, reg15) then
+sys:math(addto, 8, reg13) then
+sys:math(addto, 8, reg14) then
+sys:math(addto, 9, reg13) then
+sys:math(addto, 10, reg14) then
+sys:math(addto, 13, reg14) then
+sys:math(set, 15, 0) then
+sys:math(set, 14, 1) then
+sys:when_eq(13, 15) then sys:math(addto, 11, reg14) then
+# 2.2 类1 边界极限
+sys:math(set, 14, reg1) then
+sys:math(set, 13, reg14) then
+sys:math(divto, 13, reg7) then
+sys:math(floorto, 13) then
+sys:math(set, 15, reg13) then
+sys:math(multo, 15, reg7) then
+sys:math(subto, 14, reg15) then
+sys:math(addto, 8, reg13) then
+sys:math(addto, 8, reg14) then
+sys:math(addto, 9, reg13) then
+sys:math(addto, 10, reg14) then
+sys:math(addto, 13, reg14) then
+sys:math(set, 15, 0) then
+sys:math(set, 14, 1) then
+sys:when_eq(13, 15) then sys:math(addto, 11, reg14) then
+# 2.3 类2 隐含关系
+sys:math(set, 14, reg2) then
+sys:math(set, 13, reg14) then
+sys:math(divto, 13, reg7) then
+sys:math(floorto, 13) then
+sys:math(set, 15, reg13) then
+sys:math(multo, 15, reg7) then
+sys:math(subto, 14, reg15) then
+sys:math(addto, 8, reg13) then
+sys:math(addto, 8, reg14) then
+sys:math(addto, 9, reg13) then
+sys:math(addto, 10, reg14) then
+sys:math(addto, 13, reg14) then
+sys:math(set, 15, 0) then
+sys:math(set, 14, 1) then
+sys:when_eq(13, 15) then sys:math(addto, 11, reg14) then
+# 2.4 类3 本质同一
+sys:math(set, 14, reg3) then
+sys:math(set, 13, reg14) then
+sys:math(divto, 13, reg7) then
+sys:math(floorto, 13) then
+sys:math(set, 15, reg13) then
+sys:math(multo, 15, reg7) then
+sys:math(subto, 14, reg15) then
+sys:math(addto, 8, reg13) then
+sys:math(addto, 8, reg14) then
+sys:math(addto, 9, reg13) then
+sys:math(addto, 10, reg14) then
+sys:math(addto, 13, reg14) then
+sys:math(set, 15, 0) then
+sys:math(set, 14, 1) then
+sys:when_eq(13, 15) then sys:math(addto, 11, reg14) then
+# 2.5 类4 结构同构
+sys:math(set, 14, reg4) then
+sys:math(set, 13, reg14) then
+sys:math(divto, 13, reg7) then
+sys:math(floorto, 13) then
+sys:math(set, 15, reg13) then
+sys:math(multo, 15, reg7) then
+sys:math(subto, 14, reg15) then
+sys:math(addto, 8, reg13) then
+sys:math(addto, 8, reg14) then
+sys:math(addto, 9, reg13) then
+sys:math(addto, 10, reg14) then
+sys:math(addto, 13, reg14) then
+sys:math(set, 15, 0) then
+sys:math(set, 14, 1) then
+sys:when_eq(13, 15) then sys:math(addto, 11, reg14) then
+# 2.6 类5 功能映射
+sys:math(set, 14, reg5) then
+sys:math(set, 13, reg14) then
+sys:math(divto, 13, reg7) then
+sys:math(floorto, 13) then
+sys:math(set, 15, reg13) then
+sys:math(multo, 15, reg7) then
+sys:math(subto, 14, reg15) then
+sys:math(addto, 8, reg13) then
+sys:math(addto, 8, reg14) then
+sys:math(addto, 9, reg13) then
+sys:math(addto, 10, reg14) then
+sys:math(addto, 13, reg14) then
+sys:math(set, 15, 0) then
+sys:math(set, 14, 1) then
+sys:when_eq(13, 15) then sys:math(addto, 11, reg14) then
+# 2.7 类6 生长路径
+sys:math(set, 14, reg6) then
+sys:math(set, 13, reg14) then
+sys:math(divto, 13, reg7) then
+sys:math(floorto, 13) then
+sys:math(set, 15, reg13) then
+sys:math(multo, 15, reg7) then
+sys:math(subto, 14, reg15) then
+sys:math(addto, 8, reg13) then
+sys:math(addto, 8, reg14) then
+sys:math(addto, 9, reg13) then
+sys:math(addto, 10, reg14) then
+sys:math(addto, 13, reg14) then
+sys:math(set, 15, 0) then
+sys:math(set, 14, 1) then
+sys:when_eq(13, 15) then sys:math(addto, 11, reg14) then
+# 3) 下一步码 → reg13：默认0落壳；覆盖顺序 1补证→2补类→3复核→4重对撞
+sys:math(set, 13, 0) then
+sys:math(set, 15, 0) then
+sys:when_lt(15, 10) then sys:math(set, 13, 1) then
+sys:when_lt(15, 11) then sys:math(set, 13, 2) then
+sys:when_lt(15, 12) then sys:math(set, 13, 3) then
+sys:when_eq(8, 15) then sys:math(set, 13, 4) then
+# 4) 出六数：总候选,过候选,缺[未],缺类,不过,下一步码
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then
+sys:math(get, 12) then
+sys:math(get, 13) then

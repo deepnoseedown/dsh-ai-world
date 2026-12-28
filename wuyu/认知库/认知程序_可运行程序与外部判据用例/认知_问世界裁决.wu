@@ -1,0 +1,78 @@
+# 用途: 认知_问世界裁决 —— 问世界认知内核 v0.1：拿候选 top 分（已排序），判绝对门槛与分差门槛，出 最高分/分差/过门槛位/弃答位
+# v: 1
+# 口径: 内观骨·自检偏差（最高分 vs 绝对门槛，触发轨迹）+ 算术：gap=s1−s2；scoreOk=(s1≥minScore)；gapOk=(gap≥minGap)；弃答位=1−(scoreOk×gapOk)
+# in: 4 => reg0=s1（top1 归一化分）；reg1=s2（top2 分）；reg2=minScore（绝对门槛）；reg3=minGap（分差门槛）
+# 契约: 调用方先把候选按用分排好序传进来（s1≥s2）；本程序只裁「够不够格答」
+# out: 4 => reg8=topScore(s1)；reg9=gap(s1−s2)；reg10=过绝对门槛位(s1≥minScore)；reg11=弃答位(1=缺[未]/不答)
+# 用例: 85,60,50,10 => 85,25,1,0
+# 用例: 70,65,50,10 => 70,5,1,1
+# 用例: 40,30,50,10 => 40,10,0,1
+# 用例: 50,40,50,10 => 50,10,1,0
+# 用例: 49,48,50,10 => 49,1,0,1
+# 用例: 0,0,0,0 => 0,0,1,0
+# check: 内观自检偏差(最高分, 门槛)取偏差；再比 cmp 得 ≥ 位。等号算过（50,40,50,10 → scoreOk=1、gapOk=1、弃答0）。任一门槛不过 → 弃答1
+# 模式: call
+# 背景: 问世界 v0.1/终测 20/20 Top3；信任分数+分差裁答/弃答；上游 加权评(度量细库·加权评) 出候选分，JS 外骨骼只召回/特征/排序
+# 寄存器: 自检偏差占 1,2,3,5..10，不碰 0/4/11..15 → 入参存 11=s1 12=s2 13=minScore 14=minGap；gap 存 15
+# 已知边界: 要求 s1≥s2 且为 0..100 的归一化分；门槛相等算过；本版不做置信度折算（留 v0.2）；只裁不答也说明缺[未]由上层写
+# 来源: 人工算
+# 来源说明: 按定义手推（gap=s1−s2；scoreOk=s1≥minScore；gapOk=gap≥minGap；abstain=1−scoreOk*gapOk），不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=s1 12=s2 13=minScore 14=minGap
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:math(set, 14, reg3) then
+
+# 1 gap = s1 − s2 → reg15
+sys:math(set, 15, reg11) then
+sys:math(subto, 15, reg12) then
+
+# 2 基线节点：槽0=minScore 槽1=0
+sys:crystallize(log, 裁决_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg13) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 1, reg5) then
+
+# 3 内观骨：最高分 vs 门槛（触发轨迹）
+自检偏差(reg11, 裁决_基) then
+
+# 4 scoreOk = (s1 >= minScore) → reg6
+sys:cmp(2, reg11, reg13) then
+sys:math(set, 3, reg2) then
+sys:math(abs, 3) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg3) then
+sys:math(set, 6, reg2) then
+sys:clampreg(6, 0, 1, 6) then
+sys:math(addto, 6, reg5) then
+
+# 5 gapOk = (gap >= minGap) → reg7
+sys:cmp(2, reg15, reg14) then
+sys:math(set, 3, reg2) then
+sys:math(abs, 3) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg3) then
+sys:math(set, 7, reg2) then
+sys:clampreg(7, 0, 1, 7) then
+sys:math(addto, 7, reg5) then
+
+# 6 弃答位 = 1 − scoreOk × gapOk → reg5
+sys:math(set, 4, reg6) then
+sys:math(multo, 4, reg7) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg4) then
+
+# 7 出参：8=s1 9=gap 10=scoreOk 11=弃答位
+sys:math(set, 8, reg11) then
+sys:math(set, 9, reg15) then
+sys:math(set, 10, reg6) then
+sys:math(set, 11, reg5) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then

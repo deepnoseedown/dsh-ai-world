@@ -1,0 +1,89 @@
+# 用途: 认知_验账深度分布 —— 给 D0..D5 六档计数 → 总数/加权平均深度/D3+达标数/D5占比%
+# v: 1
+# 口径: 内观骨·自检偏差（平均深度 vs 3 档线，触发轨迹）+ 算术：N=Σcd；平均=Σd·cd/N（N=0→0）；D3+=c3+c4+c5；D5占比=c5*100/N（N=0→0）
+# in: 6 => reg0=c0(D0数) reg1=c1 reg2=c2 reg3=c3 reg4=c4 reg5=c5(D5数)
+# out: 4 => reg8=总数N；reg9=加权平均深度；reg10=D3+达标数(c3+c4+c5)；reg11=D5占比%
+# 用例: 1,0,1,1,1,1 => 5,2.8,3,20
+# 用例: 0,0,0,0,0,4 => 4,5,4,100
+# 用例: 0,0,0,0,0,0 => 0,0,0,0
+# 用例: 4,3,2,1,0,0 => 10,1,1,0
+# 用例: 0,0,0,0,2,3 => 5,4.6,5,60
+# 用例: 3,0,0,0,0,1 => 4,1.25,1,25
+# check: 平均=Σd·cd/N 向零不取整保留小数；N=0 时平均/D5占比保底0；D3+=c3+c4+c5；D5占比=c5*100/N。例 1,0,1,1,1,1 → 加权14/5=2.8，D3+3，D5占比20
+# 模式: call
+# 背景: 预判 判据专精 需要看验账深度分布/短板：外骨骼先扫全量数出 D0..D5 六格计数，本程序纯正出数
+# 寄存器: 先算完 N/加权/D3+/D5占比 存 11..15；再调 自检偏差(平均深度, 验账分布_基[槽0=3]) 触发轨迹，出参从 11..15 搬回
+# 已知边界: 纯数字；六档计数按非负整数；平均保留小数（吾语 divto 浮点）；D5占比按 N 除；N=0 全保底0
+# 来源: 人工算
+# 来源说明: 按 D0–D5 深度档定义手推（平均、D3+、D5占比），不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 1 总数 N → reg11
+sys:math(set, 11, reg0) then
+sys:math(addto, 11, reg1) then
+sys:math(addto, 11, reg2) then
+sys:math(addto, 11, reg3) then
+sys:math(addto, 11, reg4) then
+sys:math(addto, 11, reg5) then
+
+# 2 加权和 = c1+2c2+3c3+4c4+5c5 → reg12
+sys:math(set, 12, 0) then
+sys:math(set, 6, reg1) then
+sys:math(addto, 12, reg6) then
+sys:math(set, 6, reg2) then
+sys:math(multo, 6, 2) then
+sys:math(addto, 12, reg6) then
+sys:math(set, 6, reg3) then
+sys:math(multo, 6, 3) then
+sys:math(addto, 12, reg6) then
+sys:math(set, 6, reg4) then
+sys:math(multo, 6, 4) then
+sys:math(addto, 12, reg6) then
+sys:math(set, 6, reg5) then
+sys:math(multo, 6, 5) then
+sys:math(addto, 12, reg6) then
+
+# 3 D3+ = c3+c4+c5 → reg13；c5 → reg14
+sys:math(set, 13, reg3) then
+sys:math(addto, 13, reg4) then
+sys:math(addto, 13, reg5) then
+sys:math(set, 14, reg5) then
+
+# 4 安全分母 = N + (N==0?1:0) → reg3
+sys:math(set, 6, 0) then
+sys:cmp(2, reg11, reg6) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg2) then
+sys:math(addto, 3, reg11) then
+
+# 5 平均深度 = 加权/分母 → reg15
+sys:math(set, 15, reg12) then
+sys:math(divto, 15, reg3) then
+
+# 6 D5占比% = c5*100/分母 → reg14
+sys:math(multo, 14, 100) then
+sys:math(divto, 14, reg3) then
+
+# 7 基线节点：槽0=3（D3线）槽1=0
+sys:math(set, 5, 3) then
+sys:crystallize(log, 验账分布_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg5) then
+sys:math(set, 6, 0) then
+sys:math(vset, reg1, 1, reg6) then
+
+# 8 内观骨：平均深度 vs 3（触发轨迹）
+自检偏差(reg15, 验账分布_基) then
+
+# 9 出参：8=总数N 9=平均深度 10=D3+ 11=D5占比%
+sys:math(set, 8, reg11) then
+sys:math(set, 9, reg15) then
+sys:math(set, 10, reg13) then
+sys:math(set, 11, reg14) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then

@@ -1,0 +1,22 @@
+# 索引维护库（2026-12-15 库岗）—— 只做「量文件」，不放写盘动作。
+# 状态由 main.c 保证（读 main.c sha16 3514f999d435422d 抽得，181 个 strcmp(verb) 去重）：
+#   countfile / linecount / size / explore / count / lines / strcount 都在 syscall_exec 里。
+# 返回位取「体内最后一个写寄存器的动作」，所以每条末尾补 math(set, 0, regN) 把数固定落 reg0。
+# 未验的界：math 会不会覆盖 countfile/linecount 写的 reg8 没单独测；本库只承诺 reg0 拿到数。
+
+# 全文数词(路径, 词)：流式数，不吃 4096 槽。>4095 字节的文件只有它能给准数（explore+count 会报 -1）。
+# 实测：吾语核心.txt 数「力晶」= 12
+数词全文:
+sys:countfile(#wave, #amber) then sys:math(set, 0, reg8) then
+
+# 全文数行(路径)：流式数行，不吃槽。实测 main.c = 14919 行（与文件 LF 数 14919 一致）
+数行全文:
+sys:linecount(#wave) then sys:math(set, 0, reg8) then
+
+# 文件字节(路径)。实测 力晶索引sssss.tsv = 44078 字节
+文件字节:
+sys:size(#wave) then sys:math(set, 0, reg8) then
+
+# 比行数(甲, 乙)：reg0 = 甲行 − 乙行（0 即同）。索引维护自检用：改完文件立刻对行数。
+比行数:
+sys:linecount(#wave) then sys:math(set, 5, reg8) then sys:linecount(#amber) then sys:math(set, 6, reg8) then sys:math(subto, 5, reg6) then sys:math(get, 5) then sys:math(set, 0, reg5) then

@@ -1,0 +1,20 @@
+### 那个 `txnid & 1` 是怎么回事
+
+**`mdb_env_write_meta` 只需要 `mt_txnid & 1` 来算「写哪一页」。**
+
+**回滚时不需要一个真实的事务号，只需要「写 opposite 那一页」这个事实。**
+
+```c
+txn.mt_txnid = txnid & 1;   // 只要奇偶位对，就写到正确的页
+```
+
+**真实的新事务号从哪来？**
+
+```c
+if (rc == MDB_SUCCESS)
+    env->me_txns->mti_txnid = metas[previous]->mm_txnid;   // 是 previous 的 txid
+```
+
+**回滚后，全局 txid 回到 `previous` 的值。**
+
+**这是个 hack，但完全自洽：** 写 meta 的约定是「按 txid 奇偶选页」，所以只要奇偶对，函数就正常工作。

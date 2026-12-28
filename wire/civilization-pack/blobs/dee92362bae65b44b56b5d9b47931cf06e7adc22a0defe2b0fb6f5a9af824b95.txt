@@ -1,0 +1,12 @@
+## 八、文件与计算（实测过的）
+
+```
+import 助手日常工具箱sssss then
+复制文件("源","目标") then 查文件存在("目标") then 系统:math(get, 0) then
+sys:countfile("路径", "词") then                     # 全文计数，吃路径不受 4KB 槽限
+sys:fnv("abc") then 系统:math(get, 0) then           # 440920331
+sys:短号("解释器") then 系统:math(get, 0) then       # E071840
+```
+**实测更正（0.2.115）**：`sys:fnv` 与 `sys:短号` **自己打印结果，同时写 reg8**——要取值就 `math(get,8)`，不是 get,0。
+实测：`sys:fnv("abc")` 打 440920331，紧跟 `sys:math(get,8)` 打 440920331.000。
+写盘原语要 `wu_run {allowDanger:true}`（`QIYUAN_DENY_OS=0`）。

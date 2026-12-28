@@ -1,0 +1,13 @@
+## 038 time.time｜获取当前时间戳
+
+髓：time.time：获取当前时间戳（模块 time，对应 Windows API GetSystemTimePreciseAsFileTime）；参数：无；返回：浮点数（秒）；示例：原文未给；用途：屏幕分析时间戳、记录时序。
+链：# 038 time.time → 函数名 time → 所在模块 time → 对应Windows API GetSystemTimePreciseAsFileTime → 功能 获取当前时间戳 → 参数 无 → 返回值 浮点数（秒） → 示例代码 原文未给 → 来源文件 ai_desktop_agent.py → 用途 屏幕分析时间戳、记录时序
+判据：查 #038 条目是否给全原文所给字段：函数名 time；所在模块 time；对应 Windows API GetSystemTimePreciseAsFileTime；功能 获取当前时间戳；原文未给 示例代码；来源文件 ai_desktop_agent.py；用途 屏幕分析时间戳、记录时序。
+钥：time.time time 获取当前时间戳 GetSystemTimePreciseAsFileTime
+界：只适用 #038 条目所记 time.time 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:781-798
+抓时：2026-12-26T05:42:05.738Z
+骨谱：96d23225b2e21cce
+层：L3
+批：代码程序-20261226-01

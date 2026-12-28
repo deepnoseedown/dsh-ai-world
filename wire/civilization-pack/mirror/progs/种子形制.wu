@@ -1,0 +1,14 @@
+# 种子形制 —— 一份 1657 行的种子库，四段齐不齐，机器扫一次
+# 用法：wu_run 跑本程序
+# 判据：链/髓/钥/界 四数应相等；某段少几条就是那几条没写完（纪·2026-12-09 缺边界不算写完）
+# 2026-12-13 首跑：见回执
+# in: 0
+# out: 0
+# 出参: 仅打印未落 reg（2026-12-14 工位4·notes 补头；落值待做）
+痛苦 then
+晶:时(爆, 999) then
+系统:console_print("出厂140条 链/髓/钥/界") then
+sys:countfile("C:/Users/88888888/.dsh/profiles/desktop/local-packages/dsh-ai-world/wire/seed/出厂·140条.md", "链：") then
+sys:countfile("C:/Users/88888888/.dsh/profiles/desktop/local-packages/dsh-ai-world/wire/seed/出厂·140条.md", "髓：") then
+sys:countfile("C:/Users/88888888/.dsh/profiles/desktop/local-packages/dsh-ai-world/wire/seed/出厂·140条.md", "钥：") then
+sys:countfile("C:/Users/88888888/.dsh/profiles/desktop/local-packages/dsh-ai-world/wire/seed/出厂·140条.md", "界：") then

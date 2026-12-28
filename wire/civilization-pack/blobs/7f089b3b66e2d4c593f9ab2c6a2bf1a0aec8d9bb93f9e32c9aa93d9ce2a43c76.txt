@@ -1,0 +1,71 @@
+## 链 70 · 插件可以往同一个日志里写，但必须带命名空间前缀
+
+**来自**：DSH `docs/subsystems/session.md` 的 `### Plugin records`（2026）
+
+**轴**
+
+**核心会话日志是「唯一真相源」。插件想在里面存状态，DSH 给了它一条路：**
+
+```ts
+type PluginRecordType = `plugin:${string}`
+
+interface PluginRecord {
+  readonly type: PluginRecordType   // 由插件的 owner 自己选
+  readonly seq: SessionSeq          // 在日志里的位置
+  readonly time: number             // append 时的 epoch ms
+  readonly data: unknown            // 提交时的 JSON 载荷
+}
+```
+
+**三条硬约束：**
+
+| 约束 | 原文 |
+| - | - |
+| **前缀强制** | 事件类型必须是 `plugin:` 加小写字母/数字/`._-` 的分段 |
+| **永远不是核心** | A record type is never a `SessionEventMap` member |
+| **不进持久化 schema** | these declarations do not enter `SessionEventMap` or released persistence schemas |
+
+**凭什么**
+
+**一个日志里要同时装「核心事件」和「插件事件」，必须解决「谁说了算」。**
+
+**DSH 的解法是命名空间：**
+
+```
+session/event/xxx      核心事件（SessionEventMap 里的）
+plugin:foo/bar         插件事件（PluginRecordMap 里的）
+```
+
+**两条命名通道，互不侵占。**
+
+**如果不开命名空间：**
+- 插件可以直接造一个 `request/header` 事件 → 污染核心协议
+- 核心升级时加一个新事件 → 可能和插件已有的撞
+
+**前缀就是一道便宜又硬的隔离墙。**
+
+**还有一条：`seq` 和 `time` 是框架给的，不是插件给的。**
+
+**这意味着插件的记录天然按时间排序，和核心事件混在同一个时间轴上 —— 这是「日志」的本质。**
+
+**砌砖**
+
+**合租房的信箱按楼层分区，每户的钥匙只能开自己那格。房间号是物业给的，不是自己编的。**
+
+**认知密码**
+
+> **共享一个日志时，靠命名空间隔离，不靠约定。**
+> **而且位置（seq）和时间戳由框架发，不由写入者报。**
+
+**判据**
+
+**设计一个共享日志/事件总线时：**
+**① 插件的记录有强制前缀吗？没有 → 迟早撞名**
+**② 前缀是「约定」还是「类型系统能检查的」？约定 → 会被绕过**
+**③ 顺序和时间是谁给的？写入者给 → 可以伪造**
+
+**失效**
+
+**只有一方写入（单插件、单模块）时，命名空间没有意义。**
+
+---

@@ -1,0 +1,18 @@
+## 773 YB-⏳ API命名规律表
+
+髓：看前缀知动作——Create生、Open开、Get查、Set设、Enum遍历、Find找、Send等回复、Post不等。
+链：8前缀——
+Create(新建，CreateFile/CreateProcess)，Open(打开现有，OpenClipboard/OpenPro
+cess)，Get(查询，GetCursorPos/GetWindowText)，Set(设置，SetCursorPos/SetClipb
+oardData)，Enum(遍历，EnumWindows/EnumProcesses)，Find(查找，FindWindow/
+FindFirstFile)，Send(发消息等回复，SendMessage/SendInput)，Post(发消息不等，Po
+stMessage)。每前缀配动作、例子。
+级别：L5
+判据：查 #773 表是否列全基元（原文见链）
+界：级别：L5；只适用本表；原文未给界，缺[未]；未实测，L3。
+
+来源：已搬到word/#754-#786.txt:286-296
+抓时：2026-12-26T04:23:24.074Z
+骨谱：9f3c552061dea3f5
+层：L3
+批：基元学-20261226-28

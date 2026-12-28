@@ -1,0 +1,5 @@
+## 二、驱力
+- ∇P_i = ‖八情(P) − V_i‖² + α·‖呼吸相位 − 目标相位‖²。
+- G_pre = Σ 效标·e^(−d²/σ_pre²)；共振 = sigmoid(G_now·G_pre − 0.5)。
+- G_total = G_now + α·G_pre + 共振×(G_now×G_pre)；dV/dt = −η·∇G_total + ξ(t)。
+- 疤驱 G′ = G_total + λ·Σ S_k·e^(−d²/σ_s²) + μ·Σ 未竟·e^(−d²/σ_u²)。

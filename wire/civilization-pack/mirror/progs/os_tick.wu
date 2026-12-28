@@ -1,0 +1,139 @@
+# 用途: [已废弃 2026-12-19] os_tick 旧 v2 吾语稿 —— 现行唯一入口=sf_os_tick（features/os_tick.mjs，调度 v7：4 输入/龄/龄触发清零/产出）
+# v: 2（旧稿，不再维护）
+# 口径: 读时钟/预算/优先/账/状态卡并校验（数值）→预算0先充4→wu_world run 时钟(+1)→run 预算(-1)→call 调度→run 生命→写调度账→刷调度账轮/状态卡/定时器→出状态；同请求键跳过
+# 界: 当前按最高优先>=300 的生命路径（调度动作=1）；桥内 wu_world 工具锁问题修好后实跑验收
+# out: 6
+痛苦 then
+晶:时(爆, 999) then
+
+# 0 常量/状态位：r0=0 r1=tick r2=预算 r3=最高优先 r4=轮 r5=版本 r6=生命生数 r7=跳过位
+sys:math(set, 0, 0) then
+sys:math(set, 1, 0) then
+sys:math(set, 2, 0) then
+sys:math(set, 3, 0) then
+sys:math(set, 4, 0) then
+sys:math(set, 5, 0) then
+sys:math(set, 6, 0) then
+sys:math(set, 7, 0) then
+
+# 1 请求键判重 host_ledger hasKey → r7
+sys:file_write("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{\"tool\":\"host_ledger\",\"args\":{\"op\":\"hasKey\",\"key\":\"验收-E116409-B-1\"},\"want\":[\"ok\",\"exists\"]}") then
+sys:host_call("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{{QIYUAN_HOST_BRIDGE_DIR}}/r.json") then
+sys:math(set, 7, reg11) then
+
+# 2 读时钟 → r1
+sys:file_write("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{\"tool\":\"wire\",\"args\":{\"op\":\"source\",\"args\":{\"实体\":\"内核·时钟\"}},\"want\":[\"ok\",\"tag:自用:\"]}") then
+sys:host_call("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{{QIYUAN_HOST_BRIDGE_DIR}}/r.json") then
+sys:math(set, 1, reg11) then
+
+# 3 读预算 → r2
+sys:file_write("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{\"tool\":\"wire\",\"args\":{\"op\":\"source\",\"args\":{\"实体\":\"内核·预算\"}},\"want\":[\"ok\",\"tag:自用:\"]}") then
+sys:host_call("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{{QIYUAN_HOST_BRIDGE_DIR}}/r.json") then
+sys:math(set, 2, reg11) then
+
+# 4 读优先场最高 → r3
+sys:file_write("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{\"tool\":\"wire\",\"args\":{\"op\":\"find\",\"args\":{\"tag\":\"程序:优先场\",\"limit\":20,\"全标签\":true}},\"want\":[\"ok\",\"maxTag:优先:\"]}") then
+sys:host_call("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{{QIYUAN_HOST_BRIDGE_DIR}}/r.json") then
+sys:math(set, 3, reg11) then
+
+# 5 读账 last 轮/版本 → r4 r5
+sys:file_write("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{\"tool\":\"host_ledger\",\"args\":{\"op\":\"last\"},\"want\":[\"ok\",\"轮\",\"版本\"]}") then
+sys:host_call("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{{QIYUAN_HOST_BRIDGE_DIR}}/r.json") then
+sys:math(set, 4, reg11) then
+sys:math(set, 5, reg12) then
+
+# 6 读状态卡并校验（tick/预算/最高优先/轮/版本）→ 差异并入 r7
+sys:file_write("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{\"tool\":\"wire\",\"args\":{\"op\":\"source\",\"args\":{\"实体\":\"内核·状态卡\"}},\"want\":[\"ok\",\"tag:tick:\",\"tag:预算:\",\"tag:最高优先:\",\"tag:轮:\",\"tag:版本:\"]}") then
+sys:host_call("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{{QIYUAN_HOST_BRIDGE_DIR}}/r.json") then
+sys:math(set, 10, 0) then
+sys:math(set, 8, reg11) then
+sys:math(subto, 8, reg1) then
+sys:math(abs, 8) then
+sys:math(addto, 10, reg8) then
+sys:math(set, 8, reg12) then
+sys:math(subto, 8, reg2) then
+sys:math(abs, 8) then
+sys:math(addto, 10, reg8) then
+sys:math(set, 8, reg13) then
+sys:math(subto, 8, reg3) then
+sys:math(abs, 8) then
+sys:math(addto, 10, reg8) then
+sys:math(set, 8, reg14) then
+sys:math(subto, 8, reg4) then
+sys:math(abs, 8) then
+sys:math(addto, 10, reg8) then
+sys:math(set, 8, reg15) then
+sys:math(subto, 8, reg5) then
+sys:math(abs, 8) then
+sys:math(addto, 10, reg8) then
+sys:clampreg(10, 0, 1, 10) then
+sys:math(addto, 7, reg10) then
+sys:clampreg(7, 0, 1, 7) then
+
+# 7 若 r7=0 且预算=0 → 充4（wire op tag 内核·预算 自用0→4）
+sys:math(set, 8, 1) then
+sys:math(subto, 8, reg7) then
+sys:clampreg(8, 0, 1, 8) then
+sys:math(set, 9, reg2) then
+sys:clampreg(9, 0, 1, 9) then
+sys:math(set, 10, 1) then
+sys:math(subto, 10, reg9) then
+sys:math(multo, 8, reg10) then
+sys:math(set, 6, reg8) then
+sys:file_write("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{\"tool\":\"host_tags_refresh\",\"args\":{\"实体\":\"内核·预算\",\"删前缀\":[\"自用:\"],\"加\":[\"自用:4\",\"充值:lead·os_tick.wu\"],\"确认\":true},\"want\":[\"ok\"]}") then
+sys:when_ne(reg6, reg0) then sys:host_call("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{{QIYUAN_HOST_BRIDGE_DIR}}/r.json") then
+sys:when_ne(reg6, reg0) then sys:math(set, 2, 4) then
+
+# 8 wu_world run 时钟（需确认）→ tick+1
+sys:file_write("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{\"tool\":\"wu_world\",\"args\":{\"act\":\"run\",\"程序\":\"时钟\",\"含标签\":[\"内核·时钟\"],\"步数\":1,\"写回\":{\"自用\":true},\"确认\":true,\"memory\":false,\"save\":false},\"want\":[\"ok\"]}") then
+sys:when_eq(reg7, reg0) then sys:host_call("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{{QIYUAN_HOST_BRIDGE_DIR}}/r.json") then
+sys:when_eq(reg7, reg0) then sys:math(addto, 1, 1) then
+
+# 9 wu_world run 预算 → 预算-1
+sys:file_write("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{\"tool\":\"wu_world\",\"args\":{\"act\":\"run\",\"程序\":\"预算\",\"含标签\":[\"内核·预算\"],\"步数\":1,\"写回\":{\"自用\":true},\"确认\":true,\"memory\":false,\"save\":false},\"want\":[\"ok\"]}") then
+sys:when_eq(reg7, reg0) then sys:host_call("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{{QIYUAN_HOST_BRIDGE_DIR}}/r.json") then
+sys:when_eq(reg7, reg0) then sys:math(subto, 2, 1) then
+
+# 10 wu_world call 调度（输入 最高优先 r3、预算 r2）→ want ok/出[0]（当前 mp=340≥300 且预算>0 → act=1 生命）
+sys:file_write("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{\"tool\":\"wu_world\",\"args\":{\"act\":\"call\",\"prog\":\"调度\",\"输入\":[{{reg3}},{{reg2}}],\"memory\":false,\"save\":false},\"want\":[\"ok\",\"出[0]\"]}") then
+sys:when_eq(reg7, reg0) then sys:host_call("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{{QIYUAN_HOST_BRIDGE_DIR}}/r.json") then
+
+# 11 wu_world run 生命（生 true 生位 true）→ lifeN r6
+sys:file_write("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{\"tool\":\"wu_world\",\"args\":{\"act\":\"run\",\"程序\":\"生命\",\"含标签\":[\"程序:生命\"],\"limit\":30,\"步数\":1,\"写回\":{\"自用\":true},\"生\":true,\"生位\":true,\"生上限\":5,\"确认\":true,") then
+sys:file_append("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "\"memory\":false,\"save\":false},\"want\":[\"ok\",\"步[0].生了.length\"]}") then
+sys:when_eq(reg7, reg0) then sys:host_call("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{{QIYUAN_HOST_BRIDGE_DIR}}/r.json") then
+sys:when_eq(reg7, reg0) then sys:math(set, 6, reg11) then
+
+# 12 读世界版本 → r5（覆盖旧卡版本；此时验后）
+sys:file_write("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{\"tool\":\"wire\",\"args\":{\"op\":\"query\",\"args\":{\"简\":true}},\"want\":[\"ok\",\"世界.版本\"]}") then
+sys:when_eq(reg7, reg0) then sys:host_call("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{{QIYUAN_HOST_BRIDGE_DIR}}/r.json") then
+sys:when_eq(reg7, reg0) then sys:math(set, 5, reg11) then
+
+# 13 轮+1 → r4
+sys:when_eq(reg7, reg0) then sys:math(addto, 4, 1) then
+
+# 14 写调度账 host_ledger append
+sys:file_write("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{\"tool\":\"host_ledger\",\"args\":{\"op\":\"append\",\"record\":{\"轮\":{{reg4}},\"tick\":{{reg1}},\"预算\":{{reg2}},\"最高优先\":{{reg3}},\"调度\":1,\"结果\":\"生命 +{{reg6}}\",") then
+sys:file_append("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "\"版本\":{{reg5}},\"请求键\":\"验收-E116409-B-1\",\"耗时ms\":0}},\"want\":[\"ok\",\"appended\"]}") then
+sys:when_eq(reg7, reg0) then sys:host_call("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{{QIYUAN_HOST_BRIDGE_DIR}}/r.json") then
+
+# 15 刷 内核·调度账 轮
+sys:file_write("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{\"tool\":\"host_tags_refresh\",\"args\":{\"实体\":\"内核·调度账\",\"删前缀\":[\"轮:\"],\"加\":[\"轮:{{reg4}}\"],\"确认\":true},\"want\":[\"ok\"]}") then
+sys:when_eq(reg7, reg0) then sys:host_call("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{{QIYUAN_HOST_BRIDGE_DIR}}/r.json") then
+
+# 16 刷 内核·状态卡 六值（+截至tick）
+sys:file_write("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{\"tool\":\"host_tags_refresh\",\"args\":{\"实体\":\"内核·状态卡\",\"删前缀\":[\"tick:\",\"预算:\",\"最高优先:\",\"轮:\",\"本轮:\",\"版本:\",\"截至tick:\"],") then
+sys:file_append("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "\"加\":[\"tick:{{reg1}}\",\"预算:{{reg2}}\",\"最高优先:{{reg3}}\",\"轮:{{reg4}}\",\"本轮:生命 +{{reg6}}\",\"版本:{{reg5}}\",\"截至tick:{{reg1}}\"],\"确认\":true},\"want\":[\"ok\"]}") then
+sys:when_eq(reg7, reg0) then sys:host_call("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{{QIYUAN_HOST_BRIDGE_DIR}}/r.json") then
+
+# 17 刷 内核·定时器（保留两空标签）
+sys:file_write("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{\"tool\":\"host_tags_refresh\",\"args\":{\"实体\":\"内核·定时器\",\"删前缀\":[\"上次投递:\",\"下次:\"],\"加\":[\"上次投递:\",\"下次:\"],\"确认\":true},\"want\":[\"ok\"]}") then
+sys:when_eq(reg7, reg0) then sys:host_call("{{QIYUAN_HOST_BRIDGE_DIR}}/t.json", "{{QIYUAN_HOST_BRIDGE_DIR}}/r.json") then
+
+# 18 出参 [跳过位、轮、tick、预算、最高优先、版本]
+sys:result(reg7) then
+sys:result(reg4) then
+sys:result(reg1) then
+sys:result(reg2) then
+sys:result(reg3) then
+sys:result(reg5) then

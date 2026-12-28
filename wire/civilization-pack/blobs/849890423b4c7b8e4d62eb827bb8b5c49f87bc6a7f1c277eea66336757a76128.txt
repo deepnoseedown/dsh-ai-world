@@ -1,0 +1,14 @@
+## 技能标准形态
+
+```js
+(function () {
+  window.__bm = window.__bm || {};
+  var L = window.__bm.lib;
+  function xxx(st) {
+    // 输入完整 state；输出 { dir, bomb } → 我接管；null → 不归我管
+  }
+  window.__bm.xxx = xxx;
+})();
+```
+
+五条硬规矩：① 一个技能只处理一种情况；② 技能之间不互相调用；③ 能单独测试；④ 签名固定 `skill(st) → {dir, bomb} | null`；⑤ 版本可对比。

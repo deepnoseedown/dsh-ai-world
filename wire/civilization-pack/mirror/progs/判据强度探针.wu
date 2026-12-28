@@ -1,0 +1,55 @@
+# 用途: 判据强度探针 —— 给程序喂差得远的输入，看两条独立路径是否同数
+# v: 2
+# 模式: call
+# in: 1
+# out: 3
+# 用例: 5 => 55,55,1
+# 用例: 3 => 14,14,1
+# 来源: 人工算——1²+…+n² = n(n+1)(2n+1)/6。n=5→55、n=3→14、n=10→385，手算可证，与实现无关
+# check: 出=[路径甲,路径乙,可分辨]。判据：甲必等于乙（两条独立路径），可分辨=1。
+#
+# 本版省字法（2026-12-16 实测）：行尾 then 一律省，条件行里 when 与动作之间的 then 必留。
+import 世界库
+import 基础库sssss
+痛苦
+sys:math(set, 2, reg0)
+sys:seqclear(0)
+sys:math(set, 5, 0)
+晶:时(爆, reg2) then
+循环 then
+sys:math(addto, 5, 1)
+sys:math(set, 3, reg5)
+sys:math(multo, 3, reg5)
+sys:seqput(reg5, 0, reg3)
+环尾
+sys:math(set, 4, 0)
+sys:math(set, 5, 0)
+晶:时(爆, reg2) then
+循环 then
+sys:math(addto, 5, 1)
+sys:seqat(9, 0, reg5)
+sys:math(addto, 4, reg9)
+环尾
+sys:math(set, 10, reg2)
+sys:math(set, 11, reg2)
+sys:math(addto, 11, 1)
+sys:math(set, 12, reg2)
+sys:math(multo, 12, 2)
+sys:math(addto, 12, 1)
+sys:math(set, 13, reg10)
+sys:math(multo, 13, reg11)
+sys:math(multo, 13, reg12)
+sys:math(set, 6, 6)
+除取整(reg13, reg6, 14)
+sys:math(set, 0, reg4)
+sys:math(set, 1, reg14)
+sys:cmp(15, reg0, reg1)
+sys:math(set, 0, reg15)
+sys:math(set, 1, 0)
+sys:math(set, 8, 0)
+when_eq then 系统:math(set, 8, 1)
+sys:math(set, 12, reg4)
+sys:math(set, 13, reg14)
+sys:result(reg12)
+sys:result(reg13)
+sys:result(reg8)

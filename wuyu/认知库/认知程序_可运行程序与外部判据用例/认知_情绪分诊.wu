@@ -1,0 +1,58 @@
+# 用途: 认知_情绪分诊 —— 情感骨·文本效价库（文本效价_三）读四句固定话语，给出每句净分/极性与合计倾向
+# v: 1
+# 口径: 真七夸克执行体组合（文本效价_三=连+衡：数关键词命中 → 较零点定极性 → 结晶）；固定四句为字面量，不用输入寄存器
+# in: 0
+# out: 7 => reg8..reg14 = [句1净分, 句1极性, 句2净分, 句2极性, 句3净分, 句3极性, 四句合计净分]
+# 用例: => 1,1,-2,-1,0,0,-1
+# check: 四句固定为 ①项目终于跑通了，真高兴→+1 ②又失败了，很失望也很生气→-2 ③今天没什么特别的事→0 ④又开心又生气→0；极性=sign(净分)；合计=1-2+0+0=-1
+# 模式: call
+# 依赖: import 认知库/各骨细分专题力晶库/文本效价库sssss then（该库 2026-12-17 从正统库分出；正统库不再含 文本效价_三）
+# 为什么写成 in:0 的字面量程序：吾语字符串进不了寄存器，要判文本只能把句子写死在调用实参里（已知边界）
+# 寄存器纪律: 文本效价_三 会覆盖 reg1,2,6,8,11..15（净分在 reg15，极性在 reg8）→ 每次调完立刻把结果搬进它不碰的
+#   reg3/4/5/7/9/10；合计最后算进 reg14，再从暂存一次性重排到 reg8..reg14
+# 已知边界: 词表固定在该力的体内（开心/高兴/生气/失望）；要别的词得另写一条力晶或在调用方自行 strcount 相抵
+# 来源: 人工算
+# 来源说明: 按词表逐句数命中手推（不看程序实现）：句1 净+1 极+1；句2 净-2 极-1；句3 净0 极0；句4 净0 极0；合计-1
+痛苦 then
+晶:时(爆, 999) then
+import 认知库/各骨细分专题力晶库/文本效价库sssss then
+
+# ── 一 · 句1：项目终于跑通了，真高兴 ──
+文本效价_三(项目终于跑通了，真高兴) then
+sys:math(set, 3, reg15) then
+sys:math(set, 4, reg8) then
+
+# ── 二 · 句2：又失败了，很失望也很生气 ──
+文本效价_三(又失败了，很失望也很生气) then
+sys:math(set, 5, reg15) then
+sys:math(set, 7, reg8) then
+
+# ── 三 · 句3：今天没什么特别的事 ──
+文本效价_三(今天没什么特别的事) then
+sys:math(set, 9, reg15) then
+sys:math(set, 10, reg8) then
+
+# ── 四 · 句4：又开心又生气（一正一负相抵）──
+文本效价_三(又开心又生气) then
+
+# ── 五 · 合计净分 → reg14 ──
+sys:math(set, 14, reg3) then
+sys:math(addto, 14, reg5) then
+sys:math(addto, 14, reg9) then
+sys:math(addto, 14, reg15) then
+
+# ── 六 · 重排到 reg8..reg14（先读后写，顺序防覆盖）──
+sys:math(set, 8, reg3) then
+sys:math(set, 12, reg9) then
+sys:math(set, 13, reg10) then
+sys:math(set, 9, reg4) then
+sys:math(set, 10, reg5) then
+sys:math(set, 11, reg7) then
+
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then
+sys:result(reg14) then

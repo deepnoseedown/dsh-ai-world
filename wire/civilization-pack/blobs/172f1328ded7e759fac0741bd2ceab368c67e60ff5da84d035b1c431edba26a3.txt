@@ -1,0 +1,13 @@
+## 063 pyautogui.hotkey｜模拟组合快捷键
+
+髓：pyautogui.hotkey：模拟组合快捷键（模块 pyautogui，对应 Windows API SendInput）；参数：多个按键(ctrl、c)；返回：无；示例：原文未给；用途：复制、粘贴、全选、切换窗口。
+链：# 063 pyautogui.hotkey → 函数名 hotkey → 所在模块 pyautogui → 对应Windows API SendInput → 功能 模拟组合快捷键 → 参数 多个按键(ctrl、c) → 返回值 无 → 示例代码 原文未给 → 来源文件 desktop_ctrl.py → 用途 复制、粘贴、全选、切换窗口
+判据：查 #063 条目是否给全原文所给字段：函数名 hotkey；所在模块 pyautogui；对应 Windows API SendInput；功能 模拟组合快捷键；原文未给 示例代码；来源文件 desktop_ctrl.py；用途 复制、粘贴、全选、切换窗口。
+钥：pyautogui.hotkey pyautogui 模拟组合快捷键 SendInput
+界：只适用 #063 条目所记 pyautogui.hotkey 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:1158-1167
+抓时：2026-12-26T05:42:05.738Z
+骨谱：35287caf7a254d6b
+层：L3
+批：代码程序-20261226-01

@@ -1,0 +1,51 @@
+# 用途: 因果链_场守恒判 —— 因果场守恒律 C=ψ空+ψ时 的校定判据（四态 + 突变位）
+# v: 1
+# 口径: 入为单位 0.01 的整数：reg0=ψ空×100（0..100） reg1=ψ时×100（0..100） reg2=C0×100（默认100） reg3=C_prev×100
+#   出：reg8=C×100=ψ空+ψ时（C∈[0,2]） reg9=ΔC×100=C−C0
+#   reg10 状态码：4越界（任一ψ不在0..100）优先 > 0枯竭（C<20）> 2过载（ΔC>0）> 3亏损（ΔC<0）> 1守恒（ΔC=0）
+#   reg11 突变位：|C−C_prev|×10 > C0 → 1，否则 0（"突变超过一成"取基准 C0 的一成为阈）
+# in: 4
+# out: 4
+# check: reg8=reg0+reg1；reg9=reg8−reg2；reg10 按越界>枯竭>过载>亏损>守恒定；reg11 按 |reg8−reg3|×10>reg2 定
+# 来源: 人工算·卷·因果链·本典·2026·12·27·627cd0b691（§四 因果场守恒·校定，L51–52）；原文原句见 知识大陆/因果链-因果网主网核心-20261226-07-1.md:3-20（旧节已墓碑）
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+# 1) C=ψ空+ψ时
+sys:math(set, 8, reg0) then
+sys:math(addto, 8, reg1) then
+# 2) ΔC=C−C0
+sys:math(set, 9, reg8) then
+sys:math(subto, 9, reg2) then
+# 3) 越界位 reg6：任一入 <0 或 >100（常量放 reg7）
+sys:math(set, 6, 0) then
+sys:math(set, 7, 0) then
+sys:when_lt(0, 7) then sys:math(set, 6, 1) then
+sys:when_lt(1, 7) then sys:math(set, 6, 1) then
+sys:math(set, 7, 100) then
+sys:when_lt(7, 0) then sys:math(set, 6, 1) then
+sys:when_lt(7, 1) then sys:math(set, 6, 1) then
+# 4) 状态码：先守恒，再被 过载/亏损/枯竭/越界 依次覆盖
+sys:math(set, 10, 1) then
+sys:math(set, 7, 0) then
+sys:when_lt(7, 9) then sys:math(set, 10, 2) then
+sys:when_lt(9, 7) then sys:math(set, 10, 3) then
+sys:math(set, 7, 20) then
+sys:when_lt(8, 7) then sys:math(set, 10, 0) then
+sys:math(set, 7, 1) then
+sys:when_ge(6, 7) then sys:math(set, 10, 4) then
+# 5) 突变位 reg11：D=C−C_prev；若负取 −D；10D > C0 记 1
+sys:math(set, 11, 0) then
+sys:math(set, 4, reg8) then
+sys:math(subto, 4, reg3) then
+sys:math(set, 5, reg3) then
+sys:math(subto, 5, reg8) then
+sys:math(set, 7, 0) then
+sys:when_lt(4, 7) then sys:math(set, 4, reg5) then
+sys:math(multo, 4, 10) then
+sys:when_lt(2, 4) then sys:math(set, 11, 1) then
+# 6) 出四数
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then

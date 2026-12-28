@@ -1,0 +1,24 @@
+# 用途: 光脑·相位异或——位0→振幅+1，位1→振幅-1；两束相减合束后检波= (s_a-s_b)^2，归一到0/1
+# v: 1
+# 口径: a,b∈{0,1}; s=1-2a (相位0→+1, 相位π→-1); 出=(s_a-s_b)^2>=2 ? 1 : 0 = XOR
+# in: 2 => reg0=a，reg1=b
+# out: 1 => reg8=XOR位
+# 来源: 人工算（工位1_lead16 2026-12-20 光脑首试：相位0/π + 合束 + 检波）
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 2, reg0) then
+sys:math(set, 3, reg1) then
+sys:math(set, 4, 1) then
+sys:math(set, 5, reg2) then
+sys:math(multo, 5, 2) then
+sys:math(subto, 4, reg5) then
+sys:math(set, 6, 1) then
+sys:math(set, 7, reg3) then
+sys:math(multo, 7, 2) then
+sys:math(subto, 6, reg7) then
+sys:math(set, 8, reg4) then
+sys:math(subto, 8, reg6) then
+sys:math(multo, 8, reg8) then
+sys:math(set, 0, reg8) then
+sys:math(set, 1, 2) then
+sys:when_ge(0, 1) then sys:math(set, 8, 1) then

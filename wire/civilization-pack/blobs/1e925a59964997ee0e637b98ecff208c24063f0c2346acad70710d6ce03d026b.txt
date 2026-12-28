@@ -1,0 +1,9 @@
+## 实测坑与边界
+
+- 本机 PowerShell `Invoke-WebRequest` 报「基础连接已经关闭」；`curl.exe` 报 `schannel: AcquireCredentialsHandle failed: SEC_E_NO_CREDENTIALS`。改用 Node `fetch`（`D:\node\node.exe`）即通。
+- `GET /api/v3/models` 用新 key 是 200，不是 404（先前 POST 到 /models 的 404 不能当判据）。
+- 旧 key 不是格式错，是账户欠费：403 `AccountOverdueError`。换新 key 才对症。
+- key 只进 `.credentials.yaml` 的 refs；不要写进 `cordis.patch.yml`、世界正文或 md。
+- 默认模型仍是 deepseek-official；不改不影响接入，需要时在模型选择器切换。
+- 依据：dsh-llm-pi-ai README「apiKeyEnv 是按请求经 harness 凭据 seam 解析的凭据引用」；dsh-credentials README「轮换后的已存储密钥会作用于下一次请求」。
+- 临时探针脚本已删；本卡只留结论与复算清单一处。

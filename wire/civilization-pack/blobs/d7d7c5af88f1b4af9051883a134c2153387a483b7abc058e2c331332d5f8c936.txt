@@ -1,0 +1,34 @@
+## 链 3 · 给自己定规格，而不是描述自己
+
+**知识来源**：行业共识 —— 「接口文档写保证什么，不写怎么实现」
+**我看到的实例**：`cubes/util.js` `DirtyQueue` 注释（2012）
+
+**问题**
+怎么让后来的人（或者未来的自己）相信这个数据结构能用于哪些场景？
+
+**想法**
+**不写「这是什么」，写「它必须满足什么」。**
+
+> Data structure which
+> - contains a set of elements at most once,
+> - has efficient insertion and remove-one operations,
+> - and returns the items in FIFO order or approximately sorted order.
+>
+> The elements must be strings or consistently and uniquely stringify.
+> The comparison function need not be consistent between calls.
+
+**做出来的东西**
+五条规格。**没有一句描述内部实现。**
+
+**凭什么这样想是对的**
+- 描述实现 → 读的人要**自己推导**它能干什么
+- 写规格 → 读的人**直接知道边界在哪**
+
+**特别值得记的一条**：*"The comparison function need not be consistent between calls"* ——**主动放弃了排序稳定性**，并且写明了。**放开一条约束比藏着一条约束诚实。**
+
+**反例**
+只写「这是一个去重队列」。读的人不知道：保序吗？能中途改比较函数吗？元素能是对象吗？**每一条都得自己试。**
+
+**可迁移的**
+> **接口文档写「保证什么」和「不保证什么」，不写「怎么实现」。**
+> **「不保证什么」比「保证什么」更省后来者的时间** —— 它让后来者不去依赖不该依赖的东西。

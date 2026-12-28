@@ -1,0 +1,82 @@
+## 链 89 · 适配器可以抛异常，但运行时在交出去之前把它变成终态
+
+**来自**：DSH `docs/subsystems/llm-streaming.md` 的 `StreamChunk` 注释（2026）
+
+**轴**
+
+```ts
+type StreamChunk =
+  | { type: 'block-start'; index: number; blockType: ContentBlockType }
+  | { type: 'text-delta'; index: number; text: string }
+  | { type: 'reasoning-delta'; index: number; text: string }
+  | { type: 'tool-call-delta'; index: number; id: ToolCallId; argumentsDelta: string }
+  | { type: 'block-end'; index: number; block: ContentBlock }
+  | { type: 'usage'; usage: TokenUsage }
+  | { type: 'finish'; reason: FinishReason; replayState?: ReplayEnvelope }
+```
+
+**注释里三条协议约束：**
+
+> ① **Block indexes correlate interleaved deltas**（块索引把交错的 delta 关联起来）
+> ② **Adapters emit usage before the terminal finish and nothing afterward**
+> ③ **An adapter implementation may throw, but `LlmRuntime.stream()` normalizes
+> that failure to a terminal `error` or `aborted` finish before exposing it**
+
+**第 ③ 条是重点。**
+
+**凭什么**
+
+**协议是「流」，流最怕的是「流到一半没了」。**
+
+**如果适配器直接抛异常：**
+
+```
+消费者收到 5 个块
+  ↓ 抛异常
+消费者不知道：是流结束了？还是断了？
+```
+
+**而 DSH 的做法：**
+
+```
+适配器抛异常
+  ↓ 运行时捕获
+  ↓ 转成一个终态的 finish（reason = 'error' 或 'aborted'）
+  ↓ 消费者看到的永远是「完整的流，只是最后那个 finish 说失败了」
+```
+
+**于是消费者只有一种处理方式：**
+
+```
+读块，直到收到 finish
+finish.reason === 'stop' → 正常
+finish.reason === 'error' → 失败，但块是完整的
+```
+
+**不需要 try/catch 包住整个流。**
+
+**同样，第 ② 条「usage 在 finish 之前，之后什么都不发」也是在保护同一个性质：**
+
+**终态之后不能再有数据 —— 否则「已结束」这个状态会被推翻。**
+
+**砌砖**
+
+**水管工不会让水在半路突然消失。要么流到关阀，要么拧断时水闸自动落下并挂个牌子「断了」—— 你总能看到一个结束的标志。**
+
+**认知密码**
+
+> **流式协议必须保证「永远有一个终态」。**
+> **适配器可以抛，但运行时要在交出去之前把它翻译成终态 —— 而不是让异常穿出去。**
+
+**判据**
+
+**设计流式/事件总线接口时：**
+**① 有没有明确的终态事件（finish / close / end）？没有 → 消费者只能靠超时**
+**② 实现方抛异常会怎样？穿给消费者 → 消费者不知道流是否完整**
+**③ 终态之后还能发事件吗？能 → 「已结束」会被推翻**
+
+**失效**
+
+**请求-响应式（非流）接口不存在这个问，一次调用就是一个完整结果。**
+
+---

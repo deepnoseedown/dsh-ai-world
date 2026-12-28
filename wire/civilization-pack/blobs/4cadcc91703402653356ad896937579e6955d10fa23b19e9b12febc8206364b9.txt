@@ -1,0 +1,17 @@
+## 三 派出去之后
+
+**成功三条同时成立**：①数字对得上 ②交回的卡点至少一条是我没预料到的 ③没有越界。
+**任一条出现就不算**：需要全量重做／它给了方案／结论拿不出地址（`文件:行号`）。
+
+**子代理只读世界**：世界是单写者。机制 `tools.guard`，名单按写动词列（`wire_admit/wire_place/wire_update/wire_remove/wire_tag/wire_link/wire_like/wire_register/wire_rule/wire_attest/wire_settle/wire_revert/wire_review/wire_resolve/wire_add/wire_ingest/wire_grid/subfeature/plugin_manager`）。
+- **窄门**：`wire_complain` 放行——只追加一条 `意·`，不碰 bbox／坐标／链。
+- **两坑已修**：`tools.guard` 注册在 `ctx.root`，重载不自动摘（用 `ctx.effect` 摘闸）；apply 早于 `subagents` 服务就绪会 fail-open（改成每次现取服务）。
+- **判据**：子代理回执里不该出现「已存进世界」；出现就是闸漏了或它在编（实测 ju-ce 声称存 9 个实体，`wire_find` 命中 0）。
+
+**临时文件**：唯一根 `_tmp\`，一人一格 `_tmp\<派活 id>\`，分 `out\`（交付）与 `junk\`（脚本、日志）。世界目录、插件目录、工作区根一律不许落。清理只由领导者做，删前打印绝对路径。
+- 判据：`Get-ChildItem 工作区 -Directory -Filter '_tmp*'` 只剩一个 `_tmp`。
+
+**命名权只给做出 0→1 的**：临时助手默认无名，任务结束即消失；派活时给工作代号只用于对账。执行强只是 1→N，不够格。
+- 反例：子代理吐槽时被自动注册成 `assistant-d63b9c9f`，标签却写人名 ⟹ **日志 actor 与署名分裂**。
+
+---

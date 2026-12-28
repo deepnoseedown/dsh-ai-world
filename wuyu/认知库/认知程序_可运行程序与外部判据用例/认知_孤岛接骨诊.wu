@@ -1,0 +1,82 @@
+# 用途: 认知_孤岛接骨诊 —— 判据专精候补需求：给 总实体 N / 原孤岛 I0 / 当前孤岛 I1 → 当前孤岛率%、已接回数、接骨率%、改善位
+# v: 1
+# 口径: 内观骨·自检偏差（当前孤岛 I1 vs 原孤岛 I0；差=I1−I0，负=接回）+ 算术：孤岛率=I1*100/N（N=0→0）；已接回=I0−I1（不足0取0）；接骨率=已接回*100/I0（I0=0→0）；改善位=(I1<I0)
+# in: 3 => reg0=N（实体总数）；reg1=I1（当前 入0出0 孤岛数）；reg2=I0（原孤岛数）
+# out: 4 => reg8=当前孤岛率%；reg9=已接回数；reg10=接骨率%；reg11=改善位(I1<I0→1)
+# 用例: 1671,954,1008 => 57.092,54,5.357,1
+# 用例: 100,0,50 => 0,50,100,1
+# 用例: 100,50,50 => 50,0,0,0
+# 用例: 100,60,50 => 60,0,0,0
+# 用例: 0,0,0 => 0,0,0,0
+# 用例: 100,50,100 => 50,50,50,1
+# check: 世界参照 孤岛1008→954（总实体按1671）→ 孤岛率57.092%、已接回54、接骨率54/1008=5.357%、改善1。I1≥I0 时已接回钳0、改善0；N=0/I0=0 保底0不除零
+# 模式: call
+# 背景: 判据专精助手候补需求：从 L1·机检/审账实体里找入0出0的，指回对应索引或原 section 的 contains 候选；孤岛1008→954仍高。外骨骼出 N/I0/I1 与候选 id；本程序做纯正裁决
+# 寄存器: 自检偏差占 1,2,3,5..10，不碰 11..15 → N=11 I1=12 I0=13；基线槽0=I0
+# 已知边界: 只量接骨进度，不判哪条孤岛该接哪（外骨骼给候选）；改善位只看 I1<I0；I1>I0 时已接回钳0
+# 来源: 人工算
+# 来源说明: 按定义手推（孤岛率=I1*100/N；已接回=max(0,I0−I1)；接骨率=已接回*100/I0），不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=N 12=I1 13=I0
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+
+# 1 基线节点：槽0=I0 槽1=0
+sys:crystallize(log, 孤岛接骨_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg13) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 1, reg5) then
+
+# 2 内观骨：I1 vs I0 → dev=I1−I0（reg8；负=接回）
+自检偏差(reg12, 孤岛接骨_基) then
+
+# 3 已接回=max(0, −dev) → reg15
+sys:math(set, 15, 0) then
+sys:math(subto, 15, reg8) then
+sys:clampreg(15, 0, 9999, 15) then
+
+# 4 当前孤岛率% = I1*100/N（N=0→0）→ reg4
+sys:math(set, 6, 0) then
+sys:cmp(2, reg11, reg6) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg2) then
+sys:math(addto, 3, reg11) then
+sys:math(set, 4, reg12) then
+sys:math(multo, 4, 100) then
+sys:math(multo, 4, reg2) then
+sys:math(divto, 4, reg3) then
+
+# 5 接骨率% = 已接回*100/I0（I0=0→0）→ reg10
+sys:math(set, 6, 0) then
+sys:cmp(2, reg13, reg6) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg2) then
+sys:math(addto, 3, reg13) then
+sys:math(set, 10, reg15) then
+sys:math(multo, 10, 100) then
+sys:math(multo, 10, reg2) then
+sys:math(divto, 10, reg3) then
+
+# 6 改善位 = (I1 < I0) → reg5
+sys:math(set, 6, reg12) then
+sys:math(set, 3, reg13) then
+sys:cmp(2, reg6, reg3) then
+sys:math(set, 5, 0) then
+sys:math(subto, 5, reg2) then
+sys:clampreg(5, 0, 1, 5) then
+
+# 7 出参：8=孤岛率 9=已接回 10=接骨率 11=改善位
+sys:math(set, 8, reg4) then
+sys:math(set, 9, reg15) then
+sys:math(set, 11, reg5) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then

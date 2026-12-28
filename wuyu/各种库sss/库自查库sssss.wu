@@ -1,0 +1,9 @@
+# 占用: reg0..reg0
+查库:
+sys:lib_check(#wave) then sys:console_last then
+
+数库:
+sys:list_dir(#wave, .wu) then sys:lines then sys:math(set, 5, reg0) then sys:math(get, 5) then
+
+有注释没:
+sys:countfile(#wave, #) then sys:math(set, 5, reg8) then sys:math(get, 5) then

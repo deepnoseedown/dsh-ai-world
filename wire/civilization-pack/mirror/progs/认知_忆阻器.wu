@@ -1,0 +1,26 @@
+# 用途: 认知忆阻器 #1234 一步——强度记忆·非易失(prev 带入)；读不改，写加，负脉冲擦到0
+# v: 1
+# 口径: 入 I_prev∈[0,1], v=∇P∈[-1,1]；|v|>0.5 才写: I_next=clamp(I_prev+v,0,1)；否则保持 I_prev（读）
+# 边界: v=±0.5 视为读（不动）；v=±1 写/擦到边界
+# in: 2 => reg0=I_prev，reg1=∇P
+# out: 1 => reg8=I_next
+# 来源: 人工算（工位1_lead16 2026-12-20 依 #1234 认知忆阻器表；f 为自定约定，原表只给原理）
+痛苦 then
+晶:时(爆,999) then
+sys:math(set,2,reg0) then
+sys:math(set,3,reg1) then
+sys:math(set,8,reg2) then
+sys:math(set,0,0.5) then
+sys:math(set,1,reg3) then
+sys:when_lt(0,1) then sys:math(set,8,reg2) then
+sys:when_lt(0,1) then sys:math(addto,8,reg3) then
+sys:math(set,0,1) then
+sys:math(set,1,reg8) then
+sys:when_lt(0,1) then sys:math(set,8,1) then
+sys:math(set,0,reg3) then
+sys:math(set,1,-0.5) then
+sys:when_lt(0,1) then sys:math(set,8,reg2) then
+sys:when_lt(0,1) then sys:math(addto,8,reg3) then
+sys:math(set,0,reg8) then
+sys:math(set,1,0) then
+sys:when_lt(0,1) then sys:math(set,8,0) then

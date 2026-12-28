@@ -1,0 +1,34 @@
+# 用途: 系统学_通道排队 —— 通道带宽律落地：利用率/过载位/期末积压/平均等待
+# v: 1
+# in: 4
+# out: 4
+# 界: 入 reg0=到达率λ reg1=通过率μ(>0) reg2=观测期T(>=0) reg3=初始积压Q0；出 reg8=利用率×100=100λ/μ reg9=过载位(1=λ>μ) reg10=期末积压×100=100*max(0,Q0+(λ−μ)T) reg11=平均等待×100=100*L/λ（λ=0时取0）
+# check: L=max(0,Q0+(λ−μ)T)；reg8=100λ/μ；reg9=1 iff λ>μ；reg10=100L；reg11=100L/λ
+# 来源: 人工算——本轮挖矿产出「通道带宽律」（系统学·通道带宽公理卷·2026·12·27）之量级：带宽占用率/队列长度/平均等待；本程序为 L0 操作化
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 6, reg0) then
+sys:math(subto, 6, reg1) then
+sys:math(set, 10, reg6) then
+sys:math(multo, 10, reg2) then
+sys:math(addto, 10, reg3) then
+sys:math(set, 7, 0) then
+sys:when_lt(10, 7) then sys:math(set, 10, 0) then
+sys:math(set, 6, reg10) then
+sys:math(multo, 10, 100) then
+sys:math(set, 8, reg0) then
+sys:math(multo, 8, 100) then
+sys:math(divto, 8, reg1) then
+sys:math(set, 9, 0) then
+sys:when_lt(1, 0) then sys:math(set, 9, 1) then
+sys:math(set, 13, 1) then
+sys:math(set, 14, 0) then
+sys:when_lt(14, 0) then sys:math(set, 13, reg0) then
+sys:math(set, 11, reg6) then
+sys:math(divto, 11, reg13) then
+sys:math(multo, 11, 100) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then

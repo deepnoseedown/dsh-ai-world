@@ -1,0 +1,13 @@
+## 三、strength_identifier.py 填充
+
+髓：三、strength_identifier.py 填充 填充内容：基于关键词的模式匹配、强度累积、优势聚类。
+链：三、strength_identifier.py 填充 ｜ 填充内容：基于关键词的模式匹配、强度累积、优势聚类。 ｜ '''python ｜ class StrengthIdentifier: ｜ def __init__(self): ｜ self._strengths: Dict[str, Strength] = {} ｜ self._strength_graph: Dict[str, List[str]] = {} ｜ self._pattern_library = self._build_default_patterns() ｜ def _build_default_patterns(self) -> Dict[str, dict]: ｜ """构建默认优势模式库""" ｜ return { ｜ 'curiosity': {'name': '好奇心', 'category': '认知', 'intensity': 0.5}, ｜ 'perseverance': {'name': '坚韧', 'category': '意志', 'intensity': 0.5}, ｜ 'creativity': {'name': '创造力', 'category': '认知', 'intensity': 0.5}, ｜ 'empathy': {'name': '共情力', 'category': '社会', 'intensity': 0.5}, ｜ 'leadership': {'name': '领导力', 'category': '社会', 'intensity': 0.5}, ｜ 'adaptability': {'name': '适应力', 'category': '意志', 'intensity': 0.5}, ｜ } ｜ def identify(self, behavior_samples: List[str]) -> List[Strength]: ｜ results = [] ｜ for sample in behavior_samples: ｜ matched = self._pattern_match(sample) ｜ if matched:
+判据：查 三、strength_identifier.py 填充 是否给出原文所给字段：核、公理。
+钥：三、strength_identifier.py 填充 
+界：只适用 三、strength_identifier.py 填充 条目；超出该条目所述则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：11胚种网络/《胚种代码投影层》.txt:175-199
+抓时：2026-12-26T06:19:19.409Z
+骨谱：bea35d289e484a70
+层：L3
+批：11胚种网络-20261226-04

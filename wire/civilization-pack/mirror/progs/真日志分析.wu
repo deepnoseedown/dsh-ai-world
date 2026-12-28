@@ -1,0 +1,33 @@
+# 用途: 真日志分析 —— 按级别统计真实日志文件（不是写死类型码的表）
+# v: 3
+# 模式: call
+# in: 0
+# out: 3
+# 用例: 0 => 3,2,7
+# check: 出=[ERROR 数, WARN 数, 总行数]。
+#   样本 A：知识大陆\样本·行处理7行.txt（172 字节 7 行）⟹ ERROR 3 / WARN 2 / 7 行
+#           （v2 时这个样本还放在 _tmp\工位7\，收尾时移进世界目录，路径已改；实测仍在）
+#   样本 B（v3 当前用的）：工作区 医案记录sssss.txt 20492 字节 90 行 ⟹ ERROR 0 / WARN 0 / 90 行
+#           —— pwsh 独立数一遍：行 90、ERROR 0、WARN 0，逐字相同。
+# ¶ 关键发现（2026-12-15 工位7 实测）：
+#   · sys:countfile(路径, 词) 落 reg8 —— 按子串计数，能吃真文件，不受 4095 字节限制
+#   · sys:linecount(路径) 落 reg8 —— 行数
+#   · sys:explore(file, 路径) **不落寄存器**，内容只进壳网；且只读前 4095 字节，
+#     超了 count/lines 会拒绝 ⟹ 「读全文进程序」这条路在吾语里不通
+#   ⟹ 能做「按词统计 + 总行」，做不了「按行取整行内容」。这是 E612716 的正面回答。
+# ¶ 分区：reg8 是 countfile/linecount 的返回位，每次调用后立刻搬走，不在它上面算。
+# 回滚: 删本文件即回滚（新建，无调用方）
+import 世界库
+痛苦 then
+sys:countfile(E:/DeepSeek 工作区/医案记录sssss.txt, ERROR) then
+sys:math(set, 2, reg8) then
+sys:countfile(E:/DeepSeek 工作区/医案记录sssss.txt, WARN) then
+sys:math(set, 3, reg8) then
+sys:linecount(E:/DeepSeek 工作区/医案记录sssss.txt) then
+sys:math(set, 4, reg8) then
+sys:math(set, 8, reg2) then
+sys:math(set, 9, reg3) then
+sys:math(set, 10, reg4) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then

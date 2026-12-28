@@ -1,0 +1,15 @@
+{
+  "summary": {
+    "ranAt": "2026-12-28T14:12:32.616Z",
+    "tmpTtlDays": 7,
+    "backupTtlDays": 14,
+    "rotations": [],
+    "removedArchives": 0,
+    "removedTmpFiles": 0,
+    "removedTmpBytes": 0,
+    "removedBackups": 0,
+    "removedBackupBytes": 0,
+    "errors": []
+  },
+  "deleted": []
+}

@@ -1,0 +1,79 @@
+# 用途: 认知_吞吐环总控 —— 接 游标诊+预算闸 输出 → 下一步(0继续/1缩窗/2停/3完成) + 本窗最多段数
+# v: 1
+# 口径: 规则优先：完成位=1→完成3；否则 继续位=0→停2；否则 超限位=1→缩窗1；否则 继续0；最多段数=可继续或缩窗时 min(剩余段,本窗段上限)，否则0
+# in: 7 => reg0=继续位；reg1=停因码(留档)；reg2=本窗段上限（W限段，不是回合窗剩余）；reg3=输出余量(留档)；reg4=剩余段；reg5=完成位；reg6=超限位
+# out: 2 => reg8=下一步(0继续 1缩窗 2停 3完成)；reg9=本窗最多段数
+# 用例: 1,0,5,1000,20,0,0 => 0,5
+# 用例: 1,0,5,1000,20,1,0 => 3,0
+# 用例: 0,1,5,1000,20,0,0 => 2,0
+# 用例: 1,0,5,1000,20,0,1 => 1,5
+# 用例: 1,0,0,0,20,0,1 => 1,0
+# 用例: 1,4,0,0,0,1,1 => 3,0
+# check: 下一步优先级 完成>停>缩窗>继续。最多段数：只有下一步0或1时取 min(剩余段,本窗段上限)；2/3→0。停因码/输出余量本版只留输入，不改结果
+# 模式: call
+# 背景: 信息摄取助手 2026-12-18 需求「吞吐环总控」：接 游标诊(剩余段/完成位/超限位) + 预算闸(继续位/停因码/剩余轮数/输出余量)，做成真闭环；第3入=本窗段上限(W限段)，不是预算闸的回合窗剩余
+# 寄存器: 需要的输入先搬到 11..15（continue/本窗段上限/remSeg/done/over），其余自由；输出先 sys:result；末尾 contrast+置信折算+择高 触发轨迹（不打印 RESULT）
+# 已知边界: 纯数字；停因码/输出余量不参与本版决策；缩窗时最多段数仍按 min(剩余段,本窗段上限) 给，缩多少由外骨骼定；本窗段上限=0 → 最多段数0
+# 来源: 人工算
+# 来源说明: 按需求定义的三步优先级手推（完成>停>缩窗>继续），不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+import 认知库/各骨细分专题力晶库/内观细库sssss then
+import 认知库/各骨细分专题力晶库/度量细库sssss then
+
+# 0 搬到安全位：11=继续位,12=剩余窗口,13=剩余段,14=完成位,15=超限位
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg2) then
+sys:math(set, 13, reg4) then
+sys:math(set, 14, reg5) then
+sys:math(set, 15, reg6) then
+
+# 1 innerStop = 2*(1−continue) + continue*over → reg5
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg11) then
+sys:math(multo, 5, 2) then
+sys:math(set, 6, reg11) then
+sys:math(multo, 6, reg15) then
+sys:math(addto, 5, reg6) then
+
+# 2 next = done*3 + (1−done)*innerStop → reg10
+sys:math(set, 10, reg14) then
+sys:math(multo, 10, 3) then
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg14) then
+sys:math(multo, 5, reg6) then
+sys:math(addto, 10, reg5) then
+
+# 3 minSeg = min(剩余段, 剩余窗口) → reg4
+sys:cmp(2, reg13, reg12) then
+sys:math(set, 3, reg2) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg3) then
+sys:math(set, 4, reg13) then
+sys:math(multo, 4, reg5) then
+sys:math(set, 6, reg12) then
+sys:math(multo, 6, reg3) then
+sys:math(addto, 4, reg6) then
+
+# 4 active = (next < 2) → reg5
+sys:math(set, 5, 2) then
+sys:cmp(2, reg10, reg5) then
+sys:math(set, 5, 0) then
+sys:math(subto, 5, reg2) then
+sys:clampreg(5, 0, 1, 5) then
+
+# 5 maxSeg = minSeg * active → reg9；next→reg8
+sys:math(set, 9, reg4) then
+sys:math(multo, 9, reg5) then
+sys:math(set, 8, reg10) then
+
+# 6 出参：8=下一步 9=本窗最多段数
+sys:result(reg8) then
+sys:result(reg9) then
+
+# 7 认知层轨迹（不打印 RESULT；输出已在前）
+sys:contrast(reg8, reg9) then
+置信折算(reg8, reg9) then
+择高(reg8, reg9) then

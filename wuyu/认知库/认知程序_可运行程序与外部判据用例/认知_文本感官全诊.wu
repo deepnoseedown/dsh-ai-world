@@ -1,0 +1,143 @@
+# 用途: 认知_文本感官全诊 —— 纯正认知程序（只 import 认知库sssss）：对真实意见箱快照一次给出 8 个文本感官读数，替代旧版外部库感官族
+# v: 1
+# 模式: run
+# in: 0 => 不读入参；固定读 D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt（5075 字节、33 行、0 个句末标点、无末换行；sha256 0022B2A336C3F2367277CB6E86B91B783A2DF2EC3CD7A090BB056AF6001B8474）
+# out: 8 => reg8=总字节 reg9=行数 reg10=每行字节 reg11=每句字节 reg12=痛位(每句>100) reg13=疏位(每行<8) reg14=重复率% reg15=边界混合度%
+# 用例: 0 => 5075,33,153,153,1,0,69,10
+# 来源: 人工算 + 本程序 2026-12-17 QIYUAN_NOSAVE=1 实跑对齐；输入为真实意见箱快照。字节/行数由 sys:size/sys:linecount 实读；字面次数由 sys:countfile 实读。
+# check: 8 出参连续落 reg8..reg15。字节 5075、行 33；每行=5075÷33 取整=153；句数=行数+。！？计数=33+0=33，每句=5075÷33=153；153>100 痛位=1，153<8 不成立 疏位=0；重复率=23×100÷33=69；边界混合度=3×100÷(27+3)=10。
+#
+# ── 口径（公式照旧感官族，阈值写清；均用整数向零取整/floor，正数等价） ──
+# 旧 感官_疏密: 每行字节 = 字节 ÷ 行数；密疏位=每行>120；警示位/过疏位=每行<8。本程序输出 每行字节 + 疏位(每行<8；本题 153→0)。密疏位阀值保留在此，未占出参。
+# 旧 感官_痛感: 每句字节 = 字节 ÷ 句数；卡顿位/痛位=每句>100；碎片位=每句<15。本程序输出 每句字节 + 痛位(每句>100；本题 153→1)。碎片位阈保留在此，未占出参。
+#   句数口径：本快照一行一条、无句末标点；句数 = 行数 + sys:countfile(。)+countfile(！)+countfile(？) = 33+0+0+0 = 33。本文件无句末标点，故一行视作一句。
+# 旧 感官_重复: 重复率% = 该词次×100÷总词次；冷热位=重复率>=30。吾语无分词器，词次取固定类别标记字面表：·缺·=23、·坏·=7、·难用·=2、·其他·=1，总词次=33，该词次=最高频·缺·=23 ⇒ 重复率=69；冷热位=1（只写口径，不占出参）。
+# 旧 感官_边界: 次词占比%(混合度) = 次词次×100÷(主词次+次词次)；边界位=主词次>=次词次×3。主词=·工位7_lead· 27 次、次词=·工位0_解释器_领导· 3 次 ⇒ 总提及=30、混合度=10；边界位=1（27>=9，只写口径，不占出参）。
+#   ⚠ 重复/边界两项受无分词器限制，是「固定字面词表」代理，不是通用语义分词；旧程序本身也吃宿主预先算好的词频入参。
+# 旧 感官_全: 四量公式同上（字节÷行、主>=次×3、该词×100÷总词、字节÷句）；本程序另给出原始量 总字节/行数。
+#
+# ── 这是什么纯正认知程序 ──
+#   认知层（只 import 认知库sssss）：看一眼 → 看判 → 称记 → 固一枚（看/较/称/固）；
+#   另直调七夸克原语：sys:explore / sys:contrast / sys:weigh(time) / sys:crystallize(log,...)；
+#   语法符：oscillate（读前重置）、up（聚焦）、down（收束）。
+#   所有认知调用先做、计数后做：认知力晶会互冲寄存器，避免覆盖读数。
+#   算术层只用 sys: 原语：sys:size / sys:linecount / sys:countfile / sys:math / sys:cmp / when_* / sys:result。
+#   不 import 其他库，不新增原语，不改输入、库、main.c、其他程序。
+# 回滚: 新建本文件与同名 .cases；删此二文件即回滚。
+import 认知库sssss then
+痛苦 then
+# ═══════ 一 · 认知层：看 / 较 / 称 / 固（只用认知库sssss 骨下力晶） ═══════
+看一眼(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt) then
+oscillate then
+up then
+看判(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/README.md) then
+称记(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/README.md) then
+# ═══════ 二 · 直接七夸克原语：同址复看、复较、量时、再凝审计记录 ═══════
+sys:explore(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt) then
+sys:contrast(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/README.md) then
+sys:weigh(time) then
+sys:crystallize(log, 认知_文本感官全诊_结论已凝) then
+固一枚(认知_文本感官全诊_完成) then
+down then
+# ═══════ 三 · 原始读数：字节、行数、句数 ═══════
+# 寄存器约定：reg2=总字节 reg3=行数 reg4=句数 reg5/6/7/9=四类标签次数
+#   reg10=四类总词次 reg11=该词次(最高频类) reg12=主词次 reg13=次词次 reg14/15=暂存(后为出参)
+sys:size(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt) then
+sys:math(set, 2, reg8) then
+sys:linecount(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt) then
+sys:math(set, 3, reg8) then
+# 句数 = 行数 + 。 + ！ + ？（本快照三个标点次数均为 0）
+sys:math(set, 4, reg3) then
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, 。) then
+sys:math(addto, 4, reg8) then
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, ！) then
+sys:math(addto, 4, reg8) then
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, ？) then
+sys:math(addto, 4, reg8) then
+# ═══════ 四 · 重复率：四类类别标记字面频次（·缺·23 ·坏·7 ·难用·2 ·其他·1） ═══════
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, ·缺·) then
+sys:math(set, 5, reg8) then
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, ·坏·) then
+sys:math(set, 6, reg8) then
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, ·难用·) then
+sys:math(set, 7, reg8) then
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, ·其他·) then
+sys:math(set, 9, reg8) then
+# 总词次 reg10 = 四类标记次数之和
+sys:math(set, 10, reg5) then
+sys:math(addto, 10, reg6) then
+sys:math(addto, 10, reg7) then
+sys:math(addto, 10, reg9) then
+# 该词次 reg11 = 四类中的最高频（依次比较：reg11 < 候选则取候选）
+sys:math(set, 11, reg5) then
+sys:math(set, 0, reg11) then
+sys:math(set, 1, reg6) then
+when_lt then 系统:math(set, 11, reg6) then
+sys:math(set, 0, reg11) then
+sys:math(set, 1, reg7) then
+when_lt then 系统:math(set, 11, reg7) then
+sys:math(set, 0, reg11) then
+sys:math(set, 1, reg9) then
+when_lt then 系统:math(set, 11, reg9) then
+# 重复率% = 该词次 reg11 × 100 ÷ 总词次 reg10，先乘后除、再 floor
+sys:math(set, 14, reg11) then
+sys:math(multo, 14, 100) then
+sys:math(divto, 14, reg10) then
+sys:math(floorto, 14) then
+# ═══════ 五 · 边界混合度：主词 ·工位7_lead· 27，次词 ·工位0_解释器_领导· 3 ═══════
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, ·工位7_lead·) then
+sys:math(set, 12, reg8) then
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, ·工位0_解释器_领导·) then
+sys:math(set, 13, reg8) then
+# 总提及 = 主词次 + 次词次（放 reg15 暂存）
+sys:math(set, 15, reg12) then
+sys:math(addto, 15, reg13) then
+# 混合度% = 次词次 reg13 × 100 ÷ 总提及 reg15，先乘后除、再 floor，结果暂放 reg15
+sys:math(set, 0, reg13) then
+sys:math(multo, 0, 100) then
+sys:math(divto, 0, reg15) then
+sys:math(floorto, 0) then
+sys:math(set, 15, reg0) then
+# ═══════ 六 · 每行字节、每句字节，并置阈值位 ═══════
+# 每行字节 reg10 = 总字节 reg2 ÷ 行数 reg3
+sys:math(set, 10, reg2) then
+sys:math(divto, 10, reg3) then
+sys:math(floorto, 10) then
+# 每句字节 reg11 = 总字节 reg2 ÷ 句数 reg4
+sys:math(set, 11, reg2) then
+sys:math(divto, 11, reg4) then
+sys:math(floorto, 11) then
+# 痛位 reg12 = (每句字节 > 100) ? 1 : 0，写成 100 < reg11
+sys:math(set, 12, 0) then
+sys:math(set, 0, 100) then
+sys:math(set, 1, reg11) then
+when_lt then 系统:math(set, 12, 1) then
+# 疏位 reg13 = (每行字节 < 8) ? 1 : 0
+sys:math(set, 13, 0) then
+sys:math(set, 0, reg10) then
+sys:math(set, 1, 8) then
+when_lt then 系统:math(set, 13, 1) then
+# ═══════ 七 · 8 出参重排到 reg8..reg15（总字节, 行数, 每行, 每句, 痛位, 疏位, 重复率, 混合度） ═══════
+sys:math(set, 8, reg2) then
+sys:math(set, 9, reg3) then
+# ═══════ 八 · 人可读回执 ═══════
+sys:console_print(== 认知_文本感官全诊 ==) then
+sys:console_print(总字节/行数/每行字节/每句字节/痛位/疏位/重复率/边界混合度) then
+sys:printnum(reg8) then
+sys:printnum(reg9) then
+sys:printnum(reg10) then
+sys:printnum(reg11) then
+sys:printnum(reg12) then
+sys:printnum(reg13) then
+sys:printnum(reg14) then
+sys:printnum(reg15) then
+sys:console_print(旧口径伴随位 冷热位1 边界位1 密疏位1 碎片位0 阈值见注释) then
+# ═══════ 九 · 机可读出参（reg8..reg15，连续 8 个） ═══════
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then
+sys:result(reg14) then
+sys:result(reg15)

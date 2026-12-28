@@ -1,0 +1,8 @@
+## 五、载荷链与阻塞
+
+```
+A 数据形态  产 L4   消 L2·L3·L5·L6·L1
+B 反馈 7    产 L6.val＋L3.fail   消 L6 纠错·L7 分发
+C 六闸      产 验收器            消 L2 写入·L4 卸载·L6 回滚
+阻塞  A→B／C（无 ID，affected·violated 无对象）｜B→L7｜C→L2 写路径｜L4→全部
+```

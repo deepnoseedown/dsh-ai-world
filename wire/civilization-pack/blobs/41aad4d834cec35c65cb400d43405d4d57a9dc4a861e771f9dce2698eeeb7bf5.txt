@@ -1,0 +1,6 @@
+# 炸弹人 · AI 技能入口（精简）
+
+位置：插件 `static/games/`（`bomberman/` 源码、`scripts/` 脚本、游戏文档）。
+按需读原文：`AI-PLAYING-GUIDE.md`（总设计稿）、`BOMBERMAN-MAPPING.md`（映射表）、`BOMBERMAN-PHYSICS.md`（设计事实）、`scripts/STATE-SCHEMA.md`（状态字段权威）、`scripts/STRATEGY.md`、`HANDOVER.md`。
+
+> 现状：AI 自动玩的 3 个 `bomber_snail_*` 工具已于 2026-12-11 下线；人类自玩仍正常（面板「游戏」→ 炸弹人）。本技能只是文档入口，不提供工具。

@@ -1,0 +1,5 @@
+### 4. 规则层的参数键（写错不报错）
+
+谓词的参数键是固定的：`require_tag/forbid_tag → tag`，`max_links/min_height → n`，`max_kind → kind + n`。
+写成 `{max:1}` 不报错，而是让规则变成**永远拒绝**（提示里会写"上限 undefined"）。
+现在插件侧会先校验键，错键直接回 `bad_params`。

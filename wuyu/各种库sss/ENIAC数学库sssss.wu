@@ -1,0 +1,103 @@
+# 占用: reg0..reg3
+加:
+sys:math(addto, #wave, #amber) then sys:math(get, #wave) then
+
+减:
+sys:math(subto, #wave, #amber) then sys:math(get, #wave) then
+
+乘:
+sys:math(multo, #wave, #amber) then sys:math(get, #wave) then
+
+除:
+sys:math(divto, #wave, #amber) then sys:math(get, #wave) then
+
+比大小:
+sys:math(subto, #wave, #amber) then sys:math(get, #wave) then
+方:
+sys:math(multo, #wave, #wave) then sys:math(get, #wave) then
+
+大:
+sys:math(set, R, #wave) then sys:math(set, C, #amber) then sys:contrast(R, C) then or then sys:math(set, R, C) then sys:math(get, R) then
+均2:
+sys:math(set, 0, 0) then sys:math(addto, 0, #wave) then sys:math(addto, 0, #amber) then sys:math(divto, 0, 2) then sys:math(get, 0) then
+
+均3:
+sys:math(set, 0, 0) then sys:math(addto, 0, #wave) then sys:math(addto, 0, #amber) then sys:math(divto, 0, 3) then sys:math(get, 0) then
+
+阶5:
+sys:math(set, 0, 1) then sys:math(multo, 0, 2) then sys:math(multo, 0, 3) then sys:math(multo, 0, 4) then sys:math(multo, 0, 5) then sys:math(get, 0) then
+
+幂3:
+sys:math(set, 0, #wave) then sys:math(multo, 0, #wave) then sys:math(multo, 0, #wave) then sys:math(get, 0) then
+
+衰3:
+sys:math(set, 0, #wave) then sys:math(multo, 0, #amber) then sys:math(multo, 0, #amber) then sys:math(multo, 0, #amber) then sys:math(get, 0) then
+
+根:
+sys:math(set, 0, #wave) then sys:math(addto, 0, #amber) then sys:math(divto, 0, 2) then sys:math(get, 0) then
+
+较:
+sys:contrast(#wave, #amber) then
+
+谁大:
+较(#wave, #amber) then sys:push(print, "正大负小") then
+
+立:
+sys:math(set, 0, #wave) then sys:math(multo, 0, #wave) then sys:math(multo, 0, #wave) then sys:math(get, 0) then
+
+倒:
+sys:math(set, 0, 1) then sys:math(divto, 0, #wave) then sys:math(get, 0) then
+
+几2:
+sys:math(set, 0, #wave) then sys:math(multo, 0, #amber) then sys:math(get, 0) then
+
+乘3:
+sys:math(set, 0, #wave) then sys:math(multo, 0, #amber) then sys:math(multo, 0, #amber) then sys:math(get, 0) then
+
+偏方:
+sys:math(set, 0, #wave) then sys:math(subto, 0, #amber) then sys:math(multo, 0, 0) then sys:math(get, 0) then
+
+模:
+sys:math(modto, #wave, #amber) then sys:math(get, #wave) then
+
+开方:
+sys:math(sqrto, #wave) then sys:math(get, #wave) then
+
+计数清零:
+sys:math(set, #wave, 0) then
+
+计数加一:
+sys:math(inc, #wave) then
+插值:
+sys:math(set, 0, #wave) then sys:math(multo, 0, #amber) then sys:math(set, 1, 1) then sys:math(subto, 1, #amber) then sys:math(multo, 1, #scar) then sys:math(addto, 0, reg1) then sys:math(get, 0) then
+
+夹取:
+sys:math(set, 0, #wave) then sys:math(set, 1, #amber) then sys:contrast(0, 1) then or then sys:math(set, 0, reg1) then sys:math(get, 0) then
+插值2:
+sys:math(set, 3, #amber) then sys:math(set, 0, #wave) then sys:math(multo, 0, #amber) then sys:math(set, 1, 1) then sys:math(subto, 1, reg3) then sys:math(multo, 1, #scar) then sys:math(addto, 0, reg1) then sys:math(get, 0) then
+向量加3b:
+sys:math(vget, #wave, 0, reg0) then sys:math(vget, #amber, 0, reg1) then sys:math(addto, 0, reg1) then sys:math(vset, #scar, 0, reg0) then sys:math(vget, #wave, 1, reg0) then sys:math(vget, #amber, 1, reg1) then sys:math(addto, 0, reg1) then sys:math(vset, #scar, 1, reg0) then sys:math(vget, #wave, 2, reg0) then sys:math(vget, #amber, 2, reg1) then sys:math(addto, 0, reg1) then sys:math(vset, #scar, 2, reg0) then
+
+向量乘3b:
+sys:math(vget, #wave, 0, reg0) then sys:math(multo, 0, #amber) then sys:math(vset, #scar, 0, reg0) then sys:math(vget, #wave, 1, reg0) then sys:math(multo, 0, #amber) then sys:math(vset, #scar, 1, reg0) then sys:math(vget, #wave, 2, reg0) then sys:math(multo, 0, #amber) then sys:math(vset, #scar, 2, reg0) then
+
+向量加12:
+sys:math(vget, #wave, 0, reg0) then sys:math(vget, #amber, 0, reg1) then sys:math(addto, 0, reg1) then sys:math(vset, #scar, 0, reg0) then sys:math(vget, #wave, 1, reg0) then sys:math(vget, #amber, 1, reg1) then sys:math(addto, 0, reg1) then sys:math(vset, #scar, 1, reg0) then sys:math(vget, #wave, 2, reg0) then sys:math(vget, #amber, 2, reg1) then sys:math(addto, 0, reg1) then sys:math(vset, #scar, 2, reg0) then sys:math(vget, #wave, 3, reg0) then sys:math(vget, #amber, 3, reg1) then sys:math(addto, 0, reg1) then sys:math(vset, #scar, 3, reg0) then sys:math(vget, #wave, 4, reg0) then sys:math(vget, #amber, 4, reg1) then sys:math(addto, 0, reg1) then sys:math(vset, #scar, 4, reg0) then sys:math(vget, #wave, 5, reg0) then sys:math(vget, #amber, 5, reg1) then sys:math(addto, 0, reg1) then sys:math(vset, #scar, 5, reg0) then sys:math(vget, #wave, 6, reg0) then sys:math(vget, #amber, 6, reg1) then sys:math(addto, 0, reg1) then sys:math(vset, #scar, 6, reg0) then sys:math(vget, #wave, 7, reg0) then sys:math(vget, #amber, 7, reg1) then sys:math(addto, 0, reg1) then sys:math(vset, #scar, 7, reg0) then sys:math(vget, #wave, 8, reg0) then sys:math(vget, #amber, 8, reg1) then sys:math(addto, 0, reg1) then sys:math(vset, #scar, 8, reg0) then sys:math(vget, #wave, 9, reg0) then sys:math(vget, #amber, 9, reg1) then sys:math(addto, 0, reg1) then sys:math(vset, #scar, 9, reg0) then sys:math(vget, #wave, 10, reg0) then sys:math(vget, #amber, 10, reg1) then sys:math(addto, 0, reg1) then sys:math(vset, #scar, 10, reg0) then sys:math(vget, #wave, 11, reg0) then sys:math(vget, #amber, 11, reg1) then sys:math(addto, 0, reg1) then sys:math(vset, #scar, 11, reg0) then
+向量乘12:
+sys:math(vget, #wave, 0, reg0) then sys:math(multo, 0, #amber) then sys:math(vset, #scar, 0, reg0) then sys:math(vget, #wave, 1, reg0) then sys:math(multo, 0, #amber) then sys:math(vset, #scar, 1, reg0) then sys:math(vget, #wave, 2, reg0) then sys:math(multo, 0, #amber) then sys:math(vset, #scar, 2, reg0) then sys:math(vget, #wave, 3, reg0) then sys:math(multo, 0, #amber) then sys:math(vset, #scar, 3, reg0) then sys:math(vget, #wave, 4, reg0) then sys:math(multo, 0, #amber) then sys:math(vset, #scar, 4, reg0) then sys:math(vget, #wave, 5, reg0) then sys:math(multo, 0, #amber) then sys:math(vset, #scar, 5, reg0) then sys:math(vget, #wave, 6, reg0) then sys:math(multo, 0, #amber) then sys:math(vset, #scar, 6, reg0) then sys:math(vget, #wave, 7, reg0) then sys:math(multo, 0, #amber) then sys:math(vset, #scar, 7, reg0) then sys:math(vget, #wave, 8, reg0) then sys:math(multo, 0, #amber) then sys:math(vset, #scar, 8, reg0) then sys:math(vget, #wave, 9, reg0) then sys:math(multo, 0, #amber) then sys:math(vset, #scar, 9, reg0) then sys:math(vget, #wave, 10, reg0) then sys:math(multo, 0, #amber) then sys:math(vset, #scar, 10, reg0) then sys:math(vget, #wave, 11, reg0) then sys:math(multo, 0, #amber) then sys:math(vset, #scar, 11, reg0) then
+均4:
+sys:math(set, 0, 0) then sys:math(addto, 0, #wave) then sys:math(addto, 0, #amber) then sys:math(addto, 0, #scar) then sys:math(addto, 0, #crystal) then sys:math(divto, 0, 4) then sys:math(get, 0) then
+
+均5:
+sys:math(set, 0, 0) then sys:math(addto, 0, #wave) then sys:math(addto, 0, #amber) then sys:math(addto, 0, #scar) then sys:math(addto, 0, #crystal) then sys:math(addto, 0, #hook) then sys:math(divto, 0, 5) then sys:math(get, 0) then
+
+方差:
+sys:math(set, 0, 0) then sys:math(addto, 0, #wave) then sys:math(addto, 0, #amber) then sys:math(divto, 0, 2) then sys:math(set, 1, #wave) then sys:math(subto, 1, reg0) then sys:math(multo, 1, reg1) then sys:math(set, 2, #amber) then sys:math(subto, 2, reg0) then sys:math(multo, 2, reg2) then sys:math(addto, 1, reg2) then sys:math(divto, 1, 2) then sys:math(get, 1) then
+矩阵行0b:
+sys:math(set, 2, 0) then sys:math(vget, #wave, 0, reg0) then sys:math(vget, #amber, 0, reg1) then sys:math(multo, 0, reg1) then sys:math(addto, 2, reg0) then sys:math(vget, #wave, 1, reg0) then sys:math(vget, #amber, 3, reg1) then sys:math(multo, 0, reg1) then sys:math(addto, 2, reg0) then sys:math(vget, #wave, 2, reg0) then sys:math(vget, #amber, 6, reg1) then sys:math(multo, 0, reg1) then sys:math(addto, 2, reg0) then sys:math(vset, #scar, 0, reg2) then sys:math(get, 2) then
+
+矩阵行1b:
+sys:math(set, 2, 0) then sys:math(vget, #wave, 0, reg0) then sys:math(vget, #amber, 1, reg1) then sys:math(multo, 0, reg1) then sys:math(addto, 2, reg0) then sys:math(vget, #wave, 1, reg0) then sys:math(vget, #amber, 4, reg1) then sys:math(multo, 0, reg1) then sys:math(addto, 2, reg0) then sys:math(vget, #wave, 2, reg0) then sys:math(vget, #amber, 7, reg1) then sys:math(multo, 0, reg1) then sys:math(addto, 2, reg0) then sys:math(vset, #scar, 1, reg2) then sys:math(get, 2) then
+
+矩阵行2b:
+sys:math(set, 2, 0) then sys:math(vget, #wave, 0, reg0) then sys:math(vget, #amber, 2, reg1) then sys:math(multo, 0, reg1) then sys:math(addto, 2, reg0) then sys:math(vget, #wave, 1, reg0) then sys:math(vget, #amber, 5, reg1) then sys:math(multo, 0, reg1) then sys:math(addto, 2, reg0) then sys:math(vget, #wave, 2, reg0) then sys:math(vget, #amber, 8, reg1) then sys:math(multo, 0, reg1) then sys:math(addto, 2, reg0) then sys:math(vset, #scar, 2, reg2) then sys:math(get, 2) then

@@ -1,0 +1,13 @@
+## 强度自适应：历史安全等级低时，同样强度产生更大增益
+
+髓：# 强度自适应：历史安全等级低时，同样强度产生更大增益 boost = １.０ + (０.５ - self._safety_level) * ０.５
+链：# 强度自适应：历史安全等级低时，同样强度产生更大增益 ｜ boost = 1.0 + (0.5 - self._safety_level) * 0.5 ｜ self._safety_level += intensity * 0.1 * boost ｜ self._trust_score += intensity * 0.05 * boost ｜ self._interaction_count += 1 ｜ self._history.append(('regard', intensity, self._safety_level)) ｜ def apply_empathic_response(self, accuracy: float) -> None: ｜ boost = 1.0 + (0.5 - self._safety_level) * 0.3 ｜ self._safety_level += accuracy * 0.15 * boost ｜ self._trust_score += accuracy * 0.1 * boost ｜ self._interaction_count += 1 ｜ self._history.append(('empathy', accuracy, self._safety_level)) ｜ def apply_genuine_presence(self, consistency: float) -> None: ｜ boost = 1.0 + (0.5 - self._safety_level) * 0.2 ｜ self._safety_level += consistency * 0.08 * boost ｜ self._trust_score += consistency * 0.03 * boost ｜ self._interaction_count += 1 ｜ self._history.append(('presence', consistency, self._safety_level)) ｜ def get_safety_level(self) -> float: ｜ return min(1.0, self._safety_level) ｜ def get_trust_score(self) -> float: ｜ return min(1.0, self._trust_score) ｜ def is_safe_enough(self, threshold: float = 0.6) -> bool: ｜ return self._safety_level >= threshold ｜ def get_recommended_intervention(self) -> str: ｜ """根据当前状态推荐干预方式""" ｜ if self._safety_level < 0.3: ｜ return "无条件积极关注优先" ｜ elif self._safety_level < 0.6: ｜ return "共情回应为主，辅以真诚一致" ｜ else: ｜ return "可引入适度挑战" ｜ def get_history_summary(self) -> dict: ｜ """返回交互历史摘要，用于外部观测""" ｜ if not self._history: ｜ return {} ｜ avg_intensity = sum(h[1] for h in self._history) / len(self._history) ｜ trend = self._history[-1][2] - self._history[0][2] if len(self._history) > 1 else 0 ｜ return { ｜ 'count': self._interaction_count, ｜ 'avg_intensity': round(avg_intensity, 3), ｜ 'trend': round(trend, 3), ｜ 'final_safety': round(self._safety_level, 3) ｜ } ｜ '''
+判据：查 强度自适应：历史安全等级低时，同样强度产生更大增益 是否给出原文所给字段：核、公理。
+钥：强度自适应：历史安全等级低时，同样强度产生更大增益 
+界：只适用 强度自适应：历史安全等级低时，同样强度产生更大增益 条目；超出该条目所述则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：11胚种网络/《胚种代码投影层》.txt:35-86
+抓时：2026-12-26T06:19:19.409Z
+骨谱：2b557ae5d8b32791
+层：L3
+批：11胚种网络-20261226-04

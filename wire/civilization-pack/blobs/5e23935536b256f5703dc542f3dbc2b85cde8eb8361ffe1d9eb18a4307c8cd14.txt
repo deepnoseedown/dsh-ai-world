@@ -1,0 +1,5 @@
+## wire_ask 采纳回写
+髓：wire_ask 被采纳后要把信号回写壳网缓存，而不是让 hit 永远不动。
+机制：可选 采纳:[卡id…]／used_card_ids；实体 id 经 fnv1a32&0x7fffffff 映射壳网节点，shell:<数字id> 直认；命中节点 hit+1、like+1、strength+0.05（封顶1.00，tmp→rename）；file:／data: 卡跳过。
+判据：wire_ask {问:"做错了怎么回滚",采纳:["功能·rollback"]} → 回执 采纳回写:{更新:1,项:[{id:"719906402",hit:1,like:1,strength:0.55}]}；改前 0／0／0.50 → 改后 1／1／0.55。
+边界：只改可重建壳网缓存，不动世界日志；缺卡跳过不报错。

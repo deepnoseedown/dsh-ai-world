@@ -1,0 +1,62 @@
+# 用途: 认知_布局重叠压力诊 —— 世界待办件5视角：严格重叠对数/实体总数 → 每千实体重叠对；最大同点条数 vs 上限 → 偏差/越阈位
+# v: 1
+# 口径: 内观骨·自检偏差（最大同点 M vs 上限 T；|M−T|>tol→越阈位）+ 算术：每千实体重叠对=O*1000/E（E=0→0）
+# in: 5 => reg0=O（严格重叠对数）；reg1=E（实体总数）；reg2=M（最大同点条数）；reg3=T（最大同点上限）；reg4=tol（容差条数）
+# out: 4 => reg8=每千实体重叠对；reg9=最大同点 M；reg10=偏差 M−T；reg11=越阈位(|偏差|>tol)
+# 用例: 120,1671,15,10,3 => 71.813,15,5,1
+# 用例: 100,1000,8,10,0 => 100,8,-2,1
+# 用例: 100,1000,10,10,0 => 100,10,0,0
+# 用例: 0,0,15,10,3 => 0,15,5,1
+# 用例: 50,2000,12,10,2 => 25,12,2,0
+# 用例: 10,500,3,10,5 => 20,3,-7,1
+# check: 世界实况（严格重叠 120 对 / 实体 1671 / 最大同点 15 / 上限 10 / 容差 3）→ 每千实体 71.813 对、偏差 +5、越阈 1。E=0 密度保底 0 不除零；|偏差|==tol 不越阈（50,2000,12,10,2）；低于上限过多也越阈（绝对偏差口径，写清）
+# 模式: call
+# 背景（世界实数，待办六件 件5：严格重叠120对、同点组4最大15条、跨度4262×3103）: 布局压力用数表示，不执行重排
+# 寄存器: 自检偏差占 1,2,3,5..10，不碰 11..15 → O=11 E=12 M=13 T=14 tol=15；密度存 4
+# 已知边界: 只看重叠对数与最大同点，不读布局坐标（调用方给数）；「越阈位」是绝对偏差，故 M 远低于 T 也置 1；真正要只判超上限可另比 M>T
+# 来源: 人工算
+# 来源说明: 按定义手推（密度=O*1000/E；dev=M−T），不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=O 12=E 13=M 14=T 15=tol
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:math(set, 14, reg3) then
+sys:math(set, 15, reg4) then
+
+# 1 E>0 位 → reg2；分母 E+(1−flag) → reg3
+sys:math(set, 6, 0) then
+sys:cmp(2, reg12, reg6) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg2) then
+sys:math(addto, 3, reg12) then
+
+# 2 每千实体重叠对 = O*1000/E → reg4
+sys:math(set, 10, reg11) then
+sys:math(multo, 10, 1000) then
+sys:math(multo, 10, reg2) then
+sys:math(divto, 10, reg3) then
+sys:math(set, 4, reg10) then
+
+# 3 基线节点：槽0=上限T 槽1=容差tol
+sys:crystallize(log, 布局重叠_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg14) then
+sys:math(vset, reg1, 1, reg15) then
+
+# 4 内观骨：最大同点 M vs 上限 T → 偏差 M−T（reg8）、越阈位 reg9
+自检偏差(reg13, 布局重叠_基) then
+
+# 5 出参：8=密度 9=最大同点 10=偏差 11=越阈位
+sys:math(set, 10, reg8) then
+sys:math(set, 11, reg9) then
+sys:math(set, 8, reg4) then
+sys:math(set, 9, reg13) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then

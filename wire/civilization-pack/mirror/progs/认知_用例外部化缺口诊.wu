@@ -1,0 +1,68 @@
+# 用途: 认知_用例外部化缺口诊 —— 世界待办件2视角：程序总数 vs 带外部 .cases 的程序数 → 用例化率%、缺口数、百分点缺口、越阈位
+# v: 1
+# 口径: 内观骨·自检偏差（用例化率 vs 目标 target；|偏差|>tol→越阈位）+ 算术：用例化率=C*100/P（P=0→0）；缺口数=P−C；百分点缺口=target−率
+# in: 4 => reg0=P（程序总数）；reg1=C（带同名外部 .cases 的程序数）；reg2=target（目标用例化率%）；reg3=tol（容差百分点）
+# out: 4 => reg8=用例化率%；reg9=缺口数（P−C）；reg10=百分点缺口（target−率，正=没达标）；reg11=越阈位(|率−target|>tol)
+# 用例: 56,43,100,5 => 76.786,13,23.214,1
+# 用例: 10,10,100,0 => 100,0,0,0
+# 用例: 10,7,100,5 => 70,3,30,1
+# 用例: 10,9,100,10 => 90,1,10,0
+# 用例: 0,0,100,5 => 0,0,100,1
+# 用例: 20,20,90,5 => 100,0,-10,1
+# check: 世界实况（目录 56 .wu / 43 .cases，目标 100%，容差 5）→ 率 76.786%、缺口 13 个、百分点缺口 23.214、越阈 1。P=0 两率保底 0 不除零；|缺口百分点|==tol 不越阈
+# 模式: call
+# 背景（世界待办 件2 用例外部化推广：剩 107 个内源；认知2 回归：带 .cases 的 27 个程序/121 条用例）: 程序数 vs 外部用例数，缺多少一眼看
+# 寄存器: 自检偏差占 1,2,3,5..10，不碰 11..15 → P=11 C=12 target=13 tol=14；覆盖率存 4、缺口数存 15
+# 已知边界: 只数「有没有同名 .cases」不验其内容是否有效/是否外部来源；P<C 时缺口数会负（调用方保证 C≤P）
+# 来源: 人工算
+# 来源说明: 按定义手推（率=C*100/P；缺口数=P−C；dev=率−target），不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=P 12=C 13=target 14=tol
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:math(set, 14, reg3) then
+
+# 1 P>0 位 → reg2；分母 P+(1−flag) → reg3
+sys:math(set, 6, 0) then
+sys:cmp(2, reg11, reg6) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg2) then
+sys:math(addto, 3, reg11) then
+
+# 2 用例化率% = C*100/P → reg4
+sys:math(set, 10, reg12) then
+sys:math(multo, 10, 100) then
+sys:math(multo, 10, reg2) then
+sys:math(divto, 10, reg3) then
+sys:math(set, 4, reg10) then
+
+# 3 缺口数 = P − C → reg15（自检偏差不碰 15）
+sys:math(set, 15, reg11) then
+sys:math(subto, 15, reg12) then
+
+# 4 基线节点：槽0=target 槽1=tol
+sys:crystallize(log, 用例缺口_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg13) then
+sys:math(vset, reg1, 1, reg14) then
+
+# 5 内观骨：率 vs target → 偏差 dev=率−target（reg8）、越阈位 reg9
+自检偏差(reg4, 用例缺口_基) then
+
+# 6 百分点缺口 = target − 率 = −dev → reg10
+sys:math(set, 10, 0) then
+sys:math(subto, 10, reg8) then
+
+# 7 出参：8=率 9=缺口数 10=百分点缺口 11=越阈位
+sys:math(set, 11, reg9) then
+sys:math(set, 8, reg4) then
+sys:math(set, 9, reg15) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then

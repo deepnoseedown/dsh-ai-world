@@ -1,0 +1,13 @@
+## 简化：线性查找第一个可用的候选
+
+髓：# 简化：线性查找第一个可用的候选 for name, p in self.paths.items():
+链：# 简化：线性查找第一个可用的候选 ｜ for name, p in self.paths.items(): ｜ if name != path.name and p.status == PathStatus.NORMAL: ｜ try: ｜ result = p.handler(input_data) ｜ p.latency *= 1.2  # 绕路增加延迟 ｜ return result ｜ except: ｜ continue ｜ return None ｜ def _mark_blocked(self, path_name: str, reason: str) -> None: ｜ """标记路径阻塞""" ｜ if path_name in self.paths: ｜ self.paths[path_name].status = PathStatus.BLOCKED ｜ self.blockage_map[path_name] = self.blockage_map.get(path_name, 0) + 1 ｜ def infer_blockage(self) -> Dict[str, float]: ｜ """从绕路历史反推阻塞点""" ｜ total = sum(self.blockage_map.values()) ｜ if total == 0: ｜ return {} ｜ return {name: count/total for name, count in self.blockage_map.items()} ｜ def get_detour_cost(self) -> float: ｜ """计算绕路总成本""" ｜ return sum(p.latency for p in self.paths.values() if p.status == ｜ PathStatus.DETOUR) ｜ ''' ｜ 骨架4：变量操控与观测 ｜ '''python ｜ """
+判据：查 简化：线性查找第一个可用的候选 是否给出原文所给字段：核、公理。
+钥：简化：线性查找第一个可用的候选 
+界：只适用 简化：线性查找第一个可用的候选 条目；超出该条目所述则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：11胚种网络/《胚种代码投影层》.txt:520-551
+抓时：2026-12-26T06:19:19.409Z
+骨谱：83adfb7c9e827b51
+层：L3
+批：11胚种网络-20261226-04

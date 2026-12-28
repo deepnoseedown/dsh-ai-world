@@ -1,0 +1,36 @@
+# 用途: 验账_跨人强配对闸 —— 由 mask 位16 与 by/方法/会话 三个独立数判跨人强配对
+# v: 1
+# 口径: 入为整数 reg0=mask（只考0..31；位值16=跨人配对位） reg1=不同by数 reg2=不同方法数 reg3=不同会话数；reg8=mask位16（0..31内等价于 mask>=16）；reg9=强配对=reg8且三个独立数均>=2；无分母、不除零、无边界特例
+# in: 4
+# out: 2
+# check: reg8 = 1 当且仅当 mask 第5位（值16）为1，否则0；reg9 = 1 当且仅当 reg8==1 且 reg1>=2 且 reg2>=2 且 reg3>=2，否则0
+# 来源: 世界实体 卷·学科发展学·经验卡001·跨人存疑先补第二验证者·202（判据+坑③）；sf_attest_audit 口径（mask位5=16跨人配对，名字拼写变体报可疑）；审账2026-12-18（同会话多名字可伪造mask16，故另看by/方法/会话独立数）
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 4, reg0) then
+sys:math(set, 5, reg1) then
+sys:math(set, 6, reg2) then
+sys:math(set, 7, reg3) then
+sys:math(set, 8, 0) then
+sys:math(set, 0, 15) then
+sys:math(set, 1, reg4) then
+sys:when_lt(0, 1) then sys:math(set, 8, 1) then
+sys:math(set, 10, 0) then
+sys:math(set, 0, 1) then
+sys:math(set, 1, reg5) then
+sys:when_lt(0, 1) then sys:math(set, 10, 1) then
+sys:math(set, 11, 0) then
+sys:math(set, 0, 1) then
+sys:math(set, 1, reg6) then
+sys:when_lt(0, 1) then sys:math(set, 11, 1) then
+sys:math(set, 12, 0) then
+sys:math(set, 0, 1) then
+sys:math(set, 1, reg7) then
+sys:when_lt(0, 1) then sys:math(set, 12, 1) then
+sys:math(set, 9, reg8) then
+sys:math(multo, 9, reg10) then
+sys:math(multo, 9, reg11) then
+sys:math(multo, 9, reg12) then
+sys:math(get, 8) then
+sys:math(get, 9) then

@@ -1,0 +1,14 @@
+# 用途: 认知寄存器 #1141 一位版本——load=1 时装入 D，否则保持 prev
+# v: 1
+# 口径: out= D if load>0 else prev（D,prev∈{0,1}；state 由外部 prev 带回）
+# in: 3 => reg0=D，reg1=load，reg2=prev
+# out: 1 => reg8=锁存值
+# 来源: 人工算（工位1_lead16 2026-12-20 依 #1141 认知寄存器 多触发器并联·锁存挖矿态）
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 3, reg0) then
+sys:math(set, 4, reg1) then
+sys:math(set, 8, reg2) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg4) then
+sys:when_lt(0, 1) then sys:math(set, 8, reg3) then

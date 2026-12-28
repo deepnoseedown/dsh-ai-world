@@ -1,0 +1,60 @@
+# 用途: 认知4位加法器（#1140 ALU 的加法）——四位 a+b+cin，出 4 位和 + 进位
+# v: 1
+# 口径: 入 [a0,a1,a2,a3,b0,b1,b2,b3,cin] 位0/1；a=Σ ai·2^i，b 同；T=a+b+cin；出 [s0,s1,s2,s3,cout]=T 的二进制
+# in: 9 => reg0..3=a0..a3，reg4..7=b0..b3，reg8=cin
+# out: 5 => reg8=s0，reg9=s1，reg10=s2，reg11=s3，reg12=cout
+# 来源: 人工算（工位1_lead16 2026-12-20 4位加法全 512 行程序生成）
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 13, reg8) then
+sys:math(set, 14, reg0) then
+sys:math(set, 15, reg1) then
+sys:math(multo, 15, 2) then
+sys:math(addto, 14, reg15) then
+sys:math(set, 15, reg2) then
+sys:math(multo, 15, 4) then
+sys:math(addto, 14, reg15) then
+sys:math(set, 15, reg3) then
+sys:math(multo, 15, 8) then
+sys:math(addto, 14, reg15) then
+sys:math(set, 15, reg4) then
+sys:math(addto, 14, reg15) then
+sys:math(set, 15, reg5) then
+sys:math(multo, 15, 2) then
+sys:math(addto, 14, reg15) then
+sys:math(set, 15, reg6) then
+sys:math(multo, 15, 4) then
+sys:math(addto, 14, reg15) then
+sys:math(set, 15, reg7) then
+sys:math(multo, 15, 8) then
+sys:math(addto, 14, reg15) then
+sys:math(addto, 14, reg13) then
+# s0 = T%2
+sys:math(set, 8, reg14) then
+sys:math(modto, 8, 2) then
+# s1 = (T%4)>=2
+sys:math(set, 15, reg14) then
+sys:math(modto, 15, 4) then
+sys:math(set, 9, 0) then
+sys:math(set, 0, reg15) then
+sys:math(set, 1, 2) then
+sys:when_ge(0, 1) then sys:math(set, 9, 1) then
+# s2 = (T%8)>=4
+sys:math(set, 15, reg14) then
+sys:math(modto, 15, 8) then
+sys:math(set, 10, 0) then
+sys:math(set, 0, reg15) then
+sys:math(set, 1, 4) then
+sys:when_ge(0, 1) then sys:math(set, 10, 1) then
+# s3 = (T%16)>=8
+sys:math(set, 15, reg14) then
+sys:math(modto, 15, 16) then
+sys:math(set, 11, 0) then
+sys:math(set, 0, reg15) then
+sys:math(set, 1, 8) then
+sys:when_ge(0, 1) then sys:math(set, 11, 1) then
+# cout = T>=16
+sys:math(set, 12, 0) then
+sys:math(set, 0, reg14) then
+sys:math(set, 1, 16) then
+sys:when_ge(0, 1) then sys:math(set, 12, 1) then

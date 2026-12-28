@@ -1,0 +1,13 @@
+## 清晰目标提升专注
+
+髓：# 清晰目标提升专注 self.state.focus = min(１.０, self.state.focus + ０.１ * len(self.goal_stack))
+链：# 清晰目标提升专注 ｜ self.state.focus = min(1.0, self.state.focus + 0.1 * len(self.goal_stack)) ｜ def add_imagery_script(self, scenario: str, script: str) -> None: ｜ """意象演练脚本""" ｜ self.imagery_scripts[scenario] = script ｜ def run_imagery(self, scenario: str) -> None: ｜ """执行意象演练""" ｜ if scenario in self.imagery_scripts:
+判据：查 清晰目标提升专注 是否给出原文所给字段：核、公理。
+钥：清晰目标提升专注 
+界：只适用 清晰目标提升专注 条目；超出该条目所述则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：11胚种网络/《胚种代码投影层》.txt:782-791
+抓时：2026-12-26T06:19:19.409Z
+骨谱：aedba778524e0b38
+层：L3
+批：11胚种网络-20261226-04

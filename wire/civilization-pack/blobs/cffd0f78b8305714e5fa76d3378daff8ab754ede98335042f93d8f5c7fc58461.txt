@@ -1,0 +1,7 @@
+## 三 ✅ 力晶：能用与别用
+
+**能**：`math(set/addto/…/vset/vget)`｜`cmp`｜`when_eq/when_lt`｜`exit_program`｜`lastid`｜`lines/count/file_exists`｜`nearest/vdist`｜`chain`（须最后一行，深度 ≤4）｜`math_coupled(cf)` 反事实｜`math(vclear)`（**对 regN 无效**）｜`time(diff)`
+
+**别用**：`into`（永返节点 id）｜`crystallize/link` 第三参（不解析 regN）｜`stack_pop/peek`（只打印）｜`parse_json`（键写死 `content`）｜`contrast`（查文件在不在）｜`recall`（不涨强度）｜`or`（只跳一个力晶）｜`push(run)`（把 `.wu` 当命令找不到）
+
+**约定**：`vset/vget` 的 id 参数写裸数字＝**字面节点号**；要寄存器里的 id 必须 `regN`。`vget` 指向不存在节点＝静默无输出。

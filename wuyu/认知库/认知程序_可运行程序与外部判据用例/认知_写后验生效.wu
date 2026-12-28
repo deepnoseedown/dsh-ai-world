@@ -1,0 +1,158 @@
+# 用途: 认知_写后验生效 —— 世界写入后验生效：双读对照写前/写后导出快照，取版本差、实体差、目标实体出现位、标签命中数，按四条件全成立才判生效位=1，防假绿
+# v: 1
+# 模式: run
+# in: 0
+# out: 5
+# 用例: 真写入（版本90920→90922，实体5→6，新增 section-d5-新写 带标签 写后验生效）=> 2,1,1,1,1 ；假写入（版本90922但实体仍5、无目标实体）=> 2,0,0,0,0 ；缺写后快照 => -1,-1,0,0,-1 且打印 缺[未]（2026-12-17 实测）
+# 来源: 新领域普查 new_domains_survey.md D5「世界写入的认知闸：写前问旧·写后验生效」（P0）与 D5 提案表「认知_写后验生效」；依据 _交接·工位制.md 已知缺陷与任务-4 普查 G2；本程序按 D5 落地，夹具自建在 _tmp/7lead/d5_fixtures。
+# check: 出=[版本差, 实体差, 目标实体出现位, 标签命中数, 生效位]。版本差=写后版本−写前版本；实体差=写后实体数−写前实体数；目标实体出现位=1 当写后快照含目标实体 id（section-d5-新写）出现次数>0；标签命中数=写后快照中标签词（写后验生效）出现次数；生效位=1 当 版本差≥1 且 实体差≥1 且 目标实体出现位=1 且 标签命中数≥1，否则 0；缺快照（写前或写后文件不存在）时打印 缺[未] 且 生效位=-1、差值为-1。真写入=1、假写入=0、缺快照=缺[未] 三种均已实跑。
+#
+# ── 这是什么认知程序（D5 写入认知闸·写后）──
+#   写入工具回执说成功不等于实体真进了世界：本程序读写前/写后两份导出快照，用差分验「版本动了、实体数动了、目标实体出现了、标签真挂上了」四件事同时成立，防假绿。
+#   快照文件格式（自建夹具，见 _tmp/7lead/d5_fixtures）：
+#     第1行 版本|N ｜ 第2行 实体数|N ｜ 第3行起每行一个实体：实体|实体id|标签1,标签2
+#     固定读取路径：写前=.../认知_写后验生效_写前.tsv；写后=.../认知_写后验生效_写后.tsv（真/假写入测试时替换写后文件内容）
+#   认知层（认知库sssss 现有 59 力晶，中文名）：双读对照、夹称比对、称记、固一枚 —— 对写前/写后两份快照双读、夹称、称记、固化；
+#   原语层（直接七夸克）：sys:explore / sys:contrast / sys:weigh / sys:crystallize；
+#   数值解析：sys:explore(解析种子) 置取数来源标记 → sys:linerange(快照, 行, 行) 取元数据行 → sys:splitfield(@内容, |, 2) 取第2段 → sys:into(寄存器) 转数字；
+#   语法符（全中文写法）：然后；交替（oscillate，读前重置呼吸相位）；升（up，加压聚焦）；降（down，验完降压收束）。
+#   五维参数：未新造力晶、未改认知库；本程序使用的 双读对照/夹称比对/称记/固一枚 在库内没有五维预设，直接 sys:explore/sys:contrast 沿用当前压力法则，不伪称预设生效。
+#   （对照：同批 认知_写前问旧 用了带 fluctuation 预设的 看一眼，实跑只读前 511 字节。）
+#
+# ⚠ 缺快照守卫（实测口径）：吾语 sys:size/sys:linecount/sys:countfile 对不存在文件会报 [错误]，sys:explore 读缺失文件亦会报错；
+#   故先用 sys:file_exists 探两份快照得 缺快照位 reg13；reg13==0（两份都在）才用 when_eq 守卫执行 双读对照/夹称比对/称记/sys:explore/sys:contrast/linerange/countfile；
+#   缺快照仍执行 固一枚、sys:weigh(time)、sys:crystallize(审计)、探索解析种子与打印 缺[未]，故缺快照实跑仍 轨迹=2步 种类=4 且无错误。
+#   已知边界：词槽/路径写死（吾语无 argv）；目标实体 id 与标签词字面量写死；生效位是四条件合取，不做语义判断（不证明内容正确，只证明四件事真变）。
+#
+# 回滚: 新建文件，删 progs/认知_写后验生效.wu 即回滚；夹具/测试副本在 _tmp/7lead/d5_fixtures（可删）；未改任何已有文件、未改认知库、未写世界实体。
+导入 认知库sssss 然后
+痛苦 然后
+交替 然后
+升 然后
+# ═══════ 一 · 存在检查与缺快照位（先探再读） ═══════
+sys:file_exists(E:/DeepSeek 工作区/_tmp/7lead/d5_fixtures/认知_写后验生效_写前.tsv) 然后
+sys:math(set, 14, reg0) 然后
+sys:file_exists(E:/DeepSeek 工作区/_tmp/7lead/d5_fixtures/认知_写后验生效_写后.tsv) 然后
+sys:math(set, 15, reg0) 然后
+# 缺快照位 reg13 = 1 当 存在前==0 或 存在后==0
+sys:math(set, 13, 0) 然后
+sys:math(set, 0, reg14) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:math(set, 13, 1) 然后
+sys:math(set, 0, reg15) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:math(set, 13, 1) 然后
+# ═══════ 二 · 认知层：双读对照 / 夹称比对 / 称记 / 固一枚（两份快照都在才读；缺快照跳过读文件的三条，固一枚总执行） ═══════
+sys:math(set, 0, reg13) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 双读对照(E:/DeepSeek 工作区/_tmp/7lead/d5_fixtures/认知_写后验生效_写前.tsv, E:/DeepSeek 工作区/_tmp/7lead/d5_fixtures/认知_写后验生效_写后.tsv) 然后
+sys:math(set, 0, reg13) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 夹称比对(E:/DeepSeek 工作区/_tmp/7lead/d5_fixtures/认知_写后验生效_写前.tsv, E:/DeepSeek 工作区/_tmp/7lead/d5_fixtures/认知_写后验生效_写后.tsv) 然后
+sys:math(set, 0, reg13) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 称记(E:/DeepSeek 工作区/_tmp/7lead/d5_fixtures/认知_写后验生效_写前.tsv, E:/DeepSeek 工作区/_tmp/7lead/d5_fixtures/认知_写后验生效_写后.tsv) 然后
+固一枚(认知_写后验生效_结论已凝) 然后
+# ═══════ 三 · 直接七夸克原语（读快照的按存在守卫；量时、凝审计总执行） ═══════
+sys:math(set, 0, reg13) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:explore(E:/DeepSeek 工作区/_tmp/7lead/d5_fixtures/认知_写后验生效_写前.tsv) 然后
+sys:math(set, 0, reg13) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:explore(E:/DeepSeek 工作区/_tmp/7lead/d5_fixtures/认知_写后验生效_写后.tsv) 然后
+sys:math(set, 0, reg13) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:contrast(E:/DeepSeek 工作区/_tmp/7lead/d5_fixtures/认知_写后验生效_写前.tsv, E:/DeepSeek 工作区/_tmp/7lead/d5_fixtures/认知_写后验生效_写后.tsv) 然后
+sys:weigh(time) 然后
+sys:crystallize(log, 认知_写后验生效_审计已凝) 然后
+降 然后
+# ═══════ 四 · 解析元数据：写前/写后 版本与实体数（explore 种子置来源标记 → linerange 取行 → splitfield 取第2段 → into 转数） ═══════
+# 写前版本 → reg5
+sys:explore(E:/DeepSeek 工作区/_tmp/7lead/d5_fixtures/解析种子.tsv) 然后
+sys:math(set, 0, reg13) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:linerange(E:/DeepSeek 工作区/_tmp/7lead/d5_fixtures/认知_写后验生效_写前.tsv, 1, 1) 然后
+sys:splitfield(@内容, |, 2) 然后
+sys:into(5) 然后
+# 写后版本 → reg6
+sys:explore(E:/DeepSeek 工作区/_tmp/7lead/d5_fixtures/解析种子.tsv) 然后
+sys:math(set, 0, reg13) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:linerange(E:/DeepSeek 工作区/_tmp/7lead/d5_fixtures/认知_写后验生效_写后.tsv, 1, 1) 然后
+sys:splitfield(@内容, |, 2) 然后
+sys:into(6) 然后
+# 写前实体数 → reg3
+sys:explore(E:/DeepSeek 工作区/_tmp/7lead/d5_fixtures/解析种子.tsv) 然后
+sys:math(set, 0, reg13) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:linerange(E:/DeepSeek 工作区/_tmp/7lead/d5_fixtures/认知_写后验生效_写前.tsv, 2, 2) 然后
+sys:splitfield(@内容, |, 2) 然后
+sys:into(3) 然后
+# 写后实体数 → reg4
+sys:explore(E:/DeepSeek 工作区/_tmp/7lead/d5_fixtures/解析种子.tsv) 然后
+sys:math(set, 0, reg13) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:linerange(E:/DeepSeek 工作区/_tmp/7lead/d5_fixtures/认知_写后验生效_写后.tsv, 2, 2) 然后
+sys:splitfield(@内容, |, 2) 然后
+sys:into(4) 然后
+# ═══════ 五 · 差分与判定 ═══════
+# 版本差 reg14 = reg6 − reg5；实体差 reg15 = reg4 − reg3
+sys:math(set, 14, reg6) 然后
+sys:math(subto, 14, reg5) 然后
+sys:math(set, 15, reg4) 然后
+sys:math(subto, 15, reg3) 然后
+# 目标实体出现位 reg10：写后快照含 section-d5-新写 次数>0 → 1（缺快照守卫，缺时 reg8 保持 0）
+sys:math(set, 8, 0) 然后
+sys:math(set, 0, reg13) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/d5_fixtures/认知_写后验生效_写后.tsv, section-d5-新写) 然后
+sys:math(set, 10, 0) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg8) 然后
+sys:when_lt 然后 sys:math(set, 10, 1) 然后
+# 标签命中数 reg11：写后快照含 写后验生效 次数（缺快照守卫，缺时 reg8 保持 0）
+sys:math(set, 8, 0) 然后
+sys:math(set, 0, reg13) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/d5_fixtures/认知_写后验生效_写后.tsv, 写后验生效) 然后
+sys:math(set, 11, reg8) 然后
+# 生效位 reg12：四条件合取（先设1，任一不满足置0）
+sys:math(set, 12, 1) 然后
+sys:math(set, 0, reg14) 然后
+sys:math(set, 1, 1) 然后
+sys:when_lt 然后 sys:math(set, 12, 0) 然后
+sys:math(set, 0, reg15) 然后
+sys:math(set, 1, 1) 然后
+sys:when_lt 然后 sys:math(set, 12, 0) 然后
+sys:math(set, 0, reg10) 然后
+sys:math(set, 1, 1) 然后
+sys:when_lt 然后 sys:math(set, 12, 0) 然后
+sys:math(set, 0, reg11) 然后
+sys:math(set, 1, 1) 然后
+sys:when_lt 然后 sys:math(set, 12, 0) 然后
+# 终版出参 reg8=版本差, reg9=实体差
+sys:math(set, 8, reg14) 然后
+sys:math(set, 9, reg15) 然后
+# 缺快照：盖成缺[未]值并打印（缺位==1）
+sys:math(set, 0, reg13) 然后
+sys:math(set, 1, 1) 然后
+sys:when_eq 然后 sys:math(set, 8, -1) 然后
+sys:when_eq 然后 sys:math(set, 9, -1) 然后
+sys:when_eq 然后 sys:math(set, 10, 0) 然后
+sys:when_eq 然后 sys:math(set, 11, 0) 然后
+sys:when_eq 然后 sys:math(set, 12, -1) 然后
+sys:when_eq 然后 sys:console_print(缺[未]：写前或写后快照不存在，无法验生效) 然后
+# ═══════ 六 · 回执与出参 ═══════
+sys:console_print(== 认知_写后验生效 ==) 然后
+sys:console_print(版本差/实体差/目标实体出现位/标签命中数/生效位) 然后
+sys:printnum(reg8) 然后
+sys:printnum(reg9) 然后
+sys:printnum(reg10) 然后
+sys:printnum(reg11) 然后
+sys:printnum(reg12) 然后
+sys:console_print(生效位 1=生效 0=未生效 -1=缺[未]；条件=版本差大于0 且 实体差大于0 且 目标出现位=1 且 标签命中数大于0) 然后
+sys:result(reg8) 然后
+sys:result(reg9) 然后
+sys:result(reg10) 然后
+sys:result(reg11) 然后
+sys:result(reg12)

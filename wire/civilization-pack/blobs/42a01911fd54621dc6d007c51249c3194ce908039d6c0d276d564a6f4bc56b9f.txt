@@ -1,0 +1,16 @@
+## 十一、原语结果落点表（E291237 · 实测）
+
+| 原语 | 打印 | 落点 |
+|---|---|---|
+| `sys:result(regN)` | `[RESULT] 值` | 不写寄存器（只打） |
+| `sys:printnum(regN[,位])` | 一行数 | reg8 = 原值 |
+| `sys:file_exists(路径)` | 无 | **reg0**（1 在 / 0 不在）——历史特例 |
+| `sys:size(路径)` / `sys:linecount(路径)` / `sys:countfile(路径)` | 数 | **reg8**（失败 -1） |
+| `sys:strcount(文本,针)` / `sys:linerange(路径,起,止)` | 数/行 | **reg8** |
+| `sys:fnv(串)` / `sys:短号(串)` | 数 / E+6 | **reg8** |
+| `sys:file_same(A,B)` | `[比较] 同/不同` | **reg8**（1 同 / 0 不同） |
+| `sys:list_dir(目录)` | 清单 | **reg8**（条数） |
+| `explore(路径)` / `split(…)` | 正文 | **文件槽**（file_content_slot，不吃 reg） |
+| `sys:file_copy/move/delete(源,目标)` | ✓ / 错误 | 不写寄存器；失败打 `[错误] … err=N` |
+
+口径：**写寄存器的一律 reg8（文件存在是历史特例 reg0）**；只打印的不写寄存器。取数 `sys:math(get,8)`。

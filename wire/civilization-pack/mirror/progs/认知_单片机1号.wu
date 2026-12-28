@@ -1,0 +1,80 @@
+# 用途: 认知单片机1号 #1144 —— 顺序执行 5 条指令：取指(seqat)→译码→ALU1→写回；A/C 状态
+# v: 1
+# 口径: 指令字 w=op*4+b*2+cin；op0与 1或 2非 3全加；A,C 初值0；执行前 n 条后出 [A,C]
+# 程序: w=[6,14,8,2,13] (OR1; ADD1; NOT; AND1; ADD cin1)
+# in: 1 => reg0=n (1..5；0 未测，晶:时(爆,0) 会运行失败)
+# out: 2 => reg8=A，reg9=C
+# 来源: 人工算（工位1_lead16 2026-12-20 手推前 n 步状态；见 cases）
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 4, reg0) then
+sys:seqclear(0) then
+sys:seqput(1, 0, 6) then
+sys:seqput(2, 0, 14) then
+sys:seqput(3, 0, 8) then
+sys:seqput(4, 0, 2) then
+sys:seqput(5, 0, 13) then
+sys:math(set, 10, 0) then
+sys:math(set, 11, 0) then
+sys:math(set, 3, 0) then
+晶:时(爆, reg4) then
+cycle then
+sys:math(addto, 3, 1) then
+sys:math(set, 0, reg3) then
+sys:math(set, 1, 1) then
+sys:when_eq then sys:seqat(9, 0, 1) then
+sys:math(set, 0, reg3) then
+sys:math(set, 1, 2) then
+sys:when_eq then sys:seqat(9, 0, 2) then
+sys:math(set, 0, reg3) then
+sys:math(set, 1, 3) then
+sys:when_eq then sys:seqat(9, 0, 3) then
+sys:math(set, 0, reg3) then
+sys:math(set, 1, 4) then
+sys:when_eq then sys:seqat(9, 0, 4) then
+sys:math(set, 0, reg3) then
+sys:math(set, 1, 5) then
+sys:when_eq then sys:seqat(9, 0, 5) then
+# 译码
+sys:math(set, 12, reg9) then
+sys:math(divto, 12, 4) then
+sys:math(floorto, 12) then
+sys:math(set, 13, reg9) then
+sys:math(divto, 13, 2) then
+sys:math(floorto, 13) then
+sys:math(modto, 13, 2) then
+sys:math(set, 14, reg9) then
+sys:math(modto, 14, 2) then
+# ALU: 默认 C=0
+sys:math(set, 11, 0) then
+# op0 AND: A=A*b
+sys:math(set, 0, reg12) then
+sys:math(set, 1, 0) then
+sys:when_eq then sys:math(multo, 10, reg13) then
+# op1 OR: A=A+b-A*b (15 暂存)
+sys:math(set, 0, reg12) then
+sys:math(set, 1, 1) then
+sys:when_eq then sys:math(set, 15, reg10) then
+sys:when_eq then sys:math(multo, 15, reg13) then
+sys:when_eq then sys:math(addto, 10, reg13) then
+sys:when_eq then sys:math(subto, 10, reg15) then
+# op2 NOT: A=1-A
+sys:math(set, 0, reg12) then
+sys:math(set, 1, 2) then
+sys:when_eq then sys:math(set, 15, reg10) then
+sys:when_eq then sys:math(set, 10, 1) then
+sys:when_eq then sys:math(subto, 10, reg15) then
+# op3 ADD: total=15; A=total%2; C=floor(total/2)
+sys:math(set, 0, reg12) then
+sys:math(set, 1, 3) then
+sys:when_eq then sys:math(set, 15, reg10) then
+sys:when_eq then sys:math(addto, 15, reg13) then
+sys:when_eq then sys:math(addto, 15, reg14) then
+sys:when_eq then sys:math(set, 10, reg15) then
+sys:when_eq then sys:math(modto, 10, 2) then
+sys:when_eq then sys:math(set, 11, reg15) then
+sys:when_eq then sys:math(divto, 11, 2) then
+sys:when_eq then sys:math(floorto, 11) then
+环尾 then
+sys:math(set, 8, reg10) then
+sys:math(set, 9, reg11) then

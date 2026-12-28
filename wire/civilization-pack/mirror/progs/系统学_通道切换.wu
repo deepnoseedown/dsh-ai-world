@@ -1,0 +1,37 @@
+# 用途: 系统学_通道切换 —— 通道带宽律·切换开销枝：切换占用率 / 有效通过率 / 有效利用率 / 过载位
+# v: 1
+# in: 4
+# out: 4
+# 界: 入 reg0=到达率λ>=0 reg1=单通道通过率μ>0 reg2=每期切换次数k>=0 reg3=单次切换耗时c(0..1期/次)；出 reg8=切换占用率×100 reg9=有效通过率×100 reg10=有效利用率×100(μeff=0→999哨兵) reg11=过载位(1=λ>μeff)
+# check: reg8=100*k*c；μeff=μ*max(0,1−k*c)；reg9=100*μeff；reg10=100*λ/μeff(μeff=0→999)；reg11=1 iff λ>μeff
+# 来源: 人工算——通道带宽律「切换开销枝」（系统学·通道带宽公理卷·2026·12·27）；L0 操作化
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 6, reg2) then
+sys:math(multo, 6, reg3) then
+sys:math(set, 8, reg6) then
+sys:math(multo, 8, 100) then
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg6) then
+sys:math(set, 12, 0) then
+sys:when_lt(7, 12) then sys:math(set, 7, 0) then
+sys:math(set, 9, reg1) then
+sys:math(multo, 9, reg7) then
+sys:math(multo, 9, 100) then
+sys:math(set, 6, reg1) then
+sys:math(multo, 6, reg7) then
+sys:math(set, 14, 1) then
+sys:math(set, 13, 0) then
+sys:when_lt(13, 6) then sys:math(set, 14, reg6) then
+sys:math(set, 10, reg0) then
+sys:math(multo, 10, 100) then
+sys:math(divto, 10, reg14) then
+sys:math(set, 13, 0) then
+sys:when_le(6, 13) then sys:math(set, 10, 999) then
+sys:math(set, 11, 0) then
+sys:when_lt(6, 0) then sys:math(set, 11, 1) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then

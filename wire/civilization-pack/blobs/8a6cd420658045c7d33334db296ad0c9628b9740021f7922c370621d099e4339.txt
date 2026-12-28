@@ -1,0 +1,13 @@
+## Ω-胚种-黑箱过程反推
+
+髓：核：通过设计输入观测输出，获取约束性数据，构建透明箱模型，验证预测能力
+链：#[Ω-胚种-黑箱过程反推] 代码投影 ｜ 核：通过设计输入观测输出，获取约束性数据，构建透明箱模型，验证预测能力 ｜ 变异口：输入设计策略、输出观测维度、透明箱模型类型 ｜ 未竟故事：透明箱能否完全等价于黑箱？ ｜ """ ｜ from typing import List, Dict, Callable, Any ｜ from dataclasses import dataclass ｜ @dataclass ｜ class IO_Pair: ｜ input_data: Any ｜ output_data: Any ｜ class BlackBoxReverseEngineer: ｜ def __init__(self): ｜ self.io_history: List[IO_Pair] = [] ｜ self.constraints: Dict[str, Any] = {} ｜ self.transparent_model: Callable = None ｜ def probe(self, black_box: Callable, input_design: List[Any]) -> List[IO_Pair]: ｜ """设计输入序列，采集输出""" ｜ results = [] ｜ for inp in input_design: ｜ out = black_box(inp) ｜ pair = IO_Pair(input_data=inp, output_data=out) ｜ results.append(pair) ｜ self.io_history.append(pair) ｜ return results ｜ def extract_constraints(self) -> Dict[str, Any]: ｜ """从IO历史中提取约束""" ｜ if not self.io_history: ｜ return {} ｜ outputs = [p.output_data for p in self.io_history] ｜ if all(isinstance(o, (int, float)) for o in outputs): ｜ self.constraints['output_range'] = (min(outputs), max(outputs)) ｜ self.constraints['output_type'] = type(outputs[0]) ｜
+判据：查 Ω-胚种-黑箱过程反推 是否给出原文所给字段：核、变异口。
+钥：Ω-胚种-黑箱过程反推 核 变异口
+界：只适用 Ω-胚种-黑箱过程反推 条目；超出该条目所述则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：11胚种网络/《胚种代码投影层》.txt:317-354
+抓时：2026-12-26T06:19:19.409Z
+骨谱：b74443d3d0a4e0a3
+层：L3
+批：11胚种网络-20261226-04

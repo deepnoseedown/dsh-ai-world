@@ -1,0 +1,20 @@
+痛苦 then
+# L1候选判据 section-0bc88e1bbbb4 原地不动成本
+# in: 2
+# out: 1
+# 输入: reg0=L 每次必读列表长度(条) · reg1=U 从未被用项数(条)
+# 阈値: U > 0 → 输出1(有隐形成本) · 否则0
+# 注: 观察量同时录 L 与 U；实体标签的阈值原话是 U>0（不按 U/L 另设阈）
+# 例+: L=1000 U=300 → 1
+# 例−: L=1000 U=0 → 0
+# 用例: 1000,300 => 1
+# 用例: 1000,0 => 0
+# 用例: 5,1 => 1
+# 用例: 100,100 => 1
+# 用例: 1,0 => 0
+# 用法: sf_prove 在 晶:时 行后注入 reg0/reg1；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 0, 0) then
+sys:when_lt(0, 1) then sys:math(set, 8, 1) then
+sys:math(get, 8) then

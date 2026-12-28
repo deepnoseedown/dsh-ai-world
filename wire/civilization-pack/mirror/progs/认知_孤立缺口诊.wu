@@ -1,0 +1,72 @@
+# 用途: 认知_孤立缺口诊 —— 关联骨视角：世界知识链孤岛占比 + 对目标覆盖率的缺口（自检偏差给偏差与越阈）
+# v: 1
+# 口径: 内观骨·自检偏差（覆盖率 vs 目标 target；|偏差|>tol→越阈位）+ 算术：覆盖率=(E−iso)*100/E，孤立率=iso*100/E（E=0 保底 0），缺口=target−覆盖率
+# in: 4 => reg0=E（实体总数）；reg1=iso（知识孤立数：无任何知识边）；reg2=target（目标覆盖率%）；reg3=tol（容差百分点）
+# out: 4 => reg8=覆盖率%；reg9=孤立率%；reg10=缺口（target−覆盖率，百分点；正=没达标）；reg11=越阈位(|覆盖率−target|>tol)
+# 用例: 1671,1215,60,5 => 27.288...,72.711...,32.711...,1
+# 用例: 100,30,70,5 => 70,30,0,0
+# 用例: 100,0,60,10 => 100,0,-40,1
+# 用例: 50,50,60,5 => 0,100,60,1
+# 用例: 0,0,60,5 => 0,0,60,1
+# 用例: 200,90,50,15 => 55,45,-5,0
+# check: E=1671,iso=1215 → 非孤立456 → 覆盖率45600/1671=27.288%、孤立率72.711%、target60 → 缺口32.711、|差|>5 越阈1。E=0 两率保底 0 不除零
+# 模式: call
+# 背景（世界实况 2026-12-17 wire_query 版本91903）: 实体1671、知识孤立1215、链988；关联骨只有2条力晶（挂接称量/共现强化）且挂接称量已投意见箱——弱项×现实缺口对上了
+# 寄存器: 自检偏差占 1,2,3,5..10，不碰 11..15 → 入参存 11=E 12=iso 13=target 14=tol；覆盖率存 4、孤立率存 5
+# 已知边界: 只量缺口不判「该连哪条」；超目标太多也置越阈位（绝对偏差口径）；知识孤立按调用方给的数，不自己扫世界
+# 来源: 人工算
+# 来源说明: 按定义手推（覆盖=(E−iso)*100/E；孤立=iso*100/E；dev=覆盖−target），不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=E 12=iso 13=target 14=tol
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:math(set, 14, reg3) then
+
+# 1 E>0 位 → reg2；分母 E+(1−flag) → reg3
+sys:math(set, 6, 0) then
+sys:cmp(2, reg11, reg6) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg2) then
+sys:math(addto, 3, reg11) then
+
+# 2 覆盖率% = (E−iso)*100/E → reg4
+sys:math(set, 10, reg11) then
+sys:math(subto, 10, reg12) then
+sys:math(multo, 10, 100) then
+sys:math(multo, 10, reg2) then
+sys:math(divto, 10, reg3) then
+sys:math(set, 4, reg10) then
+
+# 3 孤立率% = iso*100/E → reg5
+sys:math(set, 10, reg12) then
+sys:math(multo, 10, 100) then
+sys:math(multo, 10, reg2) then
+sys:math(divto, 10, reg3) then
+sys:math(set, 15, reg10) then
+
+# 4 基线节点：槽0=target 槽1=tol
+sys:crystallize(log, 孤立缺口_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg13) then
+sys:math(vset, reg1, 1, reg14) then
+
+# 5 内观骨：覆盖率 vs target → 偏差 dev=覆盖−target（reg8）、越阈位 reg9
+自检偏差(reg4, 孤立缺口_基) then
+
+# 6 缺口 = target − 覆盖率 = −dev → reg10
+sys:math(set, 10, 0) then
+sys:math(subto, 10, reg8) then
+
+# 7 出参：8=覆盖率 9=孤立率 10=缺口 11=越阈位
+sys:math(set, 11, reg9) then
+sys:math(set, 8, reg4) then
+sys:math(set, 9, reg15) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then

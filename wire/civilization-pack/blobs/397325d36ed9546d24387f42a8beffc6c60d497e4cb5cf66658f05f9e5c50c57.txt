@@ -1,0 +1,13 @@
+## 075 window_manager.activate_window｜激活/切换浏览器窗口
+
+髓：window_manager.activate_window：激活/切换浏览器窗口（模块 WindowManager，对应 Windows API SetForegroundWindow）；参数：窗口标题关键词；返回：成功/失败；示例：原文未给；用途：切到Chrome/Edge窗口。
+链：# 075 window_manager.activate_window → 函数名 activate_window → 所在模块 WindowManager → 对应Windows API SetForegroundWindow → 功能 激活/切换浏览器窗口 → 参数 窗口标题关键词 → 返回值 成功/失败 → 示例代码 原文未给 → 来源文件 browser_backend.py → 用途 切到Chrome/Edge窗口
+判据：查 #075 条目是否给全原文所给字段：函数名 activate_window；所在模块 WindowManager；对应 Windows API SetForegroundWindow；功能 激活/切换浏览器窗口；原文未给 示例代码；来源文件 browser_backend.py；用途 切到Chrome/Edge窗口。
+钥：window_manager.activate_window WindowManager 激活/切换浏览器窗口 SetForegroundWindow
+界：只适用 #075 条目所记 window_manager.activate_window 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:1316-1325
+抓时：2026-12-26T05:42:05.738Z
+骨谱：3892ca6084ac62ea
+层：L3
+批：代码程序-20261226-01

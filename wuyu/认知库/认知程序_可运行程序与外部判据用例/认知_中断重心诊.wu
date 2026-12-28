@@ -1,0 +1,162 @@
+# 用途: 认知_中断重心诊 —— 中断/上下文切换背后的认知链（不是写调度器）：当前专注任务被更高优先级事件打断时，不只看谁更急，还算现场保存成本、恢复成本、可恢复位与剩余时间预算；切换不是免费，保存现场是为了之后能回来。给继续|直接切换|保存现场后切换|暂存待恢复 + 原因码/切换成本/可恢复余量/保存位
+# v: 1
+# 口径: 归一后先比 intr>focus（严格大于才考虑切换；相等/低于→继续R0）；若 intr>focus：切换成本C=save_cost+restore_cost，可恢复余量M=budget−C；recoverable=1时：M≥0→保存现场后切换(D2,R1)；M<0且budget≥save_cost→暂存待恢复(D3,R2)；budget<save_cost时若intr≥80→直接切换(D1,R3)，否则继续(D0,R4)；recoverable=0时：intr≥80→直接切换(D1,R5)，否则继续(D0,R6)；保存位S=1当且仅当D∈{2,3}。
+# in: 6 => reg0=focus当前专注度/任务价值(0..100)；reg1=intr中断优先级/紧迫度(0..100)；reg2=save_cost现场保存成本(0..100)；reg3=restore_cost恢复现场成本(0..100)；reg4=recoverable可恢复位(0/1，1=保存后能回来)；reg5=budget剩余时间/资源预算(≥0)
+# out: 5 => reg8=行动码D(0继续留守/1直接切换/2保存现场后切换/3暂存待恢复)；reg9=原因码R(0继续-中断不更急/1保存后切-预算够保存+恢复/2暂存待恢复-够保存不够恢复/3直接切-预算不够保存但中断够急/4继续-预算不够保存且中断不够急/5直接切-不可恢复但中断够急/6继续-不可恢复且中断不够急)；reg10=切换成本C=save_cost+restore_cost；reg11=可恢复余量M=budget−C(有符号，正=够保存+恢复且有余，负=不足)；reg12=保存现场位S(1=需保存/暂存现场，动作2或3)
+# 认知链卡: ①认知动作=中断/上下文切换时的注意重心裁决（不是只看中断更急，还要计现场保存/恢复成本与可恢复性、剩余预算，决定继续守当前/直接切换/保存现场后切换/暂存待恢复；切换不是免费，保存现场是为了之后能回来）；不是写调度器/不执行真实保存或切换/不排任务队列，只裁单个中断到来时注意力重心与现场处置。
+# 认知链卡·成立条件: focus与intr是在同一0..100尺度上可比较的专注/价值与紧迫度读数；save_cost/restore_cost为可估成本；budget为当前窗口可支配余量；recoverable=1表示保存后确能恢复；只有当intr严格大于focus才进入切换权衡；完整保存+恢复要求预算≥C(M≥0)；能保存至少要求budget≥save_cost。
+# 认知链卡·失效边界: 若价值/紧迫度读数失真、save/restore成本低估或recoverable误判为1，会误切或误守；intr≥80是「够急可弃现场直接切」的认知约定而非定律；预算不够保存但仍够急时直接切换会丢失现场；不可恢复时即使预算再多也不保存(R5/R6)；D3暂存只是挂起线索、恢复仍待后续预算；越界输入按夹紧(focus/intr/save/restore 0..100，recoverable 0..1，budget≥0)；不执行真实保存/恢复/调度。
+# 认知链卡·可迁移场景: 专注工作/写代码被消息或急事打断时该不该切、切前要不要存现场、多任务注意力分配、操作系统中断上半部/下半部的权衡解释、学习/会议被打断的回来成本评估、预算有限时的上下文切换决策。
+# 认知链卡·反例: intr==focus虽可恢复且预算足仍继续(70,70,10,10,1,100→0,0,20,80,0)；intr仅高1且可恢复但预算只够存不够恢复→暂存(50,60,10,20,1,29→3,2,30,-1,1)；同预算不够存且intr60<80→继续(50,60,10,20,1,9→0,4,30,-21,0)，intr80→直接切(20,80,50,40,1,49→1,3,90,-41,0)；不可恢复即使预算足也需intr≥80才切(70,80,10,10,0,100→1,5,20,80,0；70,79,10,10,0,100→0,6,20,80,0)；预算恰等save_cost可暂存(50,60,10,20,1,10→3,2,30,-20,1)，恰等save+restore可保存后切(50,60,10,20,1,30→2,1,30,0,1)。
+# 用例: 80,70,10,10,1,100 => 0,0,20,80,0
+# 用例: 70,70,10,10,1,100 => 0,0,20,80,0
+# 用例: 50,60,10,20,1,30 => 2,1,30,0,1
+# 用例: 50,60,10,20,1,29 => 3,2,30,-1,1
+# 用例: 50,60,10,20,1,10 => 3,2,30,-20,1
+# 用例: 50,60,10,20,1,9 => 0,4,30,-21,0
+# 用例: 20,80,50,40,1,49 => 1,3,90,-41,0
+# 用例: 20,79,50,40,1,49 => 0,4,90,-41,0
+# 用例: 70,80,10,10,0,100 => 1,5,20,80,0
+# 用例: 70,79,10,10,0,100 => 0,6,20,80,0
+# 用例: 80,80,10,10,0,100 => 0,0,20,80,0
+# 用例: 30,90,40,30,1,70 => 2,1,70,0,1
+# 用例: 30,90,40,30,1,69 => 3,2,70,-1,1
+# 用例: 0,100,0,0,1,0 => 2,1,0,0,1
+# 用例: -10,120,150,-5,2,100 => 2,1,100,0,1
+# 用例: 20,90,50,40,0,10 => 1,5,90,-80,0
+# check: 先比intr>focus，否则继续R0（80,70,10,10,1,100→0,0,20,80,0；70,70,10,10,1,100→0,0,20,80,0；80,80,10,10,0,100→0,0,20,80,0）。C=save+restore，M=budget−C。可恢复=1：M≥0→D2/R1(50,60,10,20,1,30→2,1,30,0,1；30,90,40,30,1,70→2,1,70,0,1；0,100,0,0,1,0→2,1,0,0,1)；M<0且budget≥save→D3/R2(50,60,10,20,1,29→3,2,30,-1,1；50,60,10,20,1,10→3,2,30,-20,1)；budget<save且intr≥80→D1/R3(20,80,50,40,1,49→1,3,90,-41,0)，intr<80→D0/R4(50,60,10,20,1,9→0,4,30,-21,0；20,79,50,40,1,49→0,4,90,-41,0)。不可恢复=0：intr≥80→D1/R5(70,80,10,10,0,100→1,5,20,80,0；20,90,50,40,0,10→1,5,90,-80,0)，否则D0/R6(70,79,10,10,0,100→0,6,20,80,0)。越界夹紧：-10,120,150,-5,2,100→2,1,100,0,1。
+# 模式: call
+# 背景: wire_ask/wire_find 查重「中断重心诊」0命中；世界 section-94d64bac9ff6 公理「换不过去不是不会换·是切换要付成本；默认不付·就卡在旧姿态」为同源直觉；现有 认知_PC任务环 是PC执行步的继续/重试/停/完成控制，认知_摄取预算闸 是轮数/输出预算停机，认知_有限记忆取舍 是容量压力下旧记忆留/压缩/降级/驱逐；均未做「中断更急+保存/恢复成本+可恢复性+剩余预算→继续/切换/保存后切换/暂存待恢复」。
+# 寄存器: 入参存11=focus 12=intr 13=save_cost 14=restore_cost 15=budget，4=recoverable；内观骨·自检偏差(intr对基线槽0=focus/槽1=0)占1,2,3,5..10得dev=intr−focus→7；over→2，C→8，M→9，budget−save→10，full→6，canSave→5，urgent→1；A→0，B→3，C→10，D→11，E→14，F→15；原因R→13，行动D→2，保存位S→5；最后出8..12。
+# 边界: 不写调度器、不执行真实保存/切换/恢复、不读文件或世界、不落盘；阈值热/急线intr≥80与严格intr>focus为认知约定；D3「暂存待恢复」只表示花得起保存成本但当前窗口不够保存+恢复，留待后续预算恢复，不代表已完整可回；输入按序数读数理解、越界按夹紧。
+# 来源: 人工算
+# 来源说明: 按中断重心认知链（先比紧迫度→算保存+恢复成本与可恢复余量→按可恢复位与急线裁四种行动）手推16例，不跑程序抄数
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参归一：focus→11 intr→12 save_cost→13 restore_cost→14 budget→15；recoverable→4
+sys:math(set, 11, reg0) then
+sys:clampreg(11, 0, 100, 11) then
+sys:math(set, 12, reg1) then
+sys:clampreg(12, 0, 100, 12) then
+sys:math(set, 13, reg2) then
+sys:clampreg(13, 0, 100, 13) then
+sys:math(set, 14, reg3) then
+sys:clampreg(14, 0, 100, 14) then
+sys:clampreg(4, 0, 1, 4) then
+sys:math(set, 15, reg5) then
+sys:clampreg(15, 0, 1000000000000000, 15) then
+
+# 1 内观骨·自检偏差：intr 对基线(槽0=focus，槽1=0) → reg8=dev=intr−focus（正=中断更紧急）
+sys:crystallize(log, 中断重心_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg11) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 1, reg5) then
+自检偏差(reg12, 中断重心_基) then
+sys:math(set, 7, reg8) then
+
+# 2 先判中断是否更急：over=[intr>focus]→2；切换成本C=save+restore→8；可恢复余量M=budget−C→9；budget−save→10
+sys:math(set, 1, 0) then
+sys:cmp(2, reg7, reg1) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 8, reg13) then
+sys:math(addto, 8, reg14) then
+sys:math(set, 9, reg15) then
+sys:math(subto, 9, reg8) then
+sys:math(set, 10, reg15) then
+sys:math(subto, 10, reg13) then
+
+# 3 布尔位：full=[M≥0]→6；canSave=[budget≥save_cost]→5；urgent=[intr≥80]→1
+sys:math(set, 1, 0) then
+sys:cmp(3, reg1, reg9) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg3) then
+sys:math(set, 1, 0) then
+sys:cmp(3, reg1, reg10) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg3) then
+sys:math(set, 1, 80) then
+sys:cmp(3, reg1, reg12) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 1, 1) then
+sys:math(subto, 1, reg3) then
+
+# 4 互斥指示位：A=over·rec·full→0；B=over·rec·(1−full)·canSave→3；C=over·rec·(1−full)·(1−canSave)·urgent→10；D=同C但·(1−urgent)→11；E=over·(1−rec)·urgent→14；F=over·(1−rec)·(1−urgent)→15
+sys:math(set, 0, reg2) then
+sys:math(multo, 0, reg4) then
+sys:math(multo, 0, reg6) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg6) then
+sys:math(multo, 3, reg2) then
+sys:math(multo, 3, reg4) then
+sys:math(multo, 3, reg5) then
+sys:math(set, 10, 1) then
+sys:math(subto, 10, reg6) then
+sys:math(multo, 10, reg2) then
+sys:math(multo, 10, reg4) then
+sys:math(set, 11, 1) then
+sys:math(subto, 11, reg5) then
+sys:math(multo, 10, reg11) then
+sys:math(multo, 10, reg1) then
+sys:math(set, 11, 1) then
+sys:math(subto, 11, reg6) then
+sys:math(multo, 11, reg2) then
+sys:math(multo, 11, reg4) then
+sys:math(set, 13, 1) then
+sys:math(subto, 13, reg5) then
+sys:math(multo, 11, reg13) then
+sys:math(set, 14, 1) then
+sys:math(subto, 14, reg1) then
+sys:math(multo, 11, reg14) then
+sys:math(set, 14, 1) then
+sys:math(subto, 14, reg4) then
+sys:math(multo, 14, reg2) then
+sys:math(multo, 14, reg1) then
+sys:math(set, 15, 1) then
+sys:math(subto, 15, reg4) then
+sys:math(multo, 15, reg2) then
+sys:math(set, 13, 1) then
+sys:math(subto, 13, reg1) then
+sys:math(multo, 15, reg13) then
+
+# 5 原因码 R=4D+6F+5E+3C+2B+A→13；行动码 Dact=2A+3B+C+E→2；保存现场位 S=A+B→5
+sys:math(set, 13, reg11) then
+sys:math(multo, 13, 4) then
+sys:math(set, 2, reg15) then
+sys:math(multo, 2, 6) then
+sys:math(addto, 13, reg2) then
+sys:math(set, 2, reg14) then
+sys:math(multo, 2, 5) then
+sys:math(addto, 13, reg2) then
+sys:math(set, 2, reg10) then
+sys:math(multo, 2, 3) then
+sys:math(addto, 13, reg2) then
+sys:math(set, 2, reg3) then
+sys:math(multo, 2, 2) then
+sys:math(addto, 13, reg2) then
+sys:math(addto, 13, reg0) then
+sys:math(set, 2, reg0) then
+sys:math(multo, 2, 2) then
+sys:math(set, 5, reg3) then
+sys:math(multo, 5, 3) then
+sys:math(addto, 2, reg5) then
+sys:math(addto, 2, reg10) then
+sys:math(addto, 2, reg14) then
+sys:math(set, 5, reg0) then
+sys:math(addto, 5, reg3) then
+
+# 6 出参：8=行动码 9=原因码 10=切换成本C 11=可恢复余量M 12=保存现场位S（先搬C/M再写8/9）
+sys:math(set, 10, reg8) then
+sys:math(set, 11, reg9) then
+sys:math(set, 8, reg2) then
+sys:math(set, 9, reg13) then
+sys:math(set, 12, reg5) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

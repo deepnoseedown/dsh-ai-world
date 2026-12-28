@@ -1,0 +1,31 @@
+# 用途: 学科发展学_探针四查 —— 学科自转前「探针四查」（有差/有镜/有料/能落）纯算术判定：分数 + 开环位 + 建议码
+# v: 1
+# 口径: 入4位各取0/1（1=有，0=无）：reg0=有差 reg1=有镜 reg2=有料 reg3=能落；分数=四位之和(0..4)；开环位=1 当且仅当 分数=4；建议码：1=开环（四齐）｜2=挂清单（分数2–3）｜3=放下（分数0–1）；不添阈值；入位非0/1不在口径内
+# in: 4 => reg0=有差位 reg1=有镜位 reg2=有料位 reg3=能落位（各0/1）
+# out: 3 => reg8=分数(0..4) reg9=开环位(0/1) reg10=建议码(1开环/2挂清单/3放下)
+# check: reg8=reg0+reg1+reg2+reg3；reg9=1 当且仅当 reg8=4，否则0；reg10=1 若 reg8=4；=2 若 2≤reg8≤3；=3 若 reg8≤1
+# 来源: 人工算·卷·学科发展学·本典·2026·12·26（§七 枝基因 L128：有差/有镜/有料/能落 四齐才开环，2–3 挂一页问题清单，其余放下）；卷·学科发展学·经验卡010 L7；卷·因果链·发布单·2026·12·27 第4片
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+# 1) 分数 reg8 = reg0+reg1+reg2+reg3
+sys:math(set, 8, 0) then
+sys:math(addto, 8, reg0) then
+sys:math(addto, 8, reg1) then
+sys:math(addto, 8, reg2) then
+sys:math(addto, 8, reg3) then
+# 2) 开环位 reg9 = 1 当且仅当 分数 reg8 == 4（常数 4 放 reg11）
+sys:math(set, 11, 4) then
+sys:math(set, 9, 0) then
+sys:when_eq(8, 11) then sys:math(set, 9, 1) then
+# 3) 建议码 reg10：初值 3=放下（分数 0–1）
+sys:math(set, 10, 3) then
+# 3a) 分数 >= 2 → 2=挂清单（常数 2 放 reg12；分数=4 下一步覆盖为 1）
+sys:math(set, 12, 2) then
+sys:when_ge(8, 12) then sys:math(set, 10, 2) then
+# 3b) 分数 == 4 → 1=开环（覆盖 2）
+sys:when_eq(8, 11) then sys:math(set, 10, 1) then
+# 4) 出三数：reg8 分数、reg9 开环位、reg10 建议码
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then

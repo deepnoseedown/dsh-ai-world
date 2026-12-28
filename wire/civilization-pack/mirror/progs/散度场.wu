@@ -1,0 +1,61 @@
+# 用途: 场
+# v: 2
+# 模式: run
+# in: 5
+# out: 1
+# 用例: 3,0,2,0,2 => 8
+# 用例: 0,5,1,0,0 => 16
+# check: 域：四邻≥0。出＝Σ_{i<j}|邻i − 邻j|（6 对邻值两两绝对差之和），自己**不参与**。判断邻域有多不齐。
+# 用法：wu_world {act:"run", 程序:"散度场", 含标签:["场·X"], 写回:{标签:"散度"}, 带格:true}
+# 为什么它不是 梯度 的特例：梯度只取**两端**（max−min），丢掉中间。反例（同和、同极值）：
+#   (0,2,0,2) 与 (1,1,0,2)：和都 4、max 2、min 0、中位 1、梯度 2、倾斜 0、秩 4、层 2、距离 1 ——
+#   全部相同；散度 8 与 6。两两差能看见「中间怎么分布」，极差看不见。
+# 界：只看二阶（成对），不看方向与序——序要看 逆序场。
+# 界二（v2 修·真 bug）：`最值(起,止,目标)` 与 `sys:minregs` 是**区间**算子，不是两两算子。
+#   v1 直接写 最值(1,3,·) 想取「左」与「上」两个值的极值，实际取的是 reg1..reg3 三个值的极值
+#   ⇒ 非相邻的三对 (1,3)(1,4)(2,4) 全部算错，实测 [3,0,2,0,2] 出 12（应 8）。
+#   现在每对标量先搬进相邻的 5/6 再取 max：最大值 = max(a−b, b−a)。
+# 界三：`sys:math(multo, reg, regN)` 实测可用（过核 v2、距离场 v3 都靠它）；
+#   常听到的「寄存器×寄存器不可用」不成立。
+# 界四（缺邻造假）：缺邻被己值顶进来会**真的参与两两差**。入 [0,5,1,0,0]（后两个缺邻被 0 顶）→ 出 **16**，
+#   真散度只有 **4**。与 逆序场 界三 同一个坑：**补 0 修不了**（假成员变成"真 0"照样进差），只在内格可信。
+import 世界库
+痛苦 then
+装常数(11, 0) then
+sys:math(set, 5, reg1) then
+sys:math(subto, 5, reg2) then
+sys:math(set, 6, reg2) then
+sys:math(subto, 6, reg1) then
+sys:maxregs(5, 6, 5) then
+sys:math(addto, 11, reg5) then
+sys:math(set, 5, reg1) then
+sys:math(subto, 5, reg3) then
+sys:math(set, 6, reg3) then
+sys:math(subto, 6, reg1) then
+sys:maxregs(5, 6, 5) then
+sys:math(addto, 11, reg5) then
+sys:math(set, 5, reg1) then
+sys:math(subto, 5, reg4) then
+sys:math(set, 6, reg4) then
+sys:math(subto, 6, reg1) then
+sys:maxregs(5, 6, 5) then
+sys:math(addto, 11, reg5) then
+sys:math(set, 5, reg2) then
+sys:math(subto, 5, reg3) then
+sys:math(set, 6, reg3) then
+sys:math(subto, 6, reg2) then
+sys:maxregs(5, 6, 5) then
+sys:math(addto, 11, reg5) then
+sys:math(set, 5, reg2) then
+sys:math(subto, 5, reg4) then
+sys:math(set, 6, reg4) then
+sys:math(subto, 6, reg2) then
+sys:maxregs(5, 6, 5) then
+sys:math(addto, 11, reg5) then
+sys:math(set, 5, reg3) then
+sys:math(subto, 5, reg4) then
+sys:math(set, 6, reg4) then
+sys:math(subto, 6, reg3) then
+sys:maxregs(5, 6, 5) then
+sys:math(addto, 11, reg5) then
+sys:math(set, 8, reg11) then

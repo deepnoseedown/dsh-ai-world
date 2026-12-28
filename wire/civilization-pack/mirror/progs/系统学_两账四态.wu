@@ -1,0 +1,47 @@
+# 用途: 系统学_两账四态 —— 两账四态状态机（全无/只能量/只推力/全过）：给当下时刻 t 与两账过阈时刻/保持期 → 两账有效位/态码/可切位
+# v: 1
+# in: 5
+# out: 4
+# 界: 入 reg0=当前时刻t reg1=能量账过阈时刻t_E reg2=能量账保持期L_E reg3=推力账过阈时刻t_F reg4=推力账保持期L_F；出 reg8=能量位 reg9=推力位 reg10=态码(0全无 1只能量 2只推力 3全过) reg11=可切位(态码=3)；半开区间 [t账, t账+L)
+# check: 位有效 iff t−t账≥0 且 t<t账+L；态码=能量位+2×推力位；可切位=1 iff 态码=3
+# 来源: 人工算——施压问答B Q1/Q2（切点检测与可切窗口预测分开；两账四态状态机）；L0 操作化
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+# 能量位：t_E ≤ t ≤ t_E+L_E
+sys:math(set, 12, reg0) then
+sys:math(subto, 12, reg1) then
+sys:math(set, 13, reg1) then
+sys:math(addto, 13, reg2) then
+sys:math(set, 14, reg0) then
+sys:math(subto, 14, reg13) then
+sys:math(set, 6, 0) then
+sys:math(set, 15, 0) then
+sys:when_ge(12, 6) then sys:math(set, 15, 1) then
+sys:math(set, 8, 0) then
+sys:when_lt(14, 6) then sys:math(set, 8, 1) then
+sys:math(multo, 8, reg15) then
+# 推力位：t_F ≤ t ≤ t_F+L_F
+sys:math(set, 12, reg0) then
+sys:math(subto, 12, reg3) then
+sys:math(set, 13, reg3) then
+sys:math(addto, 13, reg4) then
+sys:math(set, 14, reg0) then
+sys:math(subto, 14, reg13) then
+sys:math(set, 15, 0) then
+sys:when_ge(12, 6) then sys:math(set, 15, 1) then
+sys:math(set, 9, 0) then
+sys:when_lt(14, 6) then sys:math(set, 9, 1) then
+sys:math(multo, 9, reg15) then
+# 态码 = 能量位 + 2×推力位
+sys:math(set, 10, reg8) then
+sys:math(addto, 10, reg9) then
+sys:math(addto, 10, reg9) then
+# 可切位：态码=3
+sys:math(set, 11, 0) then
+sys:math(set, 6, 3) then
+sys:when_eq(10, 6) then sys:math(set, 11, 1) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then

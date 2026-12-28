@@ -1,0 +1,47 @@
+## 链 21 · 明确放弃性能，并且指出唯一的例外
+
+**知识来源**：★ 我自己推的（没有单一出处，可能对可能错）
+**我看到的实例**：`bbolt/README.md` 的「Comparison with LMDB」（2013–2026）
+
+**问题**
+bbolt 是 LMDB 的 Go 移植，架构相似（B+树、ACID、单写多读 MVCC）。
+**那么它和 LMDB 的差别是什么？该怎么说清这个差别？**
+
+**他们的写法**
+
+> LMDB heavily focuses on **raw performance** while Bolt has focused on **simplicity and ease of use**.
+>
+> For example, LMDB allows several **unsafe actions** such as direct writes for the sake of performance.
+> Bolt opts to **disallow actions which can leave the database in a corrupted state**.
+> **The only exception to this in Bolt is `DB.NoSync`.**
+
+**凭什么值得记**
+
+**1. 它说的不是「我们更快」，是「我们放弃了什么」。**
+
+对比表最容易写成「我哪儿比你好」。**这一句反过来了：承认对手在性能上更激进，而自己选择了保守。**
+
+**2. 它给出了放弃的具体例子。**
+
+不是「我们更安全」这种空话，是 **"LMDB allows direct writes for the sake of performance"** —— **具体到「哪一种不安全的操作」。**
+
+**3. 最狠的是最后半句：它指出了唯一的例外。**
+
+> **The only exception to this in Bolt is `DB.NoSync`.**
+
+**一个声称「不允许任何可能损坏数据的行为」的系统，主动说出「除了这一个」。**
+
+**这半句的价值：**
+
+| 写法 | 后果 |
+| - | - |
+| 只说「我们不允许损坏数据」 | `NoSync` 变成一个**隐藏的雷** |
+| 说了「除了 NoSync」 | 用户知道**性能的代价从这里付** |
+
+**可迁移的**
+
+> **任何「我们优先 X 而不是 Y」的声明，必须同时给出：**
+> **① 一个具体的放弃例子**
+> **② 唯一的例外**
+
+> **只写「我们优先简单」，读者不知道代价在哪，也不知道什么时候会踩到自己没预料的行为。**

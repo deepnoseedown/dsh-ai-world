@@ -1,0 +1,81 @@
+## 链 97 · 关闭顺序：先拒绝新，再排空旧的，最后才释放
+
+**来自**：DSH `docs/subsystems/storage.md` 的 `Domain.close()`（2026）
+
+**轴**
+
+```ts
+/**
+ * Close this domain:
+ *   reject new writes immediately,
+ *   drain already-queued writes (their events still emit),
+ *   release the backend unit,
+ *   then free the domain name for a later open.
+ * Idempotent — repeated calls share one teardown.
+ */
+close(): Promise<void>
+```
+
+**四步，顺序是硬的。**
+
+**凭什么**
+
+**如果顺序错了，会出三种错：**
+
+| 错误顺序 | 后果 |
+| - | - |
+| 先释放后端，再拒绝写 | 释放瞬间还有写进来 → 写进已释放的单元 → 崩溃 |
+| 拒绝写的同时丢弃队列 | 已经接受但没落盘的写没了 → **静默丢数据** |
+| 不「排空」，直接「取消」 | 同上，而且**事件也不发了** → 观察者以为没发生过 |
+| 释放后不释放名字 | 下次打开同名 domain → 冲突 |
+
+**注意第 2 步的括号：**
+
+> **drain already-queued writes (their events still emit)**
+
+**「那些事件照常发」—— 已经接受的写，它们的效果必须完整发生，包括通知。**
+
+**这不是「尽力」，是「承诺」：**
+
+```
+我接受了你的写 → 我一定会写完并通知
+                 ↑ 除非进程崩了
+```
+
+**「幂等 —— 重复调用共享一次拆卸」也很关键：**
+
+```
+第 1 次 close() → 真的关
+第 2 次 close() → 返回同一个 promise，不重复拆
+```
+
+**而「谁负责调用」写得很清楚：**
+
+> The consumer owns this call (typically as its own `ctx.effect` disposer);
+> the facility closes any domain left open when it unmounts.
+
+**两层保险：消费者自己管，但设施在卸载时兜底。**
+
+**砌砖**
+
+**关店流程：先挂「停止营业」的牌子（拒绝新客），等店里的人吃完结账走人（排空），再关灯锁门（释放），最后通知房东「这铺子可以租别人了」（释放名字）。**
+
+**认知密码**
+
+> **关闭的四步顺序是硬的：拒绝新 → 排空旧 → 释放资源 → 释放名字。**
+> **跳过「排空」＝ 静默丢数据。跳过「拒绝新」＝ 写进已释放资源。**
+
+**判据**
+
+**设计任何「有入口、有队列、有资源」的关闭流程时：**
+**① 第一步是「拒绝新」吗？不是 → 关闭过程中还会进新东西**
+**② 已接受的会写完吗？不写完 → 静默丢**
+**③ 写完会通知吗？不通知 → 观察者不知道发生过**
+**④ 关闭是幂等的吗？不幂等 → 重复调用会双重拆卸**
+**⑤ 有兜底吗？消费者忘了关 → 谁负责**
+
+**失效**
+
+**没有队列、同步写的场景（一个函数一把锁）不需要这套顺序。**
+
+---

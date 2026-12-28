@@ -1,0 +1,5 @@
+## 补·2026-12-26 · 存储改造后与新批量口
+
+速查卡 4·入世界 的 wire_place 一步已废（2026-12-26，预演报 1253）；改 wire_admit → sf_diancang_import → wire_tag_many → wire_link → wire_ask_batch → 账。
+
+详：节·经验·lead·机械层工具化·2026-12-26。

@@ -1,0 +1,13 @@
+## 070 Get-Process（PowerShell）｜获取进程列表、CPU、内存
+
+髓：Get-Process（PowerShell）：获取进程列表、CPU、内存（模块 subprocess(调用)，对应 Windows API EnumProcesses、GetProcessMemoryInfo）；参数：原文未给；返回：进程信息数组；示例：原文未给；用途：列出进程、取CPU占用。
+链：# 070 Get-Process（PowerShell） → 函数名 Get-Process → 所在模块 subprocess(调用) → 对应Windows API EnumProcesses、GetProcessMemoryInfo → 功能 获取进程列表、CPU、内存 → 参数 原文未给 → 返回值 进程信息数组 → 示例代码 原文未给 → 来源文件 desktop_ctrl.py → 用途 列出进程、取CPU占用
+判据：查 #070 条目是否给全原文所给字段：函数名 Get-Process；所在模块 subprocess(调用)；对应 Windows API EnumProcesses、GetProcessMemoryInfo；功能 获取进程列表、CPU、内存；原文未给 参数、示例代码；来源文件 desktop_ctrl.py；用途 列出进程、取CPU占用。
+钥：Get-Process（PowerShell） subprocess(调用) 获取进程列表、CPU、内存 EnumProcesses、GetProcessMemoryInfo
+界：只适用 #070 条目所记 Get-Process（PowerShell） 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:1249-1257
+抓时：2026-12-26T05:42:05.738Z
+骨谱：b56fd8e0b2609ee7
+层：L3
+批：代码程序-20261226-01

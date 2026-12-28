@@ -1,0 +1,37 @@
+# 用途: 系统学_处方卡 —— 系统治疗最小三岔口：治系统/治个体/转介/观察（带宽＋归因位）
+# v: 1
+# in: 5
+# out: 4
+# 界: 入 reg0=带宽B(0..1) reg1=结构证据E(0..5) reg2=同症复现R(0..5) reg3=结构异常项S(0..5) reg4=只治个体A(0/1)；出 reg8=带宽位(1=B≥0.3) reg9=系统优先位(1=E≥2或S≥2或R≥1) reg10=处方码(0观察 1治系统 2治个体 3转介) reg11=转介位(带宽位=0)
+# check: 带宽位=B≥0.3；系统优先= E≥2或S≥2或R≥1；转介=带宽位0；处方码：转介→3，系统优先→1，只治个体A→2，否则0
+# 来源: 人工算——R4 处方卡规格（带宽B＋归因位E/R/S/A → 岔口）；归因分流/系统处方 规则；L0 阈0.3自拟
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+# 带宽位
+sys:math(set, 0, reg0) then
+sys:math(set, 6, 0.3) then
+sys:math(set, 8, 0) then
+sys:when_ge(0, 6) then sys:math(set, 8, 1) then
+# 系统优先位
+sys:math(set, 9, 0) then
+sys:math(set, 7, 2) then
+sys:when_ge(1, 7) then sys:math(set, 9, 1) then
+sys:when_ge(3, 7) then sys:math(set, 9, 1) then
+sys:math(set, 7, 1) then
+sys:when_ge(2, 7) then sys:math(set, 9, 1) then
+# 转介位：带宽位=0
+sys:math(set, 6, 0) then
+sys:math(set, 11, 0) then
+sys:when_eq(8, 6) then sys:math(set, 11, 1) then
+# 处方码
+sys:math(set, 10, 0) then
+sys:math(set, 7, 1) then
+sys:when_eq(4, 7) then sys:math(set, 10, 2) then
+sys:when_eq(9, 7) then sys:math(set, 10, 1) then
+sys:math(set, 6, 1) then
+sys:when_eq(11, 6) then sys:math(set, 10, 3) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then

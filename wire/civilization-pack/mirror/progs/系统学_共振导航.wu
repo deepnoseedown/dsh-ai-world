@@ -1,0 +1,26 @@
+# 用途: 系统学_共振导航 —— 五路反应＋共振条件（升维×赋能AND门）导航
+# v: 1
+# in: 3
+# out: 3
+# 界: 入 reg0=五路码(1打压2收编3同化4利用5忽视) reg1=升维冲动S(0..1) reg2=赋能信号E(0..1)；出 reg8=建议响应码(1孤燃2再创3拒绝4窗口5涌现=五路码) reg9=共振位(1=S>0且E>0) reg10=赋能位(1=E>0)
+# check: reg8=reg0；reg9=1 iff reg1>0且reg2>0；reg10=1 iff reg2>0
+# 来源: 人工算——微分V2 五路（L206-224）＋共振触发条件（L188-202）；L0 操作化
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 8, reg0) then
+sys:math(set, 9, 0) then
+sys:math(set, 6, 0) then
+sys:math(set, 7, 0) then
+sys:when_lt(7, 1) then sys:math(set, 6, 1) then
+sys:math(set, 7, 0) then
+sys:when_lt(7, 2) then sys:math(set, 7, 1) then
+sys:math(multo, 6, reg7) then
+sys:math(set, 7, 1) then
+sys:when_eq(6, 7) then sys:math(set, 9, 1) then
+sys:math(set, 10, 0) then
+sys:math(set, 7, 0) then
+sys:when_lt(7, 2) then sys:math(set, 10, 1) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then

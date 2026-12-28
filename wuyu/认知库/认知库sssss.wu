@@ -1,0 +1,538 @@
+# 认知库sssss —— 吾语的认知编程地基
+#
+# 2026-12-17 · 解释器0
+#
+# 为什么有这个库：
+#   吾语首先是【认知编程语言】，其次才是通用编程语言。
+#   但要建造认知文明，得先有一套真正按底层规则写的认知力晶：
+#       七夸克序列 + 五力法则 + 语法符
+#   现实是：现在 44 个正式库里 70% 的力晶是文件/数学/逻辑（通用编程），
+#   只有 30% 含七夸克。而唯一三件齐全的「标准力晶库」有 525 种穷举，
+#   judge/query/monitor/identify/notice/gaze/insight/isomorph/ask/inquire
+#   这 10 个力晶的**定义体完全一样**，只差 crystallize 里那句字符串，于是废弃。
+#
+#   这个库做的事：从 19 骨架里每类挑出**体真的不同**的代表，去掉同义重复。
+#
+# 19 骨架 = 七夸克的两两组合（标准力晶库头部原文）：
+#   一 观察 explore+contrast   二 结构 link+crystallize  三 演化 contrast+push
+#   四 度量 contrast+weigh     五 连接 link+crystallize  六 固化 crystallize+weigh
+#   七 驱动 push+contrast      八 修复 weigh+push       九 防护 context+weigh
+#   十 获取 explore+crystallize 十一 释放 push+context   十二 创造 context+crystallize
+#   十三 递归 crystallize+explore 十四 约束 context+weigh 十五 投影 explore+link
+#   十六 对撞 contrast+push    十七 沉默 context        十八 回响 explore+push
+#   十九 捐赠 link+crystallize
+#
+# 五维参数说明（力通道,域晶,络晶,时晶）：
+#   fluctuation 会进涨落法则：explore 只读 256 字节（节流）、context 加随机噪声
+#   pressure    会进压力法则：explore 写时间戳、超时 2000ms
+#   不写五维参数 = 沿用当前压力。**只在需要特定法则行为时才写**，别乱加。
+#
+# 参数位：所有力晶都是 #wave（第一个参数）、#amber（第二个参数）
+# 返回值：crystallize/console_last 只打印，不写寄存器
+
+# ═══════ 一 · 观察类（explore + contrast）怎么看 ═══════
+
+# 看一眼：只读不记。要节流（大文件）就用它——fluctuation 法则下只读 256 字节
+看一眼:
+sys:explore(file, #wave) 然后 sys:console_last 然后 | fluctuation,space_domain,chain,pulse
+
+# 看并判断：读→较→记一条结论。这是「观察」的完整形态
+看判:
+sys:explore(file, #wave) 然后 sys:contrast(#wave, #amber) 然后 sys:crystallize(log, #wave) 然后
+
+# 看并打印：读→较→直接输出，不落壳网
+看较:
+sys:explore(file, #wave) 然后 sys:contrast(#wave, #amber) 然后 sys:console_last 然后
+
+# 逐项看：列目录→较→记，用来扫一片而不是一个
+看点:
+sys:explore(dir, #wave) 然后 sys:contrast(#wave, #amber) 然后 sys:crystallize(log, #wave) 然后 | fluctuation,space_domain,net,burst
+
+# ═══════ 四 · 度量类（contrast + weigh）怎么评估 ═══════
+
+# 衡量：较一次再称一次，输出结果。用来判"这算好还是坏"
+衡量:
+sys:contrast(#wave, #amber) 然后 sys:weigh(time) 然后 sys:console_last 然后 | balance,space_domain,chain,pulse
+
+# 称记：较一次→称一次→记下结论。度量类应该是"有比较的度量"，
+# 与"六·固化类·称后固"的区别是：称记先比较（contrast），记录的是比较结果
+称记:
+sys:contrast(#wave, #amber) 然后 sys:weigh(time) 然后 sys:crystallize(log, #wave) 然后
+
+# ═══════ 六 · 固化类（crystallize + weigh）怎么记录 ═══════
+
+# 固一枚：把一段话凝结成壳网节点
+固一枚:
+sys:crystallize(log, #wave) 然后
+
+# 称后固：进境→称→记。固化前先看一眼当前位置，所以带 context
+称后固:
+sys:context(dir, #amber) 然后 sys:weigh(time) 然后 sys:crystallize(log, #wave) 然后
+
+# ═══════ 十 · 获取类（explore + crystallize）怎么获取 ═══════
+
+# 取了就存：读进来→直接凝结成记忆
+取存:
+sys:explore(file, #wave) 然后 sys:crystallize(log, #wave) 然后
+
+# 取并追：读进来→连到某个已有节点→报一声
+取连:
+sys:explore(file, #wave) 然后 sys:link(copy, #wave, #amber) 然后 sys:console_last 然后
+
+# ═══════ 十五 · 投影类（explore + link）怎么映射 ═══════
+
+# 映射：读源→连到目标→冻结映射关系。与"取连"的差别是映射结果要留下来
+映射:
+sys:explore(file, #wave) 然后 sys:link(copy, #wave, #amber) 然后 sys:crystallize(log, #amber) 然后
+
+# ═══════ 十八 · 回响类（explore + push）怎么回应 ═══════
+
+# 应答：读进来→推出去。输入触发输出
+应答:
+sys:explore(file, #wave) 然后 sys:push(run, #amber) 然后 | pressure,space_domain,chain,burst
+
+# ═══════ 十九 · 捐赠类（link + crystallize）怎么传承 ═══════
+
+# 传承：连过去→称一下→凝结成节点。传承比单纯复制多一层"称量"（记录为什么传）
+传承:
+sys:link(copy, #wave, #amber) 然后 sys:weigh(time) 然后 sys:crystallize(log, #wave) 然后
+
+# ═══════ 八 · 修复类（weigh + push）怎么修复 ═══════
+
+# 修一下：先称（诊断）再推（干预）
+修一下:
+sys:weigh(time) 然后 sys:push(run, #wave) 然后 | pressure,space_domain,chain,burst
+
+# ═══════ 十七 · 沉默类（context）怎么静默 ═══════
+
+# 静：只进境不改场。用来"看一眼周围但不留痕"
+静:
+sys:context(dir, #wave) 然后
+
+# 静里建：进境并建目录，是唯一会留下痕迹的 context
+静建:
+sys:context(dir, #wave) 然后
+
+# ═══════ 三 · 演化类（contrast + push）怎么变化 ═══════
+
+# 演变：较一次再推一把
+演变:
+sys:contrast(#wave, #amber) 然后 sys:push(run, #amber) 然后 | pressure,space_domain,chain,burst
+
+# ═══════ 十二 · 创造类（context + crystallize）怎么创造 ═══════
+
+# 造：进境→凝结。从空里立出一条
+造一条:
+sys:context(dir, #wave) 然后 sys:crystallize(log, #wave) 然后
+
+# ═══════ 十三 · 递归类（crystallize + explore）怎么自指 ═══════
+
+# 回看：先记自己→再读自己。自指的最小形态
+回看:
+sys:crystallize(log, #wave) 然后 sys:explore(file, #wave) 然后
+
+# ═══════ 二 · 结构类（link + crystallize）怎么组织 ═══════
+
+# 归类：连一份→冻结成文件。把一个东西归到一类里
+# 第三个夸克 explore 是"归类前先看一眼类别"，比单纯 link+crystallize 多一步确认
+归类:
+sys:explore(file, #amber) 然后 sys:link(copy, #wave, #amber) 然后 sys:crystallize(file, #amber) 然后
+
+# 分层次：连着冻，但冻结的是"层"这件事本身
+# 用 weigh 而不是 explore：分层要按"层级高低"排，所以先称一下
+分层次:
+sys:link(copy, #wave, #amber) 然后 sys:weigh(time) 然后 sys:crystallize(log, #wave) 然后
+
+# ═══════ 五 · 连接类（link + crystallize）怎么连接 ═══════
+
+# 挂接：连上就报，不落壳网。轻量连接
+挂接:
+sys:link(copy, #wave, #amber) 然后 sys:console_last 然后
+
+# 移交：连过去→记录交接。留下"给了谁"的痕迹
+# 用 move 而不是 copy，且冻结的是目标（#amber），表示东西已经到对方那边
+移交:
+sys:link(move, #wave, #amber) 然后 sys:crystallize(log, #amber) 然后
+
+# ═══════ 七 · 驱动类（push + contrast）怎么推动 ═══════
+
+# 推一把：推出去再较一次，看推动了什么
+推一把:
+sys:push(run, #wave) 然后 sys:contrast(#amber, #wave) 然后 | pressure,space_domain,chain,burst
+
+# 逼近：连续两次推，形成逼近趋势
+逼近:
+sys:push(run, #wave) 然后 sys:push(run, #amber) 然后 | pressure,space_domain,chain,burst
+
+# ═══════ 九 · 防护类（context + weigh）怎么防护 ═══════
+
+# 熔断守护：进境→称重，不满足就停。这是防护的最基本形态
+熔断守:
+sys:context(dir, #wave) 然后 sys:weigh(time) 然后 | balance,space_domain,ring,pulse
+
+# 隔离：进境→称重，把可疑的东西圈起来
+隔离:
+sys:context(dir, #wave) 然后 sys:weigh(time) 然后 | pressure,space_domain,chain,pulse
+
+# 节流：进境→称重，压低通过量
+节流:
+sys:context(dir, #wave) 然后 sys:weigh(time) 然后 | balance,value_domain,chain,lag
+
+# ═══════ 十一 · 释放类（push + context）怎么释放 ═══════
+
+# 排出：推出去→进境。把东西送出当前上下文
+排出:
+sys:push(run, #wave) 然后 sys:context(dir, #amber) 然后 | fluctuation,space_domain,chain,burst
+
+# 清洗：推出→进境，清掉不需要的东西
+清洗:
+sys:push(run, #wave) 然后 sys:context(dir, #amber) 然后 | balance,space_domain,chain,pulse
+
+# ═══════ 十四 · 约束类（context + weigh）怎么限制 ═══════
+
+# 限定：进境→称重，把范围框死
+限定:
+sys:context(dir, #wave) 然后 sys:weigh(time) 然后 | pressure,space_domain,chain,pulse
+
+# 框定：同上但落在 value 域，管"值"的范围
+框定:
+sys:context(dir, #wave) 然后 sys:weigh(time) 然后 | balance,value_domain,chain,pulse
+
+# ═══════ 十六 · 对撞类（contrast + push）怎么碰撞 ═══════
+
+# 对撞：较一次→推一次。两股力量碰在一起
+对撞:
+sys:contrast(#wave, #amber) 然后 sys:push(run, #wave) 然后 | pressure,space_domain,chain,burst
+
+# 干涉：较→推，看两次结果之间的相互影响
+干涉:
+sys:contrast(#wave, #amber) 然后 sys:push(run, #wave) 然后 | fluctuation,space_domain,net,burst
+
+# ═══════ 一 · 观察类（explore + contrast）补 · 双源对读 ═══════
+
+# 双读对照：两个来源分别读入，再对照两者并把结果报出
+# 与「看较」的区别：看较只读第一源、直接较两个参数；这里先把两源各自读进来
+双读对照:
+sys:explore(file, #wave) 然后 sys:explore(file, #amber) 然后 sys:contrast(#wave, #amber) 然后 sys:console_last 然后
+
+# ═══════ 二 · 结构类（link + crystallize）补 · 双向成构 ═══════
+
+# 搭骨架：正反各连一次成骨架，再凝结成节点
+# 与「归类」的区别：归类单向归入且先看类别；这里双向互连再冻结
+搭骨架:
+sys:link(copy, #wave, #amber) 然后 sys:link(copy, #amber, #wave) 然后 sys:crystallize(log, #wave) 然后
+
+# ═══════ 三 · 演化类（contrast + push）补 · 推后复较 ═══════
+
+# 蜕变追踪：对照→推一把→再对照，看推动后变了什么
+# 与「演变」的区别：演变推完就结束，这里推后复较并报出
+蜕变追踪:
+sys:contrast(#wave, #amber) 然后 sys:push(print, #wave) 然后 sys:contrast(#wave, #amber) 然后 sys:console_last 然后
+
+# ═══════ 四 · 度量类（contrast + weigh）补 · 两次称量夹比较 ═══════
+
+# 夹称比对：称→对照→复称，两次称量夹住一次比较
+# 与「衡量」的区别：衡量先较后称只称一次；这里称量在前、比较居中、复称收尾
+夹称比对:
+sys:weigh(time) 然后 sys:contrast(#wave, #amber) 然后 sys:weigh(time) 然后 sys:console_last 然后
+
+# ═══════ 五 · 连接类（link + crystallize）补 · 双向通路 ═══════
+
+# 搭桥互通：正反各连一次再报出，形成双向通路
+# 与「挂接」的区别：挂接只单向连一次；这里回连成桥
+搭桥互通:
+sys:link(copy, #wave, #amber) 然后 sys:link(copy, #amber, #wave) 然后 sys:console_last 然后
+
+# ═══════ 六 · 固化类（crystallize + weigh）补 · 双条封账 ═══════
+
+# 双条封存：先后凝结两条内容，再称一次封账报出
+# 与「固一枚」的区别：固一枚只凝一条；与「称后固」的区别：称在凝固之后
+双条封存:
+sys:crystallize(log, #wave) 然后 sys:crystallize(log, #amber) 然后 sys:weigh(time) 然后 sys:console_last 然后
+
+# ═══════ 七 · 驱动类（push + contrast）补 · 连推后定位 ═══════
+
+# 连推定位：连推两次再对照，看被推到了哪里
+# 与「逼近」的区别：逼近连推不对照；与「推一把」的区别：推一把只推一次
+连推定位:
+sys:push(print, #wave) 然后 sys:push(print, #amber) 然后 sys:contrast(#wave, #amber) 然后 sys:console_last 然后
+
+# ═══════ 八 · 修复类（weigh + push）补 · 修后复验 ═══════
+
+# 修后复称：先称（诊断）→推（干预）→再称（复验）并报出
+# 与「修一下」的区别：修一下推完不复查；这里修后复称
+修后复称:
+sys:weigh(time) 然后 sys:push(print, #wave) 然后 sys:weigh(time) 然后 sys:console_last 然后
+
+# ═══════ 九 · 防护类（context + weigh）补 · 双称设阈 ═══════
+
+# 设阈守：进境→称→再称，上下两阈各称一次再报出
+# 与「熔断守」「节流」的区别：那两者只称一次；这里双称定阈
+设阈守:
+sys:context(dir, #wave) 然后 sys:weigh(time) 然后 sys:weigh(time) 然后 sys:console_last 然后
+
+# 双闸守：进境→称→再进境→再称，两道闸口各把一次
+# 与「隔离」的区别：隔离只进境称一次；这里换境再过第二道闸
+双闸守:
+sys:context(dir, #wave) 然后 sys:weigh(time) 然后 sys:context(dir, #amber) 然后 sys:weigh(time) 然后 sys:console_last 然后
+
+# ═══════ 十 · 获取类（explore + crystallize）补 · 双源各记 ═══════
+
+# 双源采录：两源分别读入、分别凝结，各留一条
+# 与「取存」的区别：取存只取一源存一条；这里两源各记
+双源采录:
+sys:explore(file, #wave) 然后 sys:explore(file, #amber) 然后 sys:crystallize(log, #wave) 然后 sys:crystallize(log, #amber) 然后
+
+# ═══════ 十一 · 释放类（push + context）补 · 分两批释放 ═══════
+
+# 分批释放：一推一进境、再推再进境，分两批送出去
+# 与「排出」的区别：排出一次推完即离境；这里分两批
+分批释放:
+sys:push(print, #wave) 然后 sys:context(dir, #amber) 然后 sys:push(print, #wave) 然后 sys:context(dir, #amber) 然后 sys:console_last 然后
+
+# ═══════ 十二 · 创造类（context + crystallize）补 · 一次孕两条 ═══════
+
+# 孕育成双：进境→先后凝结两条内容并报出
+# 与「造一条」的区别：造一条只凝一条；这里一次孕出两条
+孕育成双:
+sys:context(dir, #wave) 然后 sys:crystallize(log, #amber) 然后 sys:crystallize(log, #wave) 然后 sys:console_last 然后
+
+# ═══════ 十三 · 递归类（crystallize + explore）补 · 两轮自指 ═══════
+
+# 反复自省：记己→读己→再记→再读，两轮自指后报出
+# 与「回看」的区别：回看只记一次读一次；这里跑两轮
+反复自省:
+sys:crystallize(log, #wave) 然后 sys:explore(file, #wave) 然后 sys:crystallize(log, #amber) 然后 sys:explore(file, #amber) 然后 sys:console_last 然后
+
+# ═══════ 十四 · 约束类（context + weigh）补 · 两境夹界 ═══════
+
+# 收束划界：先进一境、再进一境，最后称量把两条边界收束报出
+# 与「限定」「框定」的区别：那两者只进一境称一次；这里两境夹界
+收束划界:
+sys:context(dir, #wave) 然后 sys:context(dir, #amber) 然后 sys:weigh(time) 然后 sys:weigh(time) 然后 sys:console_last 然后
+
+# ═══════ 十五 · 投影类（explore + link）补 · 双向投影与照差 ═══════
+
+# 双向投影：读源→正向连目标→反向连回源→报出，投影关系双侧留下
+# 与「映射」的区别：映射单向连一次并冻结；这里双向投出不再冻结
+双向投影:
+sys:explore(file, #wave) 然后 sys:link(copy, #wave, #amber) 然后 sys:link(copy, #amber, #wave) 然后 sys:console_last 然后
+
+# 映差定格：读源→对照→只把差异连到目标→凝结报出，投影的是"差"
+# 与「映射」的区别：映射读源直接连、不较差异；这里先较再连
+映差定格:
+sys:explore(file, #wave) 然后 sys:contrast(#wave, #amber) 然后 sys:link(copy, #wave, #amber) 然后 sys:crystallize(log, #amber) 然后 sys:console_last 然后
+
+# ═══════ 十六 · 对撞类（contrast + push）补 · 两回合交锋 ═══════
+
+# 反复交锋：较→推→再较→再推，两个回合后报出
+# 与「对撞」的区别：对撞只较推一次；这里两个回合交替
+反复交锋:
+sys:contrast(#wave, #amber) 然后 sys:push(print, #wave) 然后 sys:contrast(#wave, #amber) 然后 sys:push(print, #amber) 然后 sys:console_last 然后
+
+# ═══════ 十八 · 回响类（explore + push）补 · 往复与回读 ═══════
+
+# 回声往复：读第一源→推向第二→读第二源→推回第一，来回呼应两次
+# 与「应答」的区别：应答读一次推一次就完；这里往复两个来回
+回声往复:
+sys:explore(file, #wave) 然后 sys:push(print, #amber) 然后 sys:explore(file, #amber) 然后 sys:push(print, #wave) 然后 sys:console_last 然后
+
+# 回读响应：读源→推出回应→再读第二源，看回应之后的回声
+# 与「应答」的区别：应答推完不回头；这里推后回读
+回读响应:
+sys:explore(file, #wave) 然后 sys:push(print, #amber) 然后 sys:explore(file, #amber) 然后 sys:console_last 然后
+
+# ═══════ 十九 · 捐赠类（link + crystallize）补 · 连后双记 ═══════
+
+# 授业双记：连一份给对方→源与目标各记一条，交接双方都留痕
+# 与「传承」的区别：传承连后称一次再记源方一条；这里不称、双方各记
+授业双记:
+sys:link(copy, #wave, #amber) 然后 sys:crystallize(log, #wave) 然后 sys:crystallize(log, #amber) 然后 sys:console_last 然后
+
+# ═══════ P0 · 记忆回读与旧知检索（用现有英文力晶主词；中文义见注释） ═══════
+
+# 回读旧（对应内置 forces[] 的 observe_memory / look_back）· 十三·递归（crystallize+explore）
+# #wave=记忆节点名；#amber=槽位号。真读壳网记忆槽：crystallize 认回节点→into(1) 取 id→vget 取槽值→sys:result 报出 reg8。
+回读旧:
+sys:crystallize(log, #wave) 然后 sys:into(1) 然后 sys:math(vget, reg1, #amber, reg8) 然后 sys:result(reg8) 然后
+
+# 较昔量（对应内置 forces[] 的 calibrate / contrast）· 四·度量（contrast+weigh 的语义位置，体内不插 weigh 凑数）
+# #wave=本轮读数；#amber=记忆节点名。真读槽0旧值→算增量(reg8)与趋势(reg9: 1涨/0平/-1跌)→写回槽0。
+较昔量:
+sys:crystallize(log, #amber) 然后 sys:into(1) 然后 sys:math(vget, reg1, 0, reg5) 然后 sys:math(set, 6, #wave) 然后 sys:math(set, 3, reg6) 然后 sys:math(subto, 3, reg5) 然后 sys:cmp(2, reg6, reg5) 然后 sys:math(vset, reg1, 0, reg6) 然后 sys:math(set, 8, reg3) 然后 sys:math(set, 9, reg2) 然后 sys:result(reg8) 然后 sys:result(reg9) 然后
+
+# 验留存（对应内置 forces[] 的 replay / self_record）· 十三·递归（crystallize+explore 的语义位置）
+# #wave=记忆节点名；#amber=本轮应留存的标记值。槽约定沿用记忆留存：槽5标记/槽6累计命中/槽7累计次数；
+# 真读槽5/6/7→比标记得本轮命中reg8→累加写回槽并出[命中,累计命中,累计次数,留存率%] reg8..reg11。
+验留存:
+sys:crystallize(log, #wave) 然后 sys:into(1) 然后 sys:math(vget, reg1, 5, reg5) 然后 sys:math(vget, reg1, 6, reg9) 然后 sys:math(vget, reg1, 7, reg10) 然后 sys:math(set, 6, #amber) 然后 sys:cmp(2, reg5, reg6) 然后 sys:math(set, 3, reg2) 然后 sys:math(abs, 3) 然后 sys:clampreg(3, 0, 1, 3) 然后 sys:math(set, 6, 1) 然后 sys:math(subto, 6, reg3) 然后 sys:math(set, 8, reg6) 然后 sys:math(addto, 9, reg8) 然后 sys:math(set, 3, 1) 然后 sys:math(addto, 10, reg3) 然后 sys:math(set, 7, #amber) 然后 sys:math(vset, reg1, 5, reg7) 然后 sys:math(vset, reg1, 6, reg9) 然后 sys:math(vset, reg1, 7, reg10) 然后 sys:math(set, 11, reg9) 然后 sys:math(divto, 11, reg10) 然后 sys:math(multo, 11, 100) 然后 sys:result(reg8) 然后 sys:result(reg9) 然后 sys:result(reg10) 然后 sys:result(reg11) 然后
+
+# 问旧知（对应内置 forces[] 的 inquire / ask）· 一·观察（explore+contrast）
+# #wave=关键词（词槽，调用处须字面量）；#amber=前N条上限兼命中阈值（命中数≥阈 ⇒ contrast 判 true）。
+# 真调 sys:recall 与 sys:shell_count；命中数落 reg8，contrast(reg8, 阈值-1) 真比较达阈；命中为0时打印无命中行。
+问旧知:
+sys:recall(#wave, #amber) 然后 sys:shell_count(#wave) 然后 sys:math(set, 3, #amber) 然后 sys:math(subto, 3, 1) 然后 sys:contrast(reg8, reg3) 然后 sys:console_last 然后 sys:math(set, 0, reg8) 然后 sys:math(set, 1, 0) 然后 sys:result(reg8) 然后 sys:when_eq then sys:console_print("[问旧知·无命中] 壳网未查到——先建旧知再动") then
+
+# ═══════ 内观骨 · 自检偏差（观2，差+衡） ═══════
+
+# 自检偏差：对「本轮自身输出/决策读数」与「自身先前基线/预期」做自检比较，只检测不纠正
+# 输入：#wave=当前读数（数值/reg）；#amber=基线记忆节点名（词槽，须已初始化）
+# 基线节点约定：槽0=基线/预期值；槽1=允许偏差阈值（>0；边界用严格大于“>阈值”）
+# 输出：reg8=有符号偏差（本轮−基线，正偏高/负偏低）；reg9=超阈 0/1（|偏差|>阈值→1，否则0）
+# 调用前应先 vset 写槽0/1（槽0=基线、槽1=阈值>0）；未初始化按0读，不报缺[未]。
+# 只读自检：不写回槽0/1、不纠偏；纠偏归修复骨。四用例实测见 task-51 报告。
+自检偏差:
+sys:crystallize(log, #amber) 然后 sys:into(1) 然后 sys:math(vget, reg1, 0, reg5) 然后 sys:math(vget, reg1, 1, reg6) 然后 sys:math(set, 7, #wave) 然后 sys:math(set, 3, reg7) 然后 sys:math(subto, 3, reg5) 然后 sys:math(set, 8, reg3) 然后 sys:math(set, 10, reg3) 然后 sys:math(abs, 10) 然后 sys:cmp(2, reg10, reg6) 然后 sys:math(set, 9, reg2) 然后 sys:clampreg(9, 0, 1, 9) 然后 sys:result(reg8) 然后 sys:result(reg9) 然后
+
+# ═══════ 突变骨 · 越阈跃迁（演2，差+涨+晶） ═══════
+
+# 越阈跃迁：状态读数越过阈值后，触发一次扰动并固化为新痕（差→涨→晶）
+# 输入：#wave=当前状态读数x（数值/reg）；#amber=阈值T（数值/reg）
+# 输出：reg8=跃迁位（x>T严格大于→1，否则0）；reg9=新态码（同跃迁位）；reg10=余量x−T
+# 语义动作：contrast(差) 检测越阈 → crystallize(log) 固化新痕 → into 取新痕；reg8/9/10 供结果读回。
+# 不插 weigh；纯数值探针另在 数值工具箱.数值_越阈跃迁；本力晶补七夸克认知层，归突变骨。
+越阈跃迁:
+sys:math(set, 7, #wave) 然后 sys:math(set, 6, #amber) 然后 sys:math(set, 3, reg7) 然后 sys:math(subto, 3, reg6) 然后 sys:math(set, 10, reg3) 然后 sys:contrast(reg7, reg6) 然后 sys:cmp(2, reg7, reg6) 然后 sys:math(set, 8, reg2) 然后 sys:clampreg(8, 0, 1, 8) 然后 sys:math(set, 9, reg8) 然后 sys:crystallize(log, #wave) 然后 sys:into(1) 然后 sys:result(reg8) 然后 sys:result(reg9) 然后
+
+# ═══════ 模糊骨 · 概率择一（量2，空+衡） ═══════
+
+# 概率择一：以概率p（0..100）随机抽样r（0..99），r<p则选中（r<p严格小于，p=100必中、p=0必不中）
+# 输入：#wave=概率p（0..100，数值/reg）；输出：reg8=选择位（1=r<p，0否则）；reg9=抽样值r（0..99）
+# 语义动作：randto 抽样 → contrast(较) 判优 → crystallize(log) 固化此次选择 → into 取新痕；
+# 复现依赖宿主 QIYUAN_SEED；多候选权重表/程序内种子缺[未]；不插 weigh。
+概率择一:
+sys:math(set, 7, #wave) 然后 sys:math(randto, 9, 100) 然后 sys:contrast(reg7, reg9) 然后 sys:cmp(2, reg7, reg9) 然后 sys:math(set, 8, reg2) 然后 sys:clampreg(8, 0, 1, 8) 然后 sys:crystallize(log, #wave) 然后 sys:into(1) 然后 sys:result(reg8) 然后 sys:result(reg9) 然后
+
+# ── 模糊骨细分（择二 / 择三 / 择四）已分库 ──
+#   位置：认知库\各骨细分专题力晶库\择一库sssss.wu
+#   引入：import 认知库/各骨细分专题力晶库/择一库sssss then
+#   2026-12-17 工位7·lead 搬移，力晶名与正文一字未改；正统库只留 概率择一 作正名执行体。
+
+# ═══════ 突变骨 · 迟滞越阈（演3，差+涨+晶）· 2026-12-17 工位7·lead 补 E321434 ═══════
+# 为什么：越阈跃迁只做单次严格大于，没有滞回——读数在阈值上下抖一下就算一次跃迁，次数与真事件数对不上。
+# 滞回：跨过高阈才算「进入」，跌回低阈以下才算「退出」，中间那段（迟滞带）保持上一状态不动。
+# 槽约定（#wave=记忆节点名，调用方先 vset 写好）：槽0=高阈 槽1=低阈 槽4=上一状态(0/1)
+# 输出：reg8=本回合状态（0/1，带迟滞）；槽4 回写为本回合状态（实现"保持"）。
+# 写法照世界库/配方库：不用 when 分支（判假会吞掉本行后半），用 世界_与/世界_或 做无分支逻辑。
+# 判据：s 新(高开)=[x≥高]；(带内保持) 用上状态；s 再(低关)=[x≥低]；本回合 = 高开 或 (上状态 与 低关)。
+#   x=85,阈(80,70),上0 → 1；x=75,上1 → 1（带内保持）；x=75,上0 → 0；x=65,上1 → 0（跌回低阈才退出）。
+# 注意：世界_与非同库依赖——本库不 import 别的库，故把 与/或 展开成乘法与 (a+b−ab) 的整数版，逻辑等价。
+迟滞越阈:
+sys:crystallize(log, #wave) then sys:into(1) then sys:math(vget, reg1, 0, reg10) then sys:math(vget, reg1, 1, reg11) then sys:math(vget, reg1, 4, reg12) then sys:math(set, 6, reg12) then sys:clampreg(6, 0, 1, 6) then sys:math(set, 7, #amber) then sys:contrast(reg7, reg10) then sys:math(set, 3, reg7) then sys:math(subto, 3, reg10) then sys:cmp(2, reg3, reg6) then sys:math(addto, 2, 2) then sys:math(set, 5, 2) then sys:math(divto, 2, reg5) then
+sys:math(floorto, 2) then sys:math(set, 8, reg2) then sys:math(set, 3, reg7) then sys:math(subto, 3, reg11) then sys:math(set, 6, 0) then sys:cmp(2, reg3, reg6) then sys:math(addto, 2, 2) then sys:math(divto, 2, reg5) then sys:math(floorto, 2) then sys:math(set, 9, reg2) then sys:math(set, 13, reg12) then sys:math(multo, 13, reg9) then sys:math(set, 14, reg8) then sys:math(addto, 14, reg13) then sys:math(set, 15, reg8) then sys:math(multo, 15, reg13) then
+sys:math(subto, 14, reg15) then sys:math(set, 8, reg14) then sys:clampreg(8, 0, 1, 8) then sys:math(vset, reg1, 4, reg8) then
+
+
+# ═══════ 情感骨 · 效价标定_读（感2，连+衡）· 2026-12-17 工位7·lead ═══════
+
+# 效价标定_读：与 效价标定 同语义，但**读数可以来自寄存器**。
+# 为什么另起一条而不改原条：效价标定 的 #wave 同时当"读数"和"固化节点名"，只能吃字面量；
+#   程序里算出来的偏差在 regN 里，传进去会报「节点名只认字面量」。原条保持不动（已有程序在用）。
+# 输入：#wave=固化节点名（字面量）；#amber=效价读数（regN 或字面量）
+# 输出：reg8=极性码（-1/0/1）；reg9=强度|x|
+# 语义动作：contrast(较零点) 判极性 → crystallize(log, #wave) 固化标定痕；不插 weigh。
+效价标定_读:
+sys:math(set, 7, #amber) 然后 sys:math(set, 3, reg7) 然后 sys:math(abs, 3) 然后 sys:math(set, 9, reg3) 然后 sys:math(set, 6, 0) 然后 sys:contrast(reg7, reg6) 然后 sys:cmp(2, reg7, reg6) 然后 sys:math(set, 8, reg2) 然后 sys:crystallize(log, #wave) 然后
+
+# ═══════ 情感骨 · 效价标定（感1，连+衡） ═══════
+
+# 效价标定：把效价读数x按零点标定极性（正/负/中性）与强度（|x|）；只标定不评价好坏
+# 输入：#wave=效价读数x（数值/reg，正=趋近/积极，负=回避/消极）；输出：reg8=极性码（-1/0/1）；reg9=强度|x|
+# 语义动作：contrast(较零点) 判极性 → crystallize(log) 固化标定痕 → into 取新痕；只做数值效价版，文本语义词典缺[未]；不插 weigh。
+效价标定:
+sys:math(set, 7, #wave) 然后 sys:math(set, 3, reg7) 然后 sys:math(abs, 3) 然后 sys:math(set, 9, reg3) 然后 sys:math(set, 6, 0) 然后 sys:contrast(reg7, reg6) 然后 sys:cmp(2, reg7, reg6) 然后 sys:math(set, 8, reg2) 然后 sys:crystallize(log, #wave) 然后 sys:into(1) 然后 sys:result(reg8) 然后 sys:result(reg9) 然后
+
+# ── 情感骨 · 文本效价_三 / 文本效价_四 已分库 ──
+#   位置：认知库\各骨细分专题力晶库\文本效价库sssss.wu
+#   引入：import 认知库/各骨细分专题力晶库/文本效价库sssss then
+#   2026-12-17 从正统库分出（正文只修了一处过时注释：净分在 reg15 不在 reg13）。
+
+# ═══════ 拓扑骨 · 桥接固化（连+晶） 2026-12-17 世界侧工位7 lead 补 ═══════
+# 桥接固化：正反各连一次（成桥），再把这次桥接固化成痕。
+# 输入：#wave=源路径（须存在）；#amber=目标路径（须存在）。两个都要在，双向 copy 才都成立。
+# 语义动作：link(copy) 连 → link(copy) 回连 → crystallize(log) 固化；实跑轨迹 3步2种。
+桥接固化:
+sys:link(copy, #wave, #amber) 然后 sys:link(copy, #amber, #wave) 然后 sys:crystallize(log, #wave) 然后 sys:console_last 然后
+
+# ═══════ 关联骨 · 挂接称量（连+衡） 2026-12-17 世界侧工位7 lead 补 ═══════
+# 挂接称量：挂上一条连接后称一次分量；与「挂接」只连不称的区别是留下这次连接的称量读数。
+# 输入：#wave=源路径（须存在）；#amber=目标路径（须存在）。
+# 语义动作：link(copy) 连 → weigh(time) 衡 → console_last；实跑轨迹 2步2种。
+挂接称量:
+sys:link(copy, #wave, #amber) 然后 sys:weigh(time) 然后 sys:console_last 然后
+
+# ═══════ 内观骨 · 自检分级（知1，差+衡+晶） 2026-12-17 世界侧工位7 lead 补 E921366 ═══════
+# 自检分级：把当前读数与自身基线比，按两级阈值分 0正常 / 1预警 / 2告警，只检测不纠正。
+# 输入：#wave=当前读数（数值/reg）；#amber=基线记忆节点名（须先写槽0=基线、槽1=预警阈、槽2=告警阈>0）
+# 输出：reg8=等级(0/1/2)；reg9=有符号偏差(本轮−基线，正偏高/负偏低)。
+# 语义动作：crystallize(log) 认回基线 → vget 三槽 → contrast 差 → 两级比较定级 → crystallize(log) 固化本轮痕。
+自检分级:
+sys:crystallize(log,#amber) then sys:into(1) then sys:math(vget,reg1,0,reg5) then sys:math(vget,reg1,1,reg6) then sys:math(vget,reg1,2,reg7) then sys:math(set,10,#wave) then sys:math(subto,10,reg5) then sys:math(set,9,reg10) then sys:math(abs,10) then sys:cmp(2,reg10,reg6) then sys:clampreg(2,0,1,2) then sys:math(set,8,reg2) then sys:cmp(2,reg10,reg7) then sys:clampreg(2,0,1,2) then sys:math(addto,8,reg2) then sys:crystallize(log,#wave) then sys:result(reg8) then sys:result(reg9) then
+
+# ═══════ 修复骨 · 补差回中（修1，衡+差） 2026-12-17 世界侧工位7 lead 补 E921366 ═══════
+# 补差回中：把偏离稳态的当前值朝目标回拉一步，步长封顶；与「修一下」「修后复称」只称/推不校正的区别是这条真改槽0。
+# 输入：#wave=记忆节点名（字面量）；#amber=单步最大修正量m（>0，数值/reg）
+# 槽约定（调用方先 vset 写好）：槽0=当前值x；槽1=目标稳态t
+# 输出：reg8=修后当前值x'；reg9=残余偏差 r=x'−t；reg10=本次修正量Δ=x'−x（有符号）；reg11=达标位(1=r=0)
+# 判据：dev=x−t；capped=min(|dev|,m)；x'=x−sign(dev)*capped；回写槽0=x'。只修一步，不循环、不插 weigh。
+补差回中:
+sys:crystallize(log,#wave) then sys:into(1) then sys:math(vget,reg1,0,reg5) then sys:math(vget,reg1,1,reg6) then sys:math(set,7,#amber) then sys:math(set,8,reg5) then sys:math(subto,8,reg6) then sys:math(set,9,reg8) then sys:math(abs,9) then
+sys:cmp(2,reg9,reg7) then sys:clampreg(2,0,1,2) then sys:math(set,10,reg2) then sys:math(set,3,reg7) then sys:math(subto,3,reg9) then sys:math(set,4,reg10) then sys:math(multo,4,reg3) then sys:math(addto,4,reg9) then sys:math(set,3,0) then sys:cmp(2,reg8,reg3) then
+sys:math(set,11,reg2) then sys:math(multo,11,reg4) then sys:math(set,12,reg5) then sys:math(subto,12,reg11) then sys:math(set,13,reg12) then sys:math(subto,13,reg6) then sys:math(set,3,reg13) then sys:math(abs,3) then sys:clampreg(3,0,1,3) then sys:math(set,11,1) then sys:math(subto,11,reg3) then
+sys:math(vset,reg1,0,reg12) then sys:math(set,9,reg13) then sys:math(set,10,reg12) then sys:math(subto,10,reg5) then sys:math(set,8,reg12) then sys:result(reg8) then sys:result(reg9) then sys:result(reg10) then sys:result(reg11) then
+
+# ── 内观骨 · 自检漂移 已分库 ──
+#   位置：认知库\各骨细分专题力晶库\内观细库sssss.wu
+#   引入：import 认知库/各骨细分专题力晶库/内观细库sssss then
+
+#   2026-12-17 从正统库分出（调用方 0 个，搬动安全）。
+
+# ═══════ 演化骨 · 趋势拐点（演4，涨+衡）· 2026-12-17 世界侧工位7·lib-assist2 补 ═══════
+# 为什么：演化骨现有 演变（较+推）与 蜕变追踪（推后复较），都是主动推一把；没有一条只看读数序列本身、判方向有没有翻面。
+#   较昔量出本轮斜率与涨跌，不问上次斜率符号；自检漂移算偏差的漂移，不是读数序列的拐点。
+# 趋势拐点：第n轮读 x_n；斜率 s_n=x_n−x_{n−1}；拐点码取 +1（上次斜率<0且本轮>0，谷底回升）/ −1（上次>0且本轮<0，峰顶回落）/ 0（未翻面）。
+#   「翻面」要严格异号：斜率为 0 时不算拐点，不把停顿当转向。
+# 输入：#wave=本轮读数（数值/reg）；#amber=记忆节点名（字面量，调用方先 vset 写槽0=上轮读数、槽1=上次斜率；首轮可都写0）。
+# 槽约定：槽0=本轮读数（本力晶写回，供下轮当上轮）；槽1=本轮斜率 s_n（写回，供下轮当上次斜率）；只写这两槽。
+# 输出：reg8=本轮斜率 s_n（有符号）；reg9=拐点码（+1 回升 / −1 回落 / 0 未翻面）；reg10=斜率变化 s_n−s_{n−1}（有符号）。
+# 语义动作：crystallize(log) 认回痕 → vget 槽0/1 → 差出 s_n 与 Δs → 符号异号判拐点 → vset 槽0/1 → crystallize(log) 固化本轮痕。
+# 不插 weigh、不写循环；不调用别的库力晶，只用 sys: 原语。
+趋势拐点:
+sys:crystallize(log, #amber) then sys:into(1) then sys:math(set, 9, #wave) then sys:math(vget, reg1, 0, reg5) then sys:math(vget, reg1, 1, reg6) then sys:math(set, 8, reg9) then sys:math(subto, 8, reg5) then sys:math(set, 10, reg8) then sys:math(subto, 10, reg6) then sys:math(set, 3, 0) then
+sys:cmp(2, reg3, reg6) then sys:clampreg(2, 0, 1, 2) then sys:math(set, 11, reg2) then sys:cmp(2, reg8, reg3) then sys:clampreg(2, 0, 1, 2) then sys:math(set, 12, reg2) then sys:math(multo, 11, reg12) then sys:cmp(2, reg6, reg3) then sys:clampreg(2, 0, 1, 2) then sys:math(set, 12, reg2) then sys:cmp(2, reg3, reg8) then sys:clampreg(2, 0, 1, 2) then sys:math(multo, 12, reg2) then sys:math(set, 13, reg11) then sys:math(subto, 13, reg12) then
+sys:math(vset, reg1, 0, reg9) then sys:math(vset, reg1, 1, reg8) then sys:crystallize(log, #amber) then sys:math(set, 9, reg13) then sys:result(reg8) then sys:result(reg9) then sys:result(reg10) then
+
+# ═══════ 突变骨 · 连越定跃（演5，差+涨+晶）· 2026-12-17 世界侧工位7·lib-assist3 补 ═══════
+# 为什么：突变骨现有 越阈跃迁（单轮 x>T 即跃）与 迟滞越阈（双阈滞回、带内保持）都只看本轮读数；
+#   读数隔轮抖上去一下就算跃迁，分不出「偶发尖峰」和「持续越阈」。缺的是时间持续性门槛。
+# 连越定跃：只有连续 k 轮都严格大于阈值 T 才确认跃迁（防抖）；只要有一轮不越阈，连续计数清零。
+#   与越阈跃迁的区别：单轮越阈不算数，要连越 k 轮；与迟滞越阈的区别：不比低阈滞回、不保持旧状态，只数连续轮次。
+# 输入：#wave=本轮读数 x（数值/reg）；#amber=记忆节点名（字面量，调用方先 vset）。
+# 槽约定：槽0=阈值 T；槽1=所需连续轮数 k（整数≥1）；槽2=已连续越阈轮数 c（本力晶读入后写回）。
+# 输出：reg8=确认位（c≥k 为 1，否则 0）；reg9=本轮连续越阈计数 c（越阈则上轮 c+1，否则 0）；reg10=余量 x−T。
+# 语义动作：crystallize(log) 认回痕 → vget 三槽 → 较出余量按严格大于判越阈 → 连越累加/清零 → 达 k 确认 → vset 槽2 → crystallize(log) 固化。
+连越定跃:
+sys:crystallize(log, #amber) then sys:into(1) then sys:math(set, 10, #wave) then sys:math(vget, reg1, 0, reg5) then sys:math(vget, reg1, 1, reg6) then sys:math(vget, reg1, 2, reg7) then
+sys:math(subto, 10, reg5) then sys:math(set, 3, 0) then sys:cmp(2, reg10, reg3) then sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 9, reg7) then sys:math(addto, 9, 1) then sys:math(multo, 9, reg2) then sys:math(set, 11, reg6) then sys:math(subto, 11, 1) then
+sys:cmp(2, reg9, reg11) then sys:clampreg(2, 0, 1, 2) then sys:math(set, 8, reg2) then sys:math(vset, reg1, 2, reg9) then
+sys:math(set, 13, reg8) then sys:math(set, 14, reg9) then sys:math(set, 15, reg10) then sys:crystallize(log, #amber) then sys:math(set, 8, reg13) then
+sys:math(set, 9, reg14) then sys:math(set, 10, reg15) then sys:result(reg8) then sys:result(reg9) then sys:result(reg10) then
+
+# ═══════ 关联骨 · 共现强化（连+衡候选；体内实动 差+晶）· 2026-12-17 世界侧工位7·lib-assist5 补 ═══════
+# 为什么：关联骨现有 挂接（连一次就报）与 挂接称量（连后称一次）都只建立/称量静态连接，没让既有连接的强度随共现升降。
+# 共现强化：对已有记忆节点里的关联强度做一轮更新——共现 c=1 时加强化增量并在 1 封顶；未共现 c=0 时乘衰减因子。
+#   与静态挂接的区别：不新建连接，只按共现标记更新已有强度并写回；前后差给出方向（强化/不变/衰减）。
+#   与演化骨·累进封顶的区别：那条是单支 a+d 夹双界；本条分共现（饱和加）/未共现（乘性衰减）两支，只作用于关联强度。
+# 输入：#wave=记忆节点名字面量（须已存在）；#amber=本次共现标记 c（0/1，数值/reg；中间值按线性插值）。
+# 槽约定：槽0=当前关联强度 s（0..1，读入后写回 s'）；槽1=共现强化增量 a（≥0）；槽2=未共现衰减因子 r（0..1）。
+# 输出：reg8=更新后强度 s'（0..1）；reg9=变化 Δ=s'−s（有符号）；reg10=方向码（+1 强化 / 0 不变 / −1 衰减）。
+# 语义动作：crystallize(log) 认回节点 → vget 三槽 → 算强化支 min(1,s+a) 与衰减支 s*r → 按 c 选支 → contrast 比前后定方向 → vset 槽0 → crystallize 固化。
+# 骨级候选组合=连+衡；体内只动 差(contrast)+晶(crystallize)，不插 weigh、不用循环、不调用别的库力晶。
+共现强化:
+sys:crystallize(log, #wave) then sys:into(1) then sys:math(set, 3, #amber) then sys:math(vget, reg1, 0, reg5) then sys:math(vget, reg1, 1, reg6) then sys:math(vget, reg1, 2, reg7) then
+sys:clampreg(3, 0, 1, 3) then sys:math(set, 8, reg5) then sys:math(addto, 8, reg6) then sys:clampreg(8, 0, 1, 8) then
+sys:math(set, 9, reg5) then sys:math(multo, 9, reg7) then sys:clampreg(9, 0, 1, 9) then sys:math(set, 10, reg8) then sys:math(subto, 10, reg9) then
+sys:math(set, 11, reg3) then sys:math(multo, 11, reg10) then sys:math(set, 8, reg9) then sys:math(addto, 8, reg11) then sys:clampreg(8, 0, 1, 8) then
+sys:contrast(reg8, reg5) then sys:cmp(2, reg8, reg5) then sys:math(set, 9, reg8) then sys:math(subto, 9, reg5) then sys:math(vset, reg1, 0, reg8) then sys:math(set, 10, reg2) then
+sys:math(set, 13, reg8) then sys:math(set, 14, reg9) then sys:math(set, 15, reg10) then sys:crystallize(log, #wave) then sys:math(set, 8, reg13) then sys:math(set, 9, reg14) then sys:math(set, 10, reg15) then sys:result(reg8) then sys:result(reg9) then sys:result(reg10) then

@@ -1,0 +1,5 @@
+## 报窗：写工位7 用 sf_window，不要用 sf_window_ref（本轮实测）
+髓：子功能的 sf_window_ref 写报会撞只读世界视图；index.js 的 sf_window 才是能写的窗口。
+链：按 lead 指示调 sf_window_ref {工位:"7",内容} → 报「这是只读世界视图：update 属写路径，子功能不许调用」→ 改调 sf_window {工位:"7",内容:同一句} → 写入成功（窗内条数 10）。
+判据：写报回执 ok:true 且带「写入:…」；若见「只读世界视图」就换 sf_window，别改 features/report.mjs 的 worldFor（host 只读是设计）。
+界：两者同一处 报· 标签、同一 80 字上限；只影响写，读窗 sf_window_ref 仍可用；未修 report.mjs 之前不依赖它。

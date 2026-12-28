@@ -1,0 +1,16 @@
+# 用途: 认知比较器 #1139：选痛大的——输出 max 与胜者位（平 A）
+# v: 1
+# 口径: out8=max(a,b)；out9=胜者位 1 表示 b 胜（b>a 才 1）
+# in: 2 => reg0=a，reg1=b
+# out: 2 => reg8=较大值，reg9=胜者位(0=A 1=B)
+# 来源: 人工算（工位1_lead16 2026-12-20 依 #1135-#1139 同构表手推）
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 2, reg0) then
+sys:math(set, 3, reg1) then
+sys:math(set, 8, reg2) then
+sys:math(set, 9, 0) then
+sys:math(set, 0, reg2) then
+sys:math(set, 1, reg3) then
+sys:when_lt(0, 1) then sys:math(set, 8, reg3) then
+sys:when_lt(0, 1) then sys:math(set, 9, 1) then

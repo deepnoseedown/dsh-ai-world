@@ -1,0 +1,54 @@
+# 复刻_二分查找sssss —— 二分查找的一步（二分查找 复刻程序专用最小库力晶）
+# 为什么要有：循环体只吃一个 then 组，「mid + 取值 + 三段比较 + 缩区间 + 停链」多步，
+#   必须包成库力晶才能进循环（同 复刻_数论sssss 的 辗转一步）。
+#
+# 占用: reg2(lo) reg3(hi) reg4(mid) reg5(目标) reg6(答案) reg7(圈数) reg9(读值) reg10(cmp结果)
+#       reg0/reg1(条件用)
+# 调用方规则：进循环前把 lo=reg2、hi=reg3、目标=reg5，答案 reg6 置 0，reg7 置圈数上限。
+#   圈数用字面量给 爆（爆 不读运行时寄存器），停链靠本库内 sys:stop。
+#
+# 二分一步()：mid=(lo+hi)/2，比一格；命中记答案并停链；未中则缩区间；区间空也停链
+#   本库不打印（除 math(get) 断点，get 会打一行数值，属于预期噪声）
+#
+# ★ 铁律（2026-12-15 w-bsearch 实测，探针_二分sssss 探戊）：库体内一串合并 then 组里
+#   没有真调用时，只有第一行 sys:math(set,...) 生效，其后 addto/subto 静默作废。
+#   所以每段缩区间后必须跟一条 sys:math(get, N) —— 它走解释器循环，把折串切断。
+#   删掉这些 get 会让程序「能跑、不报错、答案恒 0」。
+#
+# 站稳依据（来源 复刻_数论sssss L9-16 实测记录 + 本轮实测）：
+#   ① sys:stop 是真中止不是 return —— 唯一可靠的早退手段
+#   ② when_lt 语义是 reg[0] < reg[1]，条件成立才放行
+#   ③ 独占一行的 when 拦不住下一行；判词必须与动作写在同一行
+#   ④ 无 when_gt：判「目标 < 读值」用 when_lt 翻参数位（reg5 作 reg0、reg9 作 reg1）
+#   ⑤ sys:seqat 必须三参 (目标reg, 序列id, 序号)；sys:seqlen 一参 (序列id)，长度落 reg8
+二分一步:
+sys:math(set, 4, reg2) then
+sys:math(addto, 4, reg3) then
+sys:math(set, 0, reg4) then
+sys:math(set, 1, 2) then
+sys:math(divto, 0, reg1) then
+sys:math(set, 4, reg0) then
+sys:math(addto, 7, 1) then
+sys:seqat(9, 0, reg4) then
+sys:math(get, 0) then
+sys:cmp(10, reg9, reg5) then
+sys:math(set, 0, reg10) then
+sys:math(set, 1, 0) then
+when_eq then sys:math(set, 6, reg4) then sys:stop then
+sys:cmp(10, reg9, reg5) then
+sys:math(set, 0, reg10) then
+sys:math(set, 1, 0) then
+when_lt(0, 1) then sys:math(set, 2, reg4) then sys:math(addto, 2, 1) then
+sys:math(get, 2) then
+sys:math(set, 0, reg5) then
+sys:math(set, 1, reg9) then
+when_lt(0, 1) then sys:math(set, 3, reg4) then sys:math(subto, 3, 1) then
+sys:math(get, 3) then
+sys:math(set, 0, reg2) then
+sys:math(set, 1, reg3) then
+when_lt(0, 1) then sys:math(set, 6, 0) then
+sys:math(set, 0, reg3) then
+sys:math(set, 1, reg2) then
+when_lt(0, 1) then sys:stop then
+sys:math(set, 0, reg7) then
+sys:math(addto, 0, 0) then

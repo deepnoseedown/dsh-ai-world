@@ -1,0 +1,13 @@
+## 082 dom.type_into｜向网页输入框填内容
+
+髓：dom.type_into：向网页输入框填内容（模块 BrowserDOMBackend，对应 Windows API 无(浏览器内部)）；参数：文字、目标提示、网址；返回：成功/失败；示例：原文未给；用途：自动填账号、密码、搜索词。
+链：# 082 dom.type_into → 函数名 type_into → 所在模块 BrowserDOMBackend → 对应Windows API 无(浏览器内部) → 功能 向网页输入框填内容 → 参数 文字、目标提示、网址 → 返回值 成功/失败 → 示例代码 原文未给 → 来源文件 browser_backend.py → 用途 自动填账号、密码、搜索词
+判据：查 #082 条目是否给全原文所给字段：函数名 type_into；所在模块 BrowserDOMBackend；对应 Windows API 无(浏览器内部)；功能 向网页输入框填内容；原文未给 示例代码；来源文件 browser_backend.py；用途 自动填账号、密码、搜索词。
+钥：dom.type_into BrowserDOMBackend 向网页输入框填内容 无(浏览器内部)
+界：只适用 #082 条目所记 dom.type_into 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:1407-1416
+抓时：2026-12-26T05:42:05.738Z
+骨谱：b9e4c7216ea78523
+层：L3
+批：代码程序-20261226-01

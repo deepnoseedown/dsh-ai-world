@@ -1,0 +1,14 @@
+## 十二、条件全家桶（0.2.116 起）
+
+```
+sys:when(regA,regB)      # A >  B 才执行本行余下
+sys:when_ge(regA,regB)   # A >= B
+sys:when_lt(regA,regB)   # A <  B
+sys:when_le(regA,regB)   # A <= B
+sys:when_eq(regA,regB)   # |A-B| < 0.0001
+sys:when_ne(regA,regB)   # A != B
+```
+`如/如小/如等` 仍只认 reg0/reg1（词层拦截，拿不到括号参数）；带参一律用 `sys:` 这组。
+判假只跳到**本行尾**；条件与目标要同一行。
+
+对拍两件：`sys:push(run, "命令")` 起进程且输出打到 stdout；`sys:file_same(A,B)` 比字节（reg8）。

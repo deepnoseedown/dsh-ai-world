@@ -1,0 +1,12 @@
+## 六、改判据（不是改内容）
+
+```
+wire_rule {add:{name, when:{type?,tag?}, check:{predicate,params}, message?}}
+wire_rule {remove:"name"}   wire_rule {list:true}
+```
+
+谓词是白名单**纯函数**（require_tag / forbid_tag / max_links / max_kind / min_height），
+不收任意代码——重放不能执行历史。
+
+**验规则生效的唯一方式**：提交后跑一次 `wire_update`，看它是否真的拒绝。
+不拒绝的规则是装饰（原话：「规则若从不拒绝 ⟹ 闸是装饰」）。

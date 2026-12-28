@@ -1,0 +1,12 @@
+## 认知链82·锁标记是「时刻」不是「容器」，中间可以有东西穿过
+
+髓：用「开始/结束」标记保护一段操作时，**标记是时间点不是隔离区**；而且必须回答:**标记没配对时怎么办？活的和死的要分开处理**
+链：`compaction/start {turn}`／`compaction/summary {summary, shadowedRange, shadowedSeqs}`／`compaction/end {turn, error?}`；`The markers are lock time points, not an exclusive container.`——一个无关的 idle 注入可以出现在手工 start 与 end 之间（摘要还在生成时）；摘要生成是耗时的外部操作（要调 LLM）；若真是容器，从 start 到 end 日志被锁死→**30 秒内所有会话活动都被阻塞**；①**手动路径只重验自己的区间**（`The manual path revalidates only its selected positional span, so that injected context survives after the replacement checkpoint.`）——压缩只替换「它选中的那段」，中间插进来的不属于它，要留着 ②**活的未配对 start 阻塞一切**（`A live unmatched start blocks every entry point.`）③**死的未配对 start 被忽略**（`an unmatched start before a newer session/end-seed is stale evidence from a prior lifecycle and is ignored.`）
+判据：①中间能不能有别的东西穿过（不能→那段操作会阻塞全局）②结束时会重验什么（重验全部→会误伤不属于自己的改动）③标记没配对时怎么办（没写→一次崩溃就永久锁死）④有没有「上一个生命周期遗留」的判定（没有→过期标记永远清不掉）
+界：失效：纯内存、微秒级临界区，用真锁更简单
+
+来源：认知链库.md:708-717
+抓时：2026-12-19T09:12:16.913Z
+骨谱：45c286d1838abbb9
+层：L3
+批：白嫖资源改造库-20261219

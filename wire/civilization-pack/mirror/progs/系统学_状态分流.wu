@@ -1,0 +1,65 @@
+# 用途: 系统学_状态分流 —— 微分世界观·V2「状态分流定律」四态判（L0 操作化）
+# v: 1
+# in: 4
+# out: 3
+# 界: 入 reg0=降维D(0..1) reg1=升维S(0..1) reg2=赋能E(0..1) reg3=顺从/自我矮化A(0..1)；出 reg8=态码(0未定1压制2冲突3焦虑4共振) reg9=跃迁位(1=共振) reg10=僵死位(1=压制)
+# check: E>0且S>D→4；E>0其余→3；E=0且D>0且S>0→2；E=0且D>0且S=0且A≥0.5→1；其余→0；reg9=1 iff 态4；reg10=1 iff 态1
+# 来源: 人工算——微分世界观·V2 状态分流定律 L147-158（四态信号组合）+ 共振触发 L188-202；阈值 S>D 与 A≥0.5 为本轮 L0 操作化
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 12, 0) then
+sys:math(set, 13, 1) then
+# flag E>0 -> reg4
+sys:math(set, 4, 0) then
+sys:when_lt(12, 2) then sys:math(set, 4, 1) then
+# flag S>D -> reg5
+sys:math(set, 5, 0) then
+sys:when_lt(0, 1) then sys:math(set, 5, 1) then
+# flag D>0 -> reg6
+sys:math(set, 6, 0) then
+sys:when_lt(12, 0) then sys:math(set, 6, 1) then
+# flag S>0 -> reg7
+sys:math(set, 7, 0) then
+sys:when_lt(12, 1) then sys:math(set, 7, 1) then
+# flag A>=0.5 -> reg14
+sys:math(set, 14, 0) then
+sys:math(set, 15, 0.5) then
+sys:when_ge(3, 15) then sys:math(set, 14, 1) then
+# flag S==0 -> reg15
+sys:math(set, 15, 0) then
+sys:when_eq(1, 12) then sys:math(set, 15, 1) then
+# default 0
+sys:math(set, 8, 0) then
+# E>0 -> 3（焦虑）
+sys:when_eq(4, 13) then sys:math(set, 8, 3) then
+# E>0 & S>D -> 4（共振）
+sys:math(set, 11, reg4) then
+sys:math(multo, 11, reg5) then
+sys:when_eq(11, 13) then sys:math(set, 8, 4) then
+# E==0 flag -> reg11 = 1 - reg4
+sys:math(set, 11, 1) then
+sys:math(subto, 11, reg4) then
+# D>0 & S>0 -> 2（冲突）
+sys:math(multo, 11, reg6) then
+sys:math(multo, 11, reg7) then
+sys:when_eq(11, 13) then sys:math(set, 8, 2) then
+# D>0 & S==0 & A>=0.5 -> 1（压制）
+sys:math(set, 11, 1) then
+sys:math(subto, 11, reg4) then
+sys:math(multo, 11, reg6) then
+sys:math(multo, 11, reg15) then
+sys:math(multo, 11, reg14) then
+sys:when_eq(11, 13) then sys:math(set, 8, 1) then
+# reg9 跃迁位：态==4
+sys:math(set, 9, 0) then
+sys:math(set, 12, 4) then
+sys:when_eq(8, 12) then sys:math(set, 9, 1) then
+# reg10 僵死位：态==1
+sys:math(set, 10, 0) then
+sys:math(set, 12, 1) then
+sys:when_eq(8, 12) then sys:math(set, 10, 1) then
+# 出三数
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then

@@ -1,0 +1,115 @@
+# 用途: 认知_交接体检 —— 体检一份交接文档能不能让新人独立接手：认知层看→较→称→固，算术层数六项交接要素并判级
+# v: 1
+# 模式: run
+# in: 0
+# out: 8
+# 用例: 0 => 9336,8,0,1,5,1,2,5
+# 来源: 需求来自世界意见箱「意·工位7_lead·缺·建议做sf_handover交接单:交接靠人写必然漏 … 判据 新人照单能独立接着干不用问人」；六要素取自世界硬规矩（判据/来源/回滚/路径/命令/下一步）。数值为 2026-12-17 实跑 工位7·入职说明.md，参照 工位7·流水归档.md。
+# check: 出=[字节, 判据次, 来源次, 回滚次, 地址次(路径+地址), 命令次(命令+运行), 下一步次(待办+下一步), 命中要素数]。末位≥5 判 2=可独立接手；3–4 判 1=需补项后接手；≤2 判 0=不可交接。
+#
+# ── 这是什么认知程序 ──
+#   不是算字数，是回答「这份交接单交给下一个 AI，它照单能不能独立接着干」。
+#   认知层（认知库sssss 力晶）：看一眼/看判/称记/固一枚 —— 看、较、称、记四类动作；
+#   原语层（直接调七夸克）：sys:explore / sys:contrast / sys:weigh / sys:crystallize —— 同址再走一遍，结论另凝一条审计记录；
+#   语法符：oscillate（读前重置呼吸相位）、up（加压严格体检）、down（判定后降压收束）；
+#   五维参数：看一眼 自带 fluctuation 法则（实跑 observe：只读前 511 字节），证明节流真的生效。
+#   算术层：sys:size / sys:countfile 数六要素出现次数；出现>0 记命中 1，合计 0–6。
+#   六要素为「判断」不是「测量」：判据=可判对错，来源=可追出处，回滚=可退回，路径=可找到文件，
+#   命令=可复跑，下一步=可接着干。可推翻，推翻要写清依据。
+#
+# 回滚: 新建文件，删 progs/认知_交接体检.wu 即回滚；未改任何已有文件与世界实体。
+import 认知库sssss then
+痛苦 then
+# ═══════ 一 · 认知层：看 / 较 / 称 / 固（力晶） ═══════
+看一眼(E:/DeepSeek 工作区/知识大陆/工位7·入职说明.md) then
+oscillate then
+up then
+看判(E:/DeepSeek 工作区/知识大陆/工位7·入职说明.md, E:/DeepSeek 工作区/知识大陆/工位7·流水归档.md) then
+称记(E:/DeepSeek 工作区/知识大陆/工位7·入职说明.md, E:/DeepSeek 工作区/知识大陆/工位7·流水归档.md) then
+# ═══════ 二 · 直接七夸克原语：同址复看、复较、量时、再凝一条审计记录 ═══════
+sys:explore(E:/DeepSeek 工作区/知识大陆/工位7·入职说明.md) then
+sys:contrast(E:/DeepSeek 工作区/知识大陆/工位7·入职说明.md, E:/DeepSeek 工作区/知识大陆/工位7·流水归档.md) then
+sys:weigh(time) then
+sys:crystallize(log, 认知_交接体检_结论已凝) then
+固一枚(认知_交接体检_完成) then
+down then
+# ═══════ 三 · 算术层：体量与六要素（辅助可复核读数） ═══════
+sys:size(E:/DeepSeek 工作区/知识大陆/工位7·入职说明.md) then
+sys:math(set, 5, reg8) then
+# 判据
+sys:countfile(E:/DeepSeek 工作区/知识大陆/工位7·入职说明.md, 判据) then
+sys:math(set, 9, reg8) then
+# 来源
+sys:countfile(E:/DeepSeek 工作区/知识大陆/工位7·入职说明.md, 来源) then
+sys:math(set, 10, reg8) then
+# 回滚
+sys:countfile(E:/DeepSeek 工作区/知识大陆/工位7·入职说明.md, 回滚) then
+sys:math(set, 11, reg8) then
+# 地址 = 路径 + 地址
+sys:countfile(E:/DeepSeek 工作区/知识大陆/工位7·入职说明.md, 路径) then
+sys:math(set, 12, reg8) then
+sys:countfile(E:/DeepSeek 工作区/知识大陆/工位7·入职说明.md, 地址) then
+sys:math(addto, 12, reg8) then
+# 命令 = 命令 + 运行
+sys:countfile(E:/DeepSeek 工作区/知识大陆/工位7·入职说明.md, 命令) then
+sys:math(set, 13, reg8) then
+sys:countfile(E:/DeepSeek 工作区/知识大陆/工位7·入职说明.md, 运行) then
+sys:math(addto, 13, reg8) then
+# 下一步 = 待办 + 下一步
+sys:countfile(E:/DeepSeek 工作区/知识大陆/工位7·入职说明.md, 待办) then
+sys:math(set, 14, reg8) then
+sys:countfile(E:/DeepSeek 工作区/知识大陆/工位7·入职说明.md, 下一步) then
+sys:math(addto, 14, reg8) then
+# ── 命中要素数：每项次数>0 计 1（0<次数 ⇒ when_lt 成立） ──
+sys:math(set, 15, 0) then
+sys:math(set, 2, 1) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg9) then
+when_lt then 系统:math(addto, 15, reg2)
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg10) then
+when_lt then 系统:math(addto, 15, reg2)
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg11) then
+when_lt then 系统:math(addto, 15, reg2)
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg12) then
+when_lt then 系统:math(addto, 15, reg2)
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg13) then
+when_lt then 系统:math(addto, 15, reg2)
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg14) then
+when_lt then 系统:math(addto, 15, reg2)
+# ── 把字节约数放回 reg8（出参从 reg8 起） ──
+sys:math(set, 8, reg5) then
+# ── 判级：reg4 = 2 可独立接手（命中≥5）｜1 需补项（命中≥3）｜0 不可交接 ──
+sys:math(set, 4, 0) then
+sys:math(set, 0, 2) then
+sys:math(set, 1, reg15) then
+when_lt then 系统:math(set, 4, 1)
+sys:math(set, 0, 4) then
+sys:math(set, 1, reg15) then
+when_lt then 系统:math(set, 4, 2)
+# ── 人可读回执 ──
+sys:console_print(== 认知_交接体检 ==) then
+sys:console_print(字节/判据/来源/回滚/地址/命令/下一步/命中) then
+sys:printnum(reg8) then
+sys:printnum(reg9) then
+sys:printnum(reg10) then
+sys:printnum(reg11) then
+sys:printnum(reg12) then
+sys:printnum(reg13) then
+sys:printnum(reg14) then
+sys:printnum(reg15) then
+sys:console_print(判级: 2=可独立接手 1=需补项后接手 0=不可交接) then
+sys:printnum(reg4) then
+# ── 机可读出参（reg8..reg15，共 8 个）──
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then
+sys:result(reg14) then
+sys:result(reg15)

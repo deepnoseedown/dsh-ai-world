@@ -1,0 +1,20 @@
+痛苦 then
+# L1候选判据 section-a4f957374af6 无主之恶公理
+# in: 1
+# out: 1
+# 输入: reg0=N 明确施害者数(个)
+# 观察量: N=明确施害者数(个)
+# 阈值: N=0 → 输出1(无主之恶) · N≥1 → 0
+# 例+: N=0 → 1
+# 例−: N=1 → 0
+# 用例: 0 => 1
+# 用例: 1 => 0
+# 用例: 2 => 0
+# 用例: 5 => 0
+# 用例: 10 => 0
+# 用法: sf_prove 在 晶:时 行后注入 reg0；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 1, 1) then
+sys:when_lt(0, 1) then sys:math(set, 8, 1) then
+sys:math(get, 8) then

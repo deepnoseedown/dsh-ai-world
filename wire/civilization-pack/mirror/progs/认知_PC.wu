@@ -1,0 +1,14 @@
+# 用途: 认知程序计数器 PC——顺序 pc+1（模16），jump>0 时改取 target
+# v: 1
+# 口径: 入 pc(0..15),jump(0/1),target(0..15)；jump>0→target；否则 (pc+1) mod 16
+# in: 3 => reg0=pc，reg1=jump，reg2=target
+# out: 1 => reg8=next_pc
+# 来源: 人工算（工位1_lead16 2026-12-20 依 #1143/#1144 顺序执行 + 跳转）
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 8, reg0) then
+sys:math(addto, 8, 1) then
+sys:math(modto, 8, 16) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg1) then
+sys:when_lt(0, 1) then sys:math(set, 8, reg2) then

@@ -1,0 +1,13 @@
+## 001 Path.mkdir｜创建目录
+
+髓：Path.mkdir：创建目录（模块 pathlib.Path，对应 Windows API CreateDirectoryW）；参数：parents=True（同时创建父目录）、exist_ok=False（存在时报错）；返回：无；示例：Path("a/b/c").mkdir(parents=True, exist_ok=False)；用途：创建Skill目录结构。
+链：# 001 Path.mkdir → 函数名 mkdir → 所在模块 pathlib.Path → 对应Windows API CreateDirectoryW → 功能 创建目录 → 参数 parents=True（同时创建父目录）、exist_ok=False（存在时报错） → 返回值 无 → 示例代码 Path("a/b/c").mkdir(parents=True, exist_ok=False) → 来源文件 init_skill.py → 用途 创建Skill目录结构
+判据：查 #001 条目是否给全原文所给字段：函数名 mkdir；所在模块 pathlib.Path；对应 Windows API CreateDirectoryW；功能 创建目录；参数、返回值、示例代码；来源文件 init_skill.py；用途 创建Skill目录结构。
+钥：Path.mkdir pathlib.Path 创建目录 CreateDirectoryW
+界：只适用 #001 条目所记 Path.mkdir 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:4-14
+抓时：2026-12-26T05:42:05.738Z
+骨谱：4782e4f24400600c
+层：L3
+批：代码程序-20261226-01

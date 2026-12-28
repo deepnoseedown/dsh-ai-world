@@ -1,0 +1,71 @@
+# 用途: 认知_效价择路 —— 情感骨读效价，模糊骨按效价强度加权择路（进 / 守 / 退）
+# v: 1
+# 口径: 纯正认知组合：情感骨·效价标定_读（连+衡：较零点定极性）× 模糊骨·择三（空+衡+差：加权择一）
+# in: 1   => reg0=效价读数 x（正=趋近/积极，负=回避/消极，0=中性）
+# out: 3  => reg8=选中的路（1 进 / 2 守 / 3 退）；reg9=极性码（-1/0/1）；reg10=总权重 W
+# 用例: 5 => 1,1,5
+# 用例: -3 => 3,-1,3
+# 用例: 0 => 2,0,1（2026-12-17 修正：中性时 W 是"守"的基数权重 1；外部 .cases 为准）
+# 用例: 1 => 1,1,1
+# check: 权重只有一路非零 → 选择必落在该路，故可复算：正效价→1（W=强度），负效价→3（W=强度），中性→2（W=0，守路权重恒为 1）
+# 模式: call
+# 为什么这样组合：情感骨回答"往哪边偏、偏多强"，模糊骨回答"按这个强度该走哪条路"。
+#   三个候选（进/守/退）的权重直接由极性×强度给出，没有第二套阈值表——避免"情感算一遍、决策另判一遍"的两处真源。
+# 寄存器纪律（2026-12-17 实测口径）：效价标定_读 占 3,6,7,8,9；择三 占 2,3,5,6,7,10..15。
+#   两者都吃 6,7 → 极性/强度必须先搬进 12/13，再算权重；极性最后一刻写进候选节点槽4，靠择三末尾的 into(1) 取回。
+# 已知边界：W 在非中性时等于强度（强度=0 的正效价读数不存在，x=±0 视作中性）；中性时 W=1 是"守"的基数权重，不是强度。
+# 来源: 人工算
+# 来源说明: 按定义手推（极性=sign(x)、强度=|x|、守权重=1 当且仅当 x=0）：x=5→w(5,0,0) 必选1；x=-3→w(0,0,3) 必选3；x=0→w(0,1,0) 必选2
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+import 认知库/各骨细分专题力晶库/择一库sssss then
+
+# ── 一 · 情感骨：读效价（极性 → reg12，强度 → reg13）──
+效价标定_读(效价择路_情感, reg0) then
+sys:math(set, 12, reg8) then
+sys:math(set, 13, reg9) then
+
+# ── 二 · 正 / 负 / 中 三个 0-1 位（判至少 a>=b，配方库实测公式）──
+sys:math(set, 0, reg12) then
+sys:math(set, 1, 1) then
+sys:cmp(2, reg0, reg1) then
+sys:math(addto, 2, 2) then
+sys:math(set, 3, 2) then
+sys:math(divto, 2, reg3) then
+sys:math(floorto, 2) then
+sys:math(set, 6, reg2) then
+sys:math(set, 7, reg12) then
+sys:math(multo, 7, -1) then
+sys:math(set, 0, reg7) then
+sys:math(set, 1, 1) then
+sys:cmp(2, reg0, reg1) then
+sys:math(addto, 2, 2) then
+sys:math(set, 3, 2) then
+sys:math(divto, 2, reg3) then
+sys:math(floorto, 2) then
+sys:math(set, 7, reg2) then
+sys:math(set, 14, 1) then
+sys:math(subto, 14, reg6) then
+sys:math(subto, 14, reg7) then
+
+# ── 三 · 权重：进=正位×强度，守=中位，退=负位×强度 ──
+sys:math(set, 3, reg6) then
+sys:math(multo, 3, reg13) then
+sys:math(set, 15, reg7) then
+sys:math(multo, 15, reg13) then
+
+# ── 四 · 写候选表（槽1/2/3=三路权重，槽4=极性留底），再模糊骨加权择一 ──
+sys:crystallize(log, 效价择路_权重) then
+sys:into(1) then
+sys:math(vset, reg1, 1, reg3) then
+sys:math(vset, reg1, 2, reg14) then
+sys:math(vset, reg1, 3, reg15) then
+sys:math(vset, reg1, 4, reg12) then
+择三(效价择路_权重) then
+
+# ── 五 · 出参：路(reg8) 已在；极性从槽4取回 → reg9；W 由择三留在 reg10 ──
+sys:math(vget, reg1, 4, reg9) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then

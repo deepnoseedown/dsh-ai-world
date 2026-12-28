@@ -1,0 +1,36 @@
+# 驱动细库sssss —— 驱动骨细分执行体（趋避拉扯：两股动机相持的认知内耗）
+# 2026-12-19 · 工位7·thresh 建；写库走 追加力晶.mjs（锁+备份+回读对账）
+# 引入：认知库/各骨细分专题力晶库/驱动细库sssss then （cwd=D:\bianyiqi）
+# 说明：驱动骨正统正名=推一把/逼近/连推定位；本细分补趋近—回避动机冲突（趋避拉扯），不调别的库力晶、不循环、不插 weigh。
+
+# 追加·2026-12-19T16:07:17.666Z·工位7·thresh
+趋避拉扯:
+sys:math(set, 7, #wave) then
+sys:math(set, 6, #amber) then
+sys:contrast(reg7, reg6) then
+sys:math(set, 8, reg7) then
+sys:math(subto, 8, reg6) then
+sys:cmp(2, reg7, reg6) then
+sys:math(set, 9, reg2) then
+sys:math(set, 10, reg8) then
+sys:math(abs, 10) then
+sys:math(set, 11, reg7) then
+sys:math(addto, 11, reg6) then
+sys:math(set, 3, reg8) then
+sys:math(abs, 3) then
+sys:math(subto, 11, reg3) then
+sys:math(set, 3, 2) then
+sys:math(divto, 11, reg3) then
+sys:math(set, 5, 0) then
+sys:math(set, 3, reg11) then
+sys:math(subto, 3, reg10) then
+sys:cmp(4, reg3, reg5) then
+sys:math(set, 12, reg4) then
+sys:clampreg(12, 0, 1, 12) then
+sys:crystallize(log, 趋避拉扯_痕) then
+sys:into(1) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

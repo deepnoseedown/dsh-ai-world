@@ -1,0 +1,5 @@
+## 坑：不许把 DENY_OS 降为 1
+髓：桥启用就把 QIYUAN_DENY_OS 降到 1 是错解——1 放行全部执行类和写盘类。
+链：http_post 归执行类(level2)，file_write／file_append 归写盘类(level3)；解释器0 在 main.c 加窄闸，仅放行 URL 精确等于 QIYUAN_HOST_BRIDGE 的 loopback http_post 与 QIYUAN_HOST_BRIDGE_DIR 内 file_write／append；DENY_OS 保持 3。
+判据：看 wu-runtime 有无「桥启用→DENY_OS=1」；有就删；看是否设 QIYUAN_HOST_BRIDGE_DIR 并走两处窄闸。
+边界：此判据只适用本 bridge；别用「方便调试」把全局闸降级，否则等于把本机交给子进程。

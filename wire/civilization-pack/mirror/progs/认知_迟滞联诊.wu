@@ -1,0 +1,62 @@
+# 用途: 认知_迟滞联诊 —— 突变骨·迟滞越阈 × 内观骨·自检偏差 × 情感骨·效价标定，联诊同一读数
+# v: 2
+# 口径: 真七夸克执行体组合（不是纯算术）：迟滞越阈=晶+差，自检偏差=晶+差，效价标定_读=连+衡
+# in: 2   => reg0=本轮读数 x，reg1=上一回合状态(0/1，用来验"带内保持")
+# out: 5  => reg8=迟滞状态位，reg9=相对基线偏差，reg10=是否超容差，reg11=效价极性，reg12=效价强度
+# 用例: 85,0 => 1,5,0,1,5
+# 用例: 75,1 => 1,-5,0,-1,5
+# 用例: 75,0 => 0,-5,0,-1,5
+# 用例: 65,1 => 0,-15,1,-1,15
+# check: 75 两例状态必须随输入上状态变（1 与 0）→ 带内保持；65 必须退回 0 → 跌回低阈才退出；85 必须 1 → 高阈开启。否则退化成单阈
+# 来源: 人工算
+# 来源说明: 按滞回定义手推，与程序实现不同源（高阈80/低阈70/基线80/容差5）：85→状态1 偏差85-80=5 超阈|5|>5=0 极性+ 强度5；75→带内看上一状态；65→两阈都没过故0，偏差65-80=-15 超阈1
+# 模式: call
+# 槽约定：迟滞联诊_迟滞阈 槽0=高阈80 槽1=低阈70 槽4=上状态；迟滞联诊_自检基 槽0=基线80 槽1=容差5
+# 为什么这样拆：三个力晶各自独立可复用；本程序只做"同一读数被三根骨各看一遍"的组合
+# 寄存器纪律（本文件 2026-12-17 踩出来的）：迟滞越阈 占 2,3,5..15；自检偏差 占 2,3,5..10；
+#   效价标定 占 2,3,6,7,8,9。**三者都吃 5..9**，所以每个结果算完立刻搬到后来者不碰的区：
+#   状态→reg4，偏差→reg11，超阈→reg12，极性→reg13，强度→reg14；最后一次性搬到 reg8..reg12。
+# 已知边界：两个节点跨运行复用同名时槽4会被上次覆盖 → 用例都显式给"上状态"，不依赖历史。
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# ── 一 · 突变骨：迟滞双阈值（最先跑，它还不需要保任何中间量）──
+sys:math(set, 4, reg1) then
+sys:crystallize(log, 迟滞联诊_迟滞阈) then
+sys:into(1) then
+sys:math(set, 5, 80) then
+sys:math(vset, reg1, 0, reg5) then
+sys:math(set, 5, 70) then
+sys:math(vset, reg1, 1, reg5) then
+sys:math(vset, reg1, 4, reg4) then
+迟滞越阈(迟滞联诊_迟滞阈, reg0) then
+sys:math(set, 4, reg8) then
+
+# ── 二 · 内观骨：读数 vs 基线 → 偏差 / 超容差（结果搬去 11/12）──
+sys:crystallize(log, 迟滞联诊_自检基) then
+sys:into(1) then
+sys:math(set, 5, 80) then
+sys:math(vset, reg1, 0, reg5) then
+sys:math(set, 5, 5) then
+sys:math(vset, reg1, 1, reg5) then
+自检偏差(reg0, 迟滞联诊_自检基) then
+sys:math(set, 11, reg8) then
+sys:math(set, 12, reg9) then
+
+# ── 三 · 情感骨：把偏差标定成效价（结果搬去 13/14；用 _读 版收寄存器）──
+效价标定_读(迟滞联诊_情感, reg11) then
+sys:math(set, 13, reg8) then
+sys:math(set, 14, reg9) then
+
+# ── 四 · 出参重排到 reg8..reg12（证明机在末尾追加 get 8/9/…，只认 reg8 起连续 N 个）──
+sys:math(set, 8, reg4) then
+sys:math(set, 9, reg11) then
+sys:math(set, 10, reg12) then
+sys:math(set, 11, reg13) then
+sys:math(set, 12, reg14) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

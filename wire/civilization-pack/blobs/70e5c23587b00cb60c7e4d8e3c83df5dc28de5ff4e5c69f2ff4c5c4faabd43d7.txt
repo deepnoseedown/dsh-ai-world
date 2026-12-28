@@ -1,0 +1,7 @@
+## 三、仪器
+
+- 典藏：sf_diancang_views（十三镜总入口）、map、tree、verify、curate、import、gc。
+- 体检：sf_health（八环，含⑧存储保真）、sf_shellnet_check、sf_blindspot、sf_gaps、sf_continuity、sf_world_check。
+- 证据：sf_verdict、sf_yanzhang、wire_attest、sf_attest_audit、sf_prove、sf_ablate。
+- 编修：sf_tidy、sf_distill、认知_版本合并诊、认知_退役观察诊、认知_文档留存判、认知_旧知查重。
+- 度量：wire_lens（十二维体检分）、十二象向量、70格覆盖、引文/验级读数。

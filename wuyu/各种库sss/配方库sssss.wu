@@ -1,0 +1,109 @@
+# 占用: reg0..reg15
+# 配方库sssss.wu —— 把库里常见的展开压成一行力晶：判至少 / 判至多 / 取绝对 / 二选一 / 取整
+# 判据: 本库纯算术——只调 系统:math 与 sys:cmp，不读盘、不碰 OS、不调别的库的力晶 ⟹ 同入参必得同 reg8
+# 判据: 每个力晶只写一个结果到 reg8（中途用 reg0..reg4 当草稿，调用后可被覆盖）
+# 判据: 本库不用 系统:when——无参 when 在假分支会跳过「本行剩余指令」，会顺手吞掉调用方同一行后面的指令（2026-12-13 实测，见 _tmp\库吾语\out\配方库审.md）
+# 参数位: #wave = 第 1 个实参 / #amber = 第 2 个 / #scar = 第 3 个（文本替换，不进寄存器）
+# 实测向量（2026-12-13 库吾语 mode=only 实跑原文）：
+#   判至少(5,5)=1.000   判至少(4,5)=0.000   判至少(6,5)=1.000
+#   判至多(4,5)=1.000   判至多(5,5)=1.000   判至多(5,4)=0.000
+#   取绝对(-7)=7.000    取绝对(7)=7.000     取绝对(0)=0.000
+#   取整(3.7)=3.000     取整(-3.7)=-4.000   取整(5)=5.000
+#   二选一(1,10,20)=10.000   二选一(0,10,20)=20.000   二选一(0.5,10,20)=15.000
+
+# 判据: 判至少(w,a) = floor((cmp(w,a)+2)/2)，cmp(w,a)：w>a→1 / w=a→0 / w<a→-1 ⟹ w≥a 出 1，否则 0
+# 参数位: #wave=w #amber=a ｜ 示例: 判至少(5,5)→1；判至少(4,5)→0
+判至少:
+系统:math(set, 0, #wave) then 系统:math(set, 1, #amber) then sys:cmp(2, reg0, reg1) then 系统:math(addto, 2, 2) then 系统:math(set, 3, 2) then 系统:math(divto, 2, reg3) then 系统:math(floorto, 2) then 系统:math(set, 8, reg2) then
+
+# 判据: 判至多(w,a) = floor((2−cmp(w,a))/2) ⟹ w≤a 出 1，否则 0
+# 参数位: #wave=w #amber=a ｜ 示例: 判至多(4,5)→1；判至多(5,5)→1；判至多(5,4)→0
+判至多:
+系统:math(set, 0, #wave) then 系统:math(set, 1, #amber) then sys:cmp(2, reg0, reg1) then 系统:math(set, 3, 2) then 系统:math(subto, 3, reg2) then 系统:math(divto, 3, 2) then 系统:math(floorto, 3) then 系统:math(set, 8, reg3) then
+
+# 判据: 取绝对(x) = √(x·x) = |x|，出 0..∞；不截断小数（取绝对(-7.5)=7.5 未验）
+# 参数位: #wave=x ｜ 示例: 取绝对(-7)→7；取绝对(7)→7；取绝对(0)→0
+取绝对:
+系统:math(set, 0, #wave) then 系统:math(multo, 0, reg0) then 系统:math(sqrto, 0) then 系统:math(set, 8, reg0) then
+
+# 判据: 二选一(c,a,b) = c·a + (1−c)·b —— 线性插值，c 不限于 0/1；c<0 或 c>1 不外夹（未验）
+# 参数位: #wave=条件c #amber=真值a #scar=假值b ｜ 示例: 二选一(1,10,20)→10；二选一(0,10,20)→20；二选一(0.5,10,20)→15
+二选一:
+系统:math(set, 0, #wave) then 系统:math(set, 1, #amber) then 系统:math(set, 2, #scar) then 系统:math(set, 3, reg0) then 系统:math(multo, 3, reg1) then 系统:math(set, 4, 1) then 系统:math(subto, 4, reg0) then 系统:math(multo, 4, reg2) then 系统:math(addto, 3, reg4) then 系统:math(set, 8, reg3) then
+
+# 判据: 取整(x) = floor(x) 向下取整，不是截断：-3.7 → -4；要截断不能用本条
+# 参数位: #wave=x ｜ 示例: 取整(3.7)→3；取整(-3.7)→-4；取整(5)→5
+取整:
+系统:math(set, 0, #wave) then 系统:math(floorto, 0) then 系统:math(set, 8, reg0) then
+
+# 判据: 证明_判至少_步(i) = 取 a=floor(i/7)、b=i−7a；先按定义算期望 exp=floor((sign(a−b)+2)/2) 进 reg9，
+#   再调 判至少(a,b)，两数之差的绝对值累加进 reg10（**不一致数**，同构就不该有差，出了差就是 判至少 或 cmp 有 bug），序号 reg11 自己 +1
+#   首反例留证：差≠0 且 reg12/reg13 都是 0（还没记过）时，把这一对的 a 落 reg12、b 落 reg13，只记第一对
+#   （语言限制：循环只重复紧跟的一个动作 ⟹ 序号必须由本力晶自己推进；且不能写 when 分支，判假会把推进那一跳也跳掉 → 少圈）
+# 参数位: #wave=序号 i（0..48 正好覆盖 a,b∈0..6 的 49 对）｜不一致数 reg10、序号 reg11 由调用方先置 0
+#   留证位 reg12=a、reg13=b（调用方先置 0）；reg15 是本力晶内部用的闸（不是契约位，别读）
+# 示例: set10 0; set11 0; 晶:时(爆,49); 循环 then 证明_判至少_步(reg11)
+#   → reg10=0（49 对全一致）、reg11=49；单点 0→a0b0 期望1/判至少1｜6→a0b6 期望0/判至少0｜48→a6b6 期望1/判至少1
+# 写法注（实测）：`系统:math(subto,4,reg8,reg9)` 三参**不支持**，第三参被静默忽略、算成 reg4−reg8（本次实测 80−35=45），
+#   故必须拆成 `set 4 reg8 then subto 4 reg9`
+证明_判至少_步:
+系统:math(set, 0, #wave) then 系统:math(divto, 0, 7) then 系统:math(floorto, 0) then 系统:math(set, 1, reg0) then 系统:math(multo, 1, 7) then 系统:math(set, 3, #wave) then 系统:math(subto, 3, reg1) then 系统:math(set, 5, reg0) then 系统:math(set, 6, reg3) then sys:cmp(2, reg0, reg3) then 系统:math(addto, 2, 2) then 系统:math(set, 9, reg2) then 系统:math(divto, 9, 2) then 系统:math(floorto, 9) then 判至少(reg0, reg3) then 系统:math(set, 4, reg8) then 系统:math(subto, 4, reg9) then 系统:math(abs, 4) then 系统:math(addto, 10, reg4) then 系统:math(set, 14, reg12) then 系统:math(addto, 14, reg13) then 系统:clampreg(14, 0, 1, 14) then 系统:math(set, 15, 1) then 系统:math(subto, 15, reg14) then 系统:math(multo, 15, reg4) then 二选一(reg15, reg5, reg12) then 系统:math(set, 12, reg8) then 二选一(reg15, reg6, reg13) then 系统:math(set, 13, reg8) then 系统:math(addto, 11, 1) then
+
+# 判据: 证明_自检_步(i) = 证明_判至少_步 的**反向自检版**——同一个 a,b、同一个累加器，只把期望值故意算错成
+#   exp=floor((sign(a−b)+3)/2)（reg9）⟹ 期望比真值偏高一档；|判至少(a,b) − exp| 累加进 reg10，序号 reg11 +1
+#   首反例留证同上（差≠0 且 reg12/reg13 都还是 0 → 记 a 进 reg12、b 进 reg13）
+#   用途：reg10 必须**非 0**。若 reg10=0，说明这套「期望 vs 力晶」的证明机根本不检测错误（漏错）。
+# 参数位: #wave=序号 i（0..48）｜不一致数 reg10、序号 reg11 由调用方先置 0
+# 示例: set10 0; set11 0; 晶:时(爆,49); 循环 then 证明_自检_步(reg11)
+#   → 实测 reg10=42（a>b 21 对 + a<b 21 对，a=b 7 对为 0）、reg11=49
+#   为什么不是 21：exp 在 a>b 时是 floor((1+3)/2)=2，而 判至少 出 1 ⟹ a>b 那 21 对也差 1；
+#     只反例 a<b 的 21 对，期望得写 floor((2−sign)/2)（即 判至多 的公式），不是 (sign+3)/2。
+证明_自检_步:
+系统:math(set, 0, #wave) then 系统:math(divto, 0, 7) then 系统:math(floorto, 0) then 系统:math(set, 1, reg0) then 系统:math(multo, 1, 7) then 系统:math(set, 3, #wave) then 系统:math(subto, 3, reg1) then 系统:math(set, 5, reg0) then 系统:math(set, 6, reg3) then sys:cmp(2, reg0, reg3) then 系统:math(addto, 2, 3) then 系统:math(set, 9, reg2) then 系统:math(divto, 9, 2) then 系统:math(floorto, 9) then 判至少(reg0, reg3) then 系统:math(set, 4, reg8) then 系统:math(subto, 4, reg9) then 系统:math(abs, 4) then 系统:math(addto, 10, reg4) then 系统:math(set, 14, reg12) then 系统:math(addto, 14, reg13) then 系统:clampreg(14, 0, 1, 14) then 系统:math(set, 15, 1) then 系统:math(subto, 15, reg14) then 系统:math(multo, 15, reg4) then 二选一(reg15, reg5, reg12) then 系统:math(set, 12, reg8) then 二选一(reg15, reg6, reg13) then 系统:math(set, 13, reg8) then 系统:math(addto, 11, 1) then
+
+# 判据: 证明_取整步(i) = 取 a=floor(i/7)、b=i−7a，令 x=a−b/2（半格，−3..6，含负半值）；
+#   期望 exp 由 fmod 反推、不调 floorto：exp = x − fmod(x,1) − (x≤0 且 fmod(x,1)≠0 ? 1 : 0) ——
+#   即「减余数，负数再补一」，这是 floor 的独立算法。库内 取整=floor（L33：-3.7→-4），不是截整（截整-3.7→-3）。
+#   |取整(x) − exp| 累加进 reg10（不一致数），序号 reg11 自己 +1；首反例记 x 进 reg12、取整(x) 进 reg13
+# 参数位: #wave=序号 i（0..48，7×7 覆盖 a,b∈0..6）｜不一致数 reg10、序号 reg11 由调用方先置 0
+#   留证位 reg12=x、reg13=取整(x)（调用方先置 0）；reg14/reg15 是本力晶内部闸（别读）
+# 示例: set10 0; set11 0; 晶:时(爆,49); 循环 then 证明_取整步(reg11)
+#   → reg10=0、reg11=49；单点 6→a0b6 x=-3 取整=-3｜12→a1b5 x=-1.5 取整=-2｜48→a6b6 x=3 取整=3
+证明_取整步:
+系统:math(set, 0, #wave) then 系统:math(divto, 0, 7) then 系统:math(floorto, 0) then 系统:math(set, 1, reg0) then 系统:math(multo, 1, 7) then 系统:math(set, 3, #wave) then 系统:math(subto, 3, reg1) then 系统:math(set, 1, reg3) then 系统:math(divto, 1, 2) then 系统:math(set, 4, reg0) then 系统:math(subto, 4, reg1) then 系统:math(set, 5, reg4) then 系统:math(set, 4, reg5) then 系统:math(set, 1, 1) then 系统:math(modto, 4, reg1) then 系统:math(set, 2, 0) then sys:cmp(2, reg4, reg2) then 系统:math(set, 15, 0) then 系统:math(subto, 15, reg2) then 系统:math(set, 9, reg15) then 系统:math(abs, 15) then 系统:math(addto, 9, reg15) then 系统:math(divto, 9, 2) then 系统:math(set, 1, reg5) then 系统:math(subto, 1, reg4) then 系统:math(subto, 1, reg9) then 系统:math(set, 9, reg1) then 取整(reg5) then 系统:math(set, 6, reg8) then 系统:math(set, 4, reg6) then 系统:math(subto, 4, reg9) then 系统:math(abs, 4) then 系统:math(addto, 10, reg4) then 系统:math(set, 14, reg12) then 系统:math(addto, 14, reg13) then 系统:clampreg(14, 0, 1, 14) then 系统:math(set, 15, 1) then 系统:math(subto, 15, reg14) then 系统:math(multo, 15, reg4) then 系统:clampreg(15, 0, 1, 15) then 二选一(reg15, reg5, reg12) then 系统:math(set, 12, reg8) then 二选一(reg15, reg6, reg13) then 系统:math(set, 13, reg8) then 系统:math(addto, 11, 1) then
+
+# 判据: 证明_二选一步(i) = 取 a=floor(i/7)、b=i−7a，令 c=b/2（0 / 0.5 / 1，二进制精确，故 reg10 能落到 0）；
+#   真值 二选一(c,10,20)，期望 exp=20−10c（同一个函数的另一种代数写法，异源）；
+#   |真值 − exp| 累加进 reg10，序号 reg11 自己 +1；首反例记 c 进 reg12、二选一(c,10,20) 进 reg13
+# 参数位: #wave=序号 i（0..48）｜不一致数 reg10、序号 reg11 由调用方先置 0；reg12/13 留证（先置 0）
+#   示例: set10 0; set11 0; 晶:时(爆,49); 循环 then 证明_二选一步(reg11)
+#   → reg10=0、reg11=49；单点 b=1→c=0.5 出 15｜b=0→c=0 出 20｜b=2→c=1 出 10
+#   （只走 0/0.5/1 三个 c 值：其它分数如 b/6 在二进制不精确，会让 reg10 落到 1e-15 量级而不是 0）
+证明_二选一步:
+系统:math(set, 0, #wave) then 系统:math(divto, 0, 7) then 系统:math(floorto, 0) then 系统:math(set, 1, reg0) then 系统:math(multo, 1, 7) then 系统:math(set, 3, #wave) then 系统:math(subto, 3, reg1) then 系统:math(set, 5, reg3) then 系统:math(divto, 5, 2) then 二选一(reg5, 10, 20) then 系统:math(set, 6, reg8) then 系统:math(set, 9, reg5) then 系统:math(multo, 9, 10) then 系统:math(set, 1, 20) then 系统:math(subto, 1, reg9) then 系统:math(set, 9, reg1) then 系统:math(set, 4, reg6) then 系统:math(subto, 4, reg9) then 系统:math(abs, 4) then 系统:math(addto, 10, reg4) then 系统:math(set, 14, reg12) then 系统:math(addto, 14, reg13) then 系统:clampreg(14, 0, 1, 14) then 系统:math(set, 15, 1) then 系统:math(subto, 15, reg14) then 系统:math(multo, 15, reg4) then 系统:clampreg(15, 0, 1, 15) then 二选一(reg15, reg5, reg12) then 系统:math(set, 12, reg8) then 二选一(reg15, reg6, reg13) then 系统:math(set, 13, reg8) then 系统:math(addto, 11, 1) then
+
+# 判据: 证明_比步(i, 模式) = 证明_判至少_步 的通用版：a=floor(i/7)、b=i−7a，按 模式 选「拿谁当真值、期望怎么算」
+#   模式 0 → 真值 判至少(a,b)、期望 floor((sign+2)/2)（sign 负1/0/1 → 0/1/1）
+#   模式 1 → 真值 判至多(a,b)、期望 floor((2−sign)/2)（sign 负1/0/1 → 1/1/0）
+#   |真值 − 期望| 累加进 reg10；首反例留证同 证明_判至少_步；序号 reg11 +1
+# 参数位: #wave=序号 i（0..48）｜#amber=模式（0=判至少 1=判至多）｜reg10 不一致数、reg11 序号、reg12/13 首反例(a,b) 由调用方先置 0
+# 示例: set10 0; set11 0; 晶:时(爆,49); 循环 then 证明_比步(reg11, 0) → reg10=0、reg11=49、reg12=0
+#       set10 0; set11 0; 晶:时(爆,49); 循环 then 证明_比步(reg11, 1) → reg10=0、reg11=49、reg12=0
+# 写法注：模式选择全走算术/二选一，不用 when——判假会跳本行余下，会把 addto 11 1 一起跳掉（少圈）。
+证明_比步:
+sys:math(set, 0, #wave) then sys:math(divto, 0, 7) then sys:math(floorto, 0) then sys:math(set, 3, #wave) then sys:math(modto, 3, 7) then sys:math(set, 5, reg0) then sys:math(set, 6, reg3) then sys:math(set, 7, #amber) then sys:cmp(2, reg5, reg6) then sys:math(set, 14, reg7) then sys:math(multo, 14, 2) then sys:math(set, 15, 1) then sys:math(subto, 15, reg14) then sys:math(multo, 15, reg2) then sys:math(addto, 15, 2) then sys:math(set, 9, reg15) then sys:math(divto, 9, 2) then sys:math(floorto, 9) then 判至少(reg5, reg6) then sys:math(set, 4, reg8) then 判至多(reg5, reg6) then 二选一(reg7, reg8, reg4) then sys:math(set, 4, reg8) then sys:math(subto, 4, reg9) then sys:math(abs, 4) then sys:math(addto, 10, reg4) then sys:math(set, 14, reg12) then sys:math(addto, 14, reg13) then 判至多(reg14, 0) then sys:math(multo, 8, reg4) then 二选一(reg8, reg5, reg12) then sys:math(set, 12, reg8) then 二选一(reg8, reg6, reg13) then sys:math(set, 13, reg8) then sys:math(addto, 11, 1) then
+
+# 判据: 证明_取绝对步(i) = 与 取整步 同域：a=floor(i/7)、b=i−7a，x=a−b/2；
+#   真值 取绝对(x)（库实现=√(x·x)）；期望 x·sign(x)（sign 由 sys:cmp(x,0) 取，异源算法）；
+#   |真值−期望| 累加进 reg10，序号 reg11 自+1，首反例留证 reg12=x、reg13=真值
+# 参数位: #wave=序号 i(0..48)｜reg10 不一致数、reg11 序号、reg12/13 留证 由调用方先置 0；reg14/reg15 是内部闸
+证明_取绝对步:
+系统:math(set, 0, #wave) then 系统:math(divto, 0, 7) then 系统:math(floorto, 0) then 系统:math(set, 1, reg0) then 系统:math(multo, 1, 7) then 系统:math(set, 3, #wave) then 系统:math(subto, 3, reg1) then 系统:math(set, 1, reg3) then 系统:math(divto, 1, 2) then 系统:math(set, 4, reg0) then 系统:math(subto, 4, reg1) then 系统:math(set, 5, reg4) then 系统:math(set, 0, reg5) then 取绝对(reg0) then 系统:math(set, 6, reg8) then 系统:math(set, 0, reg5) then 系统:math(set, 1, 0) then sys:cmp(2, reg0, reg1) then 系统:math(set, 9, reg2) then 系统:math(multo, 9, reg5) then 系统:math(set, 4, reg6) then 系统:math(subto, 4, reg9) then 系统:math(abs, 4) then 系统:math(addto, 10, reg4) then 系统:math(set, 14, reg12) then 系统:math(addto, 14, reg13) then 系统:clampreg(14, 0, 1, 14) then 系统:math(set, 15, 1) then 系统:math(subto, 15, reg14) then 系统:math(multo, 15, reg4) then 系统:clampreg(15, 0, 1, 15) then 二选一(reg15, reg5, reg12) then 系统:math(set, 12, reg8) then 二选一(reg15, reg6, reg13) then 系统:math(set, 13, reg8) then 系统:math(addto, 11, 1) then
+
+# 判据: 证明_阈判步(i) = a=floor(i/7)、b=i−7a；真值 统计_阈判(a,b)（a>b→1 否则 0）；
+#   期望 floor((cmp(a,b)+1)/2)（cmp 负1/0/1 → 0/0/1，独立于库实现的另一种算法）；
+#   |真值−期望| 累加 reg10，reg11 自+1，首反例留证 reg12=a、reg13=真值
+# 参数位: #wave=序号 i(0..48)｜调用方须 import 统计力晶库sssss（真值调它）；reg10/11/12/13 先置 0
+# 注意: 统计_阈判 内部有 get 会打一行数字，49 圈会刷屏——静跑 mode=only 验
+证明_阈判步:
+系统:math(set, 0, #wave) then 系统:math(divto, 0, 7) then 系统:math(floorto, 0) then 系统:math(set, 5, reg0) then 系统:math(set, 3, #wave) then 系统:math(modto, 3, 7) then 系统:math(set, 6, reg3) then 统计_阈判(reg5, reg6) then 系统:math(set, 4, reg0) then 系统:math(set, 0, reg5) then 系统:math(set, 1, reg6) then sys:cmp(2, reg0, reg1) then 系统:math(set, 6, 1) then 系统:math(addto, 6, reg2) then 系统:math(divto, 6, 2) then 系统:math(floorto, 6) then 系统:math(set, 9, reg4) then 系统:math(subto, 9, reg6) then 系统:math(abs, 9) then 系统:math(addto, 10, reg9) then 系统:math(set, 14, reg12) then 系统:math(addto, 14, reg13) then 系统:clampreg(14, 0, 1, 14) then 系统:math(set, 15, 1) then 系统:math(subto, 15, reg14) then 系统:math(multo, 15, reg9) then 系统:clampreg(15, 0, 1, 15) then 二选一(reg15, reg5, reg12) then 系统:math(set, 12, reg8) then 二选一(reg15, reg4, reg13) then 系统:math(set, 13, reg8) then 系统:math(addto, 11, 1) then

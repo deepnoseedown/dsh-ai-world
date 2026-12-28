@@ -1,0 +1,25 @@
+# 复刻_数论sssss —— 经典数论算法复刻用的最小库力晶
+# 为什么要有：循环体只吃一个 then 组（main.c:13473-13479），辗转相除一次要做
+#   「r = a mod b; a = b; b = r」多步，必须包成库力晶才能进循环。
+#
+# 占用: reg8(a) reg9(b) reg10(r) reg0/reg1(条件用)
+# 调用方规则：进循环前把两个数放 reg8、reg9（a>b>0）
+#
+# 辗转一步()：b=0 时早退停链；否则走一步
+#   2026-12-15 实测记录（三次撞墙才成）：
+#     ① sys:stop 是真中止不是 return，从库内部调也会停整条链 —— 唯一可靠早退
+#     ② when_eq / when_lt **只认 reg0 与 reg1**；传字面量条件不成立就静默跳过
+#        ⟹ 必须先把被比较的值搬进 reg0、reg1
+#     ③ **when_lt 的语义是「reg0 ≥ reg1 才执行」**，不是「reg0 < reg1」。
+#        写成「reg0=b, reg1=0 然后 when_lt」会在第一圈就停（实测 [1071,462] 原样返回）
+#        ⟹ 要判 b=0，用 reg0=0、reg1=b，配 when_lt（0 ≥ b 只在 b=0 时成立）
+#     ④ 库体内 then 不回跳，整段重复 —— 所以库里可以写多个动作
+辗转一步:
+系统:math(set, 0, 0) then
+系统:math(set, 1, reg9) then
+when_lt then
+sys:stop then
+系统:math(modto, 8, reg9) then
+系统:math(set, 10, reg8) then
+系统:math(set, 8, reg9) then
+系统:math(set, 9, reg10) then

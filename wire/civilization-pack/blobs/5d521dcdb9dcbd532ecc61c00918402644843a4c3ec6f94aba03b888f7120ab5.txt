@@ -1,0 +1,5 @@
+## 四、怎么用
+
+- 插件：`sf_lang_merge {文件:"out/语言分析器-v0/signals-十一科-v2.json", 详略:"一屏"}`；不传 `详略` 仍是完整档（兼容旧调用）。已备份→补丁→`node --check`→重装 subfeature `langmerge`（模块 langmerge.mjs，工具 sf_lang_merge）。
+- 脚本：`out/语言分析器-v0/compact.mjs`（读全卡→写一屏）；产物 `out/语言分析器-v0/signals-十一科-v2-一屏.json`。
+- 要深读哪条：用 `详略:"全"` 或取冲突／独有学科的全卡。

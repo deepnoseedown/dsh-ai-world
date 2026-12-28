@@ -1,0 +1,25 @@
+痛苦 then
+# L1候选判据 section-1df5654e0c66 占了位不等于开了
+# in: 2
+# out: 1
+# 输入: reg0=O 能点名的具体选项数(条) · reg1=T 第二人试过次数(次)
+# 阈值: O>0 且 T≥1 → 输出1(开着) · 否则0(只是占着)
+# 例+: O=2 T=1 → 1
+# 例−: O=2 T=0 → 0
+# 用例: 2,1 => 1
+# 用例: 2,0 => 0
+# 用例: 0,1 => 0
+# 用例: 0,0 => 0
+# 用例: 5,3 => 1
+# 用法: sf_prove 在 晶:时 行后注入 reg0/reg1；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 2, reg0) then
+sys:math(set, 3, reg1) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg2) then
+sys:when_lt(0, 1) then sys:math(set, 8, 1) then
+sys:math(set, 0, reg3) then
+sys:math(set, 1, 1) then
+sys:when_lt(0, 1) then sys:math(set, 8, 0) then
+sys:math(get, 8) then

@@ -1,0 +1,13 @@
+## 转化为课题
+
+髓：# 转化为课题 课题 = narrative.description.replace("总是", "有时").replace("永远", "偶尔")
+链：# 转化为课题 ｜ 课题 = narrative.description.replace("总是", "有时").replace("永远", "偶尔") ｜ self.problem_history.append(narrative) ｜ return { ｜ 'absolutes': absolutes, ｜ 'reframed': 课题, ｜ 'tags': narrative.固化标签 ｜ } ｜ def find_exceptions(self, narrative: ProblemNarrative, ｜ history: List[Dict]) -> List[ExceptionMoment]: ｜ """寻找问题未发生的例外时刻""" ｜ exceptions = [] ｜ for moment in history:
+判据：查 转化为课题 是否给出原文所给字段：核、公理。
+钥：转化为课题 
+界：只适用 转化为课题 条目；超出该条目所述则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：11胚种网络/《胚种代码投影层》.txt:687-702
+抓时：2026-12-26T06:19:19.409Z
+骨谱：744058212209569e
+层：L3
+批：11胚种网络-20261226-04

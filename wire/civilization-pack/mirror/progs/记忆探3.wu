@@ -1,0 +1,21 @@
+# 用途: 记忆探3 —— 用 vset/vget(reg14, 槽) 读写壳网记忆节点，验跨运行保留
+# v: 2
+# 模式: call
+# in: 0
+# out: 2
+# check: 出=[槽0原值, 写后读回]；两次运行对比：第二次的「原值」应等于第一次写的 42
+# 用例: => 0,42
+# v2（2026-12-15 工位7）：reg14 注入的节点被回收后 vget/vset 全报「找不到节点 id=2145027021」，
+#   改自建节点（crystallize + into(1)）。这里 reg14 原本连「当操作数读」都不行，更不必指望。
+#   必须 wu_world act=call 且 save:true —— 不带 save 时壳网不落盘，跨运行读回恒 0（实测）。
+# 回滚点：同目录 记忆探3.wu.bak-20261215-修壳网节点前
+痛苦 then
+晶:时(爆, 999) then
+sys:crystallize(log, 记忆探3_记忆) then
+sys:into(1) then
+系统:math(vget, reg1, 0, reg8) then
+系统:math(get, 8) then
+系统:math(set, 3, 42) then
+系统:math(vset, reg1, 0, reg3) then
+系统:math(vget, reg1, 0, reg8) then
+系统:math(get, 8) then

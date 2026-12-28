@@ -1,0 +1,12 @@
+## Glow·引用是多对多来源，不是单字符串
+
+髓：出处不是贴在节点上的一个字符串，而是一条独立来源关系：一个知识点可指多本书、多页，带注释并能反查。
+链：NodeSource(nodeId, bookId, pages Int[], note)→ @@index([nodeId])、@@index([bookId])、@@index([pages], type:Gin)；ProblemSource 同构。
+判据：读 schema：NodeSource 是独立表；pages 是数组、pages 建 GIN 索引；同节点多来源各占一行。
+界：Glow 按书/页；迁到我们世界是把 `出自` 变多重来源/行号，不是单出处复制多遍。
+
+来源：原始/Glow/prisma/schema.prisma:252-267
+抓时：2026-12-19T08:54:45.856Z
+骨谱：8282d0cdb136ae67
+层：L3
+批：Glow知识模型-20261219

@@ -1,0 +1,44 @@
+# 用途: 认知_留存累计轮 —— 数据驱动 N 轮喂同一标记值给 递归骨·验留存，观察留存累计命中/次数/留存率如何长
+# v: 1
+# 口径: 时晶·爆 regN 的单动作环体（cycle then 紧跟一个力晶，不写 环尾）× 递归骨·验留存（晶+读槽比标记得本轮命中 → 累加写回 → 留存率）
+# in: 2 => reg0=N（轮数），reg1=marker（本轮标记值）
+# out: 5 => reg8=末轮命中(0/1)；reg9=累计命中；reg10=累计次数；reg11=留存率%；reg12=轮数 N
+# 用例: 3,42 => 1,2,3,66.6667,3
+# 用例: 1,42 => 0,0,1,0,1
+# 用例: 2,42 => 1,1,2,50,2
+# 用例: 2,0 => 1,2,2,100,2
+# check: 槽5初值0；每轮 slot5==marker → hit=1 否则0；写回 slot5=marker；累加命中/次数。marker=42：首轮0≠42得 hit0，其后各轮 hit1 → N=3 命中2/次数3/留存66.67%
+# 模式: call
+# 槽约定: 节点 留存累计_锚 槽5=旧标记（初0） 槽6=累计命中 槽7=累计次数；本程序每次都把槽清0重来
+# 寄存器: 验留存 占 1,2,3,5..11（不碰 reg0/reg4）；故 reg0=marker、reg4=N
+# 已知边界: 标记值 0 与槽5初值相同 → 首轮即算命中（用例 2,0 覆盖）；留存率是浮点百分数，容差 0.001
+# 来源: 人工算
+# 来源说明: 按 验留存 语义手推（slot5==marker→hit=1，写回 marker，累加命中/次数，率=hits*100/count），不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参：N→reg4，marker→reg0
+sys:math(set, 4, reg0) then
+sys:math(set, 0, reg1) then
+
+# 1 清槽：槽5=0 槽6=0 槽7=0
+sys:crystallize(log, 留存累计_锚) then
+sys:into(1) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 5, reg5) then
+sys:math(vset, reg1, 6, reg5) then
+sys:math(vset, reg1, 7, reg5) then
+
+# 2 数据驱动循环：爆 reg4 次，环体只有一个力晶（验留存）；不写环尾
+晶:时(爆, reg4) then
+cycle then
+验留存(留存累计_锚, reg0) then
+
+# 3 出参：reg8..11 留最后一轮；reg12=N
+sys:math(set, 12, reg4) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

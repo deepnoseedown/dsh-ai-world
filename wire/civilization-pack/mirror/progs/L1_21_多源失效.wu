@@ -1,0 +1,19 @@
+痛苦 then
+# L1候选判据 section-4bfcb7fe17ca 多源失效
+# in: 2
+# out: 1
+# 输入: reg0=I 独立源数(个) · reg1=N 名义源数(个)
+# 观察量: I − N（未给 ρ；按 lead 指定只判 I<N）
+# 阈值: I < N → 输出1(多源失效) · 否则0
+# 例+: I=1 N=3 → 1
+# 例−: I=3 N=3 → 0
+# 用例: 1,3 => 1
+# 用例: 3,3 => 0
+# 用例: 0,1 => 1
+# 用例: 2,3 => 1
+# 用例: 4,3 => 0
+# 用法: sf_prove 在 晶:时 行后注入 reg0/reg1；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:when_lt(0, 1) then sys:math(set, 8, 1) then
+sys:math(get, 8) then

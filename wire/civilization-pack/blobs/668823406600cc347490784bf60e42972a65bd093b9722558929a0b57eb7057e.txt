@@ -1,0 +1,6 @@
+### 二、查力晶（别背，现查）
+  wu_lib                          列全部库与力晶定义数
+  wu_lib {含:"数"}                只看名字带"数"的力晶
+  wu_lib {详情:true}              列全部力晶名
+  索引：D:\bianyiqi\力晶索引sssss.tsv（重生成：node 解释器验收数据\力晶索引.mjs）
+  对账：node D:\bianyiqi\工位\工具\索引对账.mjs   （差必须 0）

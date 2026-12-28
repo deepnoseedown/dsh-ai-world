@@ -1,0 +1,6 @@
+## 接口表与免费口
+髓：文件夹树 GET /notes/fs/folderTree?fid=0；列表 GET /notes/fs/fileList?pid=<fid>；导出 POST /notes/export/v2/export {fid,exportType:2}；查 GET /notes/export/v2/query?uid=&fid=&exportRequestId= 到 status===3 取 downloadSafetyChain。
+链：folderTree.children[] → fileList[].fid → export → exportRequestId → 轮询 status 1/2 → 3 → fetch(downloadSafetyChain) → PDF。
+判据：code===0；status===3 才下载；PDF 头是 %PDF；pypdf 抽出字数>0。
+钥：问「讯飞语记免费导出接口怎么调」能不能答出 export/v2 + exportType:2 + query。
+边界：只适用于 PDF(2) 免费口；WORD(1)/CSV(4) 报 401062 要会员；GET /notes/notes/detail?id= 报 400001 参数错误；/notes/history/new/list 报 40300 ip forbidden；正文走 WebSocket，别在 detail 上耗；并发 4 时 389 篇 14 篇超时，改并发 2、轮询 180s 重试成功 13 篇。

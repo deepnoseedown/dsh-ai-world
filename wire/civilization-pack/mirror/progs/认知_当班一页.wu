@@ -1,0 +1,72 @@
+# 用途: 认知_当班一页 —— 给当班 lead 一页式意见体检：对当前世界 33 条 意· 快照 看→较→称→固，再数总数·四类·「判据/验收/回滚」三要件
+# v: 1
+# 模式: run
+# in: 0 => 固定输入 fixtures/意见箱快照_20261217.txt（33 条，一行一条，世界日志实态；不读入参）
+# out: 8 => reg8=总条数 reg9=缺 reg10=坏 reg11=难用 reg12=其他 reg13=判据 reg14=验收 reg15=回滚
+# 用例: 0 => 33,23,7,2,1,6,0,0
+# 来源: 输入 D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt（sha256 0022B2A3…，33 行、5075 字节（2240 字符）、无末换行）；数值为本程序 2026-12-17 QIYUAN_NOSAVE=1 实跑值并人工逐行复核；尺子用同目录 README.md。
+# check: 四类按行内类别位的「·缺·/·坏·/·难用·/·其他·」字面标记由 sys:countfile 数出现次数；三要件按字面出现次数。应满足 缺+坏+难用+其他=总条数=33（23+7+2+1）。判据=6、验收=0、回滚=0 ⇒ 本快照零条写到验收/回滚。
+# 口径: sys:linecount 记总行数=总条数；sys:countfile 是全文出现次数（不是「含该词的行数」）；本快照两者逐项一致（每词每行至多一次）。
+# check2: 并列/空值不设判级；本页只报数，不替 lead 定派活。
+# 回滚: 新建文件；删本文件与同名 .cases 即回滚；未改任何已有文件、库与世界实体。
+#
+# ── 这是什么认知程序 ──
+#   不是重抄 33 条意见，是把「这一箱现在长什么样」压成 8 个数的一页。
+#   认知层（认知库sssss 骨下力晶）：看一眼(看快照) → 看判(快照较 README 尺子) → 称记(较后再称) → 固一枚(凝结论) —— 看/较/称/固；
+#   原语层（七夸克原语）：sys:explore / sys:contrast / sys:weigh / sys:crystallize —— 同址复看复较、量时、另凝一条审计记录；
+#   语法符：oscillate（读前重置呼吸相位）、up（加压聚焦）、down（出完判定降压收束）；
+#   算术层：sys:linecount 数总条数；sys:countfile 数四类标记与 判据/验收/回滚 三要件。
+#   寄存器纪律：认知力晶会互冲寄存器，故所有计数都放在认知调用之后；总数暂存 reg7，各计数从 reg8 搬进 reg9..reg15，最后补 reg8。
+import 认知库sssss then
+痛苦 then
+# ═══════ 一 · 认知层：看 / 较 / 称 / 固（骨下力晶） ═══════
+看一眼(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt) then
+oscillate then
+up then
+看判(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/README.md) then
+称记(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/README.md) then
+# ═══════ 二 · 直接七夸克原语：同址复看、复较、量时、再凝一条审计记录 ═══════
+sys:explore(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt) then
+sys:contrast(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/README.md) then
+sys:weigh(time) then
+sys:crystallize(log, 认知_当班一页_结论已凝) then
+固一枚(认知_当班一页_完成) then
+down then
+# ═══════ 三 · 算术层：总数 → reg7；四类 → reg9..reg12；三要件 → reg13..reg15 ═══════
+sys:linecount(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt) then
+sys:math(set, 7, reg8) then
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, ·缺·) then
+sys:math(set, 9, reg8) then
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, ·坏·) then
+sys:math(set, 10, reg8) then
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, ·难用·) then
+sys:math(set, 11, reg8) then
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, ·其他·) then
+sys:math(set, 12, reg8) then
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, 判据) then
+sys:math(set, 13, reg8) then
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, 验收) then
+sys:math(set, 14, reg8) then
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, 回滚) then
+sys:math(set, 15, reg8) then
+sys:math(set, 8, reg7) then
+# ═══════ 四 · 人可读回执 ═══════
+sys:console_print(== 认知_当班一页 ==) then
+sys:console_print(总条数/缺/坏/难用/其他/判据/验收/回滚) then
+sys:printnum(reg8) then
+sys:printnum(reg9) then
+sys:printnum(reg10) then
+sys:printnum(reg11) then
+sys:printnum(reg12) then
+sys:printnum(reg13) then
+sys:printnum(reg14) then
+sys:printnum(reg15) then
+# ═══════ 五 · 机可读出参（reg8..reg15，共 8 个） ═══════
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then
+sys:result(reg14) then
+sys:result(reg15)

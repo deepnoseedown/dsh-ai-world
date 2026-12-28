@@ -1,0 +1,10 @@
+### 三、必须记住的边界（都是硬墙，踩了就是错）
+  · 每行末尾 then；import 那行不写 then，import 独占一行且放在取数动作之前
+  · 裸数字是字面量，读寄存器必须写 regN（printnum(5) 打 5，printnum(reg5) 打寄存器值）
+  · 条件判假只跳到**本行尾**，不是跳下一条
+  · 单个 token 最长 255 字节；程序正文 256KB 硬墙
+  · explore 只读前 4095 字节，超了会打 [explore] 截断并给基数倍率；大文件要数行请用
+    sys:linecount / sys:countfile（这两个是流式的，不吃 4096 槽）
+  · 没有字符串拼接。要拼串：crystallize 写出 + link 追加 + explore 读回
+  · sys:link(append, 路径, 内容) 写进去的**不是字面量**，会被当力晶名序列
+    ⟹ 追加文本请用宿主侧或 sys:push(run, "cmd /c echo … >> 路径")

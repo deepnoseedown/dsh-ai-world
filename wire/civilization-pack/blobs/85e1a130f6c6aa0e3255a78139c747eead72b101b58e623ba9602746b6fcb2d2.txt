@@ -1,0 +1,9 @@
+## 禀赋效应边界：WTA−WTP 差不是恒有
+Plott & Zeiler 2005 AER 95(3):530-545 DOI 10.1257/0002828054201387; List 2003 QJE 118(1):41-71 DOI 10.1162/00335530360535144; Nguyen & Wang 2023 JCP DOI 10.1002/jcpy.1367
+- Using the modified procedures, we observe no gap between WTA and WTP. (Plott & Zeiler 2005)
+- Overall, this study provides strong evidence that market experience eliminates an important market anomaly. (List 2003)
+- Across all 598 observations, the WTA/WTP ratio ranges from 0.46 to 124.33. ... There are 60 such data points [ratio < 1.00] (Nguyen & Wang 2023)
+髓：同一物拿走要价高于给上出价不是恒有；控误训或市场经验后差≈0。
+链：重排功/损失厌恶 → WTA>WTP；但充分训练/市场经验 → 差消失；598obs 60点 ratio<1。
+判据：Δ=WTA−WTP>0 仅当 重排功>0 且 无市场经验·未充分训练；控误训或市场经验 → Δ≈0。
+界：可按公允价原价买回/无重排功 → 差≈0；不可复原 → 缺[未]。

@@ -1,0 +1,19 @@
+# 占用: reg0..reg1
+# 统计力晶库sssss：世界统计用的小工具（纯数字，不碰盘、不碰 OS）
+# 约定：所有力晶都把结果留在 reg0，调用方 wu_call 用 读回:0 取即可
+# 统计_占比：a/b，两数占比  参数 #wave=分子 #amber=分母
+# 统计_增幅：(新-旧)/旧  参数 #wave=旧值 #amber=新值
+# 统计_阈判：a>b 返回 1，否则 0  参数 #wave=值 #amber=阈值
+# 统计_均分：a/2
+
+统计_占比:
+sys:math(set, 0, #wave) then sys:math(divto, 0, #amber) then sys:math(get, 0) then
+
+统计_增幅:
+sys:math(set, 0, #amber) then sys:math(subto, 0, #wave) then sys:math(set, 1, #wave) then sys:math(divto, 0, reg1) then sys:math(get, 0) then
+
+统计_阈判:
+sys:math(set, 0, #wave) then sys:math(set, 1, #amber) then sys:cmp(2, reg0, reg1) then sys:clampreg(2, 0, 1, 0) then
+
+统计_均分:
+sys:math(set, 0, #wave) then sys:math(divto, 0, 2) then sys:math(get, 0) then

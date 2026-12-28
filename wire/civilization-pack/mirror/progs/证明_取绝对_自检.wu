@@ -1,0 +1,120 @@
+# 已并入: 证明_族_自检 的模式 2 —— 本文件留档、不再维护；加新判据请加 mode，别照这份展开
+# 用途: 取绝对 的自检版 —— 期望故意算错成 x·sign(x)+1，必须报 9 个反例（报 0 就说明比对坏了）
+# v: 1
+# 口径: 非零 —— 反例数必须 9；0 是坏的（这项自检失败）
+# in: 0
+# out: 2
+# check: 出=[反例数,总数]，落 reg8/reg9。反例数=9 且 总数=9 才算这条证明机自检通过
+# 用例: => 9,9
+# 参与轴: 无（证明机没有入参；它证的是判据本身）
+# 判据: 取绝对(x)=|x|=x·sign(x)，sign 用 sys:cmp(x,0) 独立算 —— 与力晶的 √(x·x) 是两条路
+# 域: {-7.5,-7,-1,-0.5,0,0.5,1,7,7.5} —— 零/正负一/正负半点/未验的 ±7.5；域取边界不做全域扫
+# 为什么直线写不用循环: 循环体只吃一个库力晶，新步力晶归解释器侧；本程序一次写完，不碰库
+import 配方库sssss
+痛苦 then
+晶:时(爆, 9) then
+系统:math(set, 10, 0) then
+系统:math(set, 0, -7.5) then
+系统:math(set, 1, 0) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 3, reg0) then
+系统:math(multo, 3, reg2) then
+系统:math(addto, 3, 1) then
+取绝对(reg0) then
+系统:math(set, 4, reg8) then
+系统:math(subto, 4, reg3) then
+系统:math(abs, 4) then
+系统:math(addto, 10, reg4) then
+系统:math(set, 0, -7) then
+系统:math(set, 1, 0) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 3, reg0) then
+系统:math(multo, 3, reg2) then
+系统:math(addto, 3, 1) then
+取绝对(reg0) then
+系统:math(set, 4, reg8) then
+系统:math(subto, 4, reg3) then
+系统:math(abs, 4) then
+系统:math(addto, 10, reg4) then
+系统:math(set, 0, -1) then
+系统:math(set, 1, 0) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 3, reg0) then
+系统:math(multo, 3, reg2) then
+系统:math(addto, 3, 1) then
+取绝对(reg0) then
+系统:math(set, 4, reg8) then
+系统:math(subto, 4, reg3) then
+系统:math(abs, 4) then
+系统:math(addto, 10, reg4) then
+系统:math(set, 0, -0.5) then
+系统:math(set, 1, 0) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 3, reg0) then
+系统:math(multo, 3, reg2) then
+系统:math(addto, 3, 1) then
+取绝对(reg0) then
+系统:math(set, 4, reg8) then
+系统:math(subto, 4, reg3) then
+系统:math(abs, 4) then
+系统:math(addto, 10, reg4) then
+系统:math(set, 0, 0) then
+系统:math(set, 1, 0) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 3, reg0) then
+系统:math(multo, 3, reg2) then
+系统:math(addto, 3, 1) then
+取绝对(reg0) then
+系统:math(set, 4, reg8) then
+系统:math(subto, 4, reg3) then
+系统:math(abs, 4) then
+系统:math(addto, 10, reg4) then
+系统:math(set, 0, 0.5) then
+系统:math(set, 1, 0) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 3, reg0) then
+系统:math(multo, 3, reg2) then
+系统:math(addto, 3, 1) then
+取绝对(reg0) then
+系统:math(set, 4, reg8) then
+系统:math(subto, 4, reg3) then
+系统:math(abs, 4) then
+系统:math(addto, 10, reg4) then
+系统:math(set, 0, 1) then
+系统:math(set, 1, 0) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 3, reg0) then
+系统:math(multo, 3, reg2) then
+系统:math(addto, 3, 1) then
+取绝对(reg0) then
+系统:math(set, 4, reg8) then
+系统:math(subto, 4, reg3) then
+系统:math(abs, 4) then
+系统:math(addto, 10, reg4) then
+系统:math(set, 0, 7) then
+系统:math(set, 1, 0) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 3, reg0) then
+系统:math(multo, 3, reg2) then
+系统:math(addto, 3, 1) then
+取绝对(reg0) then
+系统:math(set, 4, reg8) then
+系统:math(subto, 4, reg3) then
+系统:math(abs, 4) then
+系统:math(addto, 10, reg4) then
+系统:math(set, 0, 7.5) then
+系统:math(set, 1, 0) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 3, reg0) then
+系统:math(multo, 3, reg2) then
+系统:math(addto, 3, 1) then
+取绝对(reg0) then
+系统:math(set, 4, reg8) then
+系统:math(subto, 4, reg3) then
+系统:math(abs, 4) then
+系统:math(addto, 10, reg4) then
+系统:math(set, 11, 9) then
+系统:math(set, 8, reg10) then
+系统:math(set, 9, reg11) then
+系统:math(get, 8) then
+系统:math(get, 9) then

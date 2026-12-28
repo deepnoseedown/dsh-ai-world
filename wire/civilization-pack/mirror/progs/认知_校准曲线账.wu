@@ -1,0 +1,115 @@
+# 用途: 认知_校准曲线账 —— 两档校准账：高/低两档自报把握各自实际命中率、校准偏差，再给按次数加权 ECE（百分点）
+# v: 1
+# 口径: 内观骨·自检偏差（每档实际命中率−自报把握，得 dev1/dev2）+ 算术：a=h*100/n（n=0→0）；ECE=(n1*|dev1|+n2*|dev2|)/(n1+n2)（总次数0→0）
+# in: 6 => reg0=p1；reg1=n1；reg2=h1；reg3=p2；reg4=n2；reg5=h2
+# out: 5 => reg8=a1(档1实际%)；reg9=a2(档2实际%)；reg10=dev1；reg11=dev2；reg12=ECE(百分点)
+# 用例: 80,10,8,50,10,3 => 80,30,0,-20,10
+# 用例: 80,10,5,50,0,0 => 50,0,-30,-50,30
+# 用例: 80,4,3,50,4,2 => 75,50,-5,0,2.5
+# 用例: 80,0,0,50,0,0 => 0,0,-80,-50,0
+# 用例: 100,5,5,0,5,0 => 100,0,0,0,0
+# 用例: 80,10,9,20,10,1 => 90,10,10,-10,10
+# check: 两档各自 a=h*100/n、dev=a−p；ECE 按次数加权 |dev|：80,10,5 与 50,0,0 → a1=50 dev1−30，a2=0 dev2−50，ECE=(10*30+0)/10=30；总次数0 的 ECE 保底 0
+# 模式: call
+# 背景: 单档把握校准账之后扩为多档校准曲线；文献（aclanthology 2025.emnlp-main.73）称口头把握校准差、自信而错
+# 寄存器: 自检偏差占 1,2,3,5..10，不碰 reg0/4/11..15 → 入参存 11=p1 12=n1 13=h1 14=p2 15=n2 0=h2；a1/a2/dev1/dev2 暂存节点槽 2/3/4/6
+# 已知边界: 两档（要更多档再加）；ECE 是加权绝对偏差不是平方；n=0 档 a=0（无样本），仍算该档 dev；总次数0 ECE=0
+# 来源: 人工算
+# 来源说明: 按定义手推（a=h*100/n；dev=a−p；ECE=Σn_i|dev_i|/Σn_i），不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存到自检偏差不碰的位：11=p1 12=n1 13=h1 14=p2 15=n2 0=h2
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:math(set, 14, reg3) then
+sys:math(set, 15, reg4) then
+sys:math(set, 0, reg5) then
+
+# 1 基线节点：槽0=p1 槽1=0（容差占位，偏差越阈不用于出参）
+sys:crystallize(log, 校准曲线_账) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg11) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 1, reg5) then
+
+# 2 a1 = h1*100/n1（n1=0→0）→ reg10 → 存槽2
+sys:math(set, 5, reg12) then
+sys:math(set, 6, 0) then
+sys:cmp(2, reg5, reg6) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 10, reg13) then
+sys:math(multo, 10, 100) then
+sys:math(multo, 10, reg2) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg2) then
+sys:math(addto, 3, reg12) then
+sys:math(divto, 10, reg3) then
+sys:math(vset, reg1, 2, reg10) then
+
+# 3 a2 = h2*100/n2（n2=0→0）→ reg10 → 存槽3
+sys:math(set, 5, reg15) then
+sys:math(set, 6, 0) then
+sys:cmp(2, reg5, reg6) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 10, reg0) then
+sys:math(multo, 10, 100) then
+sys:math(multo, 10, reg2) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg2) then
+sys:math(addto, 3, reg15) then
+sys:math(divto, 10, reg3) then
+sys:math(vset, reg1, 3, reg10) then
+
+# 4 档1 自检偏差：a1 对 p1 → dev1 存槽4
+sys:math(vget, reg1, 2, reg10) then
+自检偏差(reg10, 校准曲线_账) then
+sys:math(vset, reg1, 4, reg8) then
+
+# 5 档2 自检偏差：a2 对 p1 基线？——槽0 是 p1，但档2 的把握是 p2（reg14）
+#   ⚠ 同一节点槽0 只有一份：先把槽0 改成 p2 再调
+sys:math(vset, reg1, 0, reg14) then
+sys:math(vget, reg1, 3, reg10) then
+自检偏差(reg10, 校准曲线_账) then
+sys:math(vset, reg1, 6, reg8) then
+
+# 6 取回 a1/a2/dev1/dev2
+sys:math(vget, reg1, 2, reg5) then
+sys:math(vget, reg1, 3, reg6) then
+sys:math(vget, reg1, 4, reg7) then
+sys:math(vget, reg1, 6, reg10) then
+
+# 7 ECE = (n1*|dev1| + n2*|dev2|) / (n1+n2)，总次数0→0
+sys:math(set, 14, reg7) then
+sys:math(abs, 14) then
+sys:math(set, 2, reg12) then
+sys:math(multo, 14, reg2) then
+sys:math(set, 3, reg10) then
+sys:math(abs, 3) then
+sys:math(multo, 3, reg15) then
+sys:math(addto, 14, reg3) then
+sys:math(set, 13, reg12) then
+sys:math(addto, 13, reg15) then
+sys:math(set, 11, 0) then
+sys:math(set, 1, reg13) then
+sys:cmp(2, reg1, reg11) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(multo, 14, reg2) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg2) then
+sys:math(addto, 3, reg13) then
+sys:math(divto, 14, reg3) then
+
+# 8 出参：8=a1 9=a2 10=dev1 11=dev2 12=ECE
+sys:math(set, 12, reg14) then
+sys:math(set, 11, reg10) then
+sys:math(set, 10, reg7) then
+sys:math(set, 9, reg6) then
+sys:math(set, 8, reg5) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

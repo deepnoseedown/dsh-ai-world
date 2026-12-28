@@ -1,0 +1,98 @@
+## 链 94 · 不缓存，就是热更新机制
+
+**来自**：DSH `docs/subsystems/credentials.md` 的 `Resolution`（2026）
+
+**轴**
+
+**凭据解析的接口：**
+
+```ts
+/** Nominal reference to one credential: a POSIX-style environment-variable name. */
+type CredentialRef = Branded<'CredentialRef'>
+
+/** One resolved credential value and the source layer that supplied it. */
+interface ResolvedCredential {
+  value: string    // 非空的秘密值
+  source: string   // 哪一层提供的：env / file / project-env / user-env
+}
+
+resolve(ref): ResolvedCredential | undefined
+```
+
+**而关键一句：**
+
+> **Consumers re-resolve at each operation and never cache across operations —
+> that per-operation read is the hot-update mechanism.**
+
+**翻译：**
+
+```
+每次操作都重新 resolve
+永不在操作之间缓存
+「每次读」本身 = 热更新机制
+```
+
+**凭什么**
+
+**热更新通常要加一套机制（监听文件变化、推送通知、重建缓存）。**
+
+**但如果「每次都读」，热更新就是**免费的**：**
+
+```
+用户改了 .env 文件
+  ↓
+下次操作重新 resolve
+  ↓
+读到的就是新的
+```
+
+**不需要任何监听。**
+
+**对比「缓存 + 失效通知」方案：**
+
+| | 每次读 | 缓存 + 通知 |
+| - | - | - |
+| 热更新 | **天然支持** | 需要实现监听 |
+| 一致性 | **永远最新** | 窗口期内可能旧 |
+| 成本 | 每次一次 IO/查表 | 首次 + 通知开销 |
+| 风险 | 慢 | **通知漏发 → 永久旧值** |
+
+**而要能「每次都读」，代价是「读必须便宜」—— 凭据解析是一次环境变量查询，足够便宜。**
+
+**还有一条配套的诚实声明：**
+
+> **Ambient process-environment changes are not observable and never emit.**
+> **Consumers do not need the event (they re-resolve per operation); it exists
+> for configuration surfaces refreshing a "configured" badge.**
+
+**意思是：**
+
+```
+进程环境变量被外部改掉 → 观察不到 → 不触发事件
+但没关系，因为消费者每次都会重读
+那个事件只给「配置界面刷徽章」用
+```
+
+**他们不但用了「不缓存」，还**提前承认**了「有一类变化观察不到」——并说明**为什么这无害**。**
+
+**砌砖**
+
+**冰箱里的牛奶不发“变质通知”。每次喝之前看一眼日期就行 —— 比装一个监测器便宜，而且永远不会漏。**
+
+**认知密码**
+
+> **如果「每次都读」的代价足够低，它比「缓存 + 通知」更可靠。**
+> **因为通知会漏，而重读不会。**
+
+**判据**
+
+**设计任何「会变的外部数据」的读取时：**
+**① 读的代价有多次便宜？很便宜 → 考虑不缓存**
+**② 有「观察不到的变化」吗？有 → 缓存方案一定会漏**
+**③ 如果用了缓存，通知机制覆盖了所有变化来源吗？不覆盖 → 会留永久旧值**
+
+**失效**
+
+**读取代价高（网络请求、大文件解析）时，必须缓存 —— 那时要靠「短 TTL」而不是「精确通知」。**
+
+---

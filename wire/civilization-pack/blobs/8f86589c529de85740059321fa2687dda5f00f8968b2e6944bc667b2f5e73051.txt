@@ -1,0 +1,53 @@
+### 他怎么切分世界
+
+**用元变量只能匹配「一个完整表达式」：**
+
+```diff
+@@
+var x expression
+@@
+-foo(x)          ← 只能匹配单参数调用
++bar(x)
+```
+
+**如果有两个参数呢？匹配不到。**
+
+**所以他加了 `...`：**
+
+```diff
+@@
+@@
+-foo(...)
++bar(...)
+```
+
+**这个补丁匹配 `foo` 的任意调用，参数原样搬过去：**
+
+| 输入 | 输出 |
+| - | - |
+| `foo(42)` | `bar(42)` |
+| `foo(42, true, 1)` | `bar(42, true, 1)` |
+| `foo(getAnswer(), x(y()))` | `bar(getAnswer(), x(y()))` |
+
+**更实用的例子 —— 把错误检查改成内联写法：**
+
+```diff
+@@
+var f expression
+var err identifier
+@@
+-err = f
+-if err != nil {
++if err := f; err != nil {
+   return ..., err
+ }
+```
+
+**注意 `return ..., err`：省略号匹配「返回值列表里 err 之前的所有东西」。**
+
+**所以这个补丁对单返回值函数、双返回值函数都有效：**
+
+```
+return false, err   →  匹配 ..., err（... = false）
+return err          →  匹配 ..., err（... = 空）
+```

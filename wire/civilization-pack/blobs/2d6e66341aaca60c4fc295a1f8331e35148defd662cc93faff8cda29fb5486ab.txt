@@ -1,0 +1,7 @@
+## 一、已修（有实测）
+
+- **功能实体叠同格**：原来写死 `bbox 600·100·780`，装第二个就叠上。现在按序号排（`x=(n%12)*20`、`z=800+…`），实测两个功能落在 0 与 20。
+- **卸载不抹账**：`remove` 后自动给 `功能·<名>` 打 `状态·已卸`。
+- **重装变僵尸**：重装时把 `已卸` 换成 `状态·现役`（实测命中 1）。
+- **账本三份不一致**：新增 `subfeature {act:"audit"}`（内存 / 家目录账本 / 世界实体三方对账）+ `{act:"prune"}`（默认只报不删）。实测四栏全空。
+- **窄 host 不是隔离**：`needs` 里只要写 `moduleUrl`，模块就能 `import(world.mjs)` 拿到写路径。现在 `moduleUrl('world.mjs')` 返回 `world-ro.mjs`——`createWorld` 包成只读 Proxy，`update/add/edit/save/compact/addRule` 六个写方法全部抛错，读方法照常。

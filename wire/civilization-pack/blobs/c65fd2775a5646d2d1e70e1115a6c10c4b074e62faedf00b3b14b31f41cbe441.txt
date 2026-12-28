@@ -1,0 +1,96 @@
+## 链 82 · 锁标记是「时刻」不是「容器」，中间可以有东西穿过
+
+**来自**：DSH `docs/subsystems/compaction.md` 第 22 行（2026，密度 56.1）
+
+**轴**
+
+**压缩操作用一对事件标记包住：**
+
+```
+compaction/start    { turn }
+compaction/summary  { summary, shadowedRange, shadowedSeqs, ... }
+compaction/end      { turn, error? }
+```
+
+**看起来像「容器」—— start 到 end 之间是纯净的。**
+
+**但原文否定了这个理解：**
+
+> **The markers are lock time points, not an exclusive container.**
+> An unrelated idle injection can appear between a standalone manual start
+> and end while summarization is pending.
+
+**翻译：**
+
+```
+start ─────── 摘要生成中（可能很慢）─────── end
+            ↑
+       别的无关事件可以插进来
+```
+
+**凭什么**
+
+**因为「摘要生成」是一个耗时的外部操作（要调 LLM）。**
+
+**如果标记真的是容器，就意味着：**
+
+```
+从 start 到 end 之间，日志被锁死，任何事件都不能写
+  ↓
+摘要生成可能要 30 秒
+  ↓
+30 秒内所有会话活动都被阻塞
+```
+
+**而如果把标记当成「时刻」：**
+
+```
+start 记下「我开始压缩了」
+（期间别的事件照常写）
+end 记下「我压缩完了」
+```
+
+**所以它给了三条配套规则：**
+
+**① 手动路径只重验自己的区间**
+
+> The manual path revalidates only its selected positional span,
+> so that injected context survives after the replacement checkpoint.
+
+**意思：压缩只替换「它选中的那段」，中间插进来的事件不属于它，要留着。**
+
+**② 活的未配对 start 阻塞一切**
+
+> A live unmatched start blocks every entry point.
+
+**如果有 start 没有对应的 end（说明上一次压缩还在进行，或者崩了），后面谁都不能开始新的压缩。**
+
+**③ 死的未配对 start 被忽略**
+
+> an unmatched start before a newer `session/end-seed` is stale evidence
+> from a prior lifecycle and is ignored.
+
+**如果这个孤立的 start 后面出现了新的「会话结束种子」，说明它属于上一个生命周期，是过期证据，不要管它。**
+
+**砌砖**
+
+**打扫房间时在门口挂牌「正在打扫」—— 不是把门锁死。急救员可以进出，只是进来前得看一眼牌子。如果牌子挂了三天没人摘，物业会当成上一个租客留下的。**
+
+**认知密码**
+
+> **用「开始/结束」标记保护一段操作时，标记是时间点不是隔离区。**
+> **而且必须回答：标记没配对时怎么办？活的和死的要分开处理。**
+
+**判据**
+
+**设计「开始-结束」标记（锁、事务、临界区）时：**
+**① 中间能不能有别的东西穿过？不能 → 那段操作会阻塞全局**
+**② 结束时会重验什么？重验全部 → 会误伤不属于自己的改动**
+**③ 标记没配对时怎么办？没写 → 一次崩溃就永久锁死**
+**④ 有没有「上一个生命周期遗留」的判定？没有 → 过期标记永远清不掉**
+
+**失效**
+
+**标记保护的区间是纯内存、微秒级的临界区时，用真锁更简单。**
+
+---

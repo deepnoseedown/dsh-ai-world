@@ -1,0 +1,65 @@
+痛苦 then
+# 认知接口学_损失盲区 —— 压缩的两种后果：有损（多对一）≠ 有盲（接口定义域未覆盖）
+# v: 1
+# 模式: call
+# in: 3
+# out: 4
+# 输入: reg0=N 源可分辨点数 · reg1=k 活跃接口数 · reg2=u=∪Domain(i) 已覆盖点数
+# 输出: reg8=损失合并数=u−k（覆盖域内多对一合并边数） · reg9=未覆盖数=N−u · reg10=覆盖率‰=floor(u·1000/N) · reg11=象限码（0无损无盲／1有损无盲／2无损有盲／3有损有盲）
+# 判据: 域 N≥1，0≤k≤u≤N；损失=u−k；未覆盖=N−u；覆盖率‰=floor(u·1000/N)；象限码=(u>k)·1+(u<N)·2
+# 来源: 卷·认知接口学·本典·2026·12·27 §一/§四 + 卷·认知接口学·算例卷·2026·12·27 §一（公式算术化）
+# 用例: 10,10,10 => 0,0,1000,0
+# 用例: 10,3,10 => 7,0,1000,1
+# 用例: 10,6,6 => 0,4,600,2
+# 用例: 10,3,7 => 4,3,700,3
+# 用例: 100,2,100 => 98,0,1000,1
+# 用例: 12,0,0 => 0,12,0,2
+# 用例: 12,4,12 => 8,0,1000,1
+# 用例: 10,5,5 => 0,5,500,2
+# 用例: 10,2,5 => 3,5,500,3
+# 用例: 12,9,12 => 3,0,1000,1
+# 用法: sf_prove 注入 reg0/reg1/reg2；结果落 reg8..reg11
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 9, 0) then
+sys:math(set, 10, 0) then
+sys:math(set, 11, 0) then
+# loss = u-k（u<k 时截 0）
+sys:math(set, 12, reg2) then
+sys:math(subto, 12, reg1) then
+sys:math(set, 13, 0) then
+sys:when_lt(reg2, reg1) then sys:math(set, 12, 0) then
+sys:math(set, 8, reg12) then
+# uncovered = N-u（<0 时截 0）
+sys:math(set, 14, reg0) then
+sys:math(subto, 14, reg2) then
+sys:when_lt(reg14, reg13) then sys:math(set, 14, 0) then
+sys:math(set, 9, reg14) then
+# lossy = (u>k)
+sys:math(set, 15, 0) then
+sys:when(reg2, reg1) then sys:math(set, 15, 1) then
+# blind = (N>u)
+sys:math(set, 13, 0) then
+sys:when(reg0, reg2) then sys:math(set, 13, 1) then
+# code = 2*blind + lossy
+sys:math(set, 11, reg13) then
+sys:math(multo, 11, 2) then
+sys:math(addto, 11, reg15) then
+# coverage = floor(u*1000/N)，N<=0 时出 0
+sys:math(set, 4, 0) then
+sys:math(set, 5, 1) then
+sys:when_ge(reg0, reg5) then sys:math(set, 4, 1) then
+sys:math(set, 6, reg0) then
+sys:math(multo, 6, reg4) then
+sys:math(subto, 6, reg4) then
+sys:math(addto, 6, 1) then
+sys:math(set, 12, reg2) then
+sys:math(multo, 12, 1000) then
+sys:math(divto, 12, reg6) then
+sys:math(floorto, 12) then
+sys:math(multo, 12, reg4) then
+sys:math(set, 10, reg12) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then

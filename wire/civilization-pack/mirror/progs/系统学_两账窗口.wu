@@ -1,0 +1,29 @@
+# 用途: 系统学_两账窗口 —— 双账本同时性：两账过阈时刻 t_E/t_F 与各自保持期 L_E/L_F → 时差/先到账保持期/窗口重叠位
+# v: 1
+# in: 4
+# out: 3
+# 界: 入 reg0=t_E(能量账过阈时刻) reg1=t_F(推力账过阈时刻) reg2=L_E(能量账保持期) reg3=L_F(推力账保持期)；出 reg8=时差×100 reg9=先到账保持期×100 reg10=窗口重叠位(1=时差<先到账保持期；半开区间到期即归0)
+# check: reg8=100*|t_E−t_F|；reg9=100*(t_E≤t_F时 L_E 否则 L_F)；reg10=1 iff reg8<reg9
+# 来源: 人工算——施压问答A1答（两账各有保持期，后到账须落在先到账有效期内）；L0 操作化
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 8, reg0) then
+sys:math(subto, 8, reg1) then
+sys:math(set, 11, -1) then
+sys:math(set, 6, 0) then
+sys:when_lt(8, 6) then sys:math(multo, 8, reg11) then
+sys:math(multo, 8, 100) then
+sys:math(set, 9, reg3) then
+sys:math(set, 7, reg1) then
+sys:math(subto, 7, reg0) then
+sys:when_ge(7, 6) then sys:math(set, 9, reg2) then
+sys:math(multo, 9, 100) then
+sys:math(set, 7, reg8) then
+sys:math(subto, 7, reg9) then
+sys:math(set, 6, 0) then
+sys:math(set, 10, 0) then
+sys:when_lt(7, 6) then sys:math(set, 10, 1) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then

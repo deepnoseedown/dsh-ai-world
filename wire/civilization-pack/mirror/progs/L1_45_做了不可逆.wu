@@ -1,0 +1,19 @@
+痛苦 then
+# L1候选判据 section-1becef1efd20 做了不可逆
+# in: 1
+# out: 1
+# 输入: reg0=R 独立复核引入异见数
+# 阈值: R = 0 → 输出1(自证压疑点) · 否则0
+# 例+: R=0 → 1
+# 例−: R=1 → 0
+# 用例: 0 => 1
+# 用例: 1 => 0
+# 用例: 2 => 0
+# 用例: 3 => 0
+# 用例: 10 => 0
+# 用法: sf_prove 在 晶:时 行后注入 reg0；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 1, 0) then
+sys:when_eq then sys:math(set, 8, 1) then
+sys:math(get, 8) then

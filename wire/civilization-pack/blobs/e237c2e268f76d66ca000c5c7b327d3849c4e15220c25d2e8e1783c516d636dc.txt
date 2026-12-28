@@ -1,0 +1,9 @@
+### 二、十五个运算符只能写成"力晶式"，不能写成中缀
+  ✅ 对：oscillate then    ❌ 错：5 + 3 then（直接 [FATAL] 未知力晶: 5）
+  有专属输出的八个：oscillate（改呼吸相位）｜up / down（改 P 值，up 是加压）
+    ｜fuse（融合，且会把八元链匹配成"突变"）｜confound / 反事实（改残差 R）
+    ｜cause（因果链）｜rescue（捕获错误）｜xor（后跟相同力晶才跳过）
+  按设计安静、不打印的：cross / without / with / and / or
+  依赖壳网：leap —— 壳网有内容才动作，空壳网本来就空转
+  ⚠ 本典那本写的是 A + B 中缀式，**别照抄运算符写法**，本典指的那个名字在吾语里
+    要么写成 名字 then，要么走 confound（反事实 就是 confound）

@@ -1,0 +1,6 @@
+### 五、改完怎么验
+  gcc main.c -o qiyuan.exe -O2 -s -municode -lm -lgdi32
+  & 吾语终端.exe --exec "只看 你的程序.wu"
+  看三处：① 有没有 [FATAL]/[停止]/[错误] ② 程序自己打印的原文 ③ stderr 的 [DONE] 行
+  成败只看这三个词，**rc 永远是 0，不能当判据**；ok=true 也不代表对。
+  改了 main.c 先看 exe 时间戳再测（测旧二进制会把对的修法记成无效）。

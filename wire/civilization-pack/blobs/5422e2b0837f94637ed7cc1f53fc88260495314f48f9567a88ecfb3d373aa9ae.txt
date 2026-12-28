@@ -1,0 +1,6 @@
+### 1.6 派生 / 壳网（可重建缓存）
+
+- `wire/derive.mjs`：世界 → 5 份 TSV（节点_导入/链_导入/id映射/名册标签/名册标签计数）写到 `_tmp/派生/`；再拼一段吾语 `sys:importnodes/importchains` 走 `wuRun(save:true)` 灌进 `D:/bianyiqi/shell_net.db`；导入后回读校验每个导出 id 都在库里，缺一个即失败；成功才删 `_派生脏`。
+- 只导 `derives/constrains/ref` 三类知识链；节点内容是 `@type ▸ 验级=… ▸ 链=… ▸ 标题 ▸ 摘`；id 是实体 id 的 fnv1a32。
+- 壳网是**纯被动层**：没有常驻 daemon，靠「程序运行」积累（`wu_run`/`wu_world` 默认 save + reg14 注入才发挥记忆作用），靠触发器/写后/外部 tick 做世界→壳网派生。
+- 壳网 db 属解释器域，插件只经 `wuRun(save:true)` 导入并只读回验；本工位不手改 db。`features/shellnet.mjs` 的 `sf_shellnet_check` 只读对账（闭合/残留/滞后），重导是幂等 upsert，**清不掉旧残留节点**（残留属壳网侧旧写者，得解释器域处理）。

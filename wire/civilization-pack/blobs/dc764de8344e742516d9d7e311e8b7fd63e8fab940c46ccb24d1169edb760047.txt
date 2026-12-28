@@ -1,0 +1,11 @@
+## 六、来源（外部经典，只作矿）
+
+- Borbély 1982: https://pubmed.ncbi.nlm.nih.gov/7185792/
+- Borbély & Achermann 1992: https://doi.org/10.1111/j.1365-2869.1992.tb00013.x
+- Borbély et al. 2016: https://doi.org/10.1111/jsr.12371
+- Borbély 2022: https://doi.org/10.1111/jsr.13598
+- Taillard 2003 时型: https://doi.org/10.1046/j.0962-1105.2003.00369.x
+- Münch 2005 WMZ: https://doi.org/10.1016/j.neurobiolaging.2005.03.004
+- Dijk 2026 复核: https://doi.org/10.1038/s44323-026-00083-3
+- Bes 2025 S.R 替代: https://doi.org/10.1038/s44323-025-00038-0
+- Skeldon & Dijk 2025 数学: https://doi.org/10.1038/s44323-025-00039-z

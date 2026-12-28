@@ -1,0 +1,55 @@
+# 用途: 认知CPU·一步 #1143/#1142：取痛(∇P>θ)-译码(op)-执行(ALU)-写回；输出 4 个数
+# v: 1
+# 口径: 先在阈值 θ 下取痛 a=∇P_A>θ,b=∇P_B>θ；op 0与 1或 2非 3全加；出 [a,b,结果,cout]
+# in: 5 => reg0=∇P_A，reg1=∇P_B，reg2=θ，reg3=op(0..3)，reg4=cin
+# out: 4 => reg8=a_bit，reg9=b_bit，reg10=结果，reg11=cout
+# 来源: 人工算（工位1_lead16 2026-12-20 依 #1142/#1143 取痛→译码→执行→写回）
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 12, reg4) then
+sys:math(set, 4, reg0) then
+sys:math(set, 5, reg1) then
+sys:math(set, 6, reg2) then
+sys:math(set, 7, reg3) then
+# 取痛 a_bit→13, b_bit→14
+sys:math(set, 13, 0) then
+sys:math(set, 0, reg6) then
+sys:math(set, 1, reg4) then
+sys:when_lt(0, 1) then sys:math(set, 13, 1) then
+sys:math(set, 14, 0) then
+sys:math(set, 0, reg6) then
+sys:math(set, 1, reg5) then
+sys:when_lt(0, 1) then sys:math(set, 14, 1) then
+sys:math(set, 8, reg13) then
+sys:math(set, 9, reg14) then
+# ALU 候选: AND→10, OR→11, NOT→15, total→4, sum→5, cout→6
+sys:math(set, 10, reg13) then
+sys:math(multo, 10, reg14) then
+sys:math(set, 11, reg13) then
+sys:math(addto, 11, reg14) then
+sys:math(subto, 11, reg10) then
+sys:math(set, 15, 1) then
+sys:math(subto, 15, reg13) then
+sys:math(set, 4, reg13) then
+sys:math(addto, 4, reg14) then
+sys:math(addto, 4, reg12) then
+sys:math(set, 5, reg4) then
+sys:math(modto, 5, 2) then
+sys:math(set, 6, 0) then
+sys:math(set, 0, reg4) then
+sys:math(set, 1, 2) then
+sys:when_ge(0, 1) then sys:math(set, 6, 1) then
+# 译码 select（op 在 7）
+sys:math(set, 0, reg7) then
+sys:math(set, 1, 1) then
+sys:when_eq then sys:math(set, 10, reg11) then
+sys:math(set, 0, reg7) then
+sys:math(set, 1, 2) then
+sys:when_eq then sys:math(set, 10, reg15) then
+sys:math(set, 0, reg7) then
+sys:math(set, 1, 3) then
+sys:when_eq then sys:math(set, 10, reg5) then
+sys:math(set, 11, 0) then
+sys:math(set, 0, reg7) then
+sys:math(set, 1, 3) then
+sys:when_eq then sys:math(set, 11, reg6) then

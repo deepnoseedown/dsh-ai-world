@@ -1,0 +1,49 @@
+## 链 22 · 把「不适合什么」写在文档最显眼处
+
+**知识来源**：行业共识 —— 「文档要写不适合什么」
+**我看到的实例**：`bbolt/README.md` 的「Caveats & Limitations」
+
+**问题**
+大部分库的文档只写「怎么用」。**什么时候该不用它？**
+
+**他们的做法**
+单独一节 `Caveats & Limitations`，第一句就是：
+
+> **It's important to pick the right tool for the job and Bolt is no exception.**
+
+**然后八条，每条都是「你不适合的场景」：**
+
+| 限制 | 原文 |
+| - | - |
+| 写入模式 | 「good for read intensive workloads... random writes can be slow」 |
+| 存储介质 | 「B+tree... random page access. SSDs provide a significant performance boost over spinning disks」 |
+| 事务时长 | 「**Try to avoid long running read transactions**... old pages cannot be reclaimed」 |
+| 返回值的生命周期 | 「Byte slices... are only valid during a transaction」 |
+| 多进程 | 「exclusive write lock... cannot be shared by multiple processes」 |
+| 内存占用 | 「can show very high memory usage... this is expected」 |
+| 字节序 | 「endian specific... cannot copy from little endian to big endian」 |
+| 空间回收 | 「**cannot truncate data files**... deleting large chunks will not allow you to reclaim that space」 |
+
+**凭什么值得记**
+
+**1. 这一节比「怎么用」更有用。**
+
+会读文档的人，通常是在**评估该不该用**。**「不适合什么」直接回答这个问题，「怎么用」不能。**
+
+**2. 每条都带后果，不是带警告。**
+
+不是「注意长事务」，是「长事务会挡住旧页回收，数据库只增不减」。
+
+**3. 最后一条最狠：它承认一个架构性的永久限制。**
+
+> 「Because of the way pages are laid out on disk, Bolt **cannot** truncate data files」
+
+**不是「暂时不支持」，是「架构上做不到」。** 这句话能省掉一个用户一周的探索。
+
+**反例**
+文档只写优点。用户花两周接入，发现「删了 10GB 数据，文件没变小」，然后去翻 issue 才知道是设计限制。
+
+**可迁移的**
+
+> **文档里必须有一节叫「不适合什么」，每条写清后果，不写警告。**
+> **架构性做不到的，明确说「做不到」，不说「暂不支持」。**

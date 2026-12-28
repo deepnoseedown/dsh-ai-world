@@ -1,0 +1,23 @@
+痛苦 then
+# L1候选判据 section-9da13fd245e5 伏不可撤
+# in: 2
+# out: 1
+# 输入: reg0=s 特征间参数共享比例(0–1) · reg1=e 抑制副作用率(0–1)
+# 观察量: s × e（域 0–1：s>0且e>0 ⇔ s×e>0）
+# 阈值: s>0 且 e>0 → 输出1(累加不可逆) · 否则0
+# 例+: s=0.8 e=0.5 → 1
+# 例−: s=0 e=0 → 0
+# 用例: 0.8,0.5 => 1
+# 用例: 0,0 => 0
+# 用例: 0.8,0 => 0
+# 用例: 0,0.5 => 0
+# 用例: 0.1,0.2 => 1
+# 用法: sf_prove 在 晶:时 行后注入 reg0/reg1；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 2, reg0) then
+sys:math(multo, 2, reg1) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg2) then
+sys:when_lt(0, 1) then sys:math(set, 8, 1) then
+sys:math(get, 8) then

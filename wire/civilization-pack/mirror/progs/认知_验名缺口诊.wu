@@ -1,0 +1,57 @@
+# 用途: 认知_验名缺口诊 —— 内观骨查「声称已验」与「实有验证者名」的名实缺口：自检偏差给偏差/超阈，另给实有率%
+# v: 1
+# 口径: 内观骨·自检偏差（本轮实数−基线声称，|偏差|>阈值→超阈位）+ 算术：实有率%=named*100/claimed（claimed=0 保底 0）
+# in: 3 => reg0=claimed（声称已验数）；reg1=named（实有验证者名的数）；reg2=tol（容忍缺口）
+# out: 3 => reg8=偏差(named−claimed)；reg9=超阈位(0/1，|偏差|>tol)；reg10=实有率%（named*100/claimed，claimed=0→0）
+# 用例: 77,0,10 => -77,1,0
+# 用例: 77,77,10 => 0,0,100
+# 用例: 50,45,10 => -5,0,90
+# 用例: 10,10,0 => 0,0,100
+# 用例: 0,0,5 => 0,0,0
+# 用例: 100,87,10 => -13,1,87
+# check: 世界实况（77声称、0有验证者名、tol=10）→ 偏差 −77、超阈 1、实有率 0%。边界：|偏差|==tol 不算超阈；claimed=0 实有率保底 0（不除零）
+# 模式: call
+# 背景（世界实据）: 待办·世界井井有条要做的六件 件1——77个声称交叉已验、世界验证者名数0；内观骨只检测不纠正
+# 寄存器: 自检偏差占 1,2,3,5..10（不碰 reg11..15）→ 入参先存 11=claimed 12=named 13=tol；结果先搬 14/15 再算比率
+# 已知边界: 只判「名实缺口」不判每条验证本身对不对；claimed=0 时偏差=0、超阈看 tol（|0|>tol 为假）
+# 来源: 人工算
+# 来源说明: 按 自检偏差 定义（dev=named−claimed，|dev|>tol→1）与比率手推；不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参先存到自检偏差不碰的 reg11..13
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+
+# 1 基线节点：槽0=声称数 claimed，槽1=容忍阈值 tol
+sys:crystallize(log, 验名缺口_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg11) then
+sys:math(vset, reg1, 1, reg13) then
+
+# 2 内观骨：实数 vs 声称 → 偏差 / 超阈位（结果搬 14/15，别被后面算术冲掉）
+自检偏差(reg12, 验名缺口_基) then
+sys:math(set, 14, reg8) then
+sys:math(set, 15, reg9) then
+
+# 3 实有率% = named*100/claimed，claimed=0 保底 0（乘 (claimed>0)，分母 claimed+(1−该位)）
+sys:math(set, 5, reg11) then
+sys:math(set, 6, 0) then
+sys:cmp(2, reg5, reg6) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 10, reg12) then
+sys:math(multo, 10, 100) then
+sys:math(multo, 10, reg2) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg2) then
+sys:math(addto, 3, reg11) then
+sys:math(divto, 10, reg3) then
+
+# 4 出参
+sys:math(set, 8, reg14) then
+sys:math(set, 9, reg15) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then

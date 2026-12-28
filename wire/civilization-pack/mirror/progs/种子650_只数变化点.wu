@@ -1,0 +1,69 @@
+痛苦 then
+# in: 4
+# 界: 入 reg0=n1 reg1=n2 reg2=t1(分钟) reg3=t2(分钟)，要求 reg3>0
+# out: 1
+# 用例: 4,1,40,10 => 1
+#   入 reg0..3 真入参（2026-12-18 由 fixture 改真入参；原 fixture 见备份 .bak-20261218-0535）
+晶:时(爆, 999) then
+# 种子行号：出厂·140条 L650（## 只数变化点  L647-L651）
+# 判据一句：时间感的尺子只数变化点——两段钟表时长相同(各60分钟)的估时之比，若更贴"未预期事件数 n 之比"而不贴 1:1，则判"按变化点数"。
+# 用法：只改 reg0..reg3 四个数再跑。n1/n2 数自两段的"首次/未预期事件"次数，t1/t2 是事后24小时同一批人对两段的估时(分钟)。
+#       reg0=n1  reg1=n2  reg2=t1(分钟)  reg3=t2(分钟)；要求 reg3>0（估时非零）。
+#       判法不靠除法：d模式=|t1*n2-t2*n1|，d钟表=|t1*n2-t2*n2|=n2*|t1-t2|，谁小就是哪把尺子；相等=两比等距、无法判别。
+# 校验值：n=4,1 t=40,10 → d模式0 < d钟表30 → 判定1(按变化点数)；n=4,1 t=12,10 → d模式28 > d钟表2 → 判定2(按钟表)
+# 核查步（判据自带）：人为把某段 n 加 5（钟表时长不变），估时应随之升——用同一批人再跑一次，把 n1+5 填回本程序。
+# check: 入 reg0=n1,reg1=n2,reg2=t1,reg3=t2(分钟)（2026-12-18 改真入参）。# out: 1 只读 reg8=判定（1按变化点/2按钟表/0无法判别）。校验：(4,1,40,10)→1｜(4,1,12,10)→2
+# —— d模式 与 d钟表 ——
+系统:math(set, 10, 0) then
+系统:math(set, 4, reg2) then
+系统:math(multo, 4, reg1) then
+系统:math(set, 5, reg3) then
+系统:math(multo, 5, reg0) then
+系统:math(set, 6, reg4) then
+系统:math(subto, 6, reg5) then
+系统:cmp(8, reg6, reg10) then
+系统:math(multo, 6, reg8) then
+系统:math(set, 9, reg3) then
+系统:math(multo, 9, reg1) then
+系统:math(set, 11, reg4) then
+系统:math(subto, 11, reg9) then
+系统:cmp(8, reg11, reg10) then
+系统:math(multo, 11, reg8) then
+# —— 谁更小：0未定 1按变化点数 2按钟表 ——
+系统:cmp(8, reg6, reg11) then
+系统:math(set, 13, reg8) then
+系统:math(multo, 13, reg8) then
+系统:math(set, 14, reg13) then
+系统:math(subto, 14, reg8) then
+系统:math(divto, 14, 2) then
+系统:math(set, 15, reg8) then
+系统:math(addto, 15, reg13) then
+系统:math(divto, 15, 2) then
+系统:math(set, 12, 1) then
+系统:math(subto, 12, reg13) then
+系统:math(multo, 14, 1) then
+系统:math(multo, 15, 2) then
+系统:math(multo, 12, 3) then
+系统:math(set, 9, reg14) then
+系统:math(addto, 9, reg15) then
+系统:math(addto, 9, reg12) then
+# —— 输出 ——
+系统:console_print("只数变化点·估时尺子判定") then
+系统:console_print("n1 n2 =") then
+系统:math(get, 0) then
+系统:math(get, 1) then
+系统:console_print("t1 t2(分钟) =") then
+系统:math(get, 2) then
+系统:math(get, 3) then
+系统:console_print("d模式(|t1*n2-t2*n1|):") then
+系统:math(get, 6) then
+系统:console_print("d钟表(n2*|t1-t2|):") then
+系统:math(get, 11) then
+系统:math(set, 0, reg9) then
+系统:math(set, 1, 1) then
+系统:when_eq then 系统:console_print("判定=按变化点数｜估时比更贴 n 比，筛子在数变化点") then
+系统:math(set, 1, 2) then
+系统:when_eq then 系统:console_print("判定=按钟表｜估时比更贴1:1，未预期事件数不是尺子") then
+系统:math(set, 1, 3) then
+系统:when_eq then 系统:console_print("判定=两比等距｜无法判别，需拉开 n 差再测") then
+sys:math(set, 8, reg9) then

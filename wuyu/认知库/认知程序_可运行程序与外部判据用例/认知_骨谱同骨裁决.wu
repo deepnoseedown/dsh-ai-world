@@ -1,0 +1,73 @@
+# 用途: 认知_骨谱同骨裁决 —— 信息摄取助手工单②的裁决半：给最高骨谱分 s1、同骨线、近亲线 → 同骨位/近亲位/判级码（top id 由外骨骼按最高分取）
+# v: 1
+# 口径: 内观骨·自检偏差（s1 vs 同骨线，触发轨迹）+ 算术：同骨位=s1≥同骨线；近亲位=s1≥近亲线；判级码=2同骨/1近亲/0新
+# in: 3 => reg0=s1（候选髓/全文三合 Dice 最高分，0..1）；reg1=同骨线（如0.62）；reg2=近亲线（如0.30）
+# out: 3 => reg8=同骨位(1=同骨)；reg9=近亲位(1=≥近亲线)；reg10=判级码（2同骨 1近亲 0新）
+# 用例: 0.9,0.62,0.30 => 1,1,2
+# 用例: 0.62,0.62,0.30 => 1,1,2
+# 用例: 0.5,0.62,0.30 => 0,1,1
+# 用例: 0.30,0.62,0.30 => 0,1,1
+# 用例: 0.1,0.62,0.30 => 0,0,0
+# 用例: 0.0,0.62,0.30 => 0,0,0
+# check: 同骨位=s1≥同骨线（等号算同骨）；近亲位=s1≥近亲线；判级码=同骨位×2+(1−同骨位)×近亲位。同骨线≥近亲线为前提
+# 模式: call
+# 背景: 信息摄取助手工单②「骨谱/MinHash 去重」：三合 Dice/SimHash/LSH 的字符串与哈希在外骨骼（JS），本程序做纯正裁决；top id 由外骨骼取最高分候选，不进吾语
+# 寄存器: 自检偏差占 1,2,3,5..10，不碰 11..15 → s1=11 同骨线=12 近亲线=13；基线槽0=同骨线
+# 已知边界: 只裁同骨/近亲/新三档，不算 Dice（外骨骼算）；同骨线<近亲线时行为不保证；分数按 0..1 的 Dice 口径
+# 来源: 人工算
+# 来源说明: 按 _摄取管道.mjs 的阈值口径（同骨0.62/近亲0.30，最高分≥线）手推，不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=s1 12=同骨线 13=近亲线
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+
+# 1 基线节点：槽0=同骨线 槽1=0
+sys:crystallize(log, 同骨裁决_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg12) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 1, reg5) then
+
+# 2 内观骨：s1 vs 同骨线（触发轨迹）
+自检偏差(reg11, 同骨裁决_基) then
+
+# 3 同骨位 = (s1 >= 同骨线) → reg6
+sys:cmp(2, reg11, reg12) then
+sys:math(set, 3, reg2) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 4, reg2) then
+sys:math(abs, 4) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg4) then
+sys:math(set, 6, reg3) then
+sys:math(addto, 6, reg5) then
+
+# 4 近亲位 = (s1 >= 近亲线) → reg7
+sys:cmp(2, reg11, reg13) then
+sys:math(set, 3, reg2) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 4, reg2) then
+sys:math(abs, 4) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg4) then
+sys:math(set, 7, reg3) then
+sys:math(addto, 7, reg5) then
+
+# 5 判级码 = 同骨位×2 + (1−同骨位)×近亲位 → reg10
+sys:math(set, 10, reg6) then
+sys:math(multo, 10, 2) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg6) then
+sys:math(multo, 5, reg7) then
+sys:math(addto, 10, reg5) then
+
+# 6 出参：8=同骨位 9=近亲位 10=判级码
+sys:math(set, 8, reg6) then
+sys:math(set, 9, reg7) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then

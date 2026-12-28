@@ -1,0 +1,22 @@
+## 附：14 个工具速查（2026-12-09 补；手册原来只写了 12 个）
+
+```
+读   wire_query    看世界：实体数/格位/链/墓碑/版本/checksum
+     wire_source   回原文：给 id、标签或片段，返回源文件与约 40 行摘录
+     wire_pull     读增量日志：给 seq 游标，返回之后的所有变更（只读，可多消费者）
+     wire_links    列出实际存着的关系（wire_query 只给个数，这个给具体哪条）
+     wire_degree   按连接度排序：谁最孤立 / 谁最被依赖
+写   wire_admit    把目录里的 md 复制进世界存档目录并登记（不改原文件）
+     wire_ingest   只抽不成实体：把目录抽成实体推到页面上看（只读、确定）
+     wire_place    摆位置：按街区语义落格 —— **全量重排**，先 预演:true 看代价
+     wire_link     连关系：from/to/kind，目标必须已存在（悬空链会被拒）
+     wire_update   改一个实体：tags/bbox/material/links 等可写字段
+     wire_remove   删一个实体：有别人指向它就默认拒绝，force:true 才会先断链
+     wire_revert   回退到某个 seq：追加补偿 delta，日志不重写
+     wire_rule     改世界的判据：提交/撤回自定义规则（谓词白名单）
+检   wire_gate     只过六道校验、不碰页面：回答"会不会被拒"
+```
+
+**为什么 wire_links 和 wire_degree 值得单独记**：
+`wire_query` 只说"链 50 条"，说不出是哪 50 条；想知道"这条被谁依赖、算不算孤岛"，
+只能靠这两个 —— 它们是审计与找孤岛的唯一入口。

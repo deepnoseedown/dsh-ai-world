@@ -1,0 +1,3 @@
+# 经验账 · lead · 讯飞语记批量导出 · 2026-12-19
+
+讯飞语记网页版不是没有批量路：数据在 api.iflynote.com，用网页 localStorage 的令牌调 folderTree → fileList → export/v2 → query，免费导出 PDF，再用 pypdf 转 TXT。全程脚本，不靠点界面。

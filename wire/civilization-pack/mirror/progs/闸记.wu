@@ -1,0 +1,40 @@
+# 用途: 闸记 —— 交活硬闸拦下几条，五类一次出（总数/无数无址/领错实体/超字数/动码无回滚）
+# v: 4
+# 口径: 都是子串出现次数（countfile 回填 reg8）；四类之和 ≤ 总数，否则说明有记录的因写法不在四类里
+# in: 0
+# out: 1
+# check: 出=[违规] 落 reg8；违规=1 表示 四类之和 > 总条数
+# 用例: => 0
+# 判据: 只把「四类之和不超过总数」做成出参；原数随拦下增长，写死期望明天就假红
+# 数据源: E:/DeepSeek 工作区/知识大陆/_交活拒收.jsonl
+# 口径坑: 记账时 收到 必须洗掉因名，否则 countfile 会把正文里的同名字再数一遍（实测假红一次）
+痛苦 then
+晶:时(爆, 999) then
+sys:countfile("E:/DeepSeek 工作区/知识大陆/_交活拒收.jsonl", "ts") then
+系统:math(set, 5, reg8) then
+sys:countfile("E:/DeepSeek 工作区/知识大陆/_交活拒收.jsonl", "无数无址") then
+系统:math(set, 6, reg8) then
+sys:countfile("E:/DeepSeek 工作区/知识大陆/_交活拒收.jsonl", "领错实体") then
+系统:math(set, 7, reg8) then
+sys:countfile("E:/DeepSeek 工作区/知识大陆/_交活拒收.jsonl", "超字数") then
+系统:math(set, 9, reg8) then
+sys:countfile("E:/DeepSeek 工作区/知识大陆/_交活拒收.jsonl", "动码无回滚") then
+系统:math(set, 10, reg8) then
+系统:math(set, 3, reg6) then
+系统:math(addto, 3, reg7) then
+系统:math(addto, 3, reg9) then
+系统:math(addto, 3, reg10) then
+系统:cmp(2, reg3, reg5) then
+系统:clampreg(2, 0, 1, 2) then
+系统:math(set, 8, reg5) then
+系统:math(get, 8) then
+系统:math(set, 8, reg6) then
+系统:math(get, 8) then
+系统:math(set, 8, reg7) then
+系统:math(get, 8) then
+系统:math(set, 8, reg9) then
+系统:math(get, 8) then
+系统:math(set, 8, reg10) then
+系统:math(get, 8) then
+系统:math(set, 8, reg2) then
+系统:math(get, 8) then

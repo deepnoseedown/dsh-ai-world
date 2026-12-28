@@ -1,0 +1,5 @@
+## 状态型被动程序：save:false 现在读旧记忆，首次要标（E934197）
+髓：save:false 不再造临时记忆 id，读已落盘节点；要推进基线仍须 save:true。
+链：旧版 save:false → 记忆节点id 探针 save:false 得子进程临时 id → reg14 读空 → 增量哨/趋势哨/调度账轮增按首跑报全量。修后：!wantSave 时直接扫 shell_net.db 按 世界判定记忆#dirTag#salt 取已落盘 id（如 2145492310）；找不到 memId=null，跑吾语核心回执带 首次:true+记忆说明。实测 增量哨 save:false → [0,2690]（与 save:true 的 [0,2690] 一致）；调度账轮增 → [0,67]。
+判据：save:false 回执无「首次:true」且 出 的增量不等于当前总量；有「首次:true」说明是首跑，别把它当增量。
+界：save:false 只读不更新基线（下次仍从同一基线算）；要留新基线必须 save:true（会写壳网/医案）；只对状态型（依赖 reg14）程序有意义。

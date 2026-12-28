@@ -1,0 +1,16 @@
+# 用途: 认知MOS管 #1134 最小落地——∇P > θ 则导通(1)，否则截止(0)；可编程痛阈开关
+# v: 1
+# 口径: out = 1 iff ∇P > θ else 0（严格大于；等号截止）
+# in: 2 => reg0=∇P；reg1=θ
+# out: 1 => reg8=导通位
+# 来源: 人工算（按 第四批 #1134 认知MOS管·终版：栅=∇P_th 源漏=认知流）
+# 边界: ∇P==θ 截止；θ=0 ∇P>0 导通；∇P=0 θ=0 截止
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 2, reg0) then
+sys:math(set, 3, reg1) then
+sys:math(set, 0, reg3) then
+sys:math(set, 1, reg2) then
+sys:when_lt(0, 1) then sys:math(set, 8, 1) then
+sys:math(get, 8) then

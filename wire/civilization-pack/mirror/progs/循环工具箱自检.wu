@@ -1,0 +1,61 @@
+# 用途: 循环工具箱自检 —— 四种循环写法的可跑样板 + 实测值
+# v: 1
+# 模式: call
+# in: 0
+# out: 4
+# 用例: 0 => 5,44,15,3
+# check: 出=[按长度循环, 多动作循环, 一容器遍历, 精确圈数收尾]。
+#   手算：爆reg6=5 ⟹ 5｜爆4 两动作(加1加10) ⟹ 4×11=44｜序列 4,2,9 求和 ⟹ 15｜爆3 计数 ⟹ 3
+#   四个数一次跑出，任一个不对就说明那条写法变了。
+# ¶ 这四条是 E334257「循环工具箱」要的四件，实测全部成立（2026-12-15 工位7，世界版本 69045）：
+#   ① 按长度循环：次数写寄存器 — sys:math(set, 6, 5) then 晶:时(爆, reg6) then 循环 then … 环尾 then
+#      规范 L51-54 说能用，本程序实测 5 圈，对。
+#   ② 多动作循环：环尾 让整段都进循环 —— 两个 addto 各跑 4 圈 ⟹ 44，对。
+#      （手册 wu-lang 说「循环体只吃第一个动作」，那条对带 环尾 的写法不成立）
+#   ③ 一容器遍历：seqat 用**寄存器游标**当格号 —— 3 圈读 3 格求和 15，对。
+#      坑：seqat 读没写过的格会越界报 [错误]（所以圈数不能超过已写格数）。
+#   ④ 精确圈数带收尾：圈内计数寄存器在循环结束后仍保留 ⟹ 读出 3，对。
+#      坑：循环体里若动过 reg0，循环后 reg0 不是原值（规范 L56）。
+# ¶ 为什么写成程序而不是库：
+#   库目录 D:\bianyiqi\各种库sss 归解释器侧写，世界侧只提需求（子榜分工条）。
+#   这四条是「写法」不是「算法」，落成可跑的样板程序更合适 —— 直接抄走即可。
+# 回滚: 删本文件即回滚（新建，无调用方）
+import 世界库
+痛苦 then
+sys:seqclear(0) then
+sys:seqput(1, 0, 4) then
+sys:seqput(2, 0, 2) then
+sys:seqput(3, 0, 9) then
+sys:math(set, 2, 0) then
+sys:math(set, 3, 0) then
+sys:math(set, 4, 0) then
+sys:math(set, 5, 0) then
+sys:math(set, 5, 0) then
+sys:math(set, 6, 0) then
+sys:math(set, 7, 0) then
+sys:math(set, 12, 3) then
+sys:math(set, 13, 5) then
+晶:时(爆, reg13) then
+循环 then
+sys:math(addto, 5, 1) then
+环尾 then
+晶:时(爆, 4) then
+循环 then
+sys:math(addto, 6, 1) then
+sys:math(addto, 6, 10) then
+环尾 then
+晶:时(爆, reg12) then
+循环 then
+sys:math(addto, 7, 1) then
+sys:seqat(9, 0, reg7) then
+sys:math(addto, 2, reg9) then
+环尾 then
+sys:math(addto, 3, reg7) then
+sys:math(set, 8, reg5) then
+sys:math(set, 9, reg6) then
+sys:math(set, 10, reg2) then
+sys:math(set, 11, reg3) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then

@@ -1,0 +1,4 @@
+## 链 53 · 元变量捕获的是树节点，不是文本片段
+
+**知识来源**：编译原理；Coccinelle / Rascal
+**我看到的实例**：`uber-go/gopatch` 的 `## Metavariables`（Uber，2021–）

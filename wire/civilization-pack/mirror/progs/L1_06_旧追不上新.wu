@@ -1,0 +1,23 @@
+痛苦 then
+# L1候选判据 section-a1a1461e41e5 旧追不上新
+# in: 2
+# out: 1
+# 输入: reg0=当前版本 · reg1=用户版本
+# 观察量: 版本跨度 = 当前版本 − 用户版本
+# 阈值: 跨度 > 0 → 输出1(旧状态缺新增信息) · 否则输出0
+# 例+: 当前100 用户90 → 跨度10 → 1
+# 例−: 当前100 用户100 → 跨度0 → 0
+# 用例: 100,90 => 1
+# 用例: 100,100 => 0
+# 用例: 101,100 => 1
+# 用例: 100,101 => 0
+# 用例: 1,0 => 1
+# 用法: sf_prove 在 晶:时 行后注入 reg0/reg1；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 2, reg0) then
+sys:math(subto, 2, reg1) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg2) then
+sys:when_lt(0, 1) then sys:math(set, 8, 1) then
+sys:math(get, 8) then

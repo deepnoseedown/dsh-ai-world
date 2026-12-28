@@ -1,0 +1,19 @@
+## 统看：先切视角（13 副眼镜）
+
+取自《编修本典·万镜归宗》的视角表：
+
+- 70格（断×界）：痛在哪、矿脉在哪 → wire_query / sf_world_check / sf_blindspot / wire_lens
+- 23骨：这是什么认知动作 → 认知库 / 程序区·入口 / sf_map(程序:true) / sf_prove
+- 连线：谁和谁是什么关系 → sf_links / wire_topology / wire_degree
+- 体系根·卷：从哪来、归哪条脉 → sf_diancang_map / sf_diancang_tree
+- 文档树：一篇原文的行序骨架 → sf_diancang_tree / sf_diancang_verify / wire_source
+- 世界内编程：槽 / 壳网记忆 → wu_world / sf_map
+- 方格实体：谁在哪一格 → wire_query / wire_degree / wire_lens
+- 标签：按词直搜 → wire_ask
+- 验级：凭什么算对 → sf_verdict / sf_verify_world
+- 编年史：何时发生 → sf_chronicle
+- 壳网：检索投影 → sf_shellnet_check
+- 外城区：待审队列 → 现 0
+- 140种子：底层种子
+
+一键：`sf_diancang_views`（13 视角各给 问题/产物/入口/现读）

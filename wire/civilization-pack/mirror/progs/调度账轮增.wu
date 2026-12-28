@@ -1,0 +1,25 @@
+# 用途: 调度账轮增 —— 用壳网记忆节点记调度账上次总轮数，下次只报本轮新增轮数
+# v: 1
+# 模式: call
+# in: 0
+# out: 2
+# check: 出=[本轮新增轮数, 当前总轮数]；新增=当前总轮数−上次总轮数；无新增回0；首次跑上次按0
+# 为什么是新基建后可能：sf_os_tick 落 调度账.jsonl 后，轮数成为跨运行稳定读数；本被动程序自建记忆节点 调度账轮增_记忆 槽0=上次总轮数 槽1=上次增量，需 save:true 才跨运行留存
+# 边界: 读当前调度账 linecount；进度只随轮数增，不反映并行写入竞态；节点名固定且专属本程序；首次跳过/重跑只增0
+# 快照: 2026-12-19T23:16 当前总轮数64；首跑增量64，再跑0（无新轮时）
+# 回滚: 删本文件与 被动·调度账轮增 实体即回滚；壳网记忆节点可留可清
+痛苦 then
+晶:时(爆, 999) then
+sys:crystallize(log, 调度账轮增_记忆) then
+sys:into(1) then
+sys:linecount("E:/DeepSeek 工作区/知识大陆/_tmp/调度账.jsonl") then
+sys:math(set, 3, reg8) then
+sys:math(vget, reg1, 0, reg5) then
+sys:math(set, 6, reg3) then
+sys:math(subto, 6, reg5) then
+sys:math(vset, reg1, 0, reg3) then
+sys:math(vset, reg1, 1, reg6) then
+sys:math(set, 8, reg6) then
+sys:math(set, 9, reg3) then
+sys:result(reg8) then
+sys:result(reg9) then

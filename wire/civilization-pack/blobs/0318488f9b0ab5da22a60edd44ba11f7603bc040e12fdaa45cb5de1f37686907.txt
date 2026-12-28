@@ -1,0 +1,4 @@
+## 链 35 · 用积分弧把「最简单能跑通」作为第一条路
+
+**知识来源**：★ 我自己推的（没有单一出处，可能对可能错）
+**我看到的实例**：`stb/stb_voxel_render.h` 的 `INTEGRATION ARC`（Sean Barrett，2015）

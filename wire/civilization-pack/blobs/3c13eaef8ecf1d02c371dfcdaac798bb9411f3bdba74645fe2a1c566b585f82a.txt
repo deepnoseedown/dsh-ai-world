@@ -1,0 +1,13 @@
+## 079 keyboard.type_text｜输入网址/文本
+
+髓：keyboard.type_text：输入网址/文本（模块 KeyboardController，对应 Windows API SendInput）；参数：字符串；返回：无；示例：原文未给；用途：输入URL、搜索内容。
+链：# 079 keyboard.type_text → 函数名 type_text → 所在模块 KeyboardController → 对应Windows API SendInput → 功能 输入网址/文本 → 参数 字符串 → 返回值 无 → 示例代码 原文未给 → 来源文件 browser_backend.py → 用途 输入URL、搜索内容
+判据：查 #079 条目是否给全原文所给字段：函数名 type_text；所在模块 KeyboardController；对应 Windows API SendInput；功能 输入网址/文本；原文未给 示例代码；来源文件 browser_backend.py；用途 输入URL、搜索内容。
+钥：keyboard.type_text KeyboardController 输入网址/文本 SendInput
+界：只适用 #079 条目所记 keyboard.type_text 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:1368-1377
+抓时：2026-12-26T05:42:05.738Z
+骨谱：1b2f6d384becdb60
+层：L3
+批：代码程序-20261226-01

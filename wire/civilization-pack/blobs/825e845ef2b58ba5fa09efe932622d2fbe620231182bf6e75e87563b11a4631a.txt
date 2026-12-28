@@ -1,0 +1,12 @@
+## 认知链87·「本次为什么返回」和「对象什么状态」必须分开（第二例）
+
+髓：**「长什么样」「怎么回应」「它本身是什么」是三个层，永远别合并**
+链：①呈现/外观（`label`·`intent`·`presentation`）②交互结果（wait reason·选了哪个）③对象状态（进程 running/exited·用户答了没）——混在一起就会出现「改了外观影响逻辑」「猜的状态被当成事实」；`AskUserQuestionOption { label, description? }`；`AskUserQuestionIntent` 改变**呈现方式**，但保留 option 的 `label` 和回调——`changes presentation while preserving option labels and the [callback]`；**改呈现，不改数据**:`Intent` 可以换（弹窗/行内/侧栏），但 `label` 和回调不变
+判据：①呈现层（label/intent）和逻辑层（value/callback）分开了吗（合并→换 UI 就改业务）②有没有「推测的结果」（有→必须和真实状态分字段）③换一种呈现方式，调用方代码要改吗（要→层没分开）
+界：失效：只有一个呈现方式且永不会变（CLI 纯文本）
+
+来源：认知链库.md:756-764
+抓时：2026-12-19T09:12:16.913Z
+骨谱：859c998603460e8a
+层：L3
+批：白嫖资源改造库-20261219

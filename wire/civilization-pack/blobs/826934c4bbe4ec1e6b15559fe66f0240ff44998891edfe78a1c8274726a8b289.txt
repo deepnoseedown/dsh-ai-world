@@ -1,0 +1,4 @@
+## 工具
+
+- 新增：`sf_diancang_work`（典藏 v6，只读）。
+- 已有：`sf_diancang_views`、`sf_diancang_map`、`sf_diancang_tree`、`sf_diancang_verify`、`sf_verdict`、`wire_source`。

@@ -1,0 +1,51 @@
+# 内观细库sssss —— 内观骨细分：自检偏差的"漂移"（本轮偏差减上次偏差）
+# 2026-12-17 从 认知库sssss.wu 分出。正统库保留 自检偏差 作内观骨正名。
+# 引入：import 认知库/各骨细分专题力晶库/内观细库sssss then
+
+# ═══════ 内观骨 · 自检漂移（知2，差+衡+晶） 2026-12-17 认知1 补 ═══════
+# 为什么：自检偏差只看"本轮离基线多远"，自检分级只看"离基线几级"，两条都不回答
+#   "自检读数自己稳不稳"——上一回合判定的偏差，这一回合又变成多少。漂移＝本轮偏差−上次偏差。
+#   漂移不为 0 说明自检基准本身在走；先把漂移看清，再决定要不要把偏差当事实。
+#   内观骨只内观不纠偏——纠偏归修复骨·补差回中。
+# 输入：#wave=本轮读数（数值/reg，可吃寄存器）；#amber=自检记忆节点名（字面量；须先写槽0=基线）
+# 输出：reg8=本轮偏差(本轮−基线，有符号)；reg9=漂移(本轮偏差−上次偏差，有符号)
+# 槽约定：槽0=基线（调用方先 vset，本力晶不写）；槽2=上次偏差（本力晶写回，供下一回合比）
+# 语义动作：crystallize(log) 认回自检痕 → vget 槽0/槽2 → 差 → contrast(本轮偏差,上次偏差) → crystallize(log) 固化本轮痕。
+自检漂移:
+sys:crystallize(log, #amber) then sys:into(1) then sys:math(vget, reg1, 0, reg5) then sys:math(vget, reg1, 2, reg6) then sys:math(set, 10, #wave) then sys:math(set, 11, reg10) then sys:math(subto, 11, reg5) then sys:math(set, 12, reg11) then sys:math(subto, 12, reg6) then sys:math(set, 13, reg11) then sys:math(set, 14, reg12) then
+sys:math(vset, reg1, 2, reg11) then sys:contrast(reg11, reg6) then sys:crystallize(log, #amber) then sys:math(set, 8, reg13) then sys:math(set, 9, reg14) then sys:result(reg8) then sys:result(reg9) then
+
+# ═══════ 内观骨 · 基线重锚（知3，差+衡+晶）· 2026-12-17 世界侧工位7·par-lib1 补 ═══════
+# 为什么：内观骨现有 自检偏差（与固定基线比）、自检分级（定级）、自检漂移（偏差再差分）都假定基线不动；
+#   持续的小幅偏差要么永远报警，要么被人随手改基线。缺的是「只有连续 k 轮都在容忍带内才重锚」的规则。
+#   基线重锚：连续 k 轮 |x−基线|≤容忍阈 才把基线移到本轮读数并清零计数；任一轮超阈计数清零、基线不动。
+#   与 自检偏差/分级 的区别：只读不写基线；与 自检漂移 的区别：不算相邻偏差的差，而是按连续达标轮数改锚。
+# 输入：#wave=本轮读数 x（数值/reg）；#amber=记忆节点名（字面量，调用方先 vset 槽0..3）。
+# 槽约定：槽0=基线 b；槽1=容忍阈 τ（≥0，|偏差|≤τ 算带内）；槽2=已连续带内轮数 c；槽3=重锚所需轮数 k（≤0 按1）。
+# 输出：reg8=本轮后的基线 b'；reg9=本轮后的连续带内计数 c'（重锚即清零）；reg10=重锚位（本轮重锚=1，否则0）。
+# 语义动作：crystallize(log) 认回记忆 → vget 四槽 → contrast 偏差绝对值与阈值定带内 → 更新连续计数 → 达 k 则重锚 → vset 槽0/2 → crystallize 固化本轮痕。
+# 不插 weigh、不写循环、不调用别的库力晶，只用 sys: 原语；归内观骨（细分动作，放各种库·内观细库）。
+基线重锚:
+sys:crystallize(log, #amber) then sys:into(1) then sys:math(set, 10, #wave) then sys:math(vget, reg1, 0, reg5) then sys:math(vget, reg1, 1, reg6) then sys:math(vget, reg1, 2, reg7) then sys:math(vget, reg1, 3, reg8) then
+sys:math(set, 9, reg10) then sys:math(subto, 9, reg5) then sys:math(set, 11, reg9) then sys:math(abs, 11) then sys:contrast(reg11, reg6) then sys:cmp(2, reg11, reg6) then sys:math(set, 12, reg2) then sys:clampreg(12, 0, 1, 12) then
+sys:math(set, 13, 1) then sys:math(subto, 13, reg12) then sys:math(set, 14, reg7) then sys:math(addto, 14, 1) then sys:math(multo, 14, reg13) then sys:clampreg(8, 1, 1000000, 8) then sys:math(subto, 8, 1) then sys:cmp(2, reg14, reg8) then sys:math(set, 15, reg2) then sys:clampreg(15, 0, 1, 15) then
+sys:math(set, 12, 1) then sys:math(subto, 12, reg15) then sys:math(set, 8, reg5) then sys:math(multo, 8, reg12) then sys:math(set, 13, reg10) then sys:math(multo, 13, reg15) then sys:math(addto, 8, reg13) then
+sys:math(set, 9, reg14) then sys:math(multo, 9, reg12) then sys:math(vset, reg1, 0, reg8) then sys:math(vset, reg1, 2, reg9) then sys:math(set, 13, reg8) then sys:math(set, 14, reg9) then sys:crystallize(log, #amber) then sys:math(set, 8, reg13) then sys:math(set, 9, reg14) then sys:math(set, 10, reg15) then sys:result(reg8) then sys:result(reg9) then sys:result(reg10) then
+
+# 追加·2026-12-17T12:33:55.504Z·工位7lead
+# 内观骨 · 差额账（观3，差+晶）· 2026-12-17 工位7·lead 回望整合产物
+# 为什么：验名缺口诊/欠账升级/两尺对撞/问句投影/回声失联诊/把握校准账 等程序都在重复同一骨架
+#   「基线节点(槽0=base 槽1=tol) + 本轮读数 → 差/越阈位/比率%」；把共同根收成一条力晶，供新程序直接调用。
+# 输入：#wave=基线节点名（字面量；槽0=base 槽1=tol）；#amber=本轮读数（用 regN 传，字面量会报寄存器越界）
+# 输出：reg8=差(读数−base)；reg9=越阈位(|差|>tol)；reg10=比率%（读数*100/base，base=0→0）
+# 实测：base=80,tol=5,读数95 → 15,1,118.75；base=0,tol=5,读数5 → 5,0,0（不除零）
+# 注意：只合「共同骨架」；Brier、ECE、同源位、路由选择、举证位等各自的特有逻辑不合（合了会丢东西）
+差额账:
+sys:crystallize(log, #wave) then sys:into(1) then sys:math(vget, reg1, 0, reg5) then sys:math(vget, reg1, 1, reg6) then sys:math(set, 7, #amber) then sys:math(set, 3, reg7) then sys:math(subto, 3, reg5) then sys:math(set, 8, reg3) then sys:math(set, 10, reg3) then sys:math(abs, 10) then sys:cmp(2, reg10, reg6) then sys:math(set, 9, reg2) then sys:clampreg(9, 0, 1, 9) then
+sys:math(set, 10, reg7) then sys:math(multo, 10, 100) then sys:math(set, 6, reg5) then sys:math(set, 3, 0) then sys:cmp(2, reg6, reg3) then sys:clampreg(2, 0, 1, 2) then sys:math(multo, 10, reg2) then sys:math(set, 3, 1) then sys:math(subto, 3, reg2) then sys:math(addto, 3, reg5) then sys:math(divto, 10, reg3) then sys:crystallize(log, #wave) then sys:into(1) then sys:result(reg8) then sys:result(reg9) then sys:result(reg10) then
+
+# 追加·2026-12-17T15:16:20.380Z·工位7lead
+置信折算:
+sys:math(set, 7, #wave) then sys:math(set, 6, #amber) then sys:math(set, 8, reg6) then sys:math(divto, 8, 20) then sys:clampreg(8, 0, 1, 8) then sys:math(multo, 8, reg7) then
+sys:math(set, 9, 0) then sys:math(set, 6, 59.999) then sys:cmp(2, reg8, reg6) then sys:clampreg(2, 0, 1, 2) then sys:math(addto, 9, reg2) then sys:math(set, 6, 29.999) then sys:cmp(2, reg8, reg6) then sys:clampreg(2, 0, 1, 2) then sys:math(addto, 9, reg2) then
+sys:crystallize(log, 置信折算_印) then

@@ -1,0 +1,16 @@
+## 775 YB-⏳ API配对规律表
+
+髓：API不单飞，必有配对——生的要埋，开的要关，查改成对，找完为止。
+链：4配对——
+Create↔Close(CreateFile↔CloseHandle，生的要埋)，Open↔Close(OpenClipboard↔
+CloseClipboard，开的要关)，Get↔Set(GetCursorPos↔SetCursorPos，查改成对)，Fin
+dFirst↔FindNext(FindFirstFile↔FindNextFile，找完为止)。每配对配例子、规律。
+级别：L5
+判据：查 #775 表是否列全基元（原文见链）
+界：级别：L5；只适用本表；原文未给界，缺[未]；未实测，L3。
+
+来源：已搬到word/#754-#786.txt:305-312
+抓时：2026-12-26T04:23:24.074Z
+骨谱：aee50263cde013f3
+层：L3
+批：基元学-20261226-28

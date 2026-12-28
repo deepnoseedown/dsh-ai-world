@@ -1,0 +1,36 @@
+# 用途: 证明（通用版·两判据可切换）
+# v: 1
+# 口径: 守恒 —— 反例数 + 一致数 必须等于 49；不等于 49 说明有某对没跑到，不是「全过」
+# in: 1
+# out: 4
+# check: 入=[模式]（0=判至少 1=判至多）；出=[反例数,总数,首反例a,首反例b]，落 reg8..reg11。
+#   无反例时 a/b 显式置 0（2026-12-14 lead8 改：原来吐循环变量残留 49，读的人分不清「没反例」和「反例是 49,49」）。
+# 用例: 0 => 0,49,0,0
+# 用例: 1 => 0,49,0,0
+# 用例: 2 => 0,49,0,0
+# 说明：同一条骨架跑两种判据，靠入参切模式，不再一条判据一个程序。
+#   域仍是 a,b∈[-3..3] 共 49 对：覆盖 小于/等于/大于，含等号（今天所有反例都死在等号与边界）。
+# 依赖：配方库sssss 的 证明_比步(序号,模式)（解释器侧入库；无此力晶则本条跑不动）
+# 跑法：wu_run mode:only 时 reg0 里放模式。要证第二条判据不用改代码，换个入参即可。
+import 配方库sssss
+痛苦 then
+晶:时(爆, 49) then
+系统:math(set, 10, 0) then
+系统:math(set, 11, 0) then
+系统:math(set, 12, 0) then
+系统:math(set, 13, 0) then
+循环 then 证明_比步(reg11, reg0) then
+判至少(reg10, 1) then
+系统:math(set, 14, reg8) then
+二选一(reg14, reg12, 0) then
+系统:math(set, 12, reg8) then
+二选一(reg14, reg13, 0) then
+系统:math(set, 13, reg8) then
+系统:math(set, 8, reg10) then
+系统:math(set, 9, reg11) then
+系统:math(set, 10, reg12) then
+系统:math(set, 11, reg13) then
+系统:math(get, 8) then
+系统:math(get, 9) then
+系统:math(get, 10) then
+系统:math(get, 11) then

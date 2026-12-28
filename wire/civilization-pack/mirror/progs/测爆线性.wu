@@ -1,0 +1,26 @@
+# 用途: 测爆1/爆2/爆5 的次数线性（E275482·第三件）
+# v: 1
+# 模式: call
+# in: 1
+# out: 4
+# 用例: 0 => 1,2,5,10
+# 来源: 语义定义——爆1·爆2·爆5·爆10 各跑 N 次，是解释器语义不是本程序实现，可手数
+# check: 出四个数依次是 爆1/爆2/爆5/爆10 各自的实际循环次数。判据：必须恰好 = N，且线性。
+# 四段各用一个寄存器累积：reg8=爆1 reg9=爆2 reg10=爆5 reg11=爆10
+痛苦 then
+系统:math(set, 8, 0) then
+系统:math(set, 9, 0) then
+系统:math(set, 10, 0) then
+系统:math(set, 11, 0) then
+晶:时(爆, 1) then
+循环 then 系统:math(addto, 8, 1) then
+晶:时(爆, 2) then
+循环 then 系统:math(addto, 9, 1) then
+晶:时(爆, 5) then
+循环 then 系统:math(addto, 10, 1) then
+晶:时(爆, 10) then
+循环 then 系统:math(addto, 11, 1) then
+系统:math(get, 8) then
+系统:math(get, 9) then
+系统:math(get, 10) then
+系统:math(get, 11) then

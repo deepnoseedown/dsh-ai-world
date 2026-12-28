@@ -1,0 +1,18 @@
+# 用途: 认知_四骨联诊 —— 新架构示范：固化立基线 → 内观自检 → 突变越阈 → 情感效价 → 模糊择一
+# v: 1
+# 模式: run
+# 口径: 用新增 4 根骨执行体（自检偏差/越阈跃迁/效价标定/概率择一）联诊同一组读数
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+sys:crystallize(log, 四骨联诊_基线) then
+sys:into(1) then
+sys:math(set, 5, 100) then
+sys:math(vset, reg1, 0, reg5) then
+sys:math(set, 6, 5) then
+sys:math(vset, reg1, 1, reg6) then
+sys:math(set, 7, 92) then
+自检偏差(reg7, 四骨联诊_基线) then
+越阈跃迁(92, 80) then
+效价标定(-3) then
+概率择一(60) then

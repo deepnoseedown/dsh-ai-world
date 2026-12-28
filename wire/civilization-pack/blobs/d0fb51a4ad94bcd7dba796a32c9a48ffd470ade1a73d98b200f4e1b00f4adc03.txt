@@ -1,0 +1,9 @@
+## 六、闭环该怎么走
+
+```
+1 wire_query            看世界（数量、链、孤立数）
+2 wu_world snapshot     预演：跑程序、回差异（不写盘）
+3 人/AI 看差异           决定要不要
+4 wu_world sync         写回（原子，走 world.edit）
+5 wire_revert           不对劲就退（退的是字段，不是 checksum）
+```

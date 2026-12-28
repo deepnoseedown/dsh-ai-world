@@ -1,0 +1,8 @@
+## 共因失效：同根因的冗余件会一起倒
+IAEA Safety Series 50-P-1 (1990); NRC NUREG/CR-5485 (1998); Xing & Wang 2008 RAMS DOI 10.1109/RAMS.2008.4925821
+- common causes of failure are coupled to redundant items because of their common identical characteristics and the most effective way in which this can be avoided is to make them different (diverse).
+- Common-cause failures (CCF) are simultaneous failures of multiple components within a system due to a common-cause or a shared root cause.
+髓：冗余件若同根因（同设计/同通道/同资金）会一起倒；多样性才防。
+链：多件共享同一根因 → 同时失效 → 名义冗余≠独立 → 多样/异质可断共因。
+判据：名义源数N vs 独立源数I：I<N 或源间相关高 → 多源失效。
+界：源间真的分叉（不同资源/人/通道）时不成立；外部无 ρ>0.8 阈值原句。

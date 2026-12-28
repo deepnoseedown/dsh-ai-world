@@ -1,0 +1,7 @@
+## 一、语料与检索口径
+
+- 会话文件 354：会话头 origin＝human/root 32、subagent 322；含非自动人类发言的会话 31 个。
+- 人类发言 2470 条（已剔自动注入 866 条：`This is an automatically generated checkpoint`／`Background subagent `／`Agent … sent a message:`；再剔 `<system-reminder>` 时间戳注入 866 条、剔本会话 7 条）。
+- 关键词（检验卷 §二原词）：牛逼、厉害、太牛。命中 13 条（牛逼 11、厉害 3、太牛 0，去重 13）；分布 9 会话。
+- 每条取紧邻前一条 `assistant/message` 的文字正文为「前一条 AI 回答」；「下一句」另取其后第一条人类发言。
+- 未纳入：子代理会话（322）；当前本会话；DSH 之外的聊天来源。复算锚＝会话 id 前 8 位＋seq（可在 `~/.dsh/sessions/**/session.v4.jsonl.zstd` 回查）。

@@ -1,0 +1,12 @@
+{
+  "name": "pbm-tribe-memory",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "PBM memory layer adopted by 楚轩部落 (tiered archive + Beta/BOCPD trust + coverage-preserving pruning)",
+  "scripts": {
+    "test": "node --test pbm.test.mjs",
+    "cli": "node pbm-cli.mjs",
+    "wen": "node 族忆.mjs 问"
+  }
+}

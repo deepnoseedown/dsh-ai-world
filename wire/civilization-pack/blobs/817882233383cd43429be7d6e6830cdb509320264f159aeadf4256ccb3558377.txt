@@ -1,0 +1,5 @@
+### 反馈（软→硬）
+1. 调用返回 7 字段；有 suggested_fix 就照它改。
+2. wire_violations：同一理由 ≥3 次 → 可提成规则。
+3. wire_ask 落空 → _主题待补.json。
+4. wire_query 对账差值，须能逐条解释。

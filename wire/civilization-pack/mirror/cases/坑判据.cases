@@ -1,0 +1,70 @@
+# 坑判据 · 最小案例（2026-12-16 工位7lead 按第二诀重做）
+#
+# 为什么先写这两个文件再改代码：
+#   今晚坑 act 改了 7 轮，每轮都是「改代码 → 跑真程序 → 看误报 → 再改」，
+#   违反第一诀（先查实验设计）、第二诀（五行动一次）、第七诀（变更一处跑一次）。
+#   结果是：修好误报就把该报的漏掉（工位7 用例一度变 0 报），修好该报又冒出 104 处误报。
+#   ⟹ 判据上线前，必须有「必然该报」与「必然不报」两个最小案例，两个同时对才准进。
+#      只有一个方向对的判据等于没有。
+#
+# 怎么用：每条给一对，判据对两条都要给出指定结论。缺任何一条，判据不许上线。
+# 格式：
+#   名 | 期望（报/不报） | 期望类别 | 源码（用 \n 表示换行）
+
+## 一、比较位被覆盖
+
+# 工位7 给的原始复现用例。必然该报：第二次 when_lt 读的是 3 不是 1。
+报 | 覆盖 | 工位7原始用例 | 晶:时(爆,3) 循环\nsys:math(set, 0, 1) then\nsys:math(set, 1, 2) then\nsys:when_lt() then\nsys:math(set, 0, 3) then\nsys:when_lt() then\n环尾 then
+
+# 核心反例：每次 when 前都成对重摆。判据一旦把它报出来，就是误报。
+#   ⚠ 首版案例直接从 when_ge 开头，结果判据报「缺比较位」——那是**对的**（第一行前面什么都没有），
+#     是我的案例写错了：要考「覆盖」就得先摆位再比较。加两行摆位，让它只考覆盖。
+不报 | 无 | 判断工具箱自检真写法 | sys:math(set, 0, reg10) then\nsys:math(set, 1, reg11) then\nsys:when_ge then sys:math(set, 2, 1) then\nsys:math(set, 0, reg10) then\nsys:math(set, 1, reg11) then\nsys:when_eq then sys:math(set, 2, 0) then\nsys:math(set, 0, reg10) then\nsys:math(set, 1, reg11) then\nsys:when_lt then sys:math(set, 3, 1) then
+
+# 库力晶摆位的合法写法：装常数(1, 2) 就是把 reg1 置 2。不报。
+不报 | 无 | 库力晶装常数摆位 | sys:math(addto, 7, reg9) then\nsys:math(set, 0, reg7) then\n装常数(1, 2) then\nsys:when_eq then sys:math(addto, 6, 1) then
+
+# 循环外也成立：错与循环无关，工位7 方向一。
+报 | 覆盖 | 循环外同型 | sys:math(set, 0, 1) then\nsys:math(set, 1, 2) then\nsys:when_lt() then\nsys:math(set, 0, 3) then\nsys:when_lt() then
+
+# 中间改的是别的寄存器，比较位没动。不报。
+不报 | 无 | 中间只改reg9 | 晶:时(爆,3) 循环\nsys:math(set, 0, 1) then\nsys:math(set, 1, 2) then\nsys:when_lt() then\nsys:math(set, 9, 5) then\nsys:when_lt() then\n环尾 then
+
+# 【2026-12-16 封版时撤回两条案例，理由写在这里，不删原文】
+# 本想加两条：a) 分档写法只切 reg1（真程序里的写法，期望不报）；b) 分档中间夹改 reg0（期望报）。
+# 实测加进去后判据两个方向都不对，查下去发现**这两条在语法上是同一件事**：
+#   a) set 0(一次) → set 1,1 → when → set 1,2 → when
+#   b) set 0(一次) → set 1,1 → when → set 0,新 → set 1,2 → when
+#   两条的差别只在「set 0 出现在第几个位置」，而「成对重摆」与「中途覆盖」在源码上不可区分——
+#   若 set 0 / set 1 紧贴在本条 when 前，是重摆；若夹在中途，是覆盖；中间隔几行两种读法都通。
+#   ⟹ 这条判据**测不出**「有意重摆」与「意外覆盖」的区别。按第九诀，结论必须带失效条件：
+#      本判据只在「两次 when 之间改过 reg0」时报；若作者本意就是改 reg0 再比，会误报。
+#   结论：两条案例不加。宁可留一个已知的漏（2.8% 那 4 处），不塞一条自相矛盾的样本。
+#   留档：141 个真程序跑出的 4 处全在 种子650 与 种子679，形态一致，都是分档写法。
+
+## 二、when 缺比较位
+
+# 第一行就是 when，前面什么都没有。必然该报。
+报 | 缺位 | 首行when无前文 | sys:when_lt then sys:math(set, 9, 1) then
+
+# 摆了比较位再用。不报。
+不报 | 无 | 摆了再用 | sys:math(set, 0, 3) then\nsys:math(set, 1, 4) then\nsys:when_lt then sys:math(set, 9, 1) then
+
+# cmp 紧跟 when 是合法：cmp 自己会摆比较位。不报。
+不报 | 无 | cmp紧跟when | sys:cmp(13, reg2, reg12) then\nwhen_ne then 除取整(reg3, reg2, 9) then
+
+## 三、词被词法吞
+
+# 「组合」被解释器中文→英文覆写表吃掉，参数会被抹掉。必然该报。
+报 | 吞词 | countfile用组合 | sys:countfile(D:/a.txt, 组合) then
+
+# 普通词。不报。
+不报 | 无 | countfile普通词 | sys:countfile(D:/a.txt, 判据) then
+
+## 四、countfile 缺词
+
+# 只给一个实参。必然该报。
+报 | 缺词 | countfile单实参 | sys:countfile(D:/a.txt) then
+
+# 两个实参。不报。
+不报 | 无 | countfile两实参 | sys:countfile(D:/a.txt, 判据) then

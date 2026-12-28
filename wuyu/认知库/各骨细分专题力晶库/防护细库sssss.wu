@@ -1,0 +1,90 @@
+# 防护细库sssss —— 防护骨的细分执行体（余量守：预算/额度余量守）
+# 2026-12-19 · 工位7·guard 建；写库走 追加力晶.mjs（锁+备份+回读对账）
+# 引入：import 认知库/各骨细分专题力晶库/防护细库sssss then （cwd=D:\bianyiqi）
+# 输入：#wave=已耗(用量)，#amber=上限(预算)
+# 输出：reg8=有符号余量(上限−已耗)；reg9=可用余量 max(0,余量)；reg10=可用率(可用余量÷上限,上限≤0→0,夹0..1)；reg11=放行位(余量>0→1)；reg12=超限量 max(0,−余量)
+# 边界：#wave/#amber 为数值（建议已耗≥0、上限>0）；只 sys: 原语，sys:contrast 记一衡，sys:crystallize 记一晶；不调别库、不循环、不插 weigh。
+# 说明：防护骨正统正名=熔断守/隔离/节流/设阈守/双闸守（见 00·索引.md）；本细分补数值预算余量守。
+
+# 追加·2026-12-19T15:57:34.976Z·工位7·guard
+余量守:
+sys:math(set, 7, #amber) then
+sys:math(set, 6, #wave) then
+sys:math(set, 8, reg7) then
+sys:math(subto, 8, reg6) then
+sys:math(set, 9, reg8) then
+sys:clampreg(9, 0, 1000000000000000, 9) then
+sys:math(set, 3, reg7) then
+sys:math(set, 4, 0) then
+sys:cmp(2, reg3, reg4) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(multo, 3, reg2) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg2) then
+sys:math(addto, 3, reg5) then
+sys:math(set, 10, reg9) then
+sys:math(divto, 10, reg3) then
+sys:math(multo, 10, reg2) then
+sys:clampreg(10, 0, 1, 10) then
+sys:math(set, 11, 0) then
+sys:cmp(2, reg8, reg4) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 11, reg2) then
+sys:math(set, 12, 0) then
+sys:math(subto, 12, reg8) then
+sys:clampreg(12, 0, 1000000000000000, 12) then
+sys:contrast(reg8, reg4) then
+sys:crystallize(log, 余量守_痕) then
+sys:into(1) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+
+# 追加·2026-12-19T15:59:45.995Z·工位7·guard
+半开熔断:
+sys:math(set, 13, reg0) then
+sys:math(set, 14, reg1) then
+sys:math(set, 6, #wave) then
+sys:math(set, 7, #amber) then
+sys:clampreg(6, 0, 1000000000000000, 6) then
+sys:clampreg(7, 1, 1000000000000000, 7) then
+sys:clampreg(13, 0, 1, 13) then
+sys:clampreg(14, 0, 1, 14) then
+sys:math(set, 4, 0) then
+sys:cmp(2, reg7, reg6) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg2) then
+sys:math(set, 4, 1) then
+sys:math(subto, 4, reg13) then
+sys:math(multo, 4, reg3) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg14) then
+sys:math(multo, 5, reg13) then
+sys:math(multo, 5, reg3) then
+sys:math(set, 2, reg14) then
+sys:math(multo, 2, reg13) then
+sys:math(multo, 2, reg3) then
+sys:math(set, 15, 1) then
+sys:math(subto, 15, reg4) then
+sys:math(subto, 15, reg5) then
+sys:math(set, 8, reg4) then
+sys:math(multo, 8, 2) then
+sys:math(addto, 8, reg5) then
+sys:math(set, 9, 1) then
+sys:math(subto, 9, reg4) then
+sys:math(set, 10, reg5) then
+sys:math(set, 11, reg2) then
+sys:math(set, 12, 1) then
+sys:math(subto, 12, reg2) then
+sys:math(multo, 12, reg6) then
+sys:contrast(reg6, reg7) then
+sys:crystallize(log, 半开熔断_痕) then
+sys:into(1) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

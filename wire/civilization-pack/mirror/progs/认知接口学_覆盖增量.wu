@@ -1,0 +1,59 @@
+痛苦 then
+# 认知接口学_覆盖增量 —— 覆盖层三档（a=d−o）：0 零增／1 部分增／2 纯增；≠ 正交性（正交＝可归并性，IC≤δ，另篇缺[未]）
+# v: 1
+# 模式: call
+# in: 3
+# out: 4
+# 输入: reg0=u0 已有覆盖|U_s| · reg1=d 候选接口域|D_j| · reg2=o 与已覆盖重叠|D_j∩U_s|
+# 输出: reg8=a 新增覆盖=d−o · reg9=新占比‰=floor(a·1000/d) · reg10 增量码（0零增／1部分增／2纯增） · reg11=U' 覆盖后总覆盖=u0+a
+# 判据: 域 0≤o≤d，u0≥0；a=d−o；新占比=floor(a·1000/d)（d=0→0）；码：a=0→0；a>0且o=0→2；否则→1
+# 来源: 卷·认知接口学·本典·2026·12·27 §五④ ＋ 卷·认知接口学·正交性裁定卷·2026·12·27（只量覆盖，不冒充正交）
+# 用例: 5,3,3 => 0,0,0,5
+# 用例: 5,3,0 => 3,1000,2,8
+# 用例: 5,3,1 => 2,666,1,7
+# 用例: 5,3,2 => 1,333,1,6
+# 用例: 10,0,0 => 0,0,0,10
+# 用例: 6,4,2 => 2,500,1,8
+# 用例: 0,4,0 => 4,1000,2,4
+# 用例: 5,5,5 => 0,0,0,5
+# 用例: 0,0,0 => 0,0,0,0
+# 用例: 7,5,4 => 1,200,1,8
+# 用法: sf_prove 注入 reg0/reg1/reg2；结果落 reg8..reg11
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 9, 0) then
+sys:math(set, 10, 0) then
+sys:math(set, 11, 0) then
+# a = d - o（负时截 0）
+sys:math(set, 12, reg1) then
+sys:math(subto, 12, reg2) then
+sys:math(set, 13, 0) then
+sys:when_lt(reg12, reg13) then sys:math(set, 12, 0) then
+sys:math(set, 8, reg12) then
+# 码：默认 1；a==0→0；a>0 时 +flagO（o==0→1，否则 0）
+sys:math(set, 14, 1) then
+sys:when_eq(reg12, reg13) then sys:math(set, 14, 0) then
+sys:math(set, 15, 0) then
+sys:when_eq(reg2, reg13) then sys:math(set, 15, 1) then
+sys:when(reg12, reg13) then sys:math(addto, 14, reg15) then
+sys:math(set, 10, reg14) then
+# 新占比 = floor(a*1000/d)，d<=0 时出 0
+sys:math(set, 4, 0) then
+sys:math(set, 5, 1) then
+sys:when_ge(reg1, reg5) then sys:math(set, 4, 1) then
+sys:math(set, 6, reg1) then
+sys:math(multo, 6, reg4) then
+sys:math(subto, 6, reg4) then
+sys:math(addto, 6, 1) then
+sys:math(set, 9, reg8) then
+sys:math(multo, 9, 1000) then
+sys:math(divto, 9, reg6) then
+sys:math(floorto, 9) then
+sys:math(multo, 9, reg4) then
+# U' = u0 + a
+sys:math(set, 11, reg0) then
+sys:math(addto, 11, reg8) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then

@@ -1,0 +1,58 @@
+## 链 81 · 用 `branded id` 防止「种类混淆」
+
+**来自**：DSH `docs/subsystems/jobs.md` 的 `JobId` + `core.md` 的 `Branded IDs`（2026）
+
+**轴**
+
+```ts
+interface JobKindMap {
+  bash: 'bash'    // 插件可以声明合并扩展
+}
+
+`JobId` = `<kind>-<short-uuid>`（16 位短 uuid）
+```
+
+**`JobId` 是 branded 类型 —— 编译期是独立类型，运行期是字符串。**
+
+**凭什么**
+
+**`JobKindMap` 的注释说得很直白：**
+
+> Producer-defined job kinds. Plugins extend this map by declaration merging;
+> **the registry treats every value as an opaque id namespace.**
+
+**「不透明的 id 命名空间」—— 注册表不关心 `bash` 是什么，只管 id 不撞。**
+
+**而 branded 类型防的是这种错：**
+
+```ts
+const jobId: JobId = 'bash-abc123'
+const sessionId: SessionId = '...'
+
+doSomething(jobId)      // ✓
+doSomething(sessionId)  // ✗ 编译期就报错
+```
+
+**两者运行期都是字符串，如果不用品牌类型，就能互相传。**
+
+**砌砖**
+
+**钥匙长得都像，但 1 号楼的和 2 号楼的不通用。牌子上的字让你一眼认出来。**
+
+**认知密码**
+
+> **运行期同构的东西，需要编译期区分时，用品牌化类型。**
+> **否则「长得一样就能传」，会一路传到出错的地方才炸。**
+
+**判据**
+
+**设计有多个 id 种类的系统时：**
+**① 不同种类的 id 运行期是不是同一形态（都是 string / 都是 number）？是 → 需要品牌化**
+**② 类型系统能拦住「传错种类」吗？不能 → 靠代码评审，会漏**
+**③ id 的种类是封闭的还是可扩展的？可扩展 → 用声明合并（declaration merging）**
+
+**失效**
+
+**只有一种 id 时（比如单表主键），品牌化是多余开销。**
+
+---

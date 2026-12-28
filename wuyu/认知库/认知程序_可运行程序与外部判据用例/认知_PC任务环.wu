@@ -1,0 +1,122 @@
+# 用途: 认知_PC任务环 —— PC 任务环控制器：接后验结论，给下一步(0继续 1重试 2停 3完成)+原因码
+# v: 1
+# 口径: 优先级 完成(doneSteps>=totalSteps) > 停(lastCode==2) > 停(noProgress>=maxNoProgress) > 重试(lastCode==1) > 继续。原因码 0全部完成 1上步可重试 2上步失败停 3无进展超限停 4继续下一步
+# in: 5 => reg0=doneSteps(已完成步数)；reg1=totalSteps(总步数)；reg2=lastCode(上步结论 0成功/1可重试/2停)；reg3=noProgress(连续无进展数)；reg4=maxNoProgress(无进展上限)
+# out: 2 => reg8=下一步(0继续 1重试 2停 3完成)；reg9=原因码
+# 用例: 3,5,0,0,3 => 0,4
+# 用例: 5,5,0,0,3 => 3,0
+# 用例: 3,5,2,0,3 => 2,2
+# 用例: 3,5,0,3,3 => 2,3
+# 用例: 3,5,1,0,3 => 1,1
+# 用例: 0,1,0,0,3 => 0,4
+# 用例: 5,5,2,0,3 => 3,0
+# 用例: 2,5,1,3,3 => 2,3
+# check: 1完成(done>=total)→3,0；2上步失败(last==2)→2,2；3无进展超限(noProg>=maxNo)→2,3；4上步可重试(last==1)→1,1；否则继续→0,4。优先级按1>2>3>4>其余；例 3,5,0,3,3→2,3；2,5,1,3,3→2,3
+# 模式: call
+# 背景: 吾语侧认知层（PC v0.3 审后分工）：接 认知_PC操作后验 的结论码与重试，组成 观察→动→验→判 的任务环；不调插件、不执行动作
+# 寄存器: 入参搬 8..12；5=complete 6=lastStop 7=noProgHit 13=lastRetry；14=next 15=reason；出参先 sys:result；末尾 contrast+置信折算+择高 触发轨迹
+# 已知边界: 纯数字；lastCode 按 0/1/2；noProgress 计数由外骨骼维护（成功后清零/无进展加1）；完成优先于停：若已到总步数则报完成；步数/上限非负
+# 来源: 人工算
+# 来源说明: 按任务环四优先级手推（完成>失败停>无进展停>重试>继续），不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+import 认知库/各骨细分专题力晶库/内观细库sssss then
+import 认知库/各骨细分专题力晶库/度量细库sssss then
+
+# 0 入参搬 8..12
+sys:math(set, 8, reg0) then
+sys:math(set, 9, reg1) then
+sys:math(set, 10, reg2) then
+sys:math(set, 11, reg3) then
+sys:math(set, 12, reg4) then
+
+# 1 complete = (done>=total) → reg5
+sys:cmp(2, reg8, reg9) then
+sys:math(set, 3, reg2) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 1, reg2) then
+sys:math(abs, 1) then
+sys:math(set, 2, 1) then
+sys:math(subto, 2, reg1) then
+sys:math(set, 5, reg3) then
+sys:math(addto, 5, reg2) then
+
+# 2 lastStop = (last==2) → reg6
+sys:math(set, 0, 2) then
+sys:cmp(2, reg10, reg0) then
+sys:math(set, 1, reg2) then
+sys:math(abs, 1) then
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg1) then
+
+# 3 noProgHit = (noProgress>=maxNoProgress) → reg7
+sys:cmp(2, reg11, reg12) then
+sys:math(set, 3, reg2) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 1, reg2) then
+sys:math(abs, 1) then
+sys:math(set, 2, 1) then
+sys:math(subto, 2, reg1) then
+sys:math(set, 7, reg3) then
+sys:math(addto, 7, reg2) then
+
+# 4 lastRetry = (last==1) → reg13
+sys:math(set, 0, 1) then
+sys:cmp(2, reg10, reg0) then
+sys:math(set, 1, reg2) then
+sys:math(abs, 1) then
+sys:math(set, 13, 1) then
+sys:math(subto, 13, reg1) then
+
+# 5 叠优先级：next=0→…→3，reason=4→…→0
+sys:math(set, 14, 0) then
+sys:math(set, 15, 4) then
+# lastRetry: next1 reason1
+sys:math(set, 0, 1) then
+sys:math(subto, 0, reg13) then
+sys:math(multo, 14, reg0) then
+sys:math(addto, 14, reg13) then
+sys:math(multo, 15, reg0) then
+sys:math(addto, 15, reg13) then
+# noProgHit: next2 reason3
+sys:math(set, 0, 1) then
+sys:math(subto, 0, reg7) then
+sys:math(multo, 14, reg0) then
+sys:math(set, 1, reg7) then
+sys:math(multo, 1, 2) then
+sys:math(addto, 14, reg1) then
+sys:math(multo, 15, reg0) then
+sys:math(set, 1, reg7) then
+sys:math(multo, 1, 3) then
+sys:math(addto, 15, reg1) then
+# lastStop: next2 reason2
+sys:math(set, 0, 1) then
+sys:math(subto, 0, reg6) then
+sys:math(multo, 14, reg0) then
+sys:math(set, 1, reg6) then
+sys:math(multo, 1, 2) then
+sys:math(addto, 14, reg1) then
+sys:math(multo, 15, reg0) then
+sys:math(set, 1, reg6) then
+sys:math(multo, 1, 2) then
+sys:math(addto, 15, reg1) then
+# complete: next3 reason0
+sys:math(set, 0, 1) then
+sys:math(subto, 0, reg5) then
+sys:math(multo, 14, reg0) then
+sys:math(set, 1, reg5) then
+sys:math(multo, 1, 3) then
+sys:math(addto, 14, reg1) then
+sys:math(multo, 15, reg0) then
+
+# 6 出参 8=下一步 9=原因码
+sys:math(set, 8, reg14) then
+sys:math(set, 9, reg15) then
+sys:result(reg8) then
+sys:result(reg9) then
+
+# 7 认知层轨迹（不打印 RESULT；输出已在前）
+sys:contrast(reg8, reg9) then
+置信折算(reg8, reg9) then
+择高(reg8, reg9) then

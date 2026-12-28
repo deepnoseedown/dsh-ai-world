@@ -1,0 +1,18 @@
+# 用途: 认知或门 #1136：单痛即挖，多痛加速
+# v: 1
+# 口径: out=1 iff ∇P_A>θ 或 ∇P_B>θ（等号不算）
+# in: 3 => reg0=A，reg1=B，reg2=θ
+# out: 1 => reg8=或位
+# 来源: 人工算（工位1_lead16 2026-12-20 依 #1135-#1139 同构表手推）
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 5, reg2) then
+sys:math(set, 2, reg0) then
+sys:math(set, 3, reg1) then
+sys:math(set, 8, 0) then
+sys:math(set, 0, reg5) then
+sys:math(set, 1, reg2) then
+sys:when_lt(0, 1) then sys:math(set, 8, 1) then
+sys:math(set, 0, reg5) then
+sys:math(set, 1, reg3) then
+sys:when_lt(0, 1) then sys:math(set, 8, 1) then

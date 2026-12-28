@@ -1,0 +1,10 @@
+## 二、它给什么
+
+```
+zheng            最终证型（九种之一，或 null）
+formula_locks    锁住了哪些公式（← 真正的信息量在这里）
+lock_coverage    本证型锁住条数 ÷ 该证型总条数
+evidence         零证据时的说明
+locks_suppressed 是否因零证据而收回了结论
+fix_chain        建议的修复链（逆序：最后锁的最先解）
+```

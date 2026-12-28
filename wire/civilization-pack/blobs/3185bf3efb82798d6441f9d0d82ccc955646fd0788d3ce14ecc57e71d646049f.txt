@@ -1,0 +1,13 @@
+## 《The Night Watchman》
+
+髓：《The Night Watchman》：英文版守夜人；镇上太阳落山后不许开灯；我家是守夜人，父亲每晚提灯巡镇，见到灯就敲门。
+链：The Night Watchman → 英文版守夜人 → 太阳落山后不许开灯
+判据：查 The Night Watchman 篇是否在原文行内，是否给出夜间禁灯规矩。
+钥：The Night Watchman 守夜人 英文 灯
+界：只适用 《The Night Watchman》 篇；原文未给界，缺[未]；未实测，L3。
+
+来源：语言前置文件/空白文档22.txt:658-734
+抓时：2026-12-26T06:56:40.467Z
+骨谱：5f9605f5a0bb5177
+层：L3
+批：语言前置文件-20261226-01

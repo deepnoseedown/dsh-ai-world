@@ -1,0 +1,13 @@
+## 关系冲突降低凝聚力
+
+髓：# 关系冲突降低凝聚力 if conflict.type == ConflictType.RELATIONSHIP:
+链：# 关系冲突降低凝聚力 ｜ if conflict.type == ConflictType.RELATIONSHIP: ｜ self.cohesion_score = max(0.0, self.cohesion_score - 0.05) ｜ def transform_conflict(self, conflict: Conflict, ｜ constructive_outcome: str) -> None: ｜ """将冲突转化为建设性讨论""" ｜ conflict.resolved = True ｜ conflict.transformed_to = constructive_outcome ｜ if conflict.type == ConflictType.TASK:
+判据：查 关系冲突降低凝聚力 是否给出原文所给字段：核、公理。
+钥：关系冲突降低凝聚力 
+界：只适用 关系冲突降低凝聚力 条目；超出该条目所述则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：11胚种网络/《胚种代码投影层》.txt:896-906
+抓时：2026-12-26T06:19:19.409Z
+骨谱：993e6f0b0a6e8f2c
+层：L3
+批：11胚种网络-20261226-04

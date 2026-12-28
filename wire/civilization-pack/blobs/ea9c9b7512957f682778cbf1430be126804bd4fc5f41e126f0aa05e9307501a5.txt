@@ -1,0 +1,13 @@
+## 015 dc.press｜单击按键
+
+髓：dc.press：单击按键（模块 desktop_control.DesktopController，对应 Windows API SendInput）；参数：单个按键（如 'enter'、'p'）；返回：无；示例：self.dc.press('enter')；用途：确认、选择工具快捷键。
+链：# 015 dc.press → 函数名 press → 所在模块 desktop_control.DesktopController → 对应Windows API SendInput → 功能 单击按键 → 参数 单个按键（如 'enter'、'p'） → 返回值 无 → 示例代码 self.dc.press('enter') → 来源文件 ai_desktop_agent.py → 用途 确认、选择工具快捷键
+判据：查 #015 条目是否给全原文所给字段：函数名 press；所在模块 desktop_control.DesktopController；对应 Windows API SendInput；功能 单击按键；参数、返回值、示例代码；来源文件 ai_desktop_agent.py；用途 确认、选择工具快捷键。
+钥：dc.press desktop_control.DesktopController 单击按键 SendInput
+界：只适用 #015 条目所记 dc.press 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:261-281
+抓时：2026-12-26T05:42:05.738Z
+骨谱：a26ab628e111ae73
+层：L3
+批：代码程序-20261226-01

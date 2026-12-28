@@ -1,0 +1,23 @@
+痛苦 then
+# L1候选判据 section-2d24b922eb7e 成本权衡
+# in: 2
+# out: 1
+# 输入: reg0=C1 策略1综合成本(元) · reg1=C2 策略2综合成本(元)
+# 观察量: 差=C2−C1
+# 阈值: C1<C2 → 输出1(选策略1) · C1≥C2 → 0
+# 例+: C1=3 C2=5 → 1
+# 例−: C1=5 C2=3 → 0
+# 用例: 3,5 => 1
+# 用例: 5,3 => 0
+# 用例: 4,4 => 0
+# 用例: 1,10 => 1
+# 用例: 10,1 => 0
+# 用法: sf_prove 在 晶:时 行后注入 reg0/reg1；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 2, reg1) then
+sys:math(subto, 2, reg0) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg2) then
+sys:when_lt(0, 1) then sys:math(set, 8, 1) then
+sys:math(get, 8) then

@@ -1,0 +1,82 @@
+## 链 91 · 空 Map + 各插件声明合并 = 每个程序只看见自己编译进去的那些
+
+**来自**：DSH `docs/subsystems/workspace.md` 的 `SessionActivityKindMap`（2026）
+
+**轴**
+
+```ts
+interface SessionActivityKindMap {}   // ← 空的
+type SessionActivityKind = keyof SessionActivityKindMap
+```
+
+**注释：**
+
+> **This package declares none**: each provider merges its own key from a module
+> both its Host and Client faces import, **so a consumer that renders the families
+> sees exactly the keys its program compiled and falls through to a generic
+> description for any other.**
+>
+> The shipped providers merge `turn` (the Agent registry), `job` (the job registry
+> seam), `subagent` (the Subagent runtime), and `schedule` (the Schedule plugin).
+
+**凭什么**
+
+**这是「声明合并 + 空基础类型」的组合：**
+
+```
+基础包声明：interface SessionActivityKindMap {}     ← 空
+各插件声明：declare module '...' {
+              interface SessionActivityKindMap {
+                job: 'job'                         ← 追加一条
+              }
+            }
+编译结果：SessionActivityKind = 'turn' | 'job' | 'subagent' | 'schedule'
+                                      ↑ 取决于你这个程序编译了哪些插件
+```
+
+**三个效果：**
+
+**① 每个程序看到的种类不同**
+
+**装了 schedule 插件的程序，`ScheduleActivity` 能识别 `schedule` 这个 kind；没装的看不到。**
+
+**② 但不会编译失败**
+
+**类型是 `keyof`，装了就有，没装就没有 —— 不需要写 `if (kind === 'schedule')` 这种防御。**
+
+**③ 遇到不认识的 kind，走通用描述**
+
+> falls through to a generic description for any other
+
+**消费者的渲染代码写：**
+
+```
+如果 kind 是我认识的 → 定制展示
+否则 → 通用展示（就显示 kind 字符串）
+```
+
+**所以「一个新插件加了一种活动类型」时，老 UI 不会崩 —— 它会显示原始 kind 名。**
+
+**砌砖**
+
+**菜单是空白的，谁带来什么菜就写上去。老服务员不认识的新菜，至少能报出菜名。**
+
+**认知密码**
+
+> **可扩展的枚举，用「空接口 + 声明合并」实现，不要用「闭合的联合类型」。**
+> **闭合的联合类型每加一项都要改基础包。**
+
+> **而消费方必须有一个「不认识的走通用分支」的出口 —— 否则新 item 会崩老 UI。**
+
+**判据**
+
+**设计可扩展的分类/种类系统时：**
+**① 种类表是空接口还是闭合枚举？闭合 → 加一个新种类要改基础包**
+**② 加了新种类，老消费者会崩吗？会 → 缺「通用兜底」分支**
+**③ 基础包声明了 0 项还是声明了「常见那几项」？声明了几项 → 就不纯粹了（基础包开始依赖具体插件）**
+
+**失效**
+
+**种类永远只有 2-3 个且不会增加时，闭合枚举更简单、更安全。**
+
+---

@@ -1,0 +1,87 @@
+# 用途: 系统学_权重争议 —— 坐标标尺律·定义权枝＋标尺替换枝：HHI_A / HHI_B / 争议指数 / 排名反转位
+# v: 1
+# in: 6
+# out: 4
+# 界: 入 reg0..2=标尺A权重w1,w2,w3(≥0,和>0) reg3..5=标尺B权重v1,v2,v3(≥0,和>0)；出 reg8=HHI_A×100 reg9=HHI_B×100 reg10=争议指数×100=100*0.5*Σ|a_i−b_i| reg11=排名反转位(1=argmax_A≠argmax_B,并列取靠前)
+# check: a_i=w_i/Σw; b_i=v_i/Σv; reg8=100Σa_i²; reg9=100Σb_i²; reg10=50Σ|a_i−b_i|; reg11 按argmax(并列取靠前)比较
+# 来源: 人工算——坐标标尺律·定义权/标尺替换枝（系统学·坐标标尺公理卷·2026·12·27）；L0 操作化
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 12, reg0) then
+sys:math(addto, 12, reg1) then
+sys:math(addto, 12, reg2) then
+sys:math(set, 6, reg0) then
+sys:math(divto, 6, reg12) then
+sys:math(set, 7, reg1) then
+sys:math(divto, 7, reg12) then
+sys:math(set, 14, reg2) then
+sys:math(divto, 14, reg12) then
+sys:math(set, 8, reg6) then
+sys:math(multo, 8, reg6) then
+sys:math(set, 15, reg7) then
+sys:math(multo, 15, reg7) then
+sys:math(addto, 8, reg15) then
+sys:math(set, 15, reg14) then
+sys:math(multo, 15, reg14) then
+sys:math(addto, 8, reg15) then
+sys:math(multo, 8, 100) then
+sys:math(set, 13, reg3) then
+sys:math(addto, 13, reg4) then
+sys:math(addto, 13, reg5) then
+sys:math(set, 12, reg3) then
+sys:math(divto, 12, reg13) then
+sys:math(set, 15, reg4) then
+sys:math(divto, 15, reg13) then
+sys:math(set, 10, reg5) then
+sys:math(divto, 10, reg13) then
+sys:math(set, 9, reg12) then
+sys:math(multo, 9, reg12) then
+sys:math(set, 11, reg15) then
+sys:math(multo, 11, reg15) then
+sys:math(addto, 9, reg11) then
+sys:math(set, 11, reg10) then
+sys:math(multo, 11, reg10) then
+sys:math(addto, 9, reg11) then
+sys:math(multo, 9, 100) then
+sys:math(set, 13, 0) then
+sys:math(set, 11, reg6) then
+sys:math(subto, 11, reg12) then
+sys:math(abs, 11) then
+sys:math(addto, 13, reg11) then
+sys:math(set, 11, reg7) then
+sys:math(subto, 11, reg15) then
+sys:math(abs, 11) then
+sys:math(addto, 13, reg11) then
+sys:math(set, 11, reg14) then
+sys:math(subto, 11, reg10) then
+sys:math(abs, 11) then
+sys:math(addto, 13, reg11) then
+sys:math(set, 10, reg13) then
+sys:math(multo, 10, 50) then
+sys:math(set, 11, 0) then
+sys:when_ge(0, 1) then sys:math(set, 11, 1) then
+sys:math(set, 12, 0) then
+sys:when_ge(0, 2) then sys:math(set, 12, 1) then
+sys:math(set, 13, reg11) then
+sys:math(multo, 13, reg12) then
+sys:math(set, 14, 3) then
+sys:when_ge(1, 2) then sys:math(set, 14, 2) then
+sys:math(set, 15, 1) then
+sys:when_eq(13, 15) then sys:math(set, 14, 1) then
+sys:math(set, 11, 0) then
+sys:when_ge(3, 4) then sys:math(set, 11, 1) then
+sys:math(set, 12, 0) then
+sys:when_ge(3, 5) then sys:math(set, 12, 1) then
+sys:math(set, 13, reg11) then
+sys:math(multo, 13, reg12) then
+sys:math(set, 15, 3) then
+sys:when_ge(4, 5) then sys:math(set, 15, 2) then
+sys:math(set, 11, 1) then
+sys:when_eq(13, 11) then sys:math(set, 15, 1) then
+sys:math(set, 11, 0) then
+sys:when_ne(14, 15) then sys:math(set, 11, 1) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then

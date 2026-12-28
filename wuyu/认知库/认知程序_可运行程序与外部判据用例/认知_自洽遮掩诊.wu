@@ -1,0 +1,76 @@
+# 用途: 认知_自洽遮掩诊 —— 认知病理学 #2 自洽遮掩律的应用：观测到错位时，代偿成本低于重建成本且无强制比对，错位被补洞解释掉、旧刻度不更新
+# v: 1
+# 口径: 内观骨·自检偏差（d vs 容许线 tol，给有符号偏差 dev=d−tol）+ 算术：E=[d>tol]（严格）；K=[comp<rebuild]（严格，代偿更便宜）；F=clamp(force,0,1)；M=E×K×(1−F) 遮掩位；U=E−M 更新触发位（E=1 时 M、U 恰一为 1）
+# in: 5 => reg0=d（观测错位量，≥0）；reg1=tol（容许错位阈值，≥0）；reg2=comp（代偿/补洞成本，≥0）；reg3=rebuild（重建刻度成本，≥0）；reg4=force（强制比对位，0/1）
+# out: 5 => reg8=偏差 dev=d−tol；reg9=错位位 E；reg10=代偿位 K；reg11=遮掩位 M；reg12=更新触发位 U
+# 用例: 12,10,3,20,0 => 2,1,1,1,0
+# 用例: 12,10,3,20,1 => 2,1,1,0,1
+# 用例: 8,10,3,20,0 => -2,0,1,0,0
+# 用例: 10,10,3,20,0 => 0,0,1,0,0
+# 用例: 15,10,20,20,0 => 5,1,0,0,1
+# 用例: 15,10,25,20,0 => 5,1,0,0,1
+# 用例: 15,10,19,20,1 => 5,1,1,0,1
+# 用例: 0,0,1,2,0 => 0,0,1,0,0
+# 用例: 11,10,1,100,0 => 1,1,1,1,0
+# 用例: 20,10,1,2,1 => 10,1,1,0,1
+# check: 严格边界：d=tol 不算错位（10,10→E=0）；comp=rebuild 不算代偿便宜（15,10,20,20→K=0→U=1）；force=1 时 K 再便宜也遮掩失效（12,10,3,20,1→M=0,U=1）；无错位 E=0 时 M=U=0（8,10→dev=-2）；d=tol=0 边界（0,0→全0/无更新）
+# 模式: call
+# 背景: 2026-12-19 纯正认知编程线工位7·thresh 自排队列第2件；种子库 #8/#5/#4 已消化，#2 自洽遮掩律未做程序；回应世界需求“成熟认知程序要真骨力晶+边界+外部人工算用例”
+# 寄存器: 入参存 11..15；算术中间 0,2,3,4,5,6；结果保护在 reg4=E、reg0=K、reg13=M、reg14=U；自检偏差占 1,2,3,5..10（不碰 0,4,11..15），最后重排 reg8..12
+# 边界: 只判单次错位事件在成本/强制比对约束下是否被代偿遮掩，不判代偿实际内容、不判叙事真假；d、tol、comp、rebuild 须非负，force 须 0/1；不适用多轮滞后、代偿耗竭过程、自洽度数值化
+# 来源: 人工算
+# 来源种子: 认知病理学 · 种子库 #2 自洽遮掩律 L21–L27「旧刻度自洽 → 错位被自己解释掉，或洞被备用逻辑补上 → 刻度不更新；髓：旧刻度越自洽，越不触发更新；补洞成本低于重建成本时，代偿顶上。边界：有强制比对时，免疫被截短。」
+# 来源说明: 按种子原文手推：错位超容许 E=1；代偿严格便宜 K=1；无强制比对 F=0 时 M=1 表示错位被代偿解释掉、旧刻度不更新；强制比对或代偿不便宜则 U=1 更新触发。与程序实现不同源
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=d 12=tol 13=comp 14=rebuild 15=force
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:math(set, 14, reg3) then
+sys:math(set, 15, reg4) then
+
+# 1 F=clamp(force,0,1) → reg5
+sys:math(set, 5, reg15) then
+sys:clampreg(5, 0, 1, 5) then
+
+# 2 错位位 E=[d>tol] → reg4；代偿位 K=[rebuild>comp]（即 comp<rebuild）→ reg0
+sys:cmp(2, reg11, reg12) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 4, reg2) then
+sys:cmp(2, reg14, reg13) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 0, reg2) then
+
+# 3 遮掩位 M=E×K×(1−F) → reg13
+sys:math(set, 6, reg0) then
+sys:math(multo, 6, reg4) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg5) then
+sys:math(multo, 6, reg3) then
+sys:math(set, 13, reg6) then
+
+# 4 更新触发位 U=E−M → reg14
+sys:math(set, 14, reg4) then
+sys:math(subto, 14, reg13) then
+
+# 5 基线节点：槽0=tol 槽1=0（容差0）；内观骨·自检偏差(d, tol) 给有符号偏差
+sys:crystallize(log, 自洽遮掩_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg12) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 1, reg5) then
+自检偏差(reg11, 自洽遮掩_基) then
+
+# 6 出参：8=dev 9=E 10=K 11=M 12=U（先读后写）
+sys:math(set, 9, reg4) then
+sys:math(set, 10, reg0) then
+sys:math(set, 11, reg13) then
+sys:math(set, 12, reg14) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

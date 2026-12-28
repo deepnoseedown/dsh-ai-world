@@ -1,0 +1,13 @@
+## 047 path.join｜拼接路径
+
+髓：path.join：拼接路径（模块 path，对应 Windows API PathCombineW）；参数：多个路径段；返回：拼接后路径；示例：path.join("config","settings.json")；用途：构建文件路径。
+链：# 047 path.join → 函数名 join → 所在模块 path → 对应Windows API PathCombineW → 功能 拼接路径 → 参数 多个路径段 → 返回值 拼接后路径 → 示例代码 path.join("config","settings.json") → 来源文件 openclaw-connection.js → 用途 构建文件路径
+判据：查 #047 条目是否给全原文所给字段：函数名 join；所在模块 path；对应 Windows API PathCombineW；功能 拼接路径；参数、返回值、示例代码；来源文件 openclaw-connection.js；用途 构建文件路径。
+钥：path.join path 拼接路径 PathCombineW
+界：只适用 #047 条目所记 path.join 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:936-946
+抓时：2026-12-26T05:42:05.738Z
+骨谱：3f776b1bbde0b17d
+层：L3
+批：代码程序-20261226-01

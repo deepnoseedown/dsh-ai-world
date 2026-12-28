@@ -1,0 +1,13 @@
+## 检测确定性
+
+髓：# 检测确定性 output_map = {}
+链：# 检测确定性 ｜ output_map = {} ｜ deterministic = True ｜ for p in self.io_history: ｜ key = str(p.input_data) ｜ if key in output_map and output_map[key] != p.output_data: ｜ deterministic = False ｜ break ｜ output_map[key] = p.output_data ｜ self.constraints['deterministic'] = deterministic ｜ return self.constraints ｜ def build_transparent_model(self, model_type: str = 'lookup') -> Callable: ｜ """构建透明箱模型""" ｜ if model_type == 'lookup': ｜ lookup = {str(p.input_data): p.output_data for p in self.io_history} ｜ self.transparent_model = lambda x: lookup.get(str(x)) ｜ elif model_type == 'linear':
+判据：查 检测确定性 是否给出原文所给字段：核、公理。
+钥：检测确定性 
+界：只适用 检测确定性 条目；超出该条目所述则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：11胚种网络/《胚种代码投影层》.txt:355-373
+抓时：2026-12-26T06:19:19.409Z
+骨谱：26cfe42648848286
+层：L3
+批：11胚种网络-20261226-04

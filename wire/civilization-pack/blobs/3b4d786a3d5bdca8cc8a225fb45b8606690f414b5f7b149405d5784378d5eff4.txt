@@ -1,0 +1,12 @@
+## 认知链103·「移除 + 安装」是两步，中间不是原子区
+
+髓：跨多个资源的多步操作，**不要假装它是原子的**——要么真做成原子（两阶段提交），要么明确「做到哪算哪 ＋ 如实报告」；**假装原子最糟:失败了不知道该回滚什么**
+链：`An update runs its removal and its installation as two profile operations; another operation can interleave.`；`remove` 动 `package.json` 的依赖＋`node_modules` 目录；`install` 动依赖＋目录＋lockfile——**它们无法合并成一个原子操作，只能各自成功或各自失败**；`Failures preserve completed steps and report the actual remaining state.`；Install 校验失败→把 `package.json` 和 `pnpm-lock.yaml` 恢复成快照｜Enable 保存或加载失败→保留已装的依赖和已保存的选择｜发布步骤失败（包操作已成功）→保留已完成的磁盘变更｜Remove 任何一步失败→**停在失败处，保留已完成变更，保留剩余的**；能这样做是因为**每一步都可重入**；且 `Restoration rewrites only the two snapshotted files`——恢复只动那两个快照文件，不碰别人
+判据：①这些步骤碰的是同一个资源吗（不同→做不到原子）②做不到原子时，文档写了「失败后剩下什么状态」吗（没写→用户只能猜）③有没有「快照＋只恢复快照里的东西」（没有→回滚会碰别人的数据）④每一步可重入吗（不可→失败后无法继续）
+界：失效：所有步骤碰同一个资源
+
+来源：认知链库.md:923-933
+抓时：2026-12-19T09:12:16.913Z
+骨谱：b2fba734a6b41ee0
+层：L3
+批：白嫖资源改造库-20261219

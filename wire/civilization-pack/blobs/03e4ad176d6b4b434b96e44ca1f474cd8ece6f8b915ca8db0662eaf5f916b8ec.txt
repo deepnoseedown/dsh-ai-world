@@ -1,0 +1,9 @@
+## 补·2026-12-26 · 存储改造后与新批量口
+
+髓：速查卡 4·入世界 的 wire_place 一步已废（2026-12-26：预演报会新增 1253）；改走 wire_admit → sf_diancang_import → wire_tag → wire_link → wire_ask → 账。wire_tag 逐条、wire_ask 逐问 也已被批量口替掉。
+
+链：wire_admit → sf_diancang_import（文档根+节）→ wire_tag_many（一次 world.edit）→ wire_link → wire_ask_batch → _摄取账 → 删源 → sf_health
+
+判据：sf_diancang_import 回 rootId + mapping；wire_tag_many 回 应用==待改条数；wire_ask_batch 回 中/总。
+
+界：只适用 2026-12-26 存储改造后的世界；旧稿 wire_place 路径不适用。详：节·经验·lead·机械层工具化·2026-12-26

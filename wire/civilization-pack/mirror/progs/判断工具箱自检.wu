@@ -1,0 +1,69 @@
+# 用途: 判断工具箱自检 —— 比大 / 比小 / 区间判 / 开关表 四种写法的可跑样板
+# v: 1
+# 模式: call
+# in: 0
+# out: 4
+# 用例: 0 => 1,0,1,7
+# check: 出=[比大(7>3), 比小(7<3), 区间判(5在3..7内), 开关表(档3→7)]。
+#   手算：7>3 成立⟹1｜7<3 不成立⟹0｜5 落在 [3,7]⟹1｜档 3 对应输出 7⟹7
+#   四个数一次跑出，任一个不对说明那条写法变了。
+# ¶ E654291 要的四件，实测情况（2026-12-15 工位7，世界版本 69055）：
+#   现有原语实测（7 比 3）：when_eq 只认 reg0/reg1｜when_lt ⟹ lt=0｜when_le ⟹ le=0
+#                            when_ge ⟹ ge=1｜when_ne ⟹ ne=1｜**when_gt 不存在（未知力晶）**
+#   ① 比大：没有 when_gt，用 when_ge 再排掉相等 —— 或反过来用 when_lt 判「不大于」
+#   ② 比小：when_lt 直接可用（0 代表成立）
+#   ③ 区间判：拆成两次比较，靠 世界_与非 或乘法把两个布尔合起来；本程序用 乘法
+#   ④ 开关表：档号当索引，用 选 或链式 when_eq；本程序用链式 when_eq（不求库）
+# ¶ 为什么写成程序而不是库：
+#   库目录 D:\bianyiqi\各种库sss 归解释器侧写，世界侧只提需求（子榜分工条）。
+#   判断写法是「写法」不是「算法」，落成可跑样板谁都能抄。
+# ¶ 关键坑（实测）：when_* 只控**同一行的下一个动作**；要连做两件事必须包成库力晶。
+#   同一力晶里两段 when_eq 只有第一段生效 —— 所以下面每一步都另起一句、各自重设 reg0/reg1。
+# 回滚: 删本文件即回滚（新建，无调用方）
+import 世界库
+痛苦 then
+sys:math(set, 2, 0) then
+sys:math(set, 3, 0) then
+sys:math(set, 4, 0) then
+sys:math(set, 5, 0) then
+sys:math(set, 6, 0) then
+sys:math(set, 7, 0) then
+sys:math(set, 8, 0) then
+sys:math(set, 9, 0) then
+sys:math(set, 10, 7) then
+sys:math(set, 11, 3) then
+sys:math(set, 0, reg10) then
+sys:math(set, 1, reg11) then
+when_ge then sys:math(set, 2, 1) then
+sys:math(set, 0, reg10) then
+sys:math(set, 1, reg11) then
+when_eq then sys:math(set, 2, 0) then
+sys:math(set, 0, reg10) then
+sys:math(set, 1, reg11) then
+when_lt then sys:math(set, 3, 1) then
+sys:math(set, 12, 5) then
+sys:math(set, 0, reg12) then
+sys:math(set, 1, reg11) then
+when_ge then sys:math(set, 4, 1) then
+sys:math(set, 0, reg12) then
+sys:math(set, 1, reg10) then
+when_le then sys:math(set, 5, 1) then
+sys:math(multo, 4, reg5) then
+sys:math(set, 13, 3) then
+sys:math(set, 0, reg13) then
+sys:math(set, 1, 1) then
+when_eq then sys:math(set, 6, 1) then
+sys:math(set, 0, reg13) then
+sys:math(set, 1, 2) then
+when_eq then sys:math(set, 6, 3) then
+sys:math(set, 0, reg13) then
+sys:math(set, 1, 3) then
+when_eq then sys:math(set, 6, 7) then
+sys:math(set, 8, reg2) then
+sys:math(set, 9, reg3) then
+sys:math(set, 10, reg4) then
+sys:math(set, 11, reg6) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then

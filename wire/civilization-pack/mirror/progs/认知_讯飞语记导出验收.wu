@@ -1,0 +1,81 @@
+# 用途: 认知_讯飞语记导出验收 —— 把《经验账·lead·讯飞语记批量导出·2026-12-19》的产物判据编成可跑验收：目标数/TXT成功/空白PDF/超时/文件夹数 → 对账位/缺TXT数/缺口率%/文件夹齐位
+# v: 1
+# 口径: 内观骨·自检偏差式对账 + 算术：对账位=(TXT成功+空白PDF+超时==目标数)；缺TXT数=max(0,目标−TXT成功)；缺口率=缺TXT数*100/目标（目标0→0）；文件夹齐位=(文件夹数==16，取经验账16个文件夹)
+# in: 5 => reg0=T目标条数；reg1=X TXT成功数；reg2=B空白PDF数；reg3=U超时数；reg4=F落盘文件夹数
+# out: 4 => reg8=对账位(1=分项和等于目标)；reg9=缺TXT数；reg10=缺口率%；reg11=文件夹齐位(1=F==16)
+# 用例: 389,382,6,1,16 => 1,7,1.7995,1
+# 用例: 100,100,0,0,16 => 1,0,0,1
+# 用例: 100,90,5,1,16 => 0,10,10,1
+# 用例: 389,382,6,1,15 => 1,7,1.7995,0
+# 用例: 0,0,0,0,16 => 1,0,0,1
+# 用例: 0,0,0,0,0 => 1,0,0,0
+# check: 经验账实录：manifest 389 条，382 TXT，缺 7（6 空白PDF+1 超时），16 个文件夹 → 对账位1、缺TXT 7、缺口率7/389*100=1.7995%、文件夹齐位1。对账位=分项和==目标；文件夹齐位只认16
+# 模式: call
+# 背景: 信息摄取/经验编译试点：经验账·lead·讯飞语记批量导出·2026-12-19 的产物判据（L48-51 产物与复现）编成一条可跑用例；外骨骼供数，吾语裁决；对不上→长新经验（后续：记录反例）
+# 寄存器: 入参先搬 11..15；6=对账位 7=gap 8=gapRate 9=folderOK；输出先 sys:result；末尾 contrast+置信折算+择高 触发轨迹（不打印 RESULT）
+# 已知边界: 只验产物分项对账与16文件夹；不验 API/token/PDF内容真伪；空白PDF/超时口径按经验账；缺TXT数不含空白PDF（那一档另算）；纯数字不读文件
+# 来源: 人工算（经验账·讯飞语记批量导出 2026-12-19 L48-51 实录）
+# 来源说明: 按经验账产物数 389=382+6+1、16文件夹 手推，不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+import 认知库/各骨细分专题力晶库/内观细库sssss then
+import 认知库/各骨细分专题力晶库/度量细库sssss then
+
+# 0 入参搬 11..15
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:math(set, 14, reg3) then
+sys:math(set, 15, reg4) then
+
+# 1 sum=X+B+U → reg5；对账位=(sum==T) → reg6
+sys:math(set, 5, reg12) then
+sys:math(addto, 5, reg13) then
+sys:math(addto, 5, reg14) then
+sys:cmp(2, reg5, reg11) then
+sys:math(set, 6, reg2) then
+sys:math(abs, 6) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg6) then
+sys:math(set, 6, reg3) then
+
+# 2 缺TXT数 = max(0,T−X) → reg7；缺口率% = 缺*100/T（T=0→0）→ reg8
+sys:math(set, 7, reg11) then
+sys:math(subto, 7, reg12) then
+sys:clampreg(7, 0, 9999, 7) then
+sys:math(set, 8, reg7) then
+sys:math(multo, 8, 100) then
+sys:math(set, 5, reg11) then
+sys:math(set, 10, 0) then
+sys:cmp(2, reg5, reg10) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg2) then
+sys:math(addto, 5, reg3) then
+sys:math(divto, 8, reg5) then
+
+# 3 文件夹齐位=(F==16) → reg9
+sys:math(set, 9, reg15) then
+sys:math(set, 10, 16) then
+sys:cmp(2, reg9, reg10) then
+sys:math(set, 3, reg2) then
+sys:math(abs, 3) then
+sys:math(set, 10, 1) then
+sys:math(subto, 10, reg3) then
+sys:math(set, 9, reg10) then
+
+# 4 出参：8=对账位 9=缺TXT数 10=缺口率% 11=文件夹齐位
+sys:math(set, 11, reg9) then
+sys:math(set, 10, reg8) then
+sys:math(set, 9, reg7) then
+sys:math(set, 8, reg6) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+
+# 5 认知层轨迹（不打印 RESULT；输出已在前）
+sys:contrast(reg8, reg9) then
+置信折算(reg8, reg9) then
+择高(reg8, reg9) then

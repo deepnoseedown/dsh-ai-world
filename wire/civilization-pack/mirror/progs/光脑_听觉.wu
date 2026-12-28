@@ -1,0 +1,37 @@
+# 用途: 光脑_听觉（器官: 听觉）——七色相位相干检波: 从噪声中抓信号
+# v: 1
+# 口径: 7位相位 0→+1,1→-1；s=Σ=7−2k；强度=s²；signal=1 iff 强度≥25（≥6路同相）
+# in: 7 => reg0..6 七位相位
+# out: 2 => reg8=signal，reg9=强度
+# 来源: 人工算（工位1_lead16 2026-12-20 听觉=从噪声中抓信号；阈值25为自定）
+痛苦 then
+晶:时(爆,999) then
+sys:math(set,8,7) then
+sys:math(set,9,reg0) then
+sys:math(multo,9,2) then
+sys:math(subto,8,reg9) then
+sys:math(set,9,reg1) then
+sys:math(multo,9,2) then
+sys:math(subto,8,reg9) then
+sys:math(set,9,reg2) then
+sys:math(multo,9,2) then
+sys:math(subto,8,reg9) then
+sys:math(set,9,reg3) then
+sys:math(multo,9,2) then
+sys:math(subto,8,reg9) then
+sys:math(set,9,reg4) then
+sys:math(multo,9,2) then
+sys:math(subto,8,reg9) then
+sys:math(set,9,reg5) then
+sys:math(multo,9,2) then
+sys:math(subto,8,reg9) then
+sys:math(set,9,reg6) then
+sys:math(multo,9,2) then
+sys:math(subto,8,reg9) then
+sys:math(set,9,reg8) then
+sys:math(multo,8,reg9) then
+sys:math(set,9,reg8) then
+sys:math(set,8,0) then
+sys:math(set,0,reg9) then
+sys:math(set,1,25) then
+sys:when_ge(0,1) then sys:math(set,8,1) then

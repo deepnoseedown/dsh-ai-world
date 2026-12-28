@@ -1,0 +1,46 @@
+# 用途: 学科发展_准入四条闸 —— 学科发展准入四条判据（有差/可复算/可召回/有边界）纯算术闸
+# v: 1
+# 口径: 入位取值0/1（1=该条成立/举得出证，0=不成立/缺[未]）；缺位=1−入位；缺项数=四位缺位之和(0..4)；缺项掩码=有差缺×1+可复算缺×2+可召回缺×4+有边界缺×8；准入位=四位全为1→1，否则0；无分母、无除零边界；入位非0/1不在口径内。
+# in: 4 => reg0=有差位 reg1=可复算位 reg2=可召回位 reg3=有边界位（各0/1）
+# out: 3 => reg8=准入位 reg9=缺项数 reg10=缺项掩码
+# check: reg8=1 当且仅当 reg0=reg1=reg2=reg3=1，否则0；reg9=(1−reg0)+(1−reg1)+(1−reg2)+(1−reg3)；reg10=(1−reg0)×1+(1−reg1)×2+(1−reg2)×4+(1−reg3)×8
+# 来源: 人工算·世界实体 节·学科发展学·本典·2026·12·26·561d34ee85（二·怎么准入·四条判据，来源行 35-50）；卷·学科发展学·本典·2026·12·26（二 怎么准入）
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+# 1) 缺位标志：reg4..reg7 = 1 - reg0..reg3
+sys:math(set, 4, 1) then
+sys:math(subto, 4, reg0) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg1) then
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg2) then
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg3) then
+# 2) 缺项数 reg9 = reg4+reg5+reg6+reg7
+sys:math(set, 9, 0) then
+sys:math(addto, 9, reg4) then
+sys:math(addto, 9, reg5) then
+sys:math(addto, 9, reg6) then
+sys:math(addto, 9, reg7) then
+# 3) 缺项掩码 reg10 = reg4*1 + reg5*2 + reg6*4 + reg7*8
+sys:math(set, 10, 0) then
+sys:math(addto, 10, reg4) then
+sys:math(set, 11, reg5) then
+sys:math(multo, 11, 2) then
+sys:math(addto, 10, reg11) then
+sys:math(set, 11, reg6) then
+sys:math(multo, 11, 4) then
+sys:math(addto, 10, reg11) then
+sys:math(set, 11, reg7) then
+sys:math(multo, 11, 8) then
+sys:math(addto, 10, reg11) then
+# 4) 准入位 reg8 = 1 当且仅当 缺项数 reg9 == 0
+sys:math(set, 8, 0) then
+sys:math(set, 12, 0) then
+sys:math(set, 0, reg9) then
+sys:math(set, 1, reg12) then
+sys:when_eq then sys:math(set, 8, 1) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then

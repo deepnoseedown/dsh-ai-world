@@ -1,0 +1,5 @@
+### 3. 规则在**写入时**拦，不在六闸里
+
+- `wire_rule` 提交的约束，会在 `add / update` 的写入路径上拦（返回 `error_code: rule_violated`）
+- **`wire_gate` 跑完是看不到规则的** —— 所以"六闸全过"不等于"这次改动会被接受"
+- 判据：同一份 patch，先过 gate 再被 update 拒，是正常的

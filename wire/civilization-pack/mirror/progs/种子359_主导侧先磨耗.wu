@@ -1,0 +1,98 @@
+import 世界库
+痛苦 then
+# in: 6
+# 界: 入 reg0/reg1=对1主导/对侧 · reg2/reg3=对2 · reg4/reg5=对3（同单位整数）
+# out: 1
+# 用例: 30,10,20,13,10,11 => 2
+#   入 reg0..5 真入参（2026-12-18 由 fixture 改真入参；原 fixture 见备份 .bak-20261218-0545）
+晶:时(爆, 999) then
+sys:console_print("=== 种子第359行 · 主导侧先磨耗 ===") then
+sys:console_print("判据:3对对称部位各量两侧磨耗a/b,>=2对 R>=1.5 则成立;R在0.8~1.2记感觉差(不算命中)") then
+sys:console_print("用法:入 reg0=对1主导侧 reg1=对1对侧 reg2/reg3=对2 reg4/reg5=对3(同单位整数,如0.1mm)") then
+sys:console_print("回读:reg14=命中对数 reg6=感觉差对数 reg15=判定(2成立/0不成立)") then
+sys:console_print("校验值:(30,10)(20,13)(10,11) -> 命中2 感觉差1 判定2") then
+装常数(14, 0) then
+装常数(6, 0) then
+sys:math(set, 8, reg0) then
+sys:math(set, 9, reg0) then
+sys:math(multo, 9, 2) then
+sys:math(addto, 9, 1) then
+sys:math(set, 10, reg1) then
+sys:math(multo, 10, 3) then
+比较归零一(9, 10, 9) then
+sys:math(addto, 14, reg9) then
+sys:math(set, 7, 0) then
+sys:math(set, 9, reg0) then
+sys:math(multo, 9, 10) then
+sys:math(set, 10, reg1) then
+sys:math(multo, 10, 12) then
+sys:math(addto, 10, 1) then
+比较归零一(10, 9, 10) then
+sys:math(addto, 7, reg10) then
+sys:math(set, 10, reg1) then
+sys:math(multo, 10, 8) then
+sys:math(addto, 9, 1) then
+比较归零一(9, 10, 9) then
+sys:math(addto, 7, reg9) then
+sys:math(set, 0, reg7) then
+装常数(1, 2) then
+sys:when_eq then sys:math(addto, 6, 1) then
+sys:math(set, 9, reg2) then
+sys:math(multo, 9, 2) then
+sys:math(addto, 9, 1) then
+sys:math(set, 10, reg3) then
+sys:math(multo, 10, 3) then
+比较归零一(9, 10, 9) then
+sys:math(addto, 14, reg9) then
+sys:math(set, 7, 0) then
+sys:math(set, 9, reg2) then
+sys:math(multo, 9, 10) then
+sys:math(set, 10, reg3) then
+sys:math(multo, 10, 12) then
+sys:math(addto, 10, 1) then
+比较归零一(10, 9, 10) then
+sys:math(addto, 7, reg10) then
+sys:math(set, 10, reg3) then
+sys:math(multo, 10, 8) then
+sys:math(addto, 9, 1) then
+比较归零一(9, 10, 9) then
+sys:math(addto, 7, reg9) then
+sys:math(set, 0, reg7) then
+装常数(1, 2) then
+sys:when_eq then sys:math(addto, 6, 1) then
+sys:math(set, 9, reg4) then
+sys:math(multo, 9, 2) then
+sys:math(addto, 9, 1) then
+sys:math(set, 10, reg5) then
+sys:math(multo, 10, 3) then
+比较归零一(9, 10, 9) then
+sys:math(addto, 14, reg9) then
+sys:math(set, 7, 0) then
+sys:math(set, 9, reg4) then
+sys:math(multo, 9, 10) then
+sys:math(set, 10, reg5) then
+sys:math(multo, 10, 12) then
+sys:math(addto, 10, 1) then
+比较归零一(10, 9, 10) then
+sys:math(addto, 7, reg10) then
+sys:math(set, 10, reg5) then
+sys:math(multo, 10, 8) then
+sys:math(addto, 9, 1) then
+比较归零一(9, 10, 9) then
+sys:math(addto, 7, reg9) then
+sys:math(set, 0, reg7) then
+装常数(1, 2) then
+sys:when_eq then sys:math(addto, 6, 1) then
+装常数(15, 1) then
+比较归零一(14, 15, 15) then
+sys:math(multo, 15, 2) then
+sys:math(get, 14) then
+sys:math(get, 6) then
+sys:math(get, 15) then
+sys:math(set, 0, reg15) then
+装常数(1, 2) then
+sys:when_eq then sys:console_print("判定=成立(>=2对 R>=1.5)") then
+sys:math(set, 0, reg15) then
+装常数(1, 0) then
+sys:when_eq then sys:console_print("判定=不成立(命中不足2对)") then
+sys:math(set, 8, reg15) then

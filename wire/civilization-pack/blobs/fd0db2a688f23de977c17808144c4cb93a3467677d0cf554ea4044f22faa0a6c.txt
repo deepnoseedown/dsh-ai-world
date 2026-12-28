@@ -1,0 +1,57 @@
+## 链 13 · 惰性轮转：不保证立刻，但保证不饿死
+
+**知识来源**：★ 我自己推的（没有单一出处，可能对可能错）
+**我看到的实例**：`noa/world.js` 的 `findChunksToMesh` / `findDistantChunksToRemove`（2026）
+
+**问题**
+每帧要找出「哪些区块该重新网格化」。已知区块可能上万。
+- 全扫一遍 → 每帧几万次判断，必卡
+- 只扫最近的一批 → 远处的永远轮不到（饿死）
+
+**想法**
+**用一个跨帧保留的游标，每帧只扫描一小段，扫到末尾就绕回开头。**
+
+```js
+var meshCheckIndex = 0   // 模块级，跨帧保留
+
+function findChunksToMesh(world) {
+    var maxQueued = 10
+    var numQueued = world._chunksToMesh.count() + world._chunksToMeshFirst.count()
+    if (numQueued > maxQueued) return        // 队列够满了，本帧干脆不扫
+
+    var knownArr = world._chunksKnown.arr
+    var maxIter = Math.min(50, knownArr.length / 10)   // 每帧最多查 50 个
+
+    for (var ct = 0; ct < maxIter; ct++) {
+        var [i, j, k] = knownArr[meshCheckIndex++ % knownArr.length]
+        var chunk = world._storage.getChunkByIndexes(i, j, k)
+        if (!chunk) continue
+        if (possiblyQueueChunkForMeshing(world, chunk)) numQueued++
+        if (numQueued > maxQueued) break
+    }
+    meshCheckIndex %= knownArr.length        // 游标绕回，下一帧接着扫
+}
+```
+
+**做出来的东西**
+四个限制叠在一起：
+
+| 限制 | 值 | 作用 |
+| - | - | - |
+| 每帧最多查 | `min(50, 总数/10)` | 上限 50，区块少时按比例缩 |
+| 队列满就跳过 | `> 10` 就不扫 | 队列积压时不再加活儿 |
+| 扫到满就停 | `numQueued > maxQueued` | 本帧加够就退出 |
+| 游标持久化 | `meshCheckIndex %= len` | 下一帧从上次停的地方继续 |
+
+**凭什么这样想是对的**
+- **不保证立刻**：一个区块可能要等好几帧才被扫到
+- **但保证不饿死**：游标一直往前转，转一圈全都会轮到
+- **代价是「延迟」，收益是「上限」** —— 每帧的工作量有个硬顶
+
+**反例**
+按「最近优先」排序后只关心最近的。远处的永远轮不到 ——**地图边缘的区块永远不更新，直到玩家走过去。**
+
+**可迁移的**
+
+> **当一个集合大到不能每帧全扫，而「立刻发现」又不是硬需求时 —— 用游标轮转。**
+> 它把「保证公平」和「保证上限」同时做到了，代价只是延迟。

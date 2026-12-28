@@ -1,0 +1,50 @@
+# 用途: 系统学_归因分流 —— 补14转译检验：结构证据分/只治个体复现风险/治系统优先位/转译位
+# v: 1
+# in: 4
+# out: 4
+# 界: 入 reg0=结构归因证据数E(0..5) reg1=处置对象A(0治系统/1只治个体) reg2=同症复现次数R(0..5) reg3=结构异常项S(0..5)；出 reg8=结构证据分×100=min(100,20E) reg9=只治个体复现风险×100=min(100,20R+10S)若A=1否则0 reg10=治系统优先位(1=E≥2或S≥2或R≥1) reg11=转译位(1=A=1且(E≥2或S≥2))
+# check: reg8=min(100,20*r0)；reg9=(r1=1)*min(100,20*r2+10*r3)；reg10 按 E/S/R 阈；reg11=A且(E≥2或S≥2)
+# 来源: 人工算——补14转译装置（核心主库L462-464）＋需求地图#2；L0 操作化
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+# 结构证据分
+sys:math(set, 8, reg0) then
+sys:math(multo, 8, 20) then
+sys:math(set, 6, 100) then
+sys:when_lt(6, 8) then sys:math(set, 8, 100) then
+# 复现风险
+sys:math(set, 9, reg2) then
+sys:math(multo, 9, 20) then
+sys:math(set, 6, reg3) then
+sys:math(multo, 6, 10) then
+sys:math(addto, 9, reg6) then
+sys:math(set, 6, 100) then
+sys:when_lt(6, 9) then sys:math(set, 9, 100) then
+sys:math(set, 7, 0) then
+sys:when_eq(1, 7) then sys:math(set, 9, 0) then
+# 治系统优先位
+sys:math(set, 10, 0) then
+sys:math(set, 12, 0) then
+sys:math(set, 7, 2) then
+sys:when_ge(0, 7) then sys:math(set, 12, 1) then
+sys:when_ge(3, 7) then sys:math(set, 12, 1) then
+sys:math(set, 7, 1) then
+sys:when_ge(2, 7) then sys:math(set, 12, 1) then
+sys:when_eq(12, 7) then sys:math(set, 10, 1) then
+# 转译位
+sys:math(set, 11, 0) then
+sys:math(set, 13, 0) then
+sys:math(set, 7, 2) then
+sys:when_ge(0, 7) then sys:math(set, 13, 1) then
+sys:when_ge(3, 7) then sys:math(set, 13, 1) then
+sys:math(set, 14, 0) then
+sys:math(set, 7, 1) then
+sys:when_eq(1, 7) then sys:math(set, 14, 1) then
+sys:math(multo, 13, reg14) then
+sys:math(set, 7, 1) then
+sys:when_eq(13, 7) then sys:math(set, 11, 1) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then

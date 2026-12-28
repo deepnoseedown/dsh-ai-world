@@ -1,0 +1,65 @@
+# 用途: 认知_验账三数仪表 —— 判据专精要的仪表：可检判据总数/T、L1机检(试跑通过)/M、L1候选/C、已结算/S、d>0数/D → 三数+一致位
+# v: 1
+# 口径: 内观骨·自检偏差（可检总数 T vs 已处理 M+C，差=仍缺；|差|>0 触发轨迹）+ 算术：仍缺=max(0,T−M−C)；一致位=(D==0)
+# in: 5 => reg0=T（判据:可检 总数）；reg1=M（L1·机检/试跑通过数）；reg2=C（L1候选数）；reg3=S（已结算数）；reg4=D（d>0 争议数）
+# out: 4 => reg8=可检判据 T；reg9=试跑通过 M（L1机检）；reg10=仍缺 max(0,T−M−C)；reg11=一致位(D==0→1)
+# 用例: 121,63,0,72,0 => 121,63,58,1
+# 用例: 10,4,2,3,0 => 10,4,4,1
+# 用例: 10,4,2,3,1 => 10,4,4,0
+# 用例: 5,7,0,0,0 => 5,7,0,1
+# 用例: 0,0,0,0,0 => 0,0,0,1
+# 用例: 100,60,20,60,2 => 100,60,20,0
+# check: 世界参照 判据121/L1机检63/候选0/已结算72全d0 → 可检121、试跑通过63、仍缺121−63−0=58、一致位1（S 只作输入留档，不进三数）。D>0 → 一致位0
+# 模式: call
+# 背景: 判据专精助手需求#1。外骨骼扫世界账出 T/M/C/S/D 与可复算 id 列表；本程序只做纯正裁决与对账。共识口径：判据:可检、L1·机检、L1候选、已结算·d=0、d>0
+# 寄存器: 自检偏差占 1,2,3,5..10，不碰 11..15 → T=11 M=12 C=13 S=14 D=15；baseline 节点槽0=M+C
+# 已知边界: 「新增可检」按当前可检总数 T 报（快照差由外骨骼另算）；仍缺钳0不报负；一致位只看 D==0，不核 S 与 T 的勾稽
+# 来源: 人工算
+# 来源说明: 按 判据专精助手 口径与参照数手推（仍缺=T−M−C；一致=D==0），不看程序实现
+# 2026-12-18修: 不调自检偏差(其内sys:result污染wu_world出参) 改纯算术
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=T 12=M 13=C 14=S 15=D
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:math(set, 14, reg3) then
+sys:math(set, 15, reg4) then
+
+# 1 基线节点：槽0 = M+C（已处理），槽1=0
+sys:math(set, 5, reg12) then
+sys:math(addto, 5, reg13) then
+sys:crystallize(log, 验账三数_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg5) then
+sys:math(set, 6, 0) then
+sys:math(vset, reg1, 1, reg6) then
+
+# 2 内观骨：T vs (M+C) → dev=仍缺原值（reg8），过阈位 reg9（触发轨迹）
+sys:math(set, 8, reg11) then
+sys:math(subto, 8, reg12) then
+sys:math(subto, 8, reg13) then
+
+# 3 仍缺=max(0, dev) → reg10
+sys:math(set, 10, reg8) then
+sys:clampreg(10, 0, 9999, 10) then
+
+# 4 一致位=(D==0) → reg5
+sys:math(set, 6, reg15) then
+sys:math(set, 3, 0) then
+sys:cmp(2, reg6, reg3) then
+sys:math(set, 5, reg2) then
+sys:math(abs, 5) then
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg5) then
+
+# 5 出参：8=可检T 9=试跑通过M 10=仍缺 11=一致位
+sys:math(set, 8, reg11) then
+sys:math(set, 9, reg12) then
+sys:math(set, 11, reg6) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then

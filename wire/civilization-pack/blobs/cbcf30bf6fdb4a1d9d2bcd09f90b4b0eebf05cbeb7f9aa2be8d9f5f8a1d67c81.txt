@@ -1,0 +1,45 @@
+# 经验·PC控制·夸克指令集·2026-12-27
+
+一句话：开夸克 → 收藏夹开哔哩哔哩 → 在B站搜索框设值"音乐"并回车 → 从结果 Hyperlink 开视频 → 控制条上的"音量"/"全屏"按钮（已定位，见第14步）。
+环境：Windows 1920x1080 @125%（DPI 120）；夸克 D:\Quark\quark.exe；电脑手后端 D:\bianyiqi\pc_helper.exe（世界内 sf_pc_* 同一后端；网页 DOM 要深树时直接调 pc_helper）。
+记法：<H>=夸克窗口 hwnd，<i>=同尺 tree 给出的 index；-max/-depth 必须与取 index 的那次 tree 完全一致。
+
+## 一、指令集（按顺序）
+1 启动：D:\bianyiqi\pc_helper.exe -cmd launch -path "D:\Quark\quark.exe" -cwd "D:\Quark"
+2 列窗：D:\bianyiqi\pc_helper.exe -cmd windows -visibleOnly 1
+  取 processName=quark、title 含"新标签页"、x>-1000 的 hwnd；不要取 x=-2147483648 的最小化窗。
+3 激活：D:\bianyiqi\pc_helper.exe -cmd activate -hwnd <H>
+4 看树：D:\bianyiqi\pc_helper.exe -cmd tree -hwnd <H> -max 200 -depth 12
+  找 role=Button、name="最大化" 的 index。
+5 最大化：D:\bianyiqi\pc_helper.exe -cmd el -hwnd <H> -index <i> -elAction 调用 -expectName "最大化" -expectRole Button -max 200 -depth 12
+6 重取 tree（同尺），找 Button name 以"哔哩哔哩"开头的书签。实测 index=40，name="哔哩哔哩 (゜-゜)つロ 干杯~-bilibili"，rect=[543,129,188,31]（未最大化时）。
+7 开书签：D:\bianyiqi\pc_helper.exe -cmd el -hwnd <H> -index 40 -elAction 调用 -expectName "哔哩哔哩 (゜-゜)つロ 干杯~-bilibili" -expectRole Button -max 200 -depth 12
+8 等约 2 秒：窗口标题变成"哔哩哔哩 (゜-゜)つロ 干杯~-bilibili - 夸克"，窗口 [-9,-9,1938,1038]。
+9 深树：D:\bianyiqi\pc_helper.exe -cmd tree -hwnd <H> -max 1500 -depth 40
+  实测 count=324；role=Edit、name="哈利波特 剧版"、index=79、rect=[784,177,404,26] 就是 B 站搜索框。
+10 填词：D:\bianyiqi\pc_helper.exe -cmd el -hwnd <H> -index 79 -elAction 设值 -expectName "哈利波特 剧版" -expectRole Edit -max 1500 -depth 40 -textB64 <base64(UTF-8("音乐"))>
+  实测 verified=true、after="音乐"。
+11 回车：D:\bianyiqi\pc_helper.exe -cmd keys -hwnd <H> -keysB64 <base64("{ENTER}")>
+12 等约 3 秒：标题变"音乐-哔哩哔哩_bilibili - 夸克"；深树 count=464（后来 472）。
+13 开视频：结果里挑 role=Hyperlink 的标题（实测首条"【神仙打架】华语乐坛神仙打架150首歌曲，经典歌曲合集，带滚动歌词（分P）" index=137 rect=[80,466,333,56]；缩略图 Hyperlink index=133 rect=[80,267,333,188]）。
+  D:\bianyiqi\pc_helper.exe -cmd el -hwnd <H> -index <i> -elAction 调用 -expectName "<标题>" -expectRole Hyperlink -max 1500 -depth 40
+  实测：标题变"【神仙打架】…（分P）_哔哩哔哩_bilibili - 夸克"；深树 count≈1038–1174（动态）；Group "哔哩哔哩播放器" rect=[282,360,862,543]；Button "播放/暂停" rect=[297,801,46,28] 中心=(320,815)。
+14 音量与全屏（都在播放器底部控制条，深树 -max 1500 -depth 40，role=Button，用 -elAction 调用）：
+  - "音量"：rect=[858,801,46,28]，中心=(881,815)，index 随页面变（实测 153/172/177）。
+  - "网页全屏"：rect=[1038,801,46,28]，中心=(1061,815)。
+  - "全屏"：rect=[1083,801,46,28]，中心=(1106,815)。
+  调用例：D:\bianyiqi\pc_helper.exe -cmd el -hwnd <H> -index <i> -elAction 调用 -expectName "全屏" -expectRole Button -max 1500 -depth 40
+  注：控制条显示时 y=801；鼠标不在播放器上时可能隐藏/变高（实测 [858,788,46,41] 中心=(881,808)）。鼠标方式落点用中心；用 UIA 调用则先重取树。
+
+## 二、坑（本会话实测）
+- sf_pc_tree / sf_pc_do 的 depth 封顶 12、max 封顶 400，只到浏览器外壳（书签栏、地址栏），看不到 B 站网页 DOM；要网页节点必须直接调 pc_helper.exe 的 -depth 40 -max 1500。
+- 元素动作的 -max/-depth 必须和取 index 的 tree 同尺；-expectName/-expectRole 必须带，防树变点错。
+- 视频页节点数动态变化（弹幕/字幕/推荐加载），index 会移位（实测 172→177→153）：每次动作前重取树，拿到 index 立即调用；树变了 expectName 会挡住（报"树变了：name 不匹配"）。
+- el 设值后要另发 {ENTER}；verified=true 只证明输入框的值变了，不等于已提交搜索。
+- keys 会 activate 窗口；el 元素动作不 activate。
+- 最小化窗口在 windows 里坐标是 -2147483648；activate 报"窗口离屏"。用 launch 开新窗最稳。
+- 深度 12 的 sf_pc_tree 在网页上可能只回 15 个外壳节点（最大化后），别误判为页面空。
+- 坐标是物理像素（1920x1080@125%）。任务栏夸克图标 rect=[991,1020,55,60] 中心=(1018,1050)，实测鼠标落点=(1017,1048)；最大化后窗口 [-9,-9,1938,1038]；B站首页搜索框中心=(986,190)。
+
+## 三、工作法
+UIA 有名字的控件优先用元素动作（按名字/角色/同尺 index）；UIA 查不到或没名字（自绘、画布、部分网页控件）再请人把鼠标停在目标上，读物理坐标记录（坐标只作兜底；记录图标中心而非原始落点）。

@@ -1,0 +1,13 @@
+### 名字错在哪
+
+> **Contrary to ast-grep's name, the tree structure is not abstract syntax tree, as we will see later.**
+
+**他项目叫 `ast-grep`，但它根本不用 AST。**
+
+**同一页里他说了三次**：
+- `Contrary to ast-grep's name, the tree structure is not abstract syntax tree`
+- `ast-grep, contrary to its name, searches and rewrites code based on CST patterns, instead of AST`
+
+**为什么不改名**：名字已经传播开了，改不了。
+
+**为什么还要说三遍**：因为**用户会按名字猜行为**。猜到「用 AST」是错的，而错的地方正好是「重写后格式变了」。

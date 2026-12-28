@@ -1,0 +1,13 @@
+## 057 subprocess.run｜创建子进程、执行外部命令
+
+髓：subprocess.run：创建子进程、执行外部命令（模块 subprocess，对应 Windows API CreateProcessW）；参数：命令、参数、超时等；返回：执行结果；示例：subprocess.run(["powershell","..."])；用途：调用PowerShell获取窗口、进程、系统信息。
+链：# 057 subprocess.run → 函数名 run → 所在模块 subprocess → 对应Windows API CreateProcessW → 功能 创建子进程、执行外部命令 → 参数 命令、参数、超时等 → 返回值 执行结果 → 示例代码 subprocess.run(["powershell","..."]) → 来源文件 desktop_ctrl.py → 用途 调用PowerShell获取窗口、进程、系统信息
+判据：查 #057 条目是否给全原文所给字段：函数名 run；所在模块 subprocess；对应 Windows API CreateProcessW；功能 创建子进程、执行外部命令；参数、返回值、示例代码；来源文件 desktop_ctrl.py；用途 调用PowerShell获取窗口、进程、系统信息。
+钥：subprocess.run subprocess 创建子进程、执行外部命令 CreateProcessW
+界：只适用 #057 条目所记 subprocess.run 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:1079-1089
+抓时：2026-12-26T05:42:05.738Z
+骨谱：b04accec519bdd2c
+层：L3
+批：代码程序-20261226-01

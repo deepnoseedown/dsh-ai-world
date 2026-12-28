@@ -1,0 +1,24 @@
+### 他怎么切分世界
+
+**一个补丁要匹配「任意表达式」并把它搬到新位置：**
+
+```diff
+@@
+var x expression
+@@
+-foo(x)
++bar(x + 3, true)
+```
+
+**输入输出：**
+
+| 输入 | 输出 |
+| - | - |
+| `foo(42)` | `bar(42 + 3, true)` |
+| `foo(answer)` | `bar(answer + 3, true)` |
+| `foo(getAnswer())` | `bar(getAnswer() + 3, true)` |
+
+**他的说明：**
+
+> **Metavariables hold the entire matched value, so we can add code around
+> them without risk of breaking anything.**

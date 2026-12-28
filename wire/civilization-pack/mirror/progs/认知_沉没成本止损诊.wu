@@ -1,0 +1,63 @@
+# 用途: 认知_沉没成本止损诊 —— 沉没成本谬误的认知闸：已投入的 sunk 不参与未来取舍；只看未来收益 gain 与未来成本 cost 的趋避拉扯净力，决定继续/止损/观望
+# v: 1
+# 口径: 入 sunk=已投入(≥0)、gain=未来收益(0..100)、cost=未来成本(0..100)。驱动骨·趋避拉扯(gain,cost) 给 N净趋力/D倾向码/|N|/T拉扯量=min/Z僵持位。A建议码：D>0→0继续；D<0→1止损；D=0→2观望。S沉没提醒位=[sunk>0]；sunk 只提醒、不进 N/A 决策
+# in: 3 => reg0=sunk已投入；reg1=gain未来收益(0..100)；reg2=cost未来成本(0..100)
+# out: 7 => reg8=N净趋力=gain−cost；reg9=D倾向码(+1继续/−1止损/0持平)；reg10=|N|绝对净力；reg11=T拉扯量=min(gain,cost)；reg12=Z僵持位(min>|N|)；reg13=A建议码(0继续/1止损/2观望)；reg14=S沉没提醒位(1=已投入>0，提醒 sunk 不参与决策)
+# 认知链卡: ①认知动作=沉没成本止损（过去投入不可回收，不该影响未来选择；只看未来增量收益/成本的净趋力；不是会计记账）②成立条件=gain,cost∈[0,100]；净力 N=gain−cost；D=sign(N)；建议码只由 D 决定，sunk 只做提醒位 ③失效边界=D=0（含 gain=cost=0）判观望；sunk 再大也不改变 N/A；本程序不判断收益预测是否可靠（需外部给数）④可迁移场景=投资止损、项目续投、感情/时间投入去留、存量客户补贴、继续学习还是转行 ⑤手推用例与反例：见 .cases 14例（人工算）
+# 认知链卡·主路径: 驱动骨·趋避拉扯(gain,cost) 产 N/D/|N|/T/Z；A 由 D 合成；S 只看 sunk>0；删掉它则 N/D/A 全失
+# 用例: 0,70,30 => 40,1,40,30,0,0,0
+# 用例: 100,70,30 => 40,1,40,30,0,0,1
+# 用例: 50,30,70 => -40,-1,40,30,0,1,1
+# 用例: 50,50,50 => 0,0,0,50,1,2,1
+# 用例: 0,40,60 => -20,-1,20,40,1,1,0
+# 用例: 0,60,40 => 20,1,20,40,1,0,0
+# 用例: 0,0,0 => 0,0,0,0,0,2,0
+# 用例: 5,100,0 => 100,1,100,0,0,0,1
+# 用例: 0,0,100 => -100,-1,100,0,0,1,0
+# 用例: 80,45,50 => -5,-1,5,45,1,1,1
+# 用例: 0,50,45 => 5,1,5,45,1,0,0
+# 用例: 1,90,10 => 80,1,80,10,0,0,1
+# 用例: 0,30,30 => 0,0,0,30,1,2,0
+# 用例: 100,100,100 => 0,0,0,100,1,2,1
+# check: 趋避拉扯(gain,cost)：N=gain−cost；D=sign(N)；|N|=abs(N)；T=min(gain,cost)；Z=[min>|N|]；A=D>0?0:(D<0?1:2)；S=[sunk>0]；sunk 不进 N/A
+# 模式: call
+# 背景: 行为经济学/投资学经典「沉没成本谬误」的向上解构：用已做好的驱动骨·趋避拉扯算未来增量净趋力，sunk 只提醒不参与；2026-12-20 工位7_lead 发展线新程序
+# 寄存器: 入 sunk=0 gain=1 cost=2；趋避拉扯写2..12；D在9；pos→2 neg→3 neither→4 A→5→13；S→3→14；最后 reg8..14 出
+# 来源: 人工算
+# 来源说明: 按口径与趋避拉扯实测输出逐例手推14例，不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+import 认知库/各骨细分专题力晶库/驱动细库sssss then
+
+# 1 驱动骨·趋避拉扯(gain,cost)：主路径 → reg8=N reg9=D reg10=|N| reg11=T reg12=Z
+趋避拉扯(reg1, reg2) then
+
+# 2 A：pos=[D>0]→2；neg=[D<0]→3；neither=1−pos−neg→4；A=neg+2×neither→5→13
+sys:clampreg(reg9, 0, 1, 2) then
+sys:math(set, 3, 0) then
+sys:math(subto, 3, reg9) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 4, 1) then
+sys:math(subto, 4, reg2) then
+sys:math(subto, 4, reg3) then
+sys:math(set, 5, reg3) then
+sys:math(set, 6, reg4) then
+sys:math(multo, 6, 2) then
+sys:math(addto, 5, reg6) then
+sys:math(set, 13, reg5) then
+
+# 3 S=[sunk>0]→14
+sys:math(set, 2, 0) then
+sys:cmp(3, reg0, reg2) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 14, reg3) then
+
+# 4 出参：8=N 9=D 10=|N| 11=T 12=Z 13=A 14=S
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then
+sys:result(reg14) then

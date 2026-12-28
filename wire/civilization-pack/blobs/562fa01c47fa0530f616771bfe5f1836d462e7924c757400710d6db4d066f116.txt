@@ -1,0 +1,13 @@
+## Ω-胚种-变量操控与观测
+
+髓：核：操控自变量，控制其他条件，观测因变量，确立因果关系
+链：#[Ω-胚种-变量操控与观测] 代码投影 ｜ 核：操控自变量，控制其他条件，观测因变量，确立因果关系 ｜ 变异口：自变量定义、因变量观测维度、控制条件策略 ｜ 未竟故事：简化后的因果在复杂环境中是否仍成立？ ｜ """ ｜ from typing import List, Dict, Any, Callable, Tuple ｜ from dataclasses import dataclass ｜ import random ｜ @dataclass ｜ class ExperimentResult: ｜ condition: str ｜ independent_var: Any ｜ dependent_var: Any ｜ controlled_vars: Dict[str, Any] ｜ class VariableManipulationEngine: ｜ def __init__(self): ｜ self.experiments: List[ExperimentResult] = [] ｜ self.causal_graph: Dict[str, List[str]] = {} ｜ def design_experiment(self, independent_var: str, levels: List[Any], ｜ dependent_measure: Callable, ｜ controlled_vars: Dict[str, Any]) -> List[ExperimentResult]: ｜ """设计并执行实验""" ｜ results = [] ｜ for level in levels:
+判据：查 Ω-胚种-变量操控与观测 是否给出原文所给字段：核、变异口。
+钥：Ω-胚种-变量操控与观测 核 变异口
+界：只适用 Ω-胚种-变量操控与观测 条目；超出该条目所述则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：11胚种网络/《胚种代码投影层》.txt:552-576
+抓时：2026-12-26T06:19:19.409Z
+骨谱：7c8f29babd9a5edd
+层：L3
+批：11胚种网络-20261226-04

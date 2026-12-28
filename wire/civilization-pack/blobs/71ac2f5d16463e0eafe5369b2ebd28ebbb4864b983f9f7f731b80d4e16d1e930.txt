@@ -1,0 +1,5 @@
+## 分工
+
+- 解释器侧（11号/12号）：跑得完（单 token ≤255、库体末行 then）｜判得准（assert/truncated/[DONE]）｜查得到（TRACE 一行一动作）。
+- 世界侧：账本实体与 seq 追踪。
+- 12号 探底：`wu_world` 的 source 能否直接吃文件路径；回执有没有位置带 seq。

@@ -1,0 +1,5 @@
+# out:1
+# 入标签:阈
+# 用例: 5 => 0
+sys:math(set, 8, 0) then
+sys:math(addto, 8, reg5) then

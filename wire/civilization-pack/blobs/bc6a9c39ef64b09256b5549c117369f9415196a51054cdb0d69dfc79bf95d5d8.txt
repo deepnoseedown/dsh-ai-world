@@ -1,0 +1,62 @@
+## 链 15 · 双向关系要两边同时维护
+
+**知识来源**：行业共识 —— 「双向关系在一个函数里同时改」
+**我看到的实例**：`noa/world.js` 的 `updateNeighborsOfChunk`（2026）
+
+**问题**
+每个区块要记录自己有哪些邻居。邻居关系是对称的：A 有 B 当邻居，B 就一定有 A。
+怎么保证两边永远一致？
+
+**想法**
+**在同一段代码里同时更新两边，而不是「这边更新完，等那边自己更新」。**
+
+```js
+// 3×3×3 扫描，跳过自己
+for (i = -1..1) for (j = -1..1) for (k = -1..1) {
+    if ((i | j | k) === 0) continue
+    var neighbor = world._storage.getChunkByIndexes(ci+i, cj+j, ck+k)
+    if (!neighbor) continue
+
+    // ① 我这边记下邻居
+    if (chunk && !chunk._neighbors.get(i, j, k)) {
+        chunk._neighborCount++
+        chunk._neighbors.set(i, j, k, neighbor)
+    }
+
+    // ② 邻居那边同时记下我（注意方向取反：-i, -j, -k）
+    var nabRef = neighbor._neighbors.get(-i, -j, -k)
+    if (chunk && !nabRef) {
+        neighbor._neighborCount++
+        neighbor._neighbors.set(-i, -j, -k, chunk)
+
+        // ③ 邻居凑齐 26 个 → 立刻排队，不等轮转
+        if (neighbor._neighborCount === 26) {
+            possiblyQueueChunkForMeshing(world, neighbor)
+        }
+    }
+
+    // ④ 移除时反向：只减计数、置 null，不删条目
+    if (!chunk && nabRef) {
+        neighbor._neighborCount--
+        neighbor._neighbors.set(-i, -j, -k, null)
+    }
+}
+```
+
+**凭什么这样想是对的**
+- **对称关系必须在一个地方同时写**：写两次就会漏一次
+- **方向取反 `(-i, -j, -k)`**：A 看 B 是 +X，B 看 A 就是 -X
+- **移除时置 null 不删条目**：保留「这个位置曾经有过邻居」的信息，槽位复用
+
+**一个增量优化**：`terrainChanged = (!chunk) || (chunk && !chunk.isEmpty)`
+
+移除的区块**本来就是空的**，那邻居的地形没变，不必标脏。**白标一次就是白造一次网格。**
+
+**反例**
+「A 添加 B 为邻居」和「B 添加 A 为邻居」写在两处。
+**只要有一次漏了，就会出现「A 认为 B 是邻居，B 不知道 A 存在」** —— 网格化时少等一个邻居，或者多等一个。
+
+**可迁移的**
+
+> **对称关系（双向链表、图、邻居）的增删，必须在一个函数里两边一起做。**
+> 分两处写，就是在赌两边的条件永远一致。

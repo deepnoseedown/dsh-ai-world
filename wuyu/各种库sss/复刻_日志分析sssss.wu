@@ -1,0 +1,25 @@
+# 复刻_日志分析sssss —— 应用型复刻：逐行分类计数
+#
+# ── 关键实测（2026-12-15）──
+#   ① when_eq 比较 reg0 与 reg1 ⟹ reg1 不当桶
+#   ② **同一个力晶里两段 when_eq，只有第一段生效**（实测 ERROR 数到 3、WARN 恒 0）
+#      ⟹ 一个力晶只放一段判断，按类型拆成两个力晶
+#
+# 占用: reg2(ERROR数) reg3(WARN数) reg4(总行数) reg11(行类型) reg0/reg1(条件)
+#
+# 判第一(序号)：读一格 → 总行数+1 → 若是 ERROR(1) 则 reg2+1
+判第一:
+sys:seqat(11, 0, #wave) then
+sys:math(addto, 4, 1) then
+sys:math(set, 0, reg11) then
+sys:math(set, 1, 1) then
+when_eq then
+sys:math(addto, 2, 1) then
+
+# 判第二(序号)：读一格 → 若是 WARN(2) 则 reg3+1
+判第二:
+sys:seqat(11, 0, #wave) then
+sys:math(set, 0, reg11) then
+sys:math(set, 1, 2) then
+when_eq then
+sys:math(addto, 3, 1) then

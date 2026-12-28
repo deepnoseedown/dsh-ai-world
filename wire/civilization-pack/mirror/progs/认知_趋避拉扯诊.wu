@@ -1,0 +1,91 @@
+# 用途: 认知_趋避拉扯诊 —— 驱动骨「趋避拉扯」的认知应用：趋近力与回避力相持时，算净趋力、倾向、拉扯量、僵持位，并给出推进/暂缓/撤退/无动力的建议
+# v: 3
+# 口径: 无
+# in: 2 => reg0=A趋近力(0..100)；reg1=B回避力(0..100)
+# out: 7 => reg8=N净趋力=A−B；reg9=D倾向码(+1趋近/0平/−1回避)；reg10=|N|绝对净力；reg11=T拉扯量=min(A,B)；reg12=Z僵持位(1势均/0不僵持)；reg13=M建议码(0推进/1暂缓拆小/2撤退/3无动力或失效)；reg14=F失效位(A或B出0..100)
+# 认知链卡: ①认知动作=趋避拉扯（趋近与回避两股动机相持：净趋力定方向、拉扯量看内耗、僵持位看是否势均力敌；不是写拖延算法）②成立条件=A,B∈[0,100]；N=A−B；D=sign(N)；Z=[min(A,B)>|N|]（两股力都大且接近）；A=B>0 判僵持；A=B=0 判无动力不僵持 ③失效边界=A或B出[0,100]→F=1，M=3；僵持不是永远不动，是建议暂缓拆小；撤退/推进只是建议，不执行 ④可迁移场景=拖延与行动启动、离开舒适区、戒烟/节食的趋避冲突、产品改还是不动的犹豫、任务风险决策 ⑤手推用例与反例：见 .cases 20例（人工算）
+# 认知链卡·主路径: 驱动骨·趋避拉扯(A,B) 是主路径第一步（返回净趋力/倾向码/拉扯量/僵持位），建议码 M 由 D/Z/F 合成；删掉它输出全失
+# 用例: 70,30 => 40,1,40,30,0,0,0
+# 用例: 40,60 => -20,-1,20,40,1,1,0
+# 用例: 50,50 => 0,0,0,50,1,1,0
+# 用例: 90,10 => 80,1,80,10,0,0,0
+# 用例: 60,40 => 20,1,20,40,1,1,0
+# 用例: 0,0 => 0,0,0,0,0,3,0
+# 用例: 100,100 => 0,0,0,100,1,1,0
+# 用例: 30,70 => -40,-1,40,30,0,2,0
+# 用例: 80,50 => 30,1,30,50,1,1,0
+# 用例: 20,20 => 0,0,0,20,1,1,0
+# 用例: 10,30 => -20,-1,20,10,0,2,0
+# 用例: 45,50 => -5,-1,5,45,1,1,0
+# 用例: 45,55 => -10,-1,10,45,1,1,0
+# 用例: 50,0 => 50,1,50,0,0,0,0
+# 用例: 0,50 => -50,-1,50,0,0,2,0
+# 用例: 150,50 => 100,1,100,50,0,3,1
+# 用例: -10,20 => -30,-1,30,-10,0,3,1
+# 用例: 50,101 => -51,-1,51,50,0,3,1
+# 用例: 100,0 => 100,1,100,0,0,0,0
+# 用例: 0,100 => -100,-1,100,0,0,2,0
+# check: 趋避拉扯(A,B)：N=A−B，D=sign(N)，|N|=abs(N)，T=min(A,B)，Z=[min(A,B)>|N|]；F=[A<0∨A>100∨B<0∨B>100]；M=F?3:(Z?1:(D>0?0:(D<0?2:3)))
+# 模式: call
+# 背景: 解释器侧 call 探针（E525937）说 9 骨在纯数字 call 层无代表出数；驱动骨有数值细分库力晶「趋避拉扯」（0 个程序用过）→ 本程序是它在认知程序里的第一个主路径用例（2026-12-20 工位7_lead）
+# 寄存器: 入 A=0 B=1；F→14；趋避拉扯写 2..12；posD→2 negD→3 neither→4 M→5→13；最后 reg8..14 出
+# 来源: 人工算
+# 来源说明: 按口径与趋避拉扯实测输出逐例手推20例，不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+import 认知库/各骨细分专题力晶库/驱动细库sssss then
+
+# 0 输入有效性 F = [A出0..100] + [B出0..100] → 14
+sys:math(set, 2, 100) then
+sys:math(set, 3, 0) then
+sys:cmp(4, reg3, reg0) then
+sys:clampreg(4, 0, 1, 4) then
+sys:cmp(5, reg0, reg2) then
+sys:clampreg(5, 0, 1, 5) then
+sys:math(addto, 4, reg5) then
+sys:cmp(5, reg3, reg1) then
+sys:clampreg(5, 0, 1, 5) then
+sys:math(addto, 4, reg5) then
+sys:cmp(5, reg1, reg2) then
+sys:clampreg(5, 0, 1, 5) then
+sys:math(addto, 4, reg5) then
+sys:clampreg(4, 0, 1, 4) then
+sys:math(set, 14, reg4) then
+
+# 1 驱动骨·趋避拉扯：主路径 → reg8=N，reg9=D，reg10=|N|，reg11=T，reg12=Z
+趋避拉扯(reg0, reg1) then
+
+# 2 建议码 M：posD=clamp(D,0,1)→2；negD=clamp(−D,0,1)→3；neither=1−posD−negD→4
+sys:clampreg(reg9, 0, 1, 2) then
+sys:math(set, 3, 0) then
+sys:math(subto, 3, reg9) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 4, 1) then
+sys:math(subto, 4, reg2) then
+sys:math(subto, 4, reg3) then
+sys:math(set, 5, reg3) then
+sys:math(multo, 5, 2) then
+sys:math(set, 6, reg4) then
+sys:math(multo, 6, 3) then
+sys:math(addto, 5, reg6) then
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg12) then
+sys:math(multo, 5, reg6) then
+sys:math(addto, 5, reg12) then
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg14) then
+sys:math(multo, 5, reg6) then
+sys:math(set, 6, reg14) then
+sys:math(multo, 6, 3) then
+sys:math(addto, 5, reg6) then
+sys:math(set, 13, reg5) then
+
+# 3 出参：reg8..12 来自 趋避拉扯；13=M；14=F
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then
+sys:result(reg14) then

@@ -1,0 +1,27 @@
+痛苦 then
+# L1候选判据(育种v3) section-15dddb226f25 标尺替换·v3
+# in: 3
+# out: 1
+# 输入: reg0=d 两尺读数差 · reg1=e 同尺复测噪声 · reg2=J 同一对象同一时点(1/0)
+# 观察量: d=读数差 · e=复测噪声 · J=同一对象同一时点
+# 阈值: d>e 且 J=1 → 尺差 · 否则0
+# 例+: d=6 e=1 J=1 → 1
+# 例−: d=6 e=1 J=0 → 0
+# 用例: 6,1,1 => 1
+# 用例: 6,6,1 => 0
+# 用例: 6,1,0 => 0
+# 用例: 8,2,1 => 1
+# 用例: 2,5,1 => 0
+# 用法: sf_prove 在 晶:时 行后注入 reg0…；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 3, reg2) then
+sys:math(set, 2, reg0) then
+sys:math(subto, 2, reg1) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg2) then
+sys:when_lt(0, 1) then sys:math(set, 8, 1) then
+sys:math(set, 0, reg3) then
+sys:math(set, 1, 1) then
+sys:when_lt(0, 1) then sys:math(set, 8, 0) then
+sys:math(get, 8) then

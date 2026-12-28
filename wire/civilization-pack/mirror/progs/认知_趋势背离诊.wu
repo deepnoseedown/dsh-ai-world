@@ -1,0 +1,78 @@
+# 用途: 认知_趋势背离诊 —— 内观骨·自检偏差 × 度量骨·较昔量 × 情感骨·效价标定_读，同一读数三面看
+# v: 1
+# 口径: 真七夸克执行体组合（不是纯算术）：自检偏差=晶+差，较昔量=晶+差，效价标定_读=连+衡
+# in: 2   => reg0=本轮读数 x；reg1=上一回合读数 prev（用来算增量/趋势，不依赖跨运行历史）
+# out: 6  => reg8=相对基线偏差(x-80)；reg9=是否超容差(|偏差|>10)；reg10=增量(x-prev)；
+#           reg11=趋势(1涨/0平/-1跌)；reg12=效价极性(-1/0/1)；reg13=同向位(1=偏差方向与趋势同向)
+# 用例: 0,0 => -80,1,0,0,-1,0
+# 用例: 90,80 => 10,0,10,1,1,1
+# 用例: 95,100 => 15,1,-5,-1,1,0
+# 用例: 70,90 => -10,0,-20,-1,-1,1
+# 用例: 100,100 => 20,1,0,0,1,0
+# check: 基线80/容差10 固定；偏差=sign 与趋势=sign 相乘>0 才判同向，趋势平(=0)时同向必为 0；
+#        偏差恰等于容差(10)不算超阈（严格大于）；x=100 那条是"恰等于两倍容差"的边界。
+# 模式: call
+# 来源: 人工算
+# 来源说明: 按定义手推（偏差=x-80、超阈=|偏差|>10 严格大于、增量=x-prev、趋势=sign(增量)、
+#           极性=sign(偏差)、同向=sign(偏差)×sign(趋势)>0），与程序实现不同源。
+# 为什么这样组合：三根骨回答三个不同问题——内观骨"离基线多远、越没越界"，度量骨"比上次是涨还是跌"，
+#   情感骨"这个偏差往哪边偏"。合成"同向位"回答第四问：偏离方向和走势是一路的，还是正在收敛（背离）。
+#   没有第二套阈值表：容差只来自自检偏差节点，趋势只来自较昔量，极性只来自效价标定_读。
+# 寄存器纪律（2026-12-17 实测口径）：自检偏差 占 2,3,5,6,7,8,9,10；较昔量 占 2,3,5,6,8,9；
+#   效价标定_读 占 2,3,6,7,8,9。三者都吃 2,3,5..9 → 每个结果算完立刻搬进 11..15，
+#   最后一次性搬到 reg8..reg13（证明机只认 reg8 起连续 N 个）。
+# 槽约定：趋势背离诊_基线 槽0=基线80 槽1=容差10；趋势背离诊_趋势 槽0=上一回合读数（每次由 reg1 重写）。
+# 已知边界：本节只做数值效价版；"收敛/背离"是方向关系，不含量级，不判好坏。
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# ── 存入上一回合读数（reg1 会被后续 into(1) 覆盖，先搬走）──
+sys:math(set, 15, reg1) then
+
+# ── 一 · 内观骨：读数 vs 基线 → 偏差 / 超容差（搬去 11/12）──
+sys:crystallize(log, 趋势背离诊_基线) then
+sys:into(1) then
+sys:math(set, 5, 80) then
+sys:math(vset, reg1, 0, reg5) then
+sys:math(set, 5, 10) then
+sys:math(vset, reg1, 1, reg5) then
+自检偏差(reg0, 趋势背离诊_基线) then
+sys:math(set, 11, reg8) then
+sys:math(set, 12, reg9) then
+
+# ── 二 · 度量骨：与上一回合读数较 → 增量 / 趋势（搬去 13/14）──
+sys:crystallize(log, 趋势背离诊_趋势) then
+sys:into(1) then
+sys:math(set, 5, reg15) then
+sys:math(vset, reg1, 0, reg5) then
+较昔量(reg0, 趋势背离诊_趋势) then
+sys:math(set, 13, reg8) then
+sys:math(set, 14, reg9) then
+
+# ── 三 · 情感骨：偏差的效价极性（搬去 15；用 _读 版收寄存器）──
+效价标定_读(趋势背离诊_情感, reg11) then
+sys:math(set, 15, reg8) then
+
+# ── 四 · 同向位：sign(偏差)×sign(趋势)>0 才为 1（无分支算术 + 无分支 clamp）──
+sys:math(set, 6, 0) then
+sys:cmp(2, reg11, reg6) then
+sys:cmp(3, reg14, reg6) then
+sys:math(multo, 2, reg3) then
+sys:cmp(3, reg2, reg6) then
+sys:math(set, 2, reg3) then
+sys:clampreg(2, 0, 1, 2) then
+
+# ── 五 · 出参重排到 reg8..reg13（证明机在末尾追加 get 8/9/…，只认 reg8 起连续 N 个）──
+sys:math(set, 8, reg11) then
+sys:math(set, 9, reg12) then
+sys:math(set, 10, reg13) then
+sys:math(set, 11, reg14) then
+sys:math(set, 12, reg15) then
+sys:math(set, 13, reg2) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then

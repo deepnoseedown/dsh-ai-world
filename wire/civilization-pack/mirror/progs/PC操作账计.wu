@@ -1,0 +1,36 @@
+# 用途: PC操作账计 —— PC 插件操作账只读侧面账：总操作/成功/失败/verified真/设值/按键
+# v: 2
+# 模式: call
+# in: 0
+# out: 6
+# check: 读 知识大陆/_tmp/pc/操作账.jsonl（pc_helper/sf_pc_*写）；出=[总行数, ok_true, ok_false, verified_true, 设值数, 按键数]；用带引号 JSON 字段串精确计数
+# 为什么是新基建后可能：PC 插件 v0.6fix 把每次动作落 操作账.jsonl（ts/hwnd/动作/title/ok/verified等）；本程序零参数只读真账本，报成功失败与常用动作分布，不调UI不占进程
+# 边界: 反映当前落盘的操作账；字段串精确匹配（含引号），避免标题/错误文案里同词多计；只计英文 ok/verified 布尔字段的 true/false 字面；后续若 JSON 格式变（如空格）需重核
+# 快照: 2026-12-19T23:16 实测 40,28,12,12,14,14（PowerShell 对同文件精确计数独立复核）
+# 回滚: 删本文件与 被动·PC操作账计 实体即回滚
+痛苦 then
+晶:时(爆, 999) then
+sys:linecount("E:/DeepSeek 工作区/知识大陆/_tmp/pc/操作账.jsonl") then
+sys:math(set, 2, reg8) then
+sys:countfile("E:/DeepSeek 工作区/知识大陆/_tmp/pc/操作账.jsonl", "\"ok\":true") then
+sys:math(set, 3, reg8) then
+sys:countfile("E:/DeepSeek 工作区/知识大陆/_tmp/pc/操作账.jsonl", "\"ok\":false") then
+sys:math(set, 4, reg8) then
+sys:countfile("E:/DeepSeek 工作区/知识大陆/_tmp/pc/操作账.jsonl", "\"verified\":true") then
+sys:math(set, 5, reg8) then
+sys:countfile("E:/DeepSeek 工作区/知识大陆/_tmp/pc/操作账.jsonl", "\"动作\":\"设值\"") then
+sys:math(set, 6, reg8) then
+sys:countfile("E:/DeepSeek 工作区/知识大陆/_tmp/pc/操作账.jsonl", "\"动作\":\"按键\"") then
+sys:math(set, 7, reg8) then
+sys:math(set, 8, reg2) then
+sys:math(set, 9, reg3) then
+sys:math(set, 10, reg4) then
+sys:math(set, 11, reg5) then
+sys:math(set, 12, reg6) then
+sys:math(set, 13, reg7) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then

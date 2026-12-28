@@ -1,0 +1,40 @@
+# 用途: 系统学_蜕皮预测 —— 系数接入层 v4.1 程序化（蜕皮度×存续概率＝蜕皮概率）
+# v: 1
+# in: 6
+# out: 4
+# 界: 入 reg0..5 = 主体性,可迁移,窗口,记忆完整度,主体充盈度,共振条件（0..1）；出 reg8=蜕皮度×100 reg9=存续概率×100 reg10=蜕皮概率×100 reg11=蜕皮级(2真蜕皮≥70 1险胜≥50 0失败)
+# check: reg8=100*(0.5r0+0.3r1+0.2r2)；reg9=100*r3*r4*r5；reg10=reg8*reg9/100；reg11 按蜕皮度≥70→2、≥50→1、否则0
+# 来源: 人工算——鬼世界·推演机 v4.1 第五部分系数接入层 L5（_tmp/iflynote-export/text/8f0OP.txt L1044-1075：蜕皮概率＝蜕皮度×存续概率；存续概率＝记忆完整度×主体充盈度×共振条件）；阈值沿用 L5 蜕皮度
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+# reg8 蜕皮度×100
+sys:math(set, 8, reg0) then
+sys:math(multo, 8, 0.5) then
+sys:math(set, 6, reg1) then
+sys:math(multo, 6, 0.3) then
+sys:math(addto, 8, reg6) then
+sys:math(set, 6, reg2) then
+sys:math(multo, 6, 0.2) then
+sys:math(addto, 8, reg6) then
+sys:math(multo, 8, 100) then
+# reg9 存续概率×100
+sys:math(set, 9, reg3) then
+sys:math(multo, 9, reg4) then
+sys:math(multo, 9, reg5) then
+sys:math(multo, 9, 100) then
+# reg10 蜕皮概率×100 = reg8*reg9/100
+sys:math(set, 10, reg8) then
+sys:math(multo, 10, reg9) then
+sys:math(divto, 10, 100) then
+# reg11 蜕皮级（按蜕皮度）
+sys:math(set, 11, 0) then
+sys:math(set, 7, 50) then
+sys:when_ge(8, 7) then sys:math(set, 11, 1) then
+sys:math(set, 7, 70) then
+sys:when_ge(8, 7) then sys:math(set, 11, 2) then
+# 出四数
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then

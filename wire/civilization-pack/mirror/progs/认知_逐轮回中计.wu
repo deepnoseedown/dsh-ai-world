@@ -1,0 +1,83 @@
+# 用途: 认知_逐轮回中计 —— 数据驱动循环：按入参 N 跑 N 圈，每圈调一次修复骨·补差回中把当前值朝目标拉一步
+# v: 2
+# 口径: 无
+# in: 3   => reg0=圈数 N（数据驱动：进 晶:时(爆, regN)；须 N≥1，爆 的次数本身不接受 0）；reg1=每圈单步上限 m；reg2=目标值 t
+# out: 5  => reg8=末值(起点0经N圈后的当前值)；reg9=残余(末值−t，负=还差)；
+#           reg10=达标位(残余=0→1)；reg11=圈数N；reg12=末圈修正量Δ(已到目标时为0)
+# 用例: 5,2,4 => 4,0,1,5,0
+# 用例: 1,3,10 => 3,-7,0,1,3
+# 用例: 3,3,10 => 9,-1,0,3,3
+# 用例: 4,3,10 => 10,0,1,4,1
+# 用例: 2,0,10 => 0,-10,0,2,0
+# 用例: 2,5,0 => 0,0,1,2,0
+# check: 起点0；每圈 x←x−sign(x−t)·min(|x−t|, m)（补差回中 的定义）；残余=末值−t；Δ=末值−末圈前值。
+#        步长0 / 目标=起点 / 到目标后继续空跑 三种退化都不报错；「末值+圈数」两项一起看才说明循环真跑了几圈。
+# 模式: call
+# 来源: 人工算
+# 来源说明: 按补差回中的定义手推（dev=x−t、capped=min(|dev|,m)、x'=x−sign(dev)·capped），逐圈列表后取末值/末Δ，与程序实现不同源。
+# 为什么这样组合：骨下力晶不能自己循环（库体内禁 晶:时），"重复修同一处"只能落在程序层：
+#   晶:时(爆, regN) 给圈数，补差回中给每圈一次真修复动作。圈数由入参决定，不是程序员数出来。
+# 循环写法（实测 2026-12-17 晚，见文末「实测边界」）：
+#   晶:时(爆, reg15) then
+#   cycle then
+#   补差回中(节点, reg14) then        ← 单动作环体（不写环尾）
+# 寄存器纪律（实测 10.8）：补差回中 占 1,3,4,5,6,7,8,9,10,11,12,13 —— 几乎全吃。
+#   本程序只把 N/步长寄存在它不碰的 reg15/reg14；末值与目标一律从节点槽读回（槽0=当前值、槽1=目标）。
+# 槽约定：逐轮回中计_锚 槽0=当前值(起点0) 槽1=目标t（每轮由补差回中 回写槽0）。
+# 实测边界（2026-12-17 晚 认知1，cwd=D:\bianyiqi，8 个探针）：
+#   · `循环` 这个中文词被 zh_aliases 映成 loop 而 loop 不是被执行的运算符 → 写 `循环 then` 圈数恒为 1；
+#     必须写英文 `cycle then`。`环尾`/`endloop` 都认。
+#   · `环尾` 多动作环体里只要调库力晶（自检偏差/效价标定_读/夹称比对 实测），环就只跑 1 圈
+#     （力晶展开后环尾下标失配）→ 多动作环体目前只能放纯算术；要环内调力晶，用单动作环体（本程序）。
+#   · 单动作环体（cycle + 紧跟一个力晶，不写环尾）实测按 N 圈跑：本程序 N=4 四圈走到 10。
+#   · 爆 的次数必须 ≥1：`晶:时(爆, regN)` 且 N=0 时解释器报「[错误] 爆(N) 的次数必须 >=1 …本次按 1 次跑」，
+#     实际会跑 1 圈 —— 所以本程序口径 N≥1，没有 N=0 的用例（宁可不写，也不把强制 1 圈当成 0 圈）。
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# ── 入参先搬进补差回中 不碰的区（into(1) 会覆盖 reg1）──
+sys:math(set, 15, reg0) then
+sys:math(set, 14, reg1) then
+sys:math(set, 13, reg2) then
+
+# ── 圈数下限：爆 的次数硬限 ≥1，N=0/负数按 1 圈跑（解释器本来也会强制按 1 次跑并报 [错误]，
+#    这里先夹住，把那条错误挡掉；输出 reg11 如实报实际圈数，不谎报 0 圈）──
+sys:math(set, 1, 1) then
+sys:when_lt then sys:math(set, 15, 1) then
+
+# ── 锚节点：槽0=起点0，槽1=目标 ──
+sys:crystallize(log, 逐轮回中计_锚) then
+sys:into(1) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 0, reg5) then
+sys:math(set, 5, reg13) then
+sys:math(vset, reg1, 1, reg5) then
+
+# ── 末轮量先清零（N=0 时下面循环不跑，输出取这里）──
+sys:math(set, 10, 0) then
+
+# ── 数据驱动循环：圈数来自 reg15（=入参 N），环体是单动作力晶 ──
+晶:时(爆, reg15) then
+cycle then
+补差回中(逐轮回中计_锚, reg14) then
+
+# ── 循环结束：reg10=末圈 Δ（N=0 时保持 0）──
+sys:math(set, 12, reg10) then
+sys:math(vget, reg1, 0, reg8) then
+sys:math(vget, reg1, 1, reg6) then
+sys:math(set, 9, reg8) then
+sys:math(subto, 9, reg6) then
+sys:math(set, 10, 0) then
+sys:cmp(3, reg9, reg10) then
+sys:math(abs, 3) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 2, 1) then
+sys:math(subto, 2, reg3) then
+sys:math(set, 10, reg2) then
+sys:math(set, 11, reg15) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

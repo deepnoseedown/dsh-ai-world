@@ -1,0 +1,7 @@
+﻿# 只用真夸克，不插 weigh
+纯净读:
+sys:explore(file, #wave) then sys:console_last then
+
+# 对照：老习惯，插了 weigh
+老习惯读:
+sys:explore(file, #wave) then sys:weigh(time) then sys:console_last then

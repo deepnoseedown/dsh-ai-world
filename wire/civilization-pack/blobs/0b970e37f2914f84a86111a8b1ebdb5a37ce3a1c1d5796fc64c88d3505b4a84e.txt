@@ -1,0 +1,9 @@
+## 1. 复制(A, 目标)
+
+撞到处：`梯度.wu` L8-L11，一个值搬一格要两行，全批用了 8 次。
+
+```
+复制:
+sys:math(set, #scar, 0) then sys:math(addto, #scar, reg#wave) then
+```
+验：`复制(3, 8)` 之后 reg8 == reg3，且 reg3 不变。

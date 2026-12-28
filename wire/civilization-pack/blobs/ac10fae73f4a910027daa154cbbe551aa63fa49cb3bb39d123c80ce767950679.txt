@@ -1,0 +1,87 @@
+## 链 115 · 系统提示词是「一条消息」，不是「一个请求字段」
+
+**来自**：DSH `docs/subsystems/system-prompt.md` 的 `PromptSection`（2026）
+
+**轴**
+
+**系统提示词是怎么交给模型的：**
+
+> **agent-loop renders the assembled sections with `renderPrompt` and commits the
+> text as a `system/message` surface node —**
+> **appended as surface node 0 on the first step,**
+> **then replaced in place when the rendered text changes,**
+> **or, when the prepared call declares `systemPromptUpdate: 'in-history'`,
+> appended after the cached history for non-empty updates in a continuing series**
+> —
+> **so the prompt reaches the model as a message of derived history rather than
+> as a request field.**
+
+**关键最后一句：**
+
+```
+提示词作为「派生历史的一条消息」到达模型
+而不是「请求的一个字段」
+```
+
+**凭什么**
+
+**如果提示词是「请求字段」：**
+
+```
+请求 = { system: "...", messages: [...] }
+  ↓
+压缩（compaction）重写 messages
+  ↓ 但 system 字段不受影响
+  ↓
+「提示词」和「历史」是两套东西
+  ↓
+提示词没法被引用（它没有 seq）
+没法被压缩（它不在历史里）
+没法被投影（它不是一个事件）
+```
+
+**而把它变成「表面节点」：**
+
+```
+提示词 = surface node 0（一条消息）
+  ↓ 有 seq，能被引用
+  ↓ 能被压缩处理（它也在历史里）
+  ↓ 能被投影（它是一个事件）
+  ↓ 「模型说过什么」和「系统说了什么」在同一个时间轴上
+```
+
+**而那个 `'in-history'` 模式更细：**
+
+```
+默认：文本变了 → 原地替换（节点 0 被改）
+'in-history'：文本变了 → 追加到历史后面（保留旧版本）
+```
+
+**两种模式对应两种需求：**
+
+| 模式 | 需求 |
+| - | - |
+| 默认（原地替换） | 提示词「就是现在的样子」，旧的不要 |
+| `'in-history'`（追加） | 提示词「随时间变」，每个版本都要留 |
+
+**砌砖**
+
+**黑板上的通知不是「贴在门外的一张纸」，是「写进会议记录里的一条」。这样后来的人能查到「当时写的是什么」。**
+
+**认知密码**
+
+> **凡是「模型会看到」的东西，都应该在历史里，而不是在「请求的旁路字段」里。**
+> **因为历史有 seq、能被压缩、能被投影；旁路字段什么都没有。**
+
+**判据**
+
+**设计「喂给模型/下游的额外上下文」时：**
+**① 它是历史里的一条，还是请求的一个旁路字段？旁路 → 无法引用、无法压缩、无法投影**
+**② 它会随时间变吗？会 → 要决定「原地替换」还是「追加留档」**
+**③ 两种策略都支持吗？只支持一种 → 总有一类需求满足不了**
+
+**失效**
+
+**上下文只有一份、永远不变（比如一个固定的常量字符串）时，放在哪都一样。**
+
+---

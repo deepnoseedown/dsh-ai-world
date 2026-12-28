@@ -1,0 +1,144 @@
+# 用途: 认知_种子试种 —— 拿一条真实认知种子去试一个当下案例：数案例与种子链的对齐词命中、数种子失效条件的失效词命中，判适用档 2适用/1需补/0不适用；无任何命中打 缺[未]
+# v: 1
+# 模式: run
+# in: 0
+# out: 4
+# 用例: 正例（给/拿案例）=> 2,4,0,0 ；失效例（可按公允价原价买回）=> 0,2,5,3 ；无命中（无关案例）=> 0,0,0,5（2026-12-17 实测；计数随案例文本改变。注：问旧知 另先回显 1 条 [RESULT] 认知种子命中数=0，终版出参为最后 4 条）
+# 来源: 新领域普查 new_domains_survey.md D2「认知种子试种与失效匹配」（P1）与 D2 提案表「认知_种子试种」；种子取自真实文件 `E:/DeepSeek 工作区/知识大陆/认知种子·副颗7颗.md` 第5–15行「同一份东西拿走比给上贵」一节，原样复制为夹具 `_tmp/7lead/d2_fixtures/种子_拿走比给上贵.txt`（仅文件首加 88 个 ASCII 空格使 fluctuation 只读前 511 字节恰好落在换行上，正文未改）。案例三份自建夹具：`案例_正例.txt`、`案例_失效例.txt`、`案例_无命中.txt`，测试时复制为 `案例_当前.txt`。needs-survey 的 d2_fixtures 开工时尚未出现，自建文件均用本任务自取名字。
+# check: 出=[适用档, 链对齐命中数, 失效命中数, 缺项码]。适用档：2=适用（失效命中==0 且 链对齐命中≥3）；1=需补（失效命中==0 且 链对齐命中 1–2）；0=不适用（失效命中≥1，或链对齐命中==0）。缺项码为叠加位标记：1=链对齐不足3，2=失效条件命中，4=无任何命中（同时打一行 缺[未]）。实测正例 链命中=4、失效=0 → 适用=2、缺项码0；失效例 链命中=2、失效命中=5≥1 → 适用=0（≤1）、缺项码=1+2=3；无命中 链0 失效0 → 适用=0、缺项码=1+4=5 且必打印 `缺[未]: 案例与种子链无任何对齐词，无法试种`。链对齐词5个（取种子链字面量）：拿走、给上、重排、报价、缺口；失效词5个（取种子失效句字面量）：公允价、原价、买回、可复原、无折旧；每个词在案例中出现次数>0 记 1 命中。正例夹具含 拿走/给上/重排/报价 4 个（未用 缺口 词），故链命中=4≥3。
+#
+# ── 这是什么认知程序（P1 新领域：种子试种）──
+#   种子是因果压缩：链→髓→钥→枝→失效→两域。试种＝拿种子去量案例：案例命中了种子的链条词（≥3）且未触发种子自写的失效条件 → 适用；
+#   案例命中失效条件（例如可按公允价原价买回）→ 不适用；案例与种子毫无字面交集 → 缺[未]，不硬判适用。
+#   认知层（认知库sssss 现有 59 力晶，中文名）：看一眼、看判、称记、固一枚、问旧知（辅助查询壳网旧知「认知种子」，命中数仅打印不入出参）；
+#   原语层（直接七夸克）：sys:explore / sys:contrast / sys:weigh / sys:crystallize；另有 sys:countfile 数 10 个关键词；
+#   语法符（全中文写法）：然后；交替（oscillate，读前重置呼吸相位）；升（up，加压聚焦）；降（down，判定后降压收束）；
+#   五维参数：看一眼(种子_拿走比给上贵.txt) 自带 fluctuation,space_domain,chain,pulse 预设（库内定义不改库），实跑只读前 511 字节（截断）。
+#
+# ⚠ 解释器边界（词槽限制）：sys:recall / sys:shell_count / 问旧知 以及 sys:countfile 的词参数都只能是字面量——吾语字符串进不了寄存器（sys:recall(reg5) 会把 "reg5" 当字面词）。
+#   本程序 `问旧知(认知种子, 3)` 与 10 个 sys:countfile(CASE, 词) 全部写死字面量；换关键词/换词槽必须同步改对应的 countfile 行与 [写入前哨] 类打印文案，不能靠运行期传参。
+#   词匹配是字面 AND/计数口径，不做同义语义匹配；数字为固定夹具实测，换案例文本须重跑。
+#
+# 回滚: 新建文件，删 progs/认知_种子试种.wu 即回滚；未改任何已有文件、未改认知库、未写世界实体。
+导入 认知库sssss 然后
+痛苦 然后
+# ═══════ 一 · 认知层：看 / 较 / 称 / 固（现有 59 力晶，中文名） ═══════
+看一眼(E:/DeepSeek 工作区/_tmp/7lead/d2_fixtures/种子_拿走比给上贵.txt) 然后
+交替 然后
+升 然后
+看判(E:/DeepSeek 工作区/_tmp/7lead/d2_fixtures/种子_拿走比给上贵.txt, E:/DeepSeek 工作区/_tmp/7lead/d2_fixtures/案例_当前.txt) 然后
+称记(E:/DeepSeek 工作区/_tmp/7lead/d2_fixtures/种子_拿走比给上贵.txt, E:/DeepSeek 工作区/_tmp/7lead/d2_fixtures/案例_当前.txt) 然后
+# ═══════ 二 · 直接七夸克原语：同址复看、复较、量时、再凝一条审计记录 ═══════
+sys:explore(E:/DeepSeek 工作区/_tmp/7lead/d2_fixtures/种子_拿走比给上贵.txt) 然后
+sys:contrast(E:/DeepSeek 工作区/_tmp/7lead/d2_fixtures/种子_拿走比给上贵.txt, E:/DeepSeek 工作区/_tmp/7lead/d2_fixtures/案例_当前.txt) 然后
+sys:weigh(time) 然后
+sys:crystallize(log, 认知_种子试种_结论已凝) 然后
+固一枚(认知_种子试种_完成) 然后
+降 然后
+# ═══════ 三 · 壳网旧知辅助查询（中文新力晶；词槽只能字面量，命中数仅打印） ═══════
+问旧知(认知种子, 3) 然后
+sys:math(set, 6, reg8) 然后
+# ═══════ 四 · 链对齐命中数 reg9：5 个种子链词每个在案例中出现>0 计 1 ═══════
+sys:math(set, 9, 0) 然后
+sys:math(set, 2, 1) 然后
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/d2_fixtures/案例_当前.txt, 拿走) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg8) 然后
+sys:when_lt 然后 sys:math(addto, 9, reg2) 然后
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/d2_fixtures/案例_当前.txt, 给上) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg8) 然后
+sys:when_lt 然后 sys:math(addto, 9, reg2) 然后
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/d2_fixtures/案例_当前.txt, 重排) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg8) 然后
+sys:when_lt 然后 sys:math(addto, 9, reg2) 然后
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/d2_fixtures/案例_当前.txt, 报价) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg8) 然后
+sys:when_lt 然后 sys:math(addto, 9, reg2) 然后
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/d2_fixtures/案例_当前.txt, 缺口) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg8) 然后
+sys:when_lt 然后 sys:math(addto, 9, reg2) 然后
+# ═══════ 五 · 失效命中数 reg10：5 个种子失效词每个在案例中出现>0 计 1 ═══════
+sys:math(set, 10, 0) 然后
+sys:math(set, 2, 1) 然后
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/d2_fixtures/案例_当前.txt, 公允价) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg8) 然后
+sys:when_lt 然后 sys:math(addto, 10, reg2) 然后
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/d2_fixtures/案例_当前.txt, 原价) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg8) 然后
+sys:when_lt 然后 sys:math(addto, 10, reg2) 然后
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/d2_fixtures/案例_当前.txt, 买回) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg8) 然后
+sys:when_lt 然后 sys:math(addto, 10, reg2) 然后
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/d2_fixtures/案例_当前.txt, 可复原) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg8) 然后
+sys:when_lt 然后 sys:math(addto, 10, reg2) 然后
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/d2_fixtures/案例_当前.txt, 无折旧) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg8) 然后
+sys:when_lt 然后 sys:math(addto, 10, reg2) 然后
+# ═══════ 六 · 适用档 reg8：失效命中≥1→0；否则链≥3→2、链1–2→1、链0→0 ═══════
+sys:math(set, 8, 0) 然后
+# 链命中≥1
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg9) 然后
+sys:when_lt 然后 sys:math(set, 8, 1) 然后
+# 链命中≥3
+sys:math(set, 0, 2) 然后
+sys:math(set, 1, reg9) 然后
+sys:when_lt 然后 sys:math(set, 8, 2) 然后
+# 失效命中≥1 → 归 0 不适用
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg10) 然后
+sys:when_lt 然后 sys:math(set, 8, 0) 然后
+# ═══════ 七 · 缺项码 reg11：bit1 链不足3｜bit2 失效命中｜bit4 无任何命中 ═══════
+sys:math(set, 11, 0) 然后
+sys:math(set, 2, 1) 然后
+# bit1: 链命中<3
+sys:math(set, 0, reg9) 然后
+sys:math(set, 1, 3) 然后
+sys:when_lt 然后 sys:math(addto, 11, reg2) 然后
+# bit2: 失效命中>0（加2）
+sys:math(set, 3, 2) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg10) 然后
+sys:when_lt 然后 sys:math(addto, 11, reg3) 然后
+# bit4: 链+失效==0（加4）
+sys:math(set, 4, reg9) 然后
+sys:math(addto, 4, reg10) 然后
+sys:math(set, 5, 4) 然后
+sys:math(set, 0, reg4) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:math(addto, 11, reg5) 然后
+# ═══════ 八 · 回执：引用句与缺项 ═══════
+sys:console_print(== 认知_种子试种 ==) 然后
+sys:console_print(引用句 种子髓: 同一份东西，拿走一侧的价永远高于给上一侧，差额就是重排的功。) 然后
+sys:console_print(问旧知 认知种子 命中数 仅辅助不入出参:) 然后
+sys:printnum(reg6) 然后
+# 缺项打印：链不足、失效命中、无任何命中
+sys:math(set, 0, reg9) 然后
+sys:math(set, 1, 3) 然后
+sys:when_lt 然后 sys:console_print(缺项: 链对齐命中不足3) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg10) 然后
+sys:when_lt 然后 sys:console_print(失效命中: 种子自写失效条件被案例命中，判不适用) 然后
+sys:math(set, 0, reg4) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:console_print(缺[未]: 案例与种子链无任何对齐词，无法试种) 然后
+sys:console_print(适用档/链对齐命中数/失效命中数/缺项码) 然后
+sys:printnum(reg8) 然后
+sys:printnum(reg9) 然后
+sys:printnum(reg10) 然后
+sys:printnum(reg11) 然后
+sys:console_print(适用档 2=适用 1=需补 0=不适用; 缺项码 bit1链不足3 bit2失效命中 bit4无任何命中) 然后
+sys:result(reg8) 然后
+sys:result(reg9) 然后
+sys:result(reg10) 然后
+sys:result(reg11)

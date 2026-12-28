@@ -1,0 +1,60 @@
+# 用途: 认知_同骨指认诊 —— 给 最高分 s1 / 同骨线 T / 最高分候选序号 idx → 指认位、指认序号、分数余量（top id 由外骨骼按序号映射）
+# v: 1
+# 口径: 内观骨·自检偏差（s1 vs 同骨线 T，差=s1−T，触发轨迹）+ 算术：指认位=(s1≥T)；指认序号=idx×指认位（拒指=0）；余量=s1−T
+# in: 3 => reg0=s1（最高骨谱分）；reg1=T（同骨线，如0.62）；reg2=idx（最高分候选的序号，1起）
+# out: 3 => reg8=指认位(1=同骨可指认)；reg9=指认序号(idx 或 0)；reg10=分数余量 s1−T
+# 用例: 0.9,0.62,2 => 1,2,0.28
+# 用例: 0.62,0.62,1 => 1,1,0
+# 用例: 0.5,0.62,1 => 0,0,-0.12
+# 用例: 0.0714,0.62,1 => 0,0,-0.5486
+# 用例: 0.0,0.0,3 => 1,3,0
+# 用例: 1.0,0.62,4 => 1,4,0.38
+# check: 指认位=s1≥T（等号算过）；指认序号=idx×指认位（不过线→0，不指认）；余量=s1−T 可负。例 0.9,0.62,2→指认位1 序号2 余量0.28；0.5→0,0,-0.12
+# 模式: call
+# 背景: 信息摄取助手工单②「骨谱/MinHash 去重」：外骨骼算分并给最高分候选序号，本程序纯正裁决指认/拒指；id 字符串不进吾语
+# 寄存器: 自检偏差占 1,2,3,5..10，不碰 11..15 → s1=11 T=12 idx=13；基线槽0=T
+# 已知边界: 纯数字；idx 从1起；只指认同骨（s1≥T），近亲/新不指认；余量是分差不是概率
+# 来源: 人工算
+# 来源说明: 按 同骨线口径手推（s1≥T 才指认；idx 乘位），不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=s1 12=T 13=idx
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+
+# 1 基线节点：槽0=T 槽1=0
+sys:crystallize(log, 同骨指认_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg12) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 1, reg5) then
+
+# 2 内观骨：s1 vs T（触发轨迹）；dev=s1−T
+自检偏差(reg11, 同骨指认_基) then
+
+# 3 指认位 = (dev>=0) → reg6
+sys:math(set, 7, 0) then
+sys:cmp(2, reg8, reg7) then
+sys:math(set, 3, reg2) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 4, reg2) then
+sys:math(abs, 4) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg4) then
+sys:math(set, 6, reg3) then
+sys:math(addto, 6, reg5) then
+
+# 4 指认序号 = idx × 指认位 → reg10
+sys:math(set, 10, reg13) then
+sys:math(multo, 10, reg6) then
+
+# 5 出参：8=指认位 9=指认序号 10=余量(dev)
+sys:math(set, 9, reg10) then
+sys:math(set, 10, reg8) then
+sys:math(set, 8, reg6) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then

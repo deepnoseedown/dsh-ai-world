@@ -1,0 +1,19 @@
+痛苦 then
+# L1候选判据 section-c340bd7fbbe1 成本沿可见性梯度流
+# in: 1
+# out: 1
+# 输入: reg0=S 有席位且能拒收的一方数(个)
+# 阈值: S = 0 → 输出1(成本落无席位) · 否则0
+# 例+: S=0 → 1
+# 例−: S=3 → 0
+# 用例: 0 => 1
+# 用例: 3 => 0
+# 用例: 1 => 0
+# 用例: 10 => 0
+# 用例: 2 => 0
+# 用法: sf_prove 在 晶:时 行后注入 reg0；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 1, 0) then
+sys:when_eq then sys:math(set, 8, 1) then
+sys:math(get, 8) then

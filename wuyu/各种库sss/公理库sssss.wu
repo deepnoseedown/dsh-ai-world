@@ -1,0 +1,43 @@
+# 占用: reg0..reg5
+# 公理库sssss.wu
+# 2026-12-07 · 10号建
+#
+# 为什么有它：舵手定调——线框世界不是几何沙盒，是公理库的可视化。
+#   公理不是拿来检查数据的，公理自己就是世界里的实体。
+#   筛选不靠人判，靠公理互相验证：被所有公理打回的没资格，被多域验证过的够硬。
+#
+# 公理 = 一个壳网节点。字段：
+#   content       名｜髓（一句话核心）
+#   user_values[0] 层级（0=元程序 1=母律 2=元公理 3=中间链群 4=病理）
+#   user_values[1] 是否已入世（1=建了实体）
+#   user_values[2] 被验证次数（通过）
+#   user_values[3] 被打回次数
+#   user_values[4] 硬度分（通过-打回）
+#   neighbors[]   链（它的因果链挂谁）
+#
+# ★ 节点 id 在 reg0，实体锁定后存 reg1
+# ★ 槽号走参数，不写死
+
+# ===== 建一条公理 =====
+# 用法：公理建(名, 层级码) —— 建完 reg0 = 节点 id
+公理建:
+sys:crystallize(log, #wave) then sys:into(0) then sys:math(vset, reg0, 0, #amber) then sys:math(vset, reg0, 1, 1) then
+
+# ===== 互相验证 =====
+# 用法：公理验(槽号) —— 读当前公理（reg1）的第 N 槽，判断是否够硬
+# 硬度规则：硬度分 = 通过次数 - 打回次数
+#   硬度 >= 2  → 够硬，可入世界
+#   硬度 < 0   → 被打回，不配入世
+# 结果写 reg2：1=够硬，0=不够
+公理验:
+sys:math(vget, reg1, #wave, reg2) then sys:math(set, 3, 2) then sys:cmp(0, 2, 3) then
+
+# ===== 打回一条公理 =====
+# 用法：公理打回 —— 打回次数 +1，硬度 -1
+公理打回:
+sys:math(vget, reg1, 3, reg4) then sys:math(addto, 4, 1) then sys:math(vset, reg1, 3, reg4) then sys:math(vget, reg1, 4, reg5) then sys:math(subto, 5, 1) then sys:math(vset, reg1, 4, reg5) then
+
+# ===== 通过一条公理 =====
+# 用法：公理通过 —— 通过次数 +1，硬度 +1
+公理通过:
+sys:math(vget, reg1, 2, reg4) then sys:math(addto, 4, 1) then sys:math(vset, reg1, 2, reg4) then sys:math(vget, reg1, 4, reg5) then sys:math(addto, 5, 1) then sys:math(vset, reg1, 4, reg5) then

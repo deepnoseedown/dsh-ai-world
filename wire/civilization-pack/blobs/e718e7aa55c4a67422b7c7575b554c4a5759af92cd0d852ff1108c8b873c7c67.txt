@@ -1,0 +1,41 @@
+### 他怎么切分世界
+
+**这个补丁解决的是一条具体的风格规范：**
+
+```diff
+@@
+var f expression
+var err identifier
+@@
+-err = f
+-if err != nil {
++if err := f; err != nil {
+   return err
+ }
+```
+
+**输入：**
+
+```go
+err = foo(bar, baz)
+if err != nil {
+   return err
+}
+```
+
+**输出：**
+
+```go
+if err := foo(bar, baz); err != nil {
+   return err
+}
+```
+
+**文档里那句关键说明：**
+
+> The patch will search for code that assigns to an error variable
+> immediately before returning it, and inlines the assignment into the `if`
+> statement. This effectively **reduces the scope of the variable** to just
+> the `if` statement.
+
+**而 `reduces the scope of the variable` 是一个链接，指向 Uber Go 风格指南的一节。**

@@ -1,0 +1,19 @@
+## 二、改插件代码后怎么生效
+
+源码不在工作区，在本机 DSH 配置目录：
+
+```
+C:\Users\<用户>\.dsh\profiles\desktop\local-packages\dsh-ai-world
+  index.js        壳（工具注册都在这里）
+  wire/*.mjs      模块（world.mjs / identity.mjs / extract.mjs …）
+  features/*.mjs  按需装的子功能（insight.mjs = wire_ask / queries.mjs …）
+  wire/worlds/    ← 世界本体在这里，插件被删 = 世界一起没
+```
+
+- 改了 `index.js` 或 `wire/*.mjs`：先 `node --check`，再
+  `plugin_manager set_plugin include:dsh-ai-world enabled=false` → 再 `true`。
+  重载后第一次调工具偶发 `unknown tool`，重试一次即可。
+- 只改了 `features/*.mjs`：不必重载插件，`subfeature remove` 再 `subfeature install` 同名即可
+  （features 是按 `?t=时间戳` 动态导入的，卸装一次就会拿到新代码）。
+- `node --check` 只查语法。运行时错误、逻辑错误、静默失效它一个都查不出——
+  改完必须真调一次工具看回执。

@@ -1,0 +1,67 @@
+### 他怎么切分世界
+
+**同一个二分查找，按数据的形状分了三路。每一路都有独立理由。**
+
+**① 分支页从索引 1 开始，不从 0**
+
+```c
+low = IS_LEAF(mp) ? 0 : 1;
+```
+
+**因为分支页的第 0 个键是「小于所有键」的哨兵**，不代表任何实际数据。搜索从 1 开始，少一次比较。
+
+**而且后面还有：**
+
+```c
+if (node == NULL)
+    i = NUMKEYS(mp) - 1;
+else {
+    i = mc->mc_ki[mc->mc_top];
+    if (!exact) {
+        mdb_cassert(mc, i > 0);
+        i--;                    // ← 找不到就退一格
+    }
+}
+```
+
+**`i--` 也是因为那个哨兵 —— B+树的分支键代表「小于等于它的子树」，所以找不到时取前一个。**
+
+**② 整数键在分支页上可以用更快的比较**
+
+```c
+/* Branch pages have no data, so if using integer keys,
+ * alignment is guaranteed. Use faster mdb_cmp_int.
+ */
+if (cmp == mdb_cmp_cint && IS_BRANCH(mp)) {
+    if (NODEPTR(mp, 1)->mn_ksize == sizeof(mdb_size_t))
+        cmp = mdb_cmp_long;      // 8 字节对齐 → 直接按 long 比
+    else
+        cmp = mdb_cmp_int;
+}
+```
+
+**为什么分支页可以，叶子页不行：**
+
+**分支页里只有「键 + 子页号」，没有数据。** 所以键总是按 `sizeof(mdb_size_t)` 对齐的，可以直接强转成整数指针比较。
+
+**叶子页里有变长数据，键的起点对齐不保证 → 只能逐字节比较。**（也所以有 `mdb_cmp_int` 这个逐字节版本）
+
+**③ LEAF2 页用一个假节点**
+
+```c
+if (IS_LEAF2(mp)) {
+    nodekey.mv_size = mc->mc_db->md_pad;
+    node = NODEPTR(mp, 0);	/* fake */   // ← 假节点，只是为了让 node 不为 NULL
+    while (low <= high) {
+        i = (low + high) >> 1;
+        nodekey.mv_data = LEAF2KEY(mp, i, nodekey.mv_size);   // 直接算地址
+        rc = cmp(key, &nodekey);
+        if (rc == 0) break;
+        ...
+    }
+}
+```
+
+**LEAF2 没有节点结构，键是连续排列的。** 所以：
+- `nodekey.mv_data` 由 `LEAF2KEY(mp, i, ksize)` 直接算出来（`基址 + i * ksize`）
+- `node` 只为让后面的统一逻辑不判空

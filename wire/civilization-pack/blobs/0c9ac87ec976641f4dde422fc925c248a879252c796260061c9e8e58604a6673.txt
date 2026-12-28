@@ -1,0 +1,9 @@
+## 直答卡接验世界的两个坑
+
+髓：host.moduleUrl('verifyworld.mjs') 指向 wire/，features 下要 new URL('./verifyworld.mjs', import.meta.url).href；createFeature 是 async，漏 await 会静默得到空深验。
+
+链：moduleUrl 路径错 → ok:false 原样暴露 → 换 import.meta.url → createFeature 等 await → 深验非空（状态/探针/合议/回执）出现。
+
+判据：直答.状态=judged + 依据有 缺口= + 探针/合议/回执 非空。
+
+界：别对每个候选调 sf_verify_world，只 top1 一次。

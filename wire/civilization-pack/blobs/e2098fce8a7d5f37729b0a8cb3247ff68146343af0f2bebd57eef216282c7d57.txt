@@ -1,0 +1,6 @@
+## 产物与复现
+髓：脚本在 `E:\DeepSeek 工作区\_tmp\iflynote-export\`：bulk_export.mjs（导出）、extract_all.py（抽字）、manifest.json（总账）；目标 `E:\涟漪文明所有原始知识资产`。
+链：meta.json → bulk_export.mjs → pdf\<fid>.pdf → extract_all.py → text\<fid>.txt → 写 16 个文件夹。
+判据：manifest 389 条：388 done → 382 TXT；缺 7（6 空白 PDF + 1 超时 7SzPh）。
+钥：问「讯飞语记批量导出的脚本和账在哪」能不能答出 _tmp\iflynote-export 的 bulk_export.mjs / extract_all.py / manifest.json。
+边界：只适用于这台机器的 _tmp 路径，换机不套用；auth.json 里有令牌，别外传；过期要重取；_tmp 不是交付物。

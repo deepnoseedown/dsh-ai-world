@@ -1,0 +1,39 @@
+# 用途: 写纪前哨——新纪文本入库前先查壳网：同一批关键词撞 ≥2 条同义就报重复
+# v: 1
+# 模式: call
+# in: 2
+# out: 2
+# 出参: reg8=命中条数｜reg9=1 当且仅当 命中条数 ≥ 阈值
+# 用例: 3,2 => 3,1
+# 用例: 2,2 => 2,1
+# 用例: 1,2 => 1,0
+# 用例: 5,3 => 5,1
+# check: 判据＝reg9=1 ⇔ 命中数≥阈值；阈值默认 2（入 reg1），入 reg0=命中数，0＝现场查壳网。
+#   查：sys:shell_count(<关键词串>) 空格分词、AND 语义（与 recall 候选池同一 filtro）；现场查那一次**必跑**，打印出的第一个数就是它。
+#   界一：命中≥2 只报「重复候选」，**不等于已证同义**——同义要人读 recall 命中的正文判，程序只给条数。
+#   界二：shell_count 计数**含运行痕迹节点**（recall 会剔除 type5/6、`P=`/`S=` 前缀等），故命中数是上界；要精确条数用 recall 逐条看。
+#   界三：入 reg0>0 时用入参、不用现查值，reg8 回填成入参 —— 出参永远与判定同源（用例靠这条可复现）。
+#   为什么是 2：1 条＝同义已在，应并进旧纪；≥2 条＝这批命中彼此已互为重复，再写第三条就是流水。
+#   用法：换新纪时只改**一处**——sys:shell_count(...) 括号里的关键词（照新纪文本挑 1~3 个），然后
+#     wu_world {act:"call", prog:"前哨_写纪前", 输入:[0,2]}
+#   ⚠ 依据（解释器侧实测）：recall **不落寄存器**（命中后 reg0/reg1/reg8 实测皆 0.000），拿不到条数；
+#     shell_count 把条数写 reg8（main.c:4415 `reg[8] = (double)_n;`）——"撞几条"只能由它证。
+import 世界库
+痛苦 then
+sys:shell_count(写纪) then
+sys:math(set, 3, reg1) then
+sys:math(set, 1, 0) then
+系统:when_eq then 系统:math(set, 0, reg8) then
+sys:math(set, 8, reg0) then
+装常数(6, 0) then
+sys:math(addto, 6, reg3) then
+sys:math(subto, 6, 1) then
+比较归零一(8, 6, 9) then
+系统:console_print("#判据:name=前哨_写纪前;v=1") then
+sys:math(get, 8) then
+sys:math(set, 0, 0) then
+sys:math(addto, 0, reg9) then
+如 then 系统:console_print("#重复候选:撞≥2条同义 先并旧纪再写") then
+sys:math(set, 0, 1) then
+sys:math(subto, 0, reg9) then
+如 then 系统:console_print("#可写:命中<阈值 照写") then

@@ -1,0 +1,71 @@
+# 数值工具箱 v1 · 世界侧 · 工位7 · E001617
+# 槽位约定：入 reg0 reg1 reg2 reg3 ｜ 出 reg8 ｜ 暂存 reg4 reg5
+# 全库是纯函数，无循环体，只调 sys:math 与 sys:cmp（无全局状态可污染）
+# out: 1
+数值_大:
+系统:math(set, 4, reg1) then 系统:math(set, 5, reg0) then 系统:cmp(8, reg4, reg5) then 系统:math(set, 9, reg0) then 系统:math(set, 10, reg1) then 系统:when_eq then 系统:math(set, 8, reg10) then 系统:math(set, 8, reg9) then
+
+数值_小:
+系统:math(set, 4, reg1) then 系统:math(set, 5, reg0) then 系统:cmp(8, reg4, reg5) then 系统:math(set, 9, reg1) then 系统:math(set, 10, reg0) then 系统:when_eq then 系统:math(set, 8, reg10) then 系统:math(set, 8, reg9) then
+
+数值_和:
+系统:math(set, 4, reg0) then 系统:math(addto, 4, reg1) then 系统:math(set, 8, reg4) then
+
+数值_差:
+系统:math(set, 4, reg0) then 系统:math(subto, 4, reg1) then 系统:math(set, 8, reg4) then
+
+数值_积:
+系统:math(set, 4, reg0) then 系统:math(multo, 4, reg1) then 系统:math(set, 8, reg4) then
+
+数值_商:
+系统:math(set, 4, reg0) then 系统:math(divto, 4, reg1) then 系统:math(set, 8, reg4) then
+
+数值_余:
+系统:math(set, 4, reg0) then 系统:math(modto, 4, reg1) then 系统:math(set, 8, reg4) then
+
+数值_均二:
+系统:math(set, 4, reg0) then 系统:math(addto, 4, reg1) then 系统:math(divto, 4, 2) then 系统:math(set, 8, reg4) then
+
+数值_均三:
+系统:math(set, 4, reg0) then 系统:math(addto, 4, reg1) then 系统:math(addto, 4, reg2) then 系统:math(divto, 4, 3) then 系统:math(set, 8, reg4) then
+
+数值_均四:
+系统:math(set, 4, reg0) then 系统:math(addto, 4, reg1) then 系统:math(addto, 4, reg2) then 系统:math(addto, 4, reg3) then 系统:math(divto, 4, 4) then 系统:math(set, 8, reg4) then
+
+数值_方差三:
+系统:math(set, 4, reg0) then 系统:math(addto, 4, reg1) then 系统:math(addto, 4, reg2) then 系统:math(divto, 4, 3) then 系统:math(set, 5, reg0) then 系统:math(subto, 5, reg4) then 系统:math(multo, 5, reg5) then 系统:math(set, 6, reg1) then 系统:math(subto, 6, reg4) then 系统:math(multo, 6, reg6) then 系统:math(set, 7, reg2) then 系统:math(subto, 7, reg4) then 系统:math(multo, 7, reg7) then 系统:math(addto, 5, reg6) then 系统:math(addto, 5, reg7) then 系统:math(divto, 5, 3) then 系统:math(set, 8, reg5) then
+
+数值_标准差三:
+系统:math(set, 4, reg0) then 系统:math(addto, 4, reg1) then 系统:math(addto, 4, reg2) then 系统:math(divto, 4, 3) then 系统:math(set, 5, reg0) then 系统:math(subto, 5, reg4) then 系统:math(multo, 5, reg5) then 系统:math(set, 6, reg1) then 系统:math(subto, 6, reg4) then 系统:math(multo, 6, reg6) then 系统:math(set, 7, reg2) then 系统:math(subto, 7, reg4) then 系统:math(multo, 7, reg7) then 系统:math(addto, 5, reg6) then 系统:math(addto, 5, reg7) then 系统:math(divto, 5, 3) then 系统:math(sqrto, 5) then 系统:math(set, 8, reg5) then
+
+数值_绝对:
+系统:math(set, 4, reg0) then 系统:math(abs, 4) then 系统:math(set, 8, reg4) then
+
+数值_取整:
+系统:math(set, 4, reg0) then 系统:math(floorto, 4) then 系统:math(set, 8, reg4) then
+
+数值_进整:
+系统:math(set, 4, reg0) then 系统:math(ceilton, 4) then 系统:math(set, 8, reg4) then
+
+数值_舍入:
+系统:math(set, 4, reg0) then 系统:math(addto, 4, 0.5) then 系统:math(floorto, 4) then 系统:math(set, 8, reg4) then
+
+数值_幂:
+系统:math(set, 4, reg0) then 系统:math(powto, 4, reg1) then 系统:math(set, 8, reg4) then
+
+数值_开方:
+系统:math(set, 4, reg0) then 系统:math(sqrto, 4) then 系统:math(set, 8, reg4) then
+
+数值_立方根:
+系统:math(set, 4, reg0) then 系统:math(abs, 4) then 系统:math(powto, 4, 0.3333333333333333) then 系统:math(set, 5, reg0) then 系统:math(set, 8, reg4) then 系统:cmp(6, reg5, 0) then 系统:math(set, 9, reg4) then 系统:math(set, 10, 0) then 系统:math(subto, 10, reg9) then 系统:when_eq then 系统:math(set, 8, reg10) then
+
+数值_常数:
+系统:math(set, 0, 3.14159265358979) then 系统:math(set, 1, 2.718281828459045) then 系统:math(set, 2, 1.4142135623730951) then 系统:math(set, 3, 0.000000001) then 系统:math(set, 8, reg0) then
+
+# ═══════ 数值_越阈跃迁 —— 突变骨下数值内核/骨下探针（不是认知库力晶，不宣称填实突变骨） ═══════
+# 输入：#wave=x 当前值（数值）；#amber=T 阈值（数值）；严格越阈 x>T 才算跃迁，x==T 不算
+# 输出：reg8=跃迁位（1=x>T / 0 否则）；reg9=新态码（0/1，本最小版与跃迁位一致）；reg10=余量 x−T（正=超阈多少，≤0=未超/刚好等于）
+# 占用：reg0/reg1/reg7/reg8/reg9/reg10（内部暂存覆盖）；只用 sys:math / sys:when_lt；无 weigh、无七夸克、无壳网/记忆槽
+# 边界与定性：本条目是纯数值内核/骨下探针，不是七夸克认知库力晶，不填实突变骨（[诊断]预计 轨迹=0步 种类=0）；持续次数/滞回确认单次力晶拿不到（缺[未]），需外层循环/序列或记忆槽另行实现。
+数值_越阈跃迁:
+sys:math(set, 7, #wave) then sys:math(set, 10, reg7) then sys:math(subto, 10, #amber) then sys:math(set, 8, 0) then sys:math(set, 9, 0) then sys:math(set, 0, #amber) then sys:math(set, 1, reg7) then sys:when_lt then sys:math(set, 8, 1) then sys:math(set, 0, reg8) then sys:math(set, 9, reg0) then

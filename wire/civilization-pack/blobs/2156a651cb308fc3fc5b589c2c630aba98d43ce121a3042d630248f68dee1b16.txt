@@ -1,0 +1,21 @@
+### 他怎么切分世界
+
+**按「页有没有被写过」切分，不按「谁在读」切分。**
+
+```c
+if (IS_SUBP(mp) || IS_WRITABLE(txn, mp))
+    return MDB_SUCCESS;          // ① 已经可写，什么都不用做
+
+if (!IS_MUTABLE(txn, mp)) {
+    // ② 这页来自旧快照 → 分配新页、复制、改父指针
+    mdb_page_alloc(mc, 1, &np);
+    mdb_midl_xappend(txn->mt_free_pgs, mp->mp_pgno);   // 旧页进待回收
+    if (mc->mc_top) {
+        SETPGNO(node, pgno);      // 改父页里的指针 ← 关键
+    } else {
+        mc->mc_db->md_root = pgno; // 或者改根指针
+    }
+}
+```
+
+**三态：可写 / 只读（来自旧快照）/ 脏但属于祖先事务。**

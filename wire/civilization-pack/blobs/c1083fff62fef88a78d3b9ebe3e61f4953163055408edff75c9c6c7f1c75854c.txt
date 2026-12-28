@@ -1,0 +1,7 @@
+### 1.3 `wire_*` 工具
+
+- 写/算工具直接注册在 `index.js` 的 `apply` 里（place/link/tag/update/remove/add/admit/attest/settle/rule/revert/like/complain/resolve/register/compute…）。
+- 只读侧有一个 12 合一分派器 `wire`（find/source/links/query/pull/standing/shop/likeboard/complaints/格/名/完成度），回执字段与原工具同名，省 token。
+- 一部分只读工具已迁到 features：`features/queries.mjs`（wire_history/wire_simulate/wire_degree）、`features/audit.mjs`（wire_violations/wire_diff）、`features/insight.mjs`（wire_ask/wire_topology）、`features/shellnet.mjs`（sf_shellnet_check）。
+- 写口第一行是身份闸 `assertWritable`（`_世界身份.json` 的 `只读:true` 硬拒所有写）；高危动词（place/remove/admit/revert 等）另要 `确认:true`；写入时跑四条内置 L3 规则 + 自定义规则。
+- 世界目录下还有代码维护的旁账：`_世界摘要.json`、`_操作账.jsonl`、`_派生脏`、`_触发记录.jsonl`、`_安全日志.jsonl`、`_世界身份.json`、`_当前作者.json` 等——都是派生物/账本，不手改。

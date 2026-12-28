@@ -1,0 +1,6 @@
+## 先找 API，别一篇篇点界面
+髓：讯飞语记网页版的数据在 api.iflynote.com；网页 localStorage 的 iflyndocs-token-v1 给令牌，folderTree → fileList → export/v2 → query 拿到 PDF 下载链，pypdf 转 TXT。
+链：夸克讯飞语记页 → F12 Console `copy(localStorage.getItem('iflyndocs-token-v1'))` → 剪贴板 JSON → 请求头 → 文件夹树/列表 → 每篇导出 PDF → 抽文字。
+判据：API 回 code:0；导出 PDF 抽字与页面原文一致（样例 391 字逐字相同，只差 \r\n）。
+钥：问世界「讯飞语记怎么批量导出」能不能答出「api.iflynote.com + localStorage 令牌 + export/v2」这条链。
+边界：只适用于 iflynote.com 网页版；换别的笔记产品不套用；令牌数小时过期，过期要重取；别把令牌写进文档。

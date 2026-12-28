@@ -1,0 +1,74 @@
+# 用途: 认知_固化脱校验诊 —— 认知病理学 #7 固化脱校验律的应用：规则靠得利方存续、观念靠身份绑定存续，不以现实证据校验为转移；得利方被替换/身份被剥离/证据强行入明面时校验才可进入
+# v: 1
+# 口径: 内观骨·自检偏差（存续锚数 A=f+d vs 基线0，给 A 与有锚位）+ 算术：e=clamp(证据明面位)；R=f×(1−e) 规则免校验；I=d×(1−e) 观念免校验；G=clamp(R+I,0,1) 固化脱校验位；K=1−f×d×(1−e) 校验可进入位（得利方被替换、身份被剥离、证据强行入明面任一→1；f=d=1且e=0 才0）
+# in: 3 => reg0=f（得利方仍在位，0/1）；reg1=d（身份绑定仍在位，0/1）；reg2=e（证据强行入明面位，0/1）
+# out: 5 => reg8=存续锚数 A=f+d（0..2）；reg9=规则免校验位 R；reg10=观念免校验位 I；reg11=固化脱校验位 G；reg12=校验可进入位 K
+# 用例: 0,0,0 => 0,0,0,0,1
+# 用例: 0,0,1 => 0,0,0,0,1
+# 用例: 0,1,0 => 1,0,1,1,1
+# 用例: 0,1,1 => 1,0,0,0,1
+# 用例: 1,0,0 => 1,1,0,1,1
+# 用例: 1,0,1 => 1,0,0,0,1
+# 用例: 1,1,0 => 2,1,1,1,0
+# 用例: 1,1,1 => 2,0,0,0,1
+# check: 三位0/1全8组合穷举，规则：e=0时 R=f,I=d；e=1时 R=I=0；G=1当且仅当 e=0且(f+d)>=1；K=0仅当 f=d=1且e=0（2,1,1,1,0），其余组合K=1。边界：f=0（得利方被替换）即使 d=1,e=0 也 K=1（0,1,0→1,0,1,1,1）；d=0（身份被剥离）f=1,e=0 也 K=1（1,0,0→1,1,0,1,1）；e=1（证据强行入明面）所有组合 R=I=G=0,K=1
+# 模式: call
+# 背景: 2026-12-19 纯正认知编程线工位7·thresh 自排队列第5件；种子 #8/#5/#4/#2/#3/#6 已程序化，#7 固化脱校验律未做程序；问世界只命中种子库:69 等非同名程序，glob 固化/脱校验 0
+# 寄存器: 入参存 11=f 12=d 13=e；自检前 A=f+d→reg0；自检偏差(A, 基) 占1,2,3,5..10（不碰0,4,11..15），dev=A 在 reg8、有锚位 reg9；之后 e→reg1 f→reg2 d→reg3 1−e→reg4 R→reg5 I→reg6 G→reg7 K→reg0；最后出 8..12
+# 边界: 只判规则/观念的存续锚与证据校验入口，不判规则本身好坏、不判具体身份内容；三位须0/1（f,d,e 为0/1，f+d 决定锚数）；模型不量化维护省能/改动耗能与归纳失真，只编码固化脱校验主链与边界
+# 来源: 人工算
+# 来源种子: 认知病理学 · 种子库 #7 固化脱校验律 L69–L75「规则让持续得利 → 得利方锁定规则合理 → 规则加固；观念绑身份 → 存续不靠现实证据 → 身份不破，观念难改。髓：规则靠得利方存续，观念靠身份存续，都不靠现实校验。边界：得利方被替换、身份被剥离、证据强行入明面时，可进入校验。」
+# 来源说明: 按种子原文手推：R/I 为两路免校验位，G 为固化脱校验总位，K 为校验可进入位；穷举 f,d,e 三比特全部8例。与程序实现不同源
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=f 12=d 13=e；存续锚数 A=f+d → reg0
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:math(set, 0, reg11) then
+sys:math(addto, 0, reg12) then
+
+# 1 基线槽0=0 槽1=0；内观骨·自检偏差(A, 0) → reg8=A，reg9=|A|>0
+sys:crystallize(log, 固化脱校验_基) then
+sys:into(1) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 0, reg5) then
+sys:math(vset, reg1, 1, reg5) then
+自检偏差(reg0, 固化脱校验_基) then
+
+# 2 位归一：e→reg1 f→reg2 d→reg3 1−e→reg4；R=f×(1−e)→reg5；I=d×(1−e)→reg6
+sys:math(set, 1, reg13) then
+sys:clampreg(1, 0, 1, 1) then
+sys:math(set, 2, reg11) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 3, reg12) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 4, 1) then
+sys:math(subto, 4, reg1) then
+sys:math(set, 5, reg2) then
+sys:math(multo, 5, reg4) then
+sys:math(set, 6, reg3) then
+sys:math(multo, 6, reg4) then
+
+# 3 G=clamp(R+I,0,1)→reg7；K=1−f×d×(1−e)→reg0
+sys:math(set, 7, reg5) then
+sys:math(addto, 7, reg6) then
+sys:clampreg(7, 0, 1, 7) then
+sys:math(set, 10, reg2) then
+sys:math(multo, 10, reg3) then
+sys:math(multo, 10, reg4) then
+sys:math(set, 0, 1) then
+sys:math(subto, 0, reg10) then
+
+# 4 出参：8=A(已在reg8) 9=R 10=I 11=G 12=K
+sys:math(set, 9, reg5) then
+sys:math(set, 10, reg6) then
+sys:math(set, 11, reg7) then
+sys:math(set, 12, reg0) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

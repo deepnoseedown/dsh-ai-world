@@ -1,0 +1,13 @@
+## 065 win32clipboard.GetClipboardData｜获取剪贴板文本
+
+髓：win32clipboard.GetClipboardData：获取剪贴板文本（模块 win32clipboard，对应 Windows API GetClipboardData）；参数：无；返回：文本字符串；示例：原文未给；用途：读取剪贴板内容。
+链：# 065 win32clipboard.GetClipboardData → 函数名 GetClipboardData → 所在模块 win32clipboard → 对应Windows API GetClipboardData → 功能 获取剪贴板文本 → 参数 无 → 返回值 文本字符串 → 示例代码 原文未给 → 来源文件 desktop_ctrl.py → 用途 读取剪贴板内容
+判据：查 #065 条目是否给全原文所给字段：函数名 GetClipboardData；所在模块 win32clipboard；对应 Windows API GetClipboardData；功能 获取剪贴板文本；原文未给 示例代码；来源文件 desktop_ctrl.py；用途 读取剪贴板内容。
+钥：win32clipboard.GetClipboardData win32clipboard 获取剪贴板文本 GetClipboardData
+界：只适用 #065 条目所记 win32clipboard.GetClipboardData 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:1184-1193
+抓时：2026-12-26T05:42:05.738Z
+骨谱：b73fa3a445fb1883
+层：L3
+批：代码程序-20261226-01

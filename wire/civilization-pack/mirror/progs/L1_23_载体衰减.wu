@@ -1,0 +1,24 @@
+痛苦 then
+# L1候选判据 section-97a1366047e5 载体衰减
+# in: 3
+# out: 1
+# 输入: reg0=压缩比 · reg1=重建成本 · reg2=迁移率（三项各 0–1）
+# 观察量: D = 压缩比 + 重建成本 + 迁移率
+# 阈值: D > 0 → 输出1(衰减) · 否则0(迁移界)
+# 例+: 0.2,0.3,0 → D=0.5 → 1
+# 例−: 0,0,0 → D=0 → 0
+# 用例: 0.2,0.3,0 => 1
+# 用例: 0,0,0 => 0
+# 用例: 1,0,0 => 1
+# 用例: 0,1,0 => 1
+# 用例: 0,0,1 => 1
+# 用法: sf_prove 在 晶:时 行后注入 reg0/reg1/reg2；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 3, reg0) then
+sys:math(addto, 3, reg1) then
+sys:math(addto, 3, reg2) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg3) then
+sys:when_lt(0, 1) then sys:math(set, 8, 1) then
+sys:math(get, 8) then

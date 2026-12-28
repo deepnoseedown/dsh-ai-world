@@ -1,0 +1,3 @@
+# 经验·plughelper·2026-12-20·插件底升级版（升级：经验·plugbase2·2026-12-19·升级版）
+
+> 只写本轮（2026-12-20 工位7_lead15_plughelper）新长出来、能改变下一任做法的；与旧版重复的不写。范围仍：dsh-ai-world 插件本体（index.js / wire / features）。

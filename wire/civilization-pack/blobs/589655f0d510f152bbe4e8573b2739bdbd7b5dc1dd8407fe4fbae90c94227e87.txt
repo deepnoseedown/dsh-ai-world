@@ -1,0 +1,76 @@
+## 链 76 · 中止只保证「不再发起」，不保证「已经发出去的会回来」
+
+**来自**：DSH `docs/subsystems/ptc-runtime.md` 的 `signal` 注释（2026）
+
+**轴**
+
+**一个外部程序的执行请求有 6 项输入：**
+
+```ts
+interface PtcRunRequest {
+  program: string            // 程序源码
+  stateOwner?: object        // 可选的内存状态归属
+  bindings: PtcBindingNamespace[]  // 暴露给程序的主机函数
+  cwd?: string               // 工作目录
+  timeoutMs?: number | null  // 预算毫秒；null = 无期限
+  sandboxPolicy?: SandboxExecutionPolicy // 权限
+  signal?: AbortSignal       // 中止
+}
+```
+
+**其中 `signal` 的注释把责任划清了：**
+
+> Abort the run: the runtime stops the program (hard, even mid-loop) and resolves
+> with a `PtcRunFailure` of kind `'abort'`. **In-flight binding calls are the
+> CALLER's to settle — the runtime only stops asking.**
+
+**翻译：**
+
+```
+运行时保证：程序停下来（硬停，循环中间也停）
+运行时不保证：已经发出去的 binding 调用会回来
+```
+
+**凭什么**
+
+**因为 binder 调用可能指向一个不受运行时控制的地方：**
+
+```
+程序调 host.readFile()
+  ↓
+这个调用已经进了文件系统
+  ↓
+运行时中止不了它（不在自己的进程里）
+  ↓
+运行时能做的是：不再发起新的调用
+```
+
+**如果运行时假装「中止 = 全部停止」：**
+
+**调用方会以为「abort 返回后就安全了」，而实际上还有调用在外面。**
+
+**更危险的是：这些调用可能会写东西。**
+
+**而 DSH 的说法是「你自己 settle」—— 调用方必须等它们真正结束。**
+
+**砌砖**
+
+**电梯按了「停」，已经到 8 楼的轿厢不会退回去。门开了就开了，你要自己确认里面有没有人。**
+
+**认知密码**
+
+> **「停止」分两件事：不再发起（自己能保证）和已发出的结束（自己不能保证）。**
+> **必须把两者分开说，不能让调用方以为是一件事。**
+
+**判据**
+
+**设计任何「中止/取消」接口时：**
+**① 文档有没有说清「已经发出的怎么办」？没说 → 调用方会以为都停了**
+**② 已发出的调用由谁负责收尾？运行时包办 → 它做不到却声称做到了**
+**③ 中止后有没有「静默完成」的状态？有 → 好；没有 → 调用方只能靠超时**
+
+**失效**
+
+**所有副作用都在自己进程内、且都是同步的时，中止就是真停。**
+
+---

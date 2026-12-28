@@ -1,0 +1,12 @@
+## 认知链100·实现卸载了，但「声明」要留着 —— 否则会被误当成普通数据
+
+髓：**「声明」的生命周期比「实现」长**——实现没了，声明要留着，否则所有引用它的地方会被误判成别的东西
+链：`lookup 声明`（接口长什么样:key/参数名/线路字段）｜`resolver 实现`（真正去取对象的东西）｜`线路值`（序列化后传过去的东西）；`The registry retains a lookup's wire declaration after its resolver unloads. SRC discovery therefore continues to classify the parameter as a lookup and fails unavailable instead of accepting the wire value as an ordinary business object.`；声明没了→解析器不认识这个参数→按普通业务对象处理→**把线路值（一个 id 或引用）当成对象本体**→代码拿到的是「看起来对、实际是 ID 的东西」——**这是「静默降级」的最坏形态:不报错，产出语义错误的对象**；声明还在→解析器知道「这是个 lookup」→尝试解析→没有 resolver→**报 `unavailable`（明确失败）**；失败（unavailable）→调用方知道出问题了｜接受（当成普通对象）→**调用方不知道，后面才会炸**——这与链 72「`unavailable` 按拒绝算」是同一个思路，只是对象从「审批」换成「远程对象」
+判据：①实现卸载时，声明跟着删吗（跟着删→引用方会误判）②误判的后果是什么（降级成「相似但错误」的东西→静默错误）③有没有「我知道这是个 X，但 X 现在不可用」这个状态（没有→只能在「不认识」和「能用」之间二选一）
+界：失效：声明和实现永远同时存在
+
+来源：认知链库.md:891-901
+抓时：2026-12-19T09:12:16.913Z
+骨谱：7b2d21f5914edf00
+层：L3
+批：白嫖资源改造库-20261219

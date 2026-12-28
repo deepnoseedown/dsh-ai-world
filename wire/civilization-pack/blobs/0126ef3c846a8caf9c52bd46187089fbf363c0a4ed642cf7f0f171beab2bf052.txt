@@ -1,0 +1,5 @@
+## 三个入口
+
+- sf_diancang_views → 13 视角速览
+- sf_diancang_map → 12 体系根 / 236 文档根
+- wire_ask → 问一句

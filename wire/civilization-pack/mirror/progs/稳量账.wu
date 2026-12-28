@@ -1,0 +1,38 @@
+# 用途: 稳量账 —— 一次读两个「不随日志压缩变」的稳量：实体行数 / 链行数，各带本轮增量
+# v: 3
+# 出处: plugin-passive 坞「能做·挑稳的量 实体数 壳网知识节点数 程序数 这些不随日志压缩变 拿它们做趋势才长」
+# 口径: 实体＝_派生/节点_导入.tsv 行数；链＝_派生/链_导入.tsv 行数。两份都用 linecount（不碰槽）。
+#   增量＝本轮−上次。上次存在槽 8/9，每次运行覆盖。
+# 模式: call
+# in: 0
+# out: 4
+# check: 出 reg8..reg11 = [实体, 链, 实体增量, 链增量]
+#   用例: 首跑 => 增量等于当前值（上次记 0）
+#   用例: 再跑 => 两个增量都是 0（世界没变时不假涨）
+# 槽约定: 槽 8=上次实体 槽 9=上次链 槽 10=壳网节点数 槽 11=程序数（宿主写；2026-12-20 工位7 写 2756/328）
+# ⚠ 为什么不用「程序数」：吾语数不了文件个数——countfile 数的是文本出现次数，linecount 数的是行数，
+#   两者都不等于「progs/ 下有几个 .wu」。要程序数得走宿主（readdir）。本程序只报能真数的两个，
+#   不拿一个凑数的假指标顶上去。槽10/11 由宿主写数（工位7 2026-12-20：2756 / 328），本程序不读不写。
+# ⚠ 挑稳量的理由：世界日志里有压缩与墓碑，实体数会往回跳；_派生 的行数不会。
+# v3（2026-12-15 工位7）：reg14 注入的节点被回收后 vget/vset 全报「找不到节点」，改自建节点。
+#   必须 wu_world act=call 且 save:true —— 不带 save 时壳网不落盘，跨运行读回恒 0（实测）。
+#   由 reg14 改成 reg1 后，槽 8/9 约定不变。
+# 回滚: 同目录 稳量账.wu.bak-20261215-修壳网节点前
+痛苦 then
+晶:时(爆, 999) then
+sys:crystallize(log, 稳量账_记忆) then
+sys:into(1) then
+sys:linecount("E:/DeepSeek 工作区/_tmp/派生/节点_导入.tsv") then
+系统:math(set, 3, reg8) then
+sys:linecount("E:/DeepSeek 工作区/_tmp/派生/链_导入.tsv") then
+系统:math(set, 4, reg8) then
+系统:math(vget, reg1, 8, reg5) then
+系统:math(vget, reg1, 9, reg6) then
+系统:math(vset, reg1, 8, reg3) then
+系统:math(vset, reg1, 9, reg4) then
+系统:math(set, 8, reg3) then
+系统:math(set, 9, reg4) then
+系统:math(set, 10, reg3) then
+系统:math(subto, 10, reg5) then
+系统:math(set, 11, reg4) then
+系统:math(subto, 11, reg6) then

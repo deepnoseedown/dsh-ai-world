@@ -1,0 +1,3 @@
+# AI原生程序 · 前沿定义与自建路线
+
+> 来源核对日 2026-12-19。外源只作线索：Google A2UI 1.0 发布说明（2026-11-11）、MCP Apps SEP-1865 Final（modelcontextprotocol.io）、Linux Foundation A2A 一周年公告（2026-04-09）、Google Real-World Agent Examples with Gemini 3（2025-12-18）、OSWorld-MCP 论文（ar5iv.labs.arxiv.org/html/2510.24563）、Voodoo/genui-py 社区实验框架（PyPI，早期）。以上为公开资料摘要，细节以后以原文为准。

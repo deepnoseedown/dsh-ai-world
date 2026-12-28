@@ -1,0 +1,24 @@
+# 用途: 系统学_清理带宽 —— 积分系统的自诊器：能删/能退/能废＝清理带宽（系统治疗需求入口）
+# v: 1
+# in: 3
+# out: 3
+# 界: 入 reg0=能删 reg1=能退 reg2=能废（各0/1）；出 reg8=带宽值0..3 reg9=状态码(1活=带宽3 2僵=带宽1-2 3死=带宽0) reg10=带宽率×100
+# check: reg8=r0+r1+r2；reg9 带宽3→1、带宽1..2→2、带宽0→3；reg10=100*reg8/3
+# 来源: 人工算——核心主库「清理带宽公理」L288-296（带宽宽→活、窄→僵、零→死；看它一年删几条、退几个、废几项）
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 8, reg0) then
+sys:math(addto, 8, reg1) then
+sys:math(addto, 8, reg2) then
+sys:math(set, 10, reg8) then
+sys:math(divto, 10, 3) then
+sys:math(multo, 10, 100) then
+sys:math(set, 9, 2) then
+sys:math(set, 6, 3) then
+sys:when_eq(8, 6) then sys:math(set, 9, 1) then
+sys:math(set, 6, 0) then
+sys:when_eq(8, 6) then sys:math(set, 9, 3) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then

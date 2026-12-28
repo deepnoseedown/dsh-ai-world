@@ -1,0 +1,16 @@
+## 三、怎么打印、怎么算
+
+```
+打印    系统:console_print("文字") then        ← 能打印，引号必须有
+也可    sys:push(print, "文字") then          ← 老写法，同样能打
+算      系统:math(set, 0, 42) then            ← reg0 = 42
+        系统:math(addto, 0, 8) then           ← reg0 += 8
+        系统:math(get, 0) then                ← 把 reg0 打出来（唯一会打印的 math 用法）
+```
+
+**为什么你写 `3+5` 会报「未知力晶」**：吾语没有表达式。
+数字只能当**参数**，不能当操作数。所以「算 3+5」在这门语言里是：
+
+```
+系统:math(set, 0, 3) then 系统:math(addto, 0, 5) then 系统:math(get, 0) then
+```

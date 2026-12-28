@@ -1,0 +1,75 @@
+# 用途: 认知_消融瘦身潜力诊 —— 世界实数（素数筛 34 行可拆、计数排序 66 行里 54 行死行）：按总行数/死行数/容忍占比，算出死行占比、可砍行数、与容忍的偏差、偏离位、过容忍位
+# v: 1
+# 口径: 内观骨·自检偏差（差+衡：占比 vs 容忍基线，只检测不纠正）× 度量骨·衡量（连+衡：先较一次再称一次）；全部真骨下力晶，不插 weigh 凑数
+# in: 3   => reg0=总行数 N，reg1=死行数 D，reg2=容忍死行占比 T（百分点）
+# out: 5  => reg8=死行占比 pct（百分点，N=0 保底 0）；reg9=可砍行数 D；reg10=偏差 dev=pct−T（有符号）；reg11=偏离位（|dev|>0，N=0 保底 0）；reg12=过容忍位（pct>T 严格大于）
+# 用例: 66,54,50 => 81.818181818181813,54,31.818181818181813,1,1
+# 用例: 34,34,50 => 100,34,50,1,1
+# 用例: 100,10,10 => 10,10,0,0,0
+# 用例: 100,0,5 => 0,0,-5,1,0
+# 用例: 0,0,10 => 0,0,-10,0,0
+# 用例: 100,11,10 => 11,11,1,1,1
+# check: pct=100*D/N（N=0 时 %0 保底为 0）；dev=pct−T；偏离位=|dev|>0（N=0 强制 0，无行可砍）；过容忍位=pct>T 严格大于（等于容忍不算越阈）
+# 模式: call
+# 为什么用 自检偏差 而不自己减：内观骨的语义就是"本轮读数 vs 自身先前基线"，基线与阈值走记忆节点槽0/槽1，正是"容忍占比"的天然容器；衡量 补"这算好还是坏"的比较+称量动作。
+# 已知边界：pct 是百分点不是比例；D>N 的脏输入不夹（占比可 >100）；N=0 时 dev 仍按 0−T 算（只把偏离位保底为 0）。
+# 寄存器：N→15、D→13、T→14；pct→4；判位 0/1；自检偏差 占 2,3,5,6,7,8,9,10；出参 8..12。
+# 来源: 人工算
+# 来源说明: 世界实数 66/54 来自消融（素数筛 34 行拆掉不影响结果、计数排序 54/66 死行）实况；其余用例按定义手推，不读程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# ── 一 · 入参搬家：N→15、D→13、T→14 ──
+sys:math(set, 15, reg0) then
+sys:math(set, 13, reg1) then
+sys:math(set, 14, reg2) then
+
+# ── 二 · 死行占比 pct=100*D/N；N=0 保底 0（三段都先判 N>=1 再动）──
+sys:math(set, 4, 0) then
+sys:math(set, 0, reg15) then
+sys:math(set, 1, 1) then
+sys:when_ge then sys:math(set, 4, reg13) then
+sys:math(set, 0, reg15) then
+sys:math(set, 1, 1) then
+sys:when_ge then sys:math(multo, 4, 100) then
+sys:math(set, 0, reg15) then
+sys:math(set, 1, 1) then
+sys:when_ge then sys:math(divto, 4, reg15) then
+
+# ── 三 · 容忍基线节点：槽0=T（基线），槽1=0（|偏差|>0 即偏离）──
+sys:crystallize(log, 瘦身_基线) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg14) then
+sys:math(vset, reg1, 1, 0) then
+
+# ── 四 · 度量骨·衡量：较一次（占比 vs 容忍）再称一次 ──
+衡量(reg4, reg14) then
+
+# ── 五 · 内观骨·自检偏差：dev 与 偏离位 ──
+自检偏差(reg4, 瘦身_基线) then
+sys:math(set, 10, reg8) then
+sys:math(set, 11, reg9) then
+
+# ── 六 · 过容忍位：pct>T 严格大于（先按 >= 置 1，再在相等时归 0，不用 cmp 免 -1 提示）──
+sys:math(set, 12, 0) then
+sys:math(set, 0, reg4) then
+sys:math(set, 1, reg14) then
+sys:when_ge then sys:math(set, 12, 1) then
+sys:math(set, 0, reg4) then
+sys:math(set, 1, reg14) then
+sys:when_eq then sys:math(set, 12, 0) then
+
+# ── 七 · 保底：N=0 时无行可砍，偏离位归 0 ──
+sys:math(set, 0, reg15) then
+sys:math(set, 1, 1) then
+sys:when_lt then sys:math(set, 11, 0) then
+
+# ── 八 · 出参：pct → reg8，可砍行数 → reg9，dev/偏离/过容忍 已在 10/11/12 ──
+sys:math(set, 8, reg4) then
+sys:math(set, 9, reg13) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

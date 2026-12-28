@@ -1,0 +1,12 @@
+# 来源: 人工算（工位1_lead16 2026-12-20 独立复核：实调 sf_chronicle + 读实体标签，不读实现）
+# 对象: chronicle-world（世界编年史）行为回归（非吾语程序）
+# 实测: 实体 161 标签，纪· 条目 156；sf_chronicle 无参 纪总数 156，起 2026-12-07 止 2026-12-20
+sf_chronicle 无参 纪总数 => 156
+sf_chronicle 无参 起始日期 => 2026-12-07
+sf_chronicle 无参 结束日期 => 2026-12-20
+sf_chronicle 关键词 wire_ask 命中 => 2
+sf_chronicle 关键词 wire_ask 首次出现 日期 => 2026-12-09
+sf_chronicle 日期 2026-12-09 条数 => 24
+sf_chronicle 最多的一天 日期 => 2026-12-12
+sf_chronicle 最多的一天 条数 => 63
+sf_chronicle 按日期 天数 => 14

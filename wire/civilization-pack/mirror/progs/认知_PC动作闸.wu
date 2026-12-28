@@ -1,0 +1,104 @@
+# 用途: 认知_PC动作闸 —— PC 动手前的风险/前置闸：目标已知/元素级/expect已给/危险/密码框/预算/已确认 → 裁决(0拒 1放行 2要确认)+原因码
+# v: 1
+# 口径: 优先级 目标未知拒(0) > 密码框拒(2) > 元素级缺expect拒(1) > 预算不足拒(3) > 危险未确认→要确认(4) > 危险已确认放行(5) > 正常放行(6)。原因码=最先生效的那条；裁决：拒0/放行1/要确认2
+# in: 7 => reg0=目标已知(0/1)；reg1=元素级(0/1)；reg2=expect已给(0/1)；reg3=危险(0/1)；reg4=密码框(0/1)；reg5=预算够(0/1)；reg6=已确认(0/1)
+# out: 2 => reg8=裁决码(0拒 1放行 2要确认)；reg9=原因码(0目标未知 1缺expect 2密码框 3预算不足 4危险未确认 5危险已确认 6正常放行)
+# 用例: 1,1,1,0,0,1,0 => 1,6
+# 用例: 0,1,1,0,0,1,0 => 0,0
+# 用例: 1,1,1,0,1,1,0 => 0,2
+# 用例: 1,1,0,0,0,1,0 => 0,1
+# 用例: 1,0,0,0,0,0,0 => 0,3
+# 用例: 1,0,0,1,0,1,0 => 2,4
+# 用例: 1,0,0,1,0,1,1 => 1,5
+# 用例: 0,1,1,1,1,1,1 => 0,0
+# check: 拒条件=目标未知∨密码框∨(元素级∧缺expect)∨预算不足；危险∧未确认→要确认；危险∧已确认→放行；其余放行。优先级 目标>密码>expect>预算>危险未确认>危险已确认>正常。用例 1,0,0,1,0,1,0→2,4；1,0,0,1,0,1,1→1,5
+# 模式: call
+# 背景: 吾语侧认知层（PC v0.3 审后分工：执行层归 PC 助手，动作闸/后验/任务环归我）。外骨骼从 sf_pc_* 参数提这些位，本程序只裁；不调插件、不读字符串
+# 寄存器: 入参先搬 8..14；15=targetBad 0=expBad 1=budgetBad 3=dangerUnconf 4=dangerConf 5=refuse 6=reason；出参先 sys:result；末尾 contrast+置信折算+择高 触发轨迹
+# 已知边界: 纯数字；七位按0/1；密码框即使已确认也拒（helper 也全拦）；危险=危险键或破坏性动作由外骨骼标记；正常放行不代表示执行成功（后验另用 认知_PC操作后验）
+# 来源: 人工算
+# 来源说明: 按 PC 插件 v0.3 的 allowDanger/expect/密码框政策与分工手推，不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+import 认知库/各骨细分专题力晶库/内观细库sssss then
+import 认知库/各骨细分专题力晶库/度量细库sssss then
+
+# 0 入参搬 8..14
+sys:math(set, 8, reg0) then
+sys:math(set, 9, reg1) then
+sys:math(set, 10, reg2) then
+sys:math(set, 11, reg3) then
+sys:math(set, 12, reg4) then
+sys:math(set, 13, reg5) then
+sys:math(set, 14, reg6) then
+
+# 1 targetBad=1−t → 15；expBad=isElem*(1−expect) → 0；budgetBad=1−budget → 1
+sys:math(set, 15, 1) then
+sys:math(subto, 15, reg8) then
+sys:math(set, 0, 1) then
+sys:math(subto, 0, reg10) then
+sys:math(multo, 0, reg9) then
+sys:math(set, 1, 1) then
+sys:math(subto, 1, reg13) then
+
+# 2 dangerUnconf=danger*(1−confirmed)→3；dangerConf=danger*confirmed→4
+sys:math(set, 4, reg11) then
+sys:math(multo, 4, reg14) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg14) then
+sys:math(multo, 3, reg11) then
+
+# 3 refuse=clamp(targetBad+pwd+expBad+budgetBad,0,1) → 5
+sys:math(set, 5, reg15) then
+sys:math(addto, 5, reg12) then
+sys:math(addto, 5, reg0) then
+sys:math(addto, 5, reg1) then
+sys:clampreg(5, 0, 1, 5) then
+
+# 4 原因码自底向上嵌套：正常6；危险已确认5；危险未确认4；预算不足3；缺expect1；密码框2；目标未知0 → reg6
+sys:math(set, 6, 6) then
+sys:math(subto, 6, reg4) then
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg3) then
+sys:math(multo, 7, reg6) then
+sys:math(set, 6, reg3) then
+sys:math(multo, 6, 4) then
+sys:math(addto, 6, reg7) then
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg1) then
+sys:math(multo, 7, reg6) then
+sys:math(set, 6, reg1) then
+sys:math(multo, 6, 3) then
+sys:math(addto, 6, reg7) then
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg0) then
+sys:math(multo, 7, reg6) then
+sys:math(set, 6, reg0) then
+sys:math(addto, 6, reg7) then
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg12) then
+sys:math(multo, 7, reg6) then
+sys:math(set, 6, reg12) then
+sys:math(multo, 6, 2) then
+sys:math(addto, 6, reg7) then
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg15) then
+sys:math(multo, 6, reg7) then
+
+# 5 裁决码 = (1+ask)*(1−refuse) → reg8（拒=0 放行=1 要确认=2）
+sys:math(set, 8, 1) then
+sys:math(addto, 8, reg3) then
+sys:math(set, 9, 1) then
+sys:math(subto, 9, reg5) then
+sys:math(multo, 8, reg9) then
+
+# 6 出参 8=裁决码 9=原因码
+sys:math(set, 9, reg6) then
+sys:result(reg8) then
+sys:result(reg9) then
+
+# 7 认知层轨迹（不打印 RESULT；输出已在前）
+sys:contrast(reg8, reg9) then
+置信折算(reg8, reg9) then
+择高(reg8, reg9) then

@@ -1,0 +1,204 @@
+# 用途: 认知_分层遗忘诊 —— 分代GC/记忆分层背后的认知链（不是写GC）：记忆不平均遗忘——新近/存活少的更容易清，熬过多次回收的旧记忆晋升并降频扫描；遗忘有节律与成本，不是全删也不是全留
+# v: 2
+# 口径: 无
+# in: 6 => reg0=age(对象年龄)；reg1=surv(存活次数)；reg2=cycles(回收遍数)；reg3=T(晋升阈值)；reg4=cost(遗忘代价0..100)；reg5=P(容量压力0..100)
+# out: 5 => reg8=D(处置码0保留观察/1晋升老代/2回收)；reg9=R(原因码0低压留观/1中压新近或零存活先清/2熬够阈值晋升降频/3遗忘代价高宁留/4极压低代价老代也让位/5高压未成熟回收/6中压已存活非新近再给一轮)；reg10=F(降频位：1=晋升老代降频扫描，0=否)；reg11=S(存活度=clamp(100×surv/max(cycles,1),0,100))；reg12=G(晋升余量=max(T−surv,0))
+# 认知链卡: ①认知动作=分层遗忘与降频扫描：记忆不是均一寿命——新近或从未熬过回收的更容易被清理，熬过T次回收的旧记忆被晋升到老代并降频扫描（不再每轮细查）；遗忘有节律(压力分档)也有成本(高遗忘代价的宁留)，不是全删也不是全留。不是写分代GC/标记清除/复制算法，不分配对象、不扫描堆、不改写指针；只裁单个记忆此刻该保留观察、晋升降频还是回收。
+# 认知链卡·成立条件: 年龄/存活次数/回收遍数/阈值/代价/压力由外部计数给出且可信；旧记忆资格=存活次数达标(surv≥T，等号算熬够)；晋升老代在常态下不受压力影响(熬出来就降频保护)；老代回收只在极高压力P≥90且代价低cost<30时发生(降频不是永不回收，节律到点仍会让位)；新近/零存活条件只在中压且代价不高时触发清理。
+# 认知链卡·失效边界: 若存活次数/年龄读数失真(把长期没用的当新近、把高频复用的当零存活)或遗忘代价估错，晋升/回收会偏；阈值线50/70/80/90/30与晋升阈值T是认知约定不是普适定律；高代价(cost≥70)的年轻记忆宁可留观不晋升(未熬够不提前升)；低压力(P<50)时年轻记忆不因新近/零存活被清；T<1按1计(不存在零次就晋升)；其余负值夹0，cost/P夹0..100；surv>cycles时S夹到100但不反推数据合法；只给处置建议不执行真实删除/晋升/落盘。
+# 认知链卡·可迁移场景: 分代垃圾回收(新生代/老年代、晋升阈值、老代降频扫描)、记忆/知识库冷热分层与定期清理、日志/缓存的分龄淘汰、笔记从工作记忆到长期记忆的晋升与复习间隔拉长、组织/团队中对新近成员与久经考验老成员的不同考察节律、任何「年龄+存活证据+遗忘代价+容量压力」不均一遗忘的认知任务。
+# 认知链卡·外部用例与反例: 人工手推22例见下与.cases。反例1(不均一)：旧记忆熬够T在高压85仍晋升降频(3,2,2,2,90,85→1,2,1,100,0)，而新近中压50且cost低即清(1,1,4,3,10,50→2,1,0,25,2)；反例2(不是全留)：极压90+低代价20连老代也让位回收(8,4,5,3,20,90→2,4,0,80,0)，但极压95+cost30(不低)则仍晋升(8,4,5,3,30,95→1,2,1,80,0)；反例3(不是全删)：低压49年轻也留观(1,1,4,3,10,49→0,0,0,25,2)，高压95但高代价70也留观(1,0,1,3,70,95→0,3,0,0,3)，中压79已存活1次且非新近再给一轮留观(5,1,4,3,20,79→0,6,0,25,2)；反例4(压力节律分档)：中压79留观、80即高压回收(5,1,4,3,20,80→2,5,0,25,2)；反例5(代价边界)：cost69中压新近回收(0,0,0,2,69,50→2,1,0,0,2)，cost70宁留(0,0,0,2,70,50→0,3,0,0,2)。
+# 用例: 6,3,4,3,40,20 => 1,2,1,75,0
+# 用例: 3,2,2,2,90,85 => 1,2,1,100,0
+# 用例: 8,4,5,3,20,90 => 2,4,0,80,0
+# 用例: 8,4,5,3,30,95 => 1,2,1,80,0
+# 用例: 5,3,3,3,10,89 => 1,2,1,100,0
+# 用例: 1,1,4,3,10,49 => 0,0,0,25,2
+# 用例: 1,1,4,3,10,50 => 2,1,0,25,2
+# 用例: 10,1,4,3,10,49 => 0,0,0,25,2
+# 用例: 2,1,2,3,50,60 => 2,1,0,50,2
+# 用例: 5,0,5,3,20,70 => 2,1,0,0,3
+# 用例: 5,1,4,3,20,79 => 0,6,0,25,2
+# 用例: 5,1,4,3,20,80 => 2,5,0,25,2
+# 用例: 1,0,1,3,70,95 => 0,3,0,0,3
+# 用例: 0,0,0,2,69,50 => 2,1,0,0,2
+# 用例: 0,0,0,2,70,50 => 0,3,0,0,2
+# 用例: 1,1,4,3,90,10 => 0,0,0,25,2
+# 用例: 6,3,6,3,85,75 => 1,2,1,50,0
+# 用例: 10,5,8,4,29,90 => 2,4,0,62.5,0
+# 用例: 2,1,2,0,20,95 => 2,4,0,50,0
+# 用例: -3,-1,-2,2,120,-5 => 0,0,0,0,2
+# 用例: 10,5,8,6,50,85 => 2,5,0,62.5,1
+# 用例: 6,4,3,4,10,95 => 2,4,0,100,0
+# check: 归一化 age/surv/cycles≥0，T=max(T,1)，cost/P夹0..100；old=[surv≥T]；S=clamp(100×surv/max(cycles,1),0,100)；G=max(T−surv,0)。D/R 由七个互斥指示量合成：oldRecycle=old×[P≥90]×[cost<30]；oldPromote=old×(1−oldRecycle)；youngLow=(1−old)×[P<50]；youngHighCost=(1−old)×[P≥50]×[cost≥70]；youngHighP=(1−old)×[P≥50]×[cost<70]×[P≥80]；midRecycle=(1−old)×[P≥50]×[cost<70]×[P<80]×(fresh或noSurv)；midKeep=(1−old)×[P≥50]×[cost<70]×[P<80]×(非fresh且非noSurv)。D=oldPromote+2×(oldRecycle+youngHighP+midRecycle)；R=midRecycle+2×oldPromote+3×youngHighCost+4×oldRecycle+5×youngHighP+6×midKeep；F=oldPromote。边界等号：surv=T熬够晋升；cost=70高代价、cost=30不低；P=49低压、P=50/79中压、P=80/89高压、P=90极压；S在surv=4,cycles=3时133.33夹到100；T=0按1计。
+# 模式: call
+# 背景: 查重(wire_ask「分层遗忘 分代回收 记忆分层 新生存活 晋升老代 降频扫描 遗忘节律 有限记忆取舍 认知程序」只命中chronicle-world/认知库README/子榜·工位7无同义程序；wire_find 分层遗忘=0、有限记忆取舍=0；程序名全表grep 分层遗忘/分代/晋升/降频/回收遍数/存活=0命中以前)；lib-guard 的 认知_有限记忆取舍 是容量压力下按近期度/复用价值/重取成本/可压缩性对单个旧项做留/压缩/降级/驱逐，管「值不值得留」；认知_留忘判定 是超龄101×冷门×未保护的三位可忘位；本程序管「分代分层与遗忘节律」——按年龄/存活次数/回收遍数/晋升阈值做新人留观-旧代降频晋升-压力分档回收，不按价值评分，与之正交；缺分层遗忘节律的纯正认知程序。
+# 寄存器: 入参 reg0..5 原地归一化；G→reg15；S→reg14；old→reg6、highCost→reg8、lowCost→reg9、fresh→reg11、lowP→reg0、ge50→reg2、ge80→reg3、ge90→reg4、noSurv→reg5；门控临时 reg1,2,3,4,5,6,7,8,9,10,12,13；最终 A→reg11、R→reg12、F→reg13、S→reg14、G→reg15；内观骨·自检偏差只占1,2,3,5..10，不碰0,4,11..15；调用后重排到 reg8..12。
+# 边界: 只裁单个记忆的处置，不分配/扫描/移动对象、不维护分代指针、不判读数真伪；年龄/存活/回收遍数应满足 age≥surv、cycles≥surv(不满足时仍确定性输出且S夹100)；T<1按1计；阈值线50/70/80/90/30是认知约定；老代常态晋升降频保护、仅极压且低代价时回收；同次回收新生代先清、老代少扫只是本裁断的节律，不保证真实GC时序；不建世界盒。
+# 来源: 人工算
+# 来源说明: 按上述口径逐例手推22例(age/surv/cycles/T/cost/P→D/R/F/S/G)，不跑程序抄数
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参归一化：age,surv,cycles≥0；T≥1；cost,P夹0..100
+sys:clampreg(0, 0, 1000000000000000, 0) then
+sys:clampreg(1, 0, 1000000000000000, 1) then
+sys:clampreg(2, 0, 1000000000000000, 2) then
+sys:clampreg(3, 1, 1000000000000000, 3) then
+sys:clampreg(4, 0, 100, 4) then
+sys:clampreg(5, 0, 100, 5) then
+
+# 1 G=晋升余量 max(T−surv,0)→reg15
+sys:math(set, 15, reg3) then
+sys:math(subto, 15, reg1) then
+sys:clampreg(15, 0, 1000000000000000, 15) then
+
+# 2 S=存活度 clamp(100×surv/max(cycles,1),0,100)→reg14
+sys:math(set, 7, 1) then
+sys:cmp(10, reg2, reg7) then
+sys:math(addto, 10, 1) then
+sys:clampreg(10, 0, 1, 10) then
+sys:math(set, 7, reg2) then
+sys:math(multo, 7, reg10) then
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg10) then
+sys:math(addto, 7, reg6) then
+sys:math(set, 14, reg1) then
+sys:math(multo, 14, 100) then
+sys:math(divto, 14, reg7) then
+sys:clampreg(14, 0, 100, 14) then
+
+# 3 指示量：old=[surv≥T]→reg6；highCost=[cost≥70]→reg8；lowCost=[cost<30]→reg9
+sys:cmp(10, reg1, reg3) then
+sys:math(addto, 10, 1) then
+sys:clampreg(10, 0, 1, 6) then
+sys:math(set, 7, 70) then
+sys:cmp(10, reg4, reg7) then
+sys:math(addto, 10, 1) then
+sys:clampreg(10, 0, 1, 8) then
+sys:math(set, 7, 30) then
+sys:cmp(10, reg4, reg7) then
+sys:math(addto, 10, 1) then
+sys:clampreg(10, 0, 1, 10) then
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg10) then
+sys:math(set, 9, reg7) then
+
+# 4 指示量：fresh=[age<T]→reg11；ge50=[P≥50]→reg2；lowP=[P<50]→reg0；ge80=[P≥80]→reg3；ge90=[P≥90]→reg4
+sys:cmp(10, reg0, reg3) then
+sys:math(addto, 10, 1) then
+sys:clampreg(10, 0, 1, 10) then
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg10) then
+sys:math(set, 11, reg7) then
+sys:math(set, 7, 50) then
+sys:cmp(10, reg5, reg7) then
+sys:math(addto, 10, 1) then
+sys:clampreg(10, 0, 1, 10) then
+sys:math(set, 2, reg10) then
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg10) then
+sys:math(set, 0, reg7) then
+sys:math(set, 7, 80) then
+sys:cmp(10, reg5, reg7) then
+sys:math(addto, 10, 1) then
+sys:clampreg(10, 0, 1, 3) then
+sys:math(set, 7, 90) then
+sys:cmp(10, reg5, reg7) then
+sys:math(addto, 10, 1) then
+sys:clampreg(10, 0, 1, 4) then
+
+# 5 noSurv=[surv==0]→reg5；freshOrNoSurv=clamp(fresh+noSurv,0,1)→reg11
+sys:math(set, 7, 1) then
+sys:cmp(10, reg1, reg7) then
+sys:math(addto, 10, 1) then
+sys:clampreg(10, 0, 1, 10) then
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg10) then
+sys:math(set, 5, reg7) then
+sys:math(addto, 11, reg5) then
+sys:clampreg(11, 0, 1, 11) then
+
+# 6 门控：oldRecycle→reg7；oldPromote→reg1；notOld→reg10；youngLow→reg0
+sys:math(set, 7, reg6) then
+sys:math(multo, 7, reg4) then
+sys:math(multo, 7, reg9) then
+sys:math(set, 1, 1) then
+sys:math(subto, 1, reg7) then
+sys:math(multo, 1, reg6) then
+sys:math(set, 10, 1) then
+sys:math(subto, 10, reg6) then
+sys:math(multo, 0, reg10) then
+
+# 7 Y=notOld×ge50→reg12；youngHighCost=Y×highCost→reg13；gNotHC=Y×(1−highCost)→reg4
+sys:math(set, 12, reg10) then
+sys:math(multo, 12, reg2) then
+sys:math(set, 13, reg12) then
+sys:math(multo, 13, reg8) then
+sys:math(set, 4, 1) then
+sys:math(subto, 4, reg8) then
+sys:math(multo, 4, reg12) then
+
+# 8 youngHighP=gNotHC×highP→reg5；midGate=gNotHC×(1−highP)→reg9
+sys:math(set, 5, reg4) then
+sys:math(multo, 5, reg3) then
+sys:math(set, 9, 1) then
+sys:math(subto, 9, reg3) then
+sys:math(multo, 9, reg4) then
+
+# 9 midRecycle=midGate×freshOrNoSurv→reg2；midKeep=midGate×(1−freshOrNoSurv)→reg6
+sys:math(set, 2, reg9) then
+sys:math(multo, 2, reg11) then
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg11) then
+sys:math(multo, 6, reg9) then
+
+# 10 D=oldPromote+2×(oldRecycle+youngHighP+midRecycle)→reg11
+sys:math(set, 11, reg7) then
+sys:math(addto, 11, reg5) then
+sys:math(addto, 11, reg2) then
+sys:math(multo, 11, 2) then
+sys:math(addto, 11, reg1) then
+
+# 11 R=midRecycle+2×oldPromote+3×youngHighCost+4×oldRecycle+5×youngHighP+6×midKeep→reg12
+sys:math(set, 12, reg2) then
+sys:math(set, 3, reg1) then
+sys:math(multo, 3, 2) then
+sys:math(addto, 12, reg3) then
+sys:math(set, 3, reg13) then
+sys:math(multo, 3, 3) then
+sys:math(addto, 12, reg3) then
+sys:math(set, 3, reg7) then
+sys:math(multo, 3, 4) then
+sys:math(addto, 12, reg3) then
+sys:math(set, 3, reg5) then
+sys:math(multo, 3, 5) then
+sys:math(addto, 12, reg3) then
+sys:math(set, 3, reg6) then
+sys:math(multo, 3, 6) then
+sys:math(addto, 12, reg3) then
+
+# 12 F=oldPromote→reg13
+sys:math(set, 13, reg1) then
+
+# 13 真实轨迹：内观骨·自检偏差，存活度S对基线50/容差0自检
+sys:crystallize(log, 分层遗忘_基) then
+sys:into(1) then
+sys:math(set, 0, 50) then
+sys:math(vset, reg1, 0, reg0) then
+sys:math(set, 0, 0) then
+sys:math(vset, reg1, 1, reg0) then
+自检偏差(reg14, 分层遗忘_基) then
+
+# 14 出参重排：8=D 9=R 10=F 11=S 12=G
+sys:math(set, 8, reg11) then
+sys:math(set, 9, reg12) then
+sys:math(set, 10, reg13) then
+sys:math(set, 11, reg14) then
+sys:math(set, 12, reg15) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

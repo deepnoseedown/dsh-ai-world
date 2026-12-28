@@ -1,0 +1,154 @@
+# 用途: 认知_差异注意诊 —— diff/最小编辑脚本背后的认知链（不是写 diff 算法）：面对新旧两版/两状态，不重搬全量；先分变域与未变域（未变域当背景不重复消耗注意），算变化率与变化幅度并对照阈值：变化小只报增量，变化太大提醒重看全貌；计数不一致则停报因
+# v: 1
+# 口径: 入 changed=变化项数、total=总项数、magnitude=变化幅度(0..100)、rate_thr=变化率阈值(0..100)、mag_thr=幅度阈值(0..100)；先夹紧且只信 changed≤total；无效(changed>total)→模式2停/原因5；有效时未变u=total−changed，变化率r=changed×100/total(total=0且changed=0取0)，changed=0→模式0/原因0无变化；changed>0：rate>rate_thr且magnitude>mag_thr→模式1重看全貌/原因4双超；仅rate超→模式1/原因2；仅magnitude超→模式1/原因3；两者都不超(等号不超)→模式0只报增量/原因1。
+# in: 5 => reg0=changed变化项数(≥0)；reg1=total总项数(≥0)；reg2=magnitude变化幅度(0..100)；reg3=rate_thr变化率阈值(0..100)；reg4=mag_thr变化幅度阈值(0..100)
+# out: 5 => reg8=变化项数changed；reg9=未变项数u=max(0,total−changed)；reg10=变化率r=changed×100/total(无效或total=0→0)；reg11=注意模式码(0只报增量/1重看全貌/2停-计数无效)；reg12=原因码(0无变化只报零增量/1变化小只报增量/2变化率超阈重看全貌/3幅度超阈重看全貌/4率与幅度双超重看全貌/5计数无效停)
+# 认知链卡: ①认知动作=差异注意与增量优先（面对新旧两版/两状态，不重搬全量；先只看变域与未变域，未变域当背景不重复消耗注意；算变化率与幅度并对照阈值：变化小只报增量省注意，变化太大提醒重看全貌防旧框架掩盖结构性变化；计数不一致则停报因）；不是写 diff/LCS/最小编辑算法，不读文本、不生成编辑脚本、不落盘，只裁注意模式与增量/全貌取舍。
+# 认知链卡·成立条件: changed/total为可信非负计数且0≤changed≤total；magnitude为0..100可信变化幅度读数；rate_thr/mag_thr为0..100阈值；未变u=total−changed；变化率r=changed×100/total；严格大于阈值才算「太大」，等号仍只报增量；计数无效不得硬算。
+# 认知链卡·失效边界: changed>total→计数不一致停模式2/原因5，不假装能比较；total=0且changed=0→无项可较按无变化零增量；读数失真（结构性变化未体现在计数或幅度上）会把大变化误报为小增量；阈值线是认知约定；重看全貌只是提醒重新分配注意不是全量搬运；未变域不重复消耗不等于永不再看；不执行真实 diff、不验证内容正确性、不判变化好坏；越界夹紧(changed/total≥0，magnitude/阈值0..100)。
+# 认知链卡·可迁移场景: 新旧版本diff摘要只报变更行、日志/快照增量巡检、文档修订只注意改处、界面/状态只重绘变化域、学习订正只看错处、监控指标变化过大时回看全局全貌、任何「变域突出、未变域作背景」的注意分配。
+# 认知链卡·反例: changed=0虽幅度读数高也按无变化零增量(0,100,90,30,70→0,100,0,0,0)；等号不触发重看(30,100,70,30,70→30,70,30,0,1)；率超但幅度不超→重看R2(31,100,20,30,70→31,69,31,1,2)；幅度超但率不超→重看R3(10,100,71,30,70→10,90,10,1,3)；双超→重看R4(40,100,80,30,70→40,60,40,1,4)；计数无效changed>total→停2/5(101,100,0,30,70→101,0,0,2,5)；空集total=0,changed=0→0,0,0,0,0；未变域计数正确保留(10,100,20,30,70→10,90,10,0,1)。
+# 用例: 0,100,0,30,70 => 0,100,0,0,0
+# 用例: 10,100,20,30,70 => 10,90,10,0,1
+# 用例: 30,100,70,30,70 => 30,70,30,0,1
+# 用例: 31,100,20,30,70 => 31,69,31,1,2
+# 用例: 10,100,71,30,70 => 10,90,10,1,3
+# 用例: 40,100,80,30,70 => 40,60,40,1,4
+# 用例: 1,4,10,25,70 => 1,3,25,0,1
+# 用例: 2,4,10,25,70 => 2,2,50,1,2
+# 用例: 3,4,10,80,70 => 3,1,75,0,1
+# 用例: 5,20,50,30,70 => 5,15,25,0,1
+# 用例: 7,20,70,30,70 => 7,13,35,1,2
+# 用例: 7,20,71,30,70 => 7,13,35,1,4
+# 用例: 101,100,0,30,70 => 101,0,0,2,5
+# 用例: 50,0,90,30,70 => 50,0,0,2,5
+# 用例: 0,0,0,30,70 => 0,0,0,0,0
+# 用例: 5,10,101,0,90 => 5,5,50,1,4
+# 用例: -5,10,150,-10,200 => 0,10,0,0,0
+# check: 无效changed>total优先停模式2/原因5/未变0/率0（101,100,0,30,70→101,0,0,2,5；50,0,90,30,70→50,0,0,2,5）。有效changed=0→模式0/原因0/率0（0,100,0,30,70→0,100,0,0,0；0,0,0,30,70→0,0,0,0,0；0,100,90,30,70→0,100,0,0,0）。changed>0：率r=changed×100/total；r>rate_thr且mag>mag_thr→模式1/原因4（40,100,80,30,70→40,60,40,1,4；5,10,101,0,90→5,5,50,1,4）；仅率超→模式1/原因2（31,100,20,30,70→31,69,31,1,2；2,4,10,25,70→2,2,50,1,2；7,20,70,30,70→7,13,35,1,2）；仅幅度超→模式1/原因3（10,100,71,30,70→10,90,10,1,3）；都不超等号不算→模式0/原因1（10,100,20,30,70→10,90,10,0,1；30,100,70,30,70→30,70,30,0,1；1,4,10,25,70→1,3,25,0,1）；越界夹紧：-5,10,150,-10,200→0,10,0,0,0。
+# 模式: call
+# 背景: wire_ask/wire_find 查重「差异注意诊/重看全貌」0命中；认知_版本合并诊=两版相对共同祖先的改动比较与合并裁决（自动合/取一边/人裁/停），认知_趋势回读/拐点预警=跨时间读数的增量趋势/拐点，认知_两尺对撞=两独立读数差与冲突位；本程序不裁合并、不看时间趋势、不量两尺冲突，只裁「变域 vs 未变背景」的注意分配及只报增量/重看全貌。
+# 寄存器: 入参存11=changed 12=total 13=magnitude 14=rate_thr 15=mag_thr；内观骨·自检偏差(magnitude对基线槽0=mag_thr/槽1=0)占1,2,3,5..10得dev=mag−mag_thr→7；mag_high→6，invalid=[changed>total]→0，Npos→2，u→8，divisor→3，rate→9，valid→3，c_pos→1，rate_high→5，any_big→2，look_full→10，small→7，vc→2，RH_v→3，MH_v→1，reason→4，mode→5；最后重排8..12。
+# 边界: 不写 diff/LCS/最小编辑脚本、不读文件/世界、不落盘；计数与幅度由外部差异器给；changed/total按非负计数夹紧，magnitude/阈值夹0..100；等号不算超阈；invalid停不是比较结果而是拒绝硬算；重看全貌只是注意提醒非全量搬运。
+# 来源: 人工算
+# 来源说明: 按差异注意认知链（未变域作背景→算变率/幅度→小则只报增量、超阈则重看全貌、计数无效停）手推17例，不跑程序抄数
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参归一：changed→11 total→12 magnitude→13 rate_thr→14 mag_thr→15
+sys:math(set, 11, reg0) then
+sys:clampreg(11, 0, 1000000000000000, 11) then
+sys:math(set, 12, reg1) then
+sys:clampreg(12, 0, 1000000000000000, 12) then
+sys:math(set, 13, reg2) then
+sys:clampreg(13, 0, 100, 13) then
+sys:math(set, 14, reg3) then
+sys:clampreg(14, 0, 100, 14) then
+sys:math(set, 15, reg4) then
+sys:clampreg(15, 0, 100, 15) then
+
+# 1 内观骨·自检偏差：magnitude 对基线槽0=mag_thr/槽1=0 → reg8=dev=magnitude−mag_thr（正=幅度超阈）
+sys:crystallize(log, 差异注意_阈) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg15) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 1, reg5) then
+自检偏差(reg13, 差异注意_阈) then
+sys:math(set, 7, reg8) then
+
+# 2 mag_high=[dev>0]→6；invalid=[changed>total]→0；u=max(0,total−changed)→8
+sys:math(set, 1, 0) then
+sys:cmp(2, reg7, reg1) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 6, reg2) then
+sys:math(set, 5, reg11) then
+sys:math(subto, 5, reg12) then
+sys:math(set, 1, 0) then
+sys:cmp(2, reg5, reg1) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 0, reg2) then
+sys:math(set, 8, reg5) then
+sys:math(multo, 8, -1) then
+sys:clampreg(8, 0, 1000000000000000, 8) then
+
+# 3 Npos=[total>0]→2；divisor=total*Npos+(1−Npos)→3；rate=changed*100/divisor*valid→9；valid=1−invalid→3
+sys:math(set, 3, 0) then
+sys:cmp(2, reg12, reg3) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 3, reg12) then
+sys:math(multo, 3, reg2) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg2) then
+sys:math(addto, 3, reg5) then
+sys:math(set, 9, reg11) then
+sys:math(multo, 9, 100) then
+sys:math(divto, 9, reg3) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg0) then
+sys:math(multo, 9, reg3) then
+
+# 4 c_pos=[changed>0]→1；rate_high=[rate>rate_thr]→5；any_big=rate_high∨mag_high→2；look_full=valid*c_pos*any_big→10；small=valid*c_pos*(1−any_big)→7
+sys:math(set, 5, 0) then
+sys:cmp(2, reg11, reg5) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 1, reg2) then
+sys:cmp(2, reg9, reg14) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 5, reg2) then
+sys:math(set, 2, reg5) then
+sys:math(multo, 2, reg6) then
+sys:math(set, 10, reg5) then
+sys:math(addto, 10, reg6) then
+sys:math(subto, 10, reg2) then
+sys:math(set, 2, reg10) then
+sys:math(set, 10, reg3) then
+sys:math(multo, 10, reg1) then
+sys:math(multo, 10, reg2) then
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg2) then
+sys:math(multo, 7, reg3) then
+sys:math(multo, 7, reg1) then
+
+# 5 原因：vc=valid*c_pos→2；RH_v=vc*rate_high→3；MH_v=vc*mag_high→1；small + 2*RH_v*(1−mag_high) + 3*MH_v*(1−rate_high) + 4*RH_v*mag_high + 5*invalid→4；模式=look_full+2*invalid→5
+sys:math(set, 2, reg3) then
+sys:math(multo, 2, reg1) then
+sys:math(set, 3, reg2) then
+sys:math(multo, 3, reg5) then
+sys:math(set, 1, reg2) then
+sys:math(multo, 1, reg6) then
+sys:math(set, 4, reg7) then
+sys:math(set, 2, 1) then
+sys:math(subto, 2, reg6) then
+sys:math(multo, 2, reg3) then
+sys:math(multo, 2, 2) then
+sys:math(addto, 4, reg2) then
+sys:math(set, 2, 1) then
+sys:math(subto, 2, reg5) then
+sys:math(multo, 2, reg1) then
+sys:math(multo, 2, 3) then
+sys:math(addto, 4, reg2) then
+sys:math(set, 2, reg3) then
+sys:math(multo, 2, reg6) then
+sys:math(multo, 2, 4) then
+sys:math(addto, 4, reg2) then
+sys:math(set, 2, reg0) then
+sys:math(multo, 2, 5) then
+sys:math(addto, 4, reg2) then
+sys:math(set, 5, reg0) then
+sys:math(multo, 5, 2) then
+sys:math(addto, 5, reg10) then
+
+# 6 出参：8=changed 9=未变u 10=变化率rate 11=注意模式码 12=原因码（先搬u/rate，再写8..12）
+sys:math(set, 2, reg8) then
+sys:math(set, 3, reg9) then
+sys:math(set, 12, reg4) then
+sys:math(set, 8, reg11) then
+sys:math(set, 9, reg2) then
+sys:math(set, 10, reg3) then
+sys:math(set, 11, reg5) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

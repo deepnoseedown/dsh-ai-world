@@ -1,0 +1,22 @@
+{
+  "_说明": "外部证据源候选模板（样例，不是已接入源；不得伪造 license/hash/测试）",
+  "id": "example-external-check",
+  "name": "示例外部检查器",
+  "kind": "external-adapter",
+  "stage": "evidence",
+  "appliesTo": ["entity", "program"],
+  "input": {"实体": "实体 id", "dir": "世界目录"},
+  "output": "支持/反对/缺项（须归一化）",
+  "status": "trial",
+  "match": ["example-external-check"],
+  "limitations": "只作候选；未过回归前不进主判决",
+  "admission": {
+    "license": "Apache-2.0",
+    "sourceUrl": "https://example.invalid/repo",
+    "sourceHash": "0000000000000000",
+    "sandbox": true,
+    "writesWorld": false,
+    "network": false,
+    "tests": {"cases": 3, "passed": 3}
+  }
+}

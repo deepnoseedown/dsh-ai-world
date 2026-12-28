@@ -1,0 +1,23 @@
+## 补记（2026-12-09 深夜）
+
+  · 宿主闸已扩到 4 级：1 桌面（默认）｜2 执行｜3 写盘（含 `crystallize(file)`）｜4 读盘。
+  · `QIYUAN_TRACE=1` 统一格式：`TRACE <力晶> (<库名|native>)`，纯 stderr，一个正则可解。
+  · 想算「谁真的在用」，必须用这个 trace，别再拿「名字在源码里出现过」当用量。
+
+  ==============================
+  补记（2026-12-10 · 0.2.19）
+  ==============================
+
+  · **TRACE 现在只有一个打点**：链执行器的 `then` 结算处、`syntax_execute` 之前。
+    原生动作一行一个；库调用由 `is_imported` 分支负责（带库名），两处用 `is_imported` 互斥，不再双打。
+  · 已知残留：库调用**展开体内部**的动作也会各出一行；要压掉得给 `__FORCE_BEGIN__` 配一个真正发射的
+    `__FORCE_END__` + 展开深度（布尔值不够，嵌套库会提前清零）。
+  · 2026-12-10 12号：该残留已修（0.2.24）——展开时发射 `__FORCE_END__`，执行器维护 `g_expand_depth`，
+    TRACE 只在深度 0 打；循环回跳处复位深度防泄漏。实测：判定_比只出「判定_比 (库名)」+ 外层动作。
+  · **`sys:weigh` 紧跟 math/explore/crystallize 时会被整条跳过**（main.c 8337，历史 hack）。
+    语义没动（改它诊断全变），但现在会打一条告警进 `warnings[]`。⟹ 想真正减压，别把 weigh 紧跟在数据动作后面。
+  · 每次运行结束，stderr 必有一行 `[DONE] results=… asserts=失败/总数 delta=… truncated=…`；
+    `qiyuan --help` 列全部环境变量与硬限制（单 token ≤255、不读 stdin）。
+  · 程序内查帮助：`sys:help(math|loop|assert|result|trace|gate|all)`。
+
+  📦#[Ω-操控·补记]{核:trace唯一打点·weigh静默跳过已告警·[DONE]·--help,∇P:.86,源:2026-12-10}

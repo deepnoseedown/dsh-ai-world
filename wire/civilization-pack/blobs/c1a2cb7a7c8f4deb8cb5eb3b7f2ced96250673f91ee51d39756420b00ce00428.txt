@@ -1,0 +1,13 @@
+## 037 Exception｜捕获/抛出异常
+
+髓：Exception：捕获/抛出异常（模块 内置，对应 Windows API RaiseException、SetUnhandledExceptionFilter）；参数：错误信息；返回：异常对象；示例：原文未给；用途：步骤执行错误捕获、任务异常处理。
+链：# 037 Exception → 函数名 Exception（异常捕获） → 所在模块 内置 → 对应Windows API RaiseException、SetUnhandledExceptionFilter → 功能 捕获/抛出异常 → 参数 错误信息 → 返回值 异常对象 → 示例代码 原文未给 → 来源文件 ai_desktop_agent.py → 用途 步骤执行错误捕获、任务异常处理
+判据：查 #037 条目是否给全原文所给字段：函数名 Exception（异常捕获）；所在模块 内置；对应 Windows API RaiseException、SetUnhandledExceptionFilter；功能 捕获/抛出异常；原文未给 示例代码；来源文件 ai_desktop_agent.py；用途 步骤执行错误捕获、任务异常处理。
+钥：Exception 内置 捕获/抛出异常 RaiseException、SetUnhandledExceptionFilter
+界：只适用 #037 条目所记 Exception 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:760-777
+抓时：2026-12-26T05:42:05.738Z
+骨谱：257d5a1eb430cdb1
+层：L3
+批：代码程序-20261226-01

@@ -1,0 +1,6 @@
+## G 交付规矩（接手必读）
+
+- 写前 `sf_rollback`；写后 `sf_diancang_import`＋`wire_link`＋`wire_tag`＋`sf_diancang_verify`；数不平就停。
+- 原文全层 L3 未实测：写成「未验」不写「已证」；缺参写 缺[未]；不跨人写成已跨。
+- 不动 楚轩部落／140 种子；不 `wire_place`；不 强制:true。
+- 卷都在 `E:\DeepSeek 工作区\知识大陆\`：本典｜骨架卷｜公式卷｜六爻卷｜检验卷｜阈值网格卷｜对撞卷｜研究方向卷（本卷）。

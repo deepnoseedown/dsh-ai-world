@@ -1,0 +1,77 @@
+# 用途: 留存判据 —— 一次调用连做 20 次记忆探针，直接出「留存率」一个百分数（常驻判据）
+# v: 2
+# 出处: 工位7 意见「壳网:记忆留存率做成常驻判据 现在手测5次5次读到42 要自动连跑记比例」
+# 与 记忆留存.wu 的分工:
+#   记忆留存.wu = 每跑一次记一次（累加器，要人反复调用）
+#   留存判据.wu = 一次调用做 20 次（判据，出比例）；槽约定沿用 记忆留存 v2：5=标记 6=累计命中 7=累计次数
+# 口径: 每轮探针＝vget 槽5 读标记，**等于 42 记命中，否则不记**。20 轮全做完再写回槽 6/7。
+#   留存率 = floor(100 × 累计命中 ÷ 累计次数)，累计次数为 0 时按 1 防除零。
+# 模式: call
+# in: 0
+# out: 4
+# check: 出 reg8=本轮命中(0..20)、reg9=累计命中、reg10=累计次数、reg11=留存率%
+#   ⚠ v1 用 cmp 直接加：cmp(槽值,42) 在「槽空(0) < 42」时返回 -1，20 次累加成 -20，命中恒 0。
+#      v2 改用 when_eq（槽值 == 42 才把 reg3 置 1），只会得到 0/1，不会再出负数。
+#   ⚠ 为什么用「20 组硬写」而不是 爆(20)：实测 爆(3) 的循环体只吃第一个动作，出 1 不出 3
+#     （板上 意·工位7_lead9·缺·解释器:循环体只吃1动作无数组，此坑已进解释器箱）。
+#     ★ 2026-12-16 解释器0 更正：这条只在不写 环尾 时成立。写了 环尾 之后，循环到环尾之间
+#       全部动作整段进循环——实测 两动作 × 爆3 = 33（不写环尾 = 3）。所以「硬写 20 组」不是必须的，
+#       用 晶:时(爆,20) 循环 ... 环尾 也能跑满。本程序保留硬写只为不改行为，语义上已可选。
+#   用例 2026-12-15 首跑（槽里还没有标记）=> reg8=0，reg10 加 20
+#   用例 第二次跑（上轮已写回标记）=> reg8=20，留存率 100
+#   反例：留存率不许超过 100；reg10 每次必涨 20（20 轮真的跑了，不是 1 轮冒充）
+# ⚠ 写回槽只在 save:true 落盘；wu_run 直跑 reg14=0 会报「节点 id 是 0」，记忆路径必须 wu_world act=call。
+#   ★ 2026-12-16 解释器0 补：分两个入口——wu_run 不注入 reg14（恒 0）；wu_world act=call 默认注入
+#     （实测 reg14=2147432652，index.js:11991）。上面那句「wu_run 直跑」说的是 wu_run，没错，
+#     但别误读成"所有入口都不注入"。
+# 回滚: 删 progs/留存判据.wu 即回滚（新建文件，无被引用；世界零改动）
+痛苦 then
+晶:时(爆, 999) then
+系统:math(vget, reg14, 5, reg5) then
+系统:math(vget, reg14, 6, reg9) then
+系统:math(vget, reg14, 7, reg10) then
+系统:math(set, 8, 0) then
+系统:math(set, 3, 0) then
+系统:math(set, 0, reg5) then
+系统:math(set, 1, 42) then
+系统:when_eq then 系统:math(set, 3, 1) then
+系统:math(addto, 8, reg3) then
+系统:math(addto, 8, reg3) then
+系统:math(addto, 8, reg3) then
+系统:math(addto, 8, reg3) then
+系统:math(addto, 8, reg3) then
+系统:math(addto, 8, reg3) then
+系统:math(addto, 8, reg3) then
+系统:math(addto, 8, reg3) then
+系统:math(addto, 8, reg3) then
+系统:math(addto, 8, reg3) then
+系统:math(addto, 8, reg3) then
+系统:math(addto, 8, reg3) then
+系统:math(addto, 8, reg3) then
+系统:math(addto, 8, reg3) then
+系统:math(addto, 8, reg3) then
+系统:math(addto, 8, reg3) then
+系统:math(addto, 8, reg3) then
+系统:math(addto, 8, reg3) then
+系统:math(addto, 8, reg3) then
+系统:math(addto, 8, reg3) then
+系统:math(set, 5, 20) then
+系统:math(addto, 9, reg8) then
+系统:math(addto, 10, reg5) then
+系统:math(set, 6, 42) then
+系统:math(vset, reg14, 5, reg6) then
+系统:math(vset, reg14, 6, reg9) then
+系统:math(vset, reg14, 7, reg10) then
+系统:math(set, 11, reg9) then
+系统:math(set, 12, 100) then
+系统:math(multo, 11, reg12) then
+系统:math(divto, 11, reg10) then
+系统:math(floorto, 11) then
+系统:math(set, 8, reg8) then
+系统:math(get, 8) then
+系统:math(set, 9, reg9) then
+系统:math(get, 9) then
+系统:math(set, 10, reg10) then
+系统:math(get, 10) then
+系统:math(set, 11, reg11) then
+系统:math(get, 11) then

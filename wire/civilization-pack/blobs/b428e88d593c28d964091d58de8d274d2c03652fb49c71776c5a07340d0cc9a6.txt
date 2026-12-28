@@ -1,0 +1,10 @@
+### 工具没装怎么办（这条能救一整天的功夫）
+
+`features/` 下每个 `.mjs` 都是可装卸的子功能，`features/` 里几十个模块，装才生效。
+```
+sf_map                      ← 先看有哪些、哪个没装
+subfeature {act:"install", 模块:"<名>.mjs", 名:"<名>"}   ← 装
+subfeature {act:"remove", 名:"<名>"}                      ← 卸
+subfeature {act:"list"}                                   ← 当前装了哪些
+```
+装失败常见两因：① `needs = []` 空数组会被拒（必须显式列依赖）② 工具名被已装的占住（如 `sf_window`）。

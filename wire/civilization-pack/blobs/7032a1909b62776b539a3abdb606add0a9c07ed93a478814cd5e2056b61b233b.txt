@@ -1,0 +1,13 @@
+## 心流强度计算
+
+髓：# 心流强度计算 match = １.０ - abs(self.challenge_level - self.skill_level)
+链：# 心流强度计算 ｜ match = 1.0 - abs(self.challenge_level - self.skill_level) ｜ self.flow_intensity = match * (self.attention_pool / self.max_attention) ｜
+判据：查 心流强度计算 是否给出原文所给字段：核、公理。
+钥：心流强度计算 
+界：只适用 心流强度计算 条目；超出该条目所述则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：11胚种网络/《胚种代码投影层》.txt:103-106
+抓时：2026-12-26T06:19:19.409Z
+骨谱：59c2d9a0c0fa6fcd
+层：L3
+批：11胚种网络-20261226-04

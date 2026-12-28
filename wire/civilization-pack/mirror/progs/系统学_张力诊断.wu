@@ -1,0 +1,35 @@
+# 用途: 系统学_张力诊断 —— 张力涌现四问：相容？可弃？结构够？→ 退化/先崩/第三产物
+# v: 1
+# in: 3
+# out: 3
+# 界: 入 reg0=相容(1是/0否) reg1=可弃(1是/0否) reg2=结构够(1是/0否)；出 reg8=判定码(1相容退化 2可弃退化 3结构弱先崩 4张力场→求第三产物) reg9=第三产物位(1=码4) reg10=先崩位(1=码3)
+# check: 优先级 相容→1；否则可弃→2；否则结构不够→3；否则→4
+# 来源: 人工算——闲逛·候选·张力涌现·2026-12-19（四问：相容/可弃/结构够/求非A非B第三产物）；L0 操作化
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 8, 4) then
+sys:math(set, 6, 0) then
+sys:math(set, 7, 1) then
+sys:when_eq(0, 7) then sys:math(set, 8, 1) then
+sys:when_eq(0, 7) then sys:math(set, 6, 1) then
+sys:math(set, 12, 1) then
+sys:math(subto, 12, reg6) then
+sys:math(multo, 12, reg1) then
+sys:when_eq(12, 7) then sys:math(set, 8, 2) then
+sys:when_eq(12, 7) then sys:math(set, 6, 1) then
+sys:math(set, 12, 1) then
+sys:math(subto, 12, reg6) then
+sys:math(set, 13, 1) then
+sys:math(subto, 13, reg2) then
+sys:math(multo, 12, reg13) then
+sys:when_eq(12, 7) then sys:math(set, 8, 3) then
+sys:math(set, 9, 0) then
+sys:math(set, 7, 4) then
+sys:when_eq(8, 7) then sys:math(set, 9, 1) then
+sys:math(set, 10, 0) then
+sys:math(set, 7, 3) then
+sys:when_eq(8, 7) then sys:math(set, 10, 1) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then

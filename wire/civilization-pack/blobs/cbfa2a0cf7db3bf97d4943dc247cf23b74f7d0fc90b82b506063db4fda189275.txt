@@ -1,0 +1,9 @@
+# 八、三个仓库
+
+| 仓库 | 存什么 | 怎么查 |
+|---|---|---|
+| 砖头 | 拆下来的散料 | `voxel_query({withBricks:true})` |
+| 图纸 | 整栋建筑 | `voxel_query` 的 `blueprints` |
+| 宏 | 参数化模板 | `voxel_catalog` |
+
+拆除时：固化过的 → 存图纸；散件 → 只变散砖。

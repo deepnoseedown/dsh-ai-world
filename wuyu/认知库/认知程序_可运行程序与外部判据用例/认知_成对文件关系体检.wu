@@ -1,0 +1,19 @@
+# 用途: 认知_成对文件关系体检 —— 给两份文本做 看→较→称→桥→固→回看 的成对关系体检
+# v: 1
+# 模式: run
+# in: 0
+# out: 1
+# 依赖: 认知库sssss（含 2026-12-17 新补 桥接固化 / 挂接称量）
+# 口径: 观察(看一眼)+结构(看判/称记)+拓扑(搭桥互通/桥接固化)+关联(挂接称量)+递归(回看)+固化(固一枚)
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+看一眼("E:\DeepSeek 工作区\out\基元表\A实跑证\fixtures\src.txt") then
+看判("E:\DeepSeek 工作区\out\基元表\A实跑证\fixtures\src.txt", "E:\DeepSeek 工作区\out\基元表\A实跑证\fixtures\ref.txt") then
+称记("E:\DeepSeek 工作区\out\基元表\A实跑证\fixtures\src.txt", "E:\DeepSeek 工作区\out\基元表\A实跑证\fixtures\ref.txt") then
+搭桥互通("E:\DeepSeek 工作区\out\基元表\A实跑证\fixtures\pairA.txt", "E:\DeepSeek 工作区\out\基元表\A实跑证\fixtures\pairB.txt") then
+桥接固化("E:\DeepSeek 工作区\out\基元表\A实跑证\fixtures\pairA.txt", "E:\DeepSeek 工作区\out\基元表\A实跑证\fixtures\pairB.txt") then
+挂接称量("E:\DeepSeek 工作区\out\基元表\A实跑证\fixtures\pairA.txt", "E:\DeepSeek 工作区\out\基元表\A实跑证\fixtures\pairB.txt") then
+回看("E:\DeepSeek 工作区\out\基元表\A实跑证\fixtures\src.txt") then
+固一枚(成对文件关系体检_完成) then
+sys:result(1) then

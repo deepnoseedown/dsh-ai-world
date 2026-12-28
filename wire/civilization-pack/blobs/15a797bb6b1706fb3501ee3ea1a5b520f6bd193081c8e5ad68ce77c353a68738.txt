@@ -1,0 +1,27 @@
+### 他怎么切分世界
+
+**一个事务提交了，想撤销。怎么办？**
+
+**天真的做法**：把数据改回去。
+
+**他的做法**：**什么都不改，只把 meta 页指回上一个版本。**
+
+```c
+newest = metas[0]->mm_txnid < metas[1]->mm_txnid;   // 0/1，哪个是新的
+previous = newest ^ 1;                               // 另一个
+
+if (!metas[previous]->mm_txnid || metas[newest]->mm_txnid != txnid)
+    rc = MDB_CANT_ROLLBACK;          // 只能回滚「上一个」版本
+else {
+    MDB_txn txn = {0};
+    txn.mt_env = env;
+    txn.mt_txnid = txnid & 1;         // ← 见下
+    rc = mdb_env_write_meta(&txn);    // 把那个「很旧的」meta 重写一遍
+}
+```
+
+**为什么能用**：
+
+**copy-on-write 保证了「旧版本的数据从来没被覆盖」。** 旧 meta 指向的页，一个字节都没变。
+
+**所以「回滚」只是让旧 meta 变成有效版本 —— 数据本来就是好的。**

@@ -1,0 +1,14 @@
+# 占用: reg0..reg1
+判定_比:
+sys:math(set, 0, #wave) then sys:math(set, 1, #amber) then sys:cmp(2, reg0, reg1) then sys:math(get, 2) then
+
+判定_千分比:
+sys:math(set, 0, #wave) then sys:math(multo, 0, 1000) then sys:math(set, 1, #amber) then sys:cmp(2, reg0, reg1) then sys:math(get, 2) then
+
+判定_距:
+sys:math(set, 0, #wave) then sys:math(subto, 0, #amber) then sys:math(get, 0) then
+
+# 判据: 段号 = trunc(a/b)；只对 a≥0 有意义；负数按 C 截断（-7/2=-3），不作判据闸
+# 参数位: #wave=a #amber=b ｜ 示例: 判定_段号(7,2)→3；判定_段号(-7,2)→-3（实测）
+判定_段号:
+sys:math(set, 0, #wave) then sys:math(divto, 0, #amber) then sys:math(set, 1, reg0) then sys:math(modto, 1, 1) then sys:math(subto, 0, reg1) then sys:math(get, 0) then

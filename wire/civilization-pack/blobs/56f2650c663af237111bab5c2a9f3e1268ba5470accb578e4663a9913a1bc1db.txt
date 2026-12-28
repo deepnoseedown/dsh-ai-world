@@ -1,0 +1,13 @@
+## 检查是否与问题描述相反
+
+髓：# 检查是否与问题描述相反 if narrative.description not in moment.get('description', ''):
+链：# 检查是否与问题描述相反 ｜ if narrative.description not in moment.get('description', ''): ｜ exc = ExceptionMoment( ｜ description=moment.get('description', ''), ｜ context=moment.get('context', {}), ｜ outcome=moment.get('outcome', ''), ｜ frequency=1 ｜ ) ｜ exceptions.append(exc) ｜ self.exception_library.append(exc) ｜ return exceptions ｜ def construct_steps(self, exceptions: List[ExceptionMoment]) -> ｜ List[ActionStep]: ｜ """以例外为基础建构行动步骤""" ｜ steps = [] ｜ for exc in exceptions[:3]:  # 取前3个例外 ｜ step = ActionStep( ｜ description=f"复现: {exc.description}", ｜ based_on=exc.description[:20], ｜ difficulty=2, ｜ timeframe="本周" ｜ ) ｜ steps.append(step) ｜ self.action_plans.append(steps) ｜ return steps ｜ def full_pipeline(self, narrative: ProblemNarrative, ｜ history: List[Dict]) -> Dict: ｜ """完整三阶段流水线""" ｜ deconstruct_result = self.deconstruct(narrative) ｜ exceptions = self.find_exceptions(narrative, history) ｜ steps = self.construct_steps(exceptions) ｜ return { ｜ 'deconstruct': deconstruct_result, ｜ 'exceptions_found': len(exceptions), ｜ 'action_plan': steps, ｜ 'first_step': steps[0].description if steps else "暂无行动建议" ｜ } ｜ ''' ｜ 骨架6：表现状态调控 ｜ '''python ｜ """
+判据：查 检查是否与问题描述相反 是否给出原文所给字段：核、公理。
+钥：检查是否与问题描述相反 
+界：只适用 检查是否与问题描述相反 条目；超出该条目所述则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：11胚种网络/《胚种代码投影层》.txt:703-747
+抓时：2026-12-26T06:19:19.409Z
+骨谱：94664b635ed7f7c4
+层：L3
+批：11胚种网络-20261226-04

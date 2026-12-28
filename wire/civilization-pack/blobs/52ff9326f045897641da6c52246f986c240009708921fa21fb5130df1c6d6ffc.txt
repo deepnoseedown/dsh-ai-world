@@ -1,0 +1,13 @@
+## 简化的线性拟合
+
+髓：# 简化的线性拟合 outputs = [p.output_data for p in self.io_history]
+链：# 简化的线性拟合 ｜ outputs = [p.output_data for p in self.io_history] ｜ avg = sum(outputs) / len(outputs) ｜ self.transparent_model = lambda x: avg ｜ return self.transparent_model ｜ def predict(self, input_data: Any) -> Any: ｜ if self.transparent_model: ｜ return self.transparent_model(input_data) ｜ return None ｜ def validate(self, test_pairs: List[IO_Pair]) -> float: ｜ """验证预测准确率""" ｜ if not self.transparent_model: ｜ return 0.0 ｜ correct = 0 ｜ for pair in test_pairs: ｜ pred = self.predict(pair.input_data) ｜ if pred == pair.output_data: ｜ correct += 1 ｜ return correct / len(test_pairs) ｜ ''' ｜ 骨架2：痕迹反推处理器 ｜ '''python ｜ """
+判据：查 简化的线性拟合 是否给出原文所给字段：核、公理。
+钥：简化的线性拟合 
+界：只适用 简化的线性拟合 条目；超出该条目所述则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：11胚种网络/《胚种代码投影层》.txt:374-398
+抓时：2026-12-26T06:19:19.409Z
+骨谱：e3772d3f03b336be
+层：L3
+批：11胚种网络-20261226-04

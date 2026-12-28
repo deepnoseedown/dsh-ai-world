@@ -1,0 +1,12 @@
+## 认知链84·「这次为什么返回」和「进程什么状态」是两个独立问题
+
+髓：**「观察到的现象」和「被观察对象的状态」要分成两个字段**——合并会制造出「观察即事实」的幻觉
+链：`TerminalWaitReason = 'stdin_read' | 'inferred_idle' | 'timeout' | 'session_exit'`（Why one interactive send returned control to its caller）｜`TerminalSessionStatus = {kind:'running'} | {kind:'exited'; exitCode; signal}`（Top-level PTY process status, **independent of a send's wait reason**）；有输出 `stdin_read`+`running`（合并成 running→丢掉「有输出」）｜**空闲推测 `inferred_idle`＋`running`**（合并成 idle→**误以为进程死了**）｜超时 `timeout`＋`running`（合并→不知道进程还活着）｜进程退出 `session_exit`＋`exited`（这时两个才对得上）；「推测空闲」是一个**猜测**——可能只是它暂时没输出；若和进程状态合并，就变成「进程现在是空闲状态」，而**从「没输出」到「空闲」是推断，不是事实**
+判据：①「为什么返回」和「对象什么状态」是分开的吗（合并→会丢信息）②有没有「推测」类的返回原因（有→必须和真实状态分开，否则推测会被当事实）③能不能出现「原因说结束了，但状态说还在跑」（能→对，这就是正确设计）
+界：失效：同步阻塞调用（返回即结束）
+
+来源：认知链库.md:728-736
+抓时：2026-12-19T09:12:16.913Z
+骨谱：fd9ea91834eafae4
+层：L3
+批：白嫖资源改造库-20261219

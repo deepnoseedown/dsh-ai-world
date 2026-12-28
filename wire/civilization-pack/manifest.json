@@ -1,0 +1,27 @@
+{
+  "name": "dsh-ai-world-civilization-pack",
+  "version": "1.0.0",
+  "kind": "bundled-world-snapshot",
+  "createdAt": "2026-12-28T15:03:43.265Z",
+  "sourceWorldBase": "4ac2fad2",
+  "world": {
+    "version": 299052,
+    "entities": 10360,
+    "checksum": "946eed778ceb5e19",
+    "logBytes": 8365570,
+    "blobs": 9617,
+    "bodyEntities": 8323,
+    "sourceLogSha256": "35c7310e2f7e6054b9a1c40ea6efa0a833602c96fd83489c293aa83991c0ab69",
+    "sourceAnchorsSha256": "466561238ed8217c1e3b2d37745d06ad6e47acbb780e9e58a40337af4f9eff9c",
+    "sourceImmunitySha256": "68573b9faee11f83eb1f6841dffe3c2228f1c5680223573bd87495cedc8d7957"
+  },
+  "mirror": {
+    "files": 2126,
+    "bytes": 24748896,
+    "excludedRoots": [
+      "_tmp",
+      "_派生"
+    ],
+    "bomStripped": 15
+  }
+}

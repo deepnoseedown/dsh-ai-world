@@ -1,0 +1,138 @@
+# 用途: 认知_张力场诊 —— 张力场三闸可复算诊断：入 6 个 0/1 位(nc,x,drop,strong,third,red) → 出 state 0–6 + 可用（仅 state=4 为1；非法输入→0）
+# v: 1
+# 口径: 纯判序（不判真假，只筛候选）：nc=0→0；x=0→1；drop=1→2；strong=0→3；third=0→5；red=1→6；其余→4。可用=1 仅当 state=4
+# in: 6 => reg0=nc（约束≥2？）；reg1=x（不可同时满足？）；reg2=drop（可弃？）；reg3=strong（结构够？）；reg4=third（有第三产物？）；reg5=red（第三产物可归约于任一约束？）
+# out: 2 => reg8=state(0输入不足/1相容退化/2可弃无场/3弱结构崩/4真张力有第三产物/5张力未产/6假第三可归约)；reg9=可用(1仅state=4；非法输入→0且state=0)
+# 用例: 1,1,0,1,1,0 => 4,1
+# 用例: 1,0,0,1,0,0 => 1,0
+# 用例: 1,1,1,1,1,0 => 2,0
+# 用例: 1,1,0,0,1,0 => 3,0
+# 用例: 1,1,0,1,0,0 => 5,0
+# 用例: 1,1,0,1,1,1 => 6,0
+# 用例: 0,1,0,1,1,0 => 0,0
+# check: 判序严格按 0→1→2→3→5→6→4；可用=state==4；合法位须是0/1，任一位非0/1→state=0、可用=0。例 110110→4,1；100100→1,0；111110→2,0；110010→3,0；110100→5,0；110111→6,0；010110→0,0
+# 模式: call
+# 背景: 世界需求单 需求·认知_张力场诊·2026-12-19（v101448）：把「张力场」三闸做成可复算诊断；六位由人按证据给，程序不验真假只分类。
+# 寄存器: 入参先搬 6..11；12=校验和 13=合法位；算术判序后 state 存 reg1、可用 reg4 → 出参先 sys:result（8/9），末尾 contrast+置信折算+择高 触发轨迹（不打印 RESULT）
+# 已知边界: 不验六个位所依据的证据真假；位非0/1按非法→state0可用0；可用仅state=4；不改世界。
+# 来源: 人工算
+# 来源说明: 按需求单判序与 7 条用例手推，不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+import 认知库/各骨细分专题力晶库/内观细库sssss then
+import 认知库/各骨细分专题力晶库/度量细库sssss then
+
+# 0 入参搬 6..11
+sys:math(set, 6, reg0) then
+sys:math(set, 7, reg1) then
+sys:math(set, 8, reg2) then
+sys:math(set, 9, reg3) then
+sys:math(set, 10, reg4) then
+sys:math(set, 11, reg5) then
+
+# 1 合法性校验：Σ abs(v*(1−v)) 必须=0 → reg12；valid → reg13
+sys:math(set, 12, 0) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg6) then
+sys:math(set, 4, reg6) then
+sys:math(multo, 4, reg3) then
+sys:math(abs, 4) then
+sys:math(addto, 12, reg4) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg7) then
+sys:math(set, 4, reg7) then
+sys:math(multo, 4, reg3) then
+sys:math(abs, 4) then
+sys:math(addto, 12, reg4) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg8) then
+sys:math(set, 4, reg8) then
+sys:math(multo, 4, reg3) then
+sys:math(abs, 4) then
+sys:math(addto, 12, reg4) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg9) then
+sys:math(set, 4, reg9) then
+sys:math(multo, 4, reg3) then
+sys:math(abs, 4) then
+sys:math(addto, 12, reg4) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg10) then
+sys:math(set, 4, reg10) then
+sys:math(multo, 4, reg3) then
+sys:math(abs, 4) then
+sys:math(addto, 12, reg4) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg11) then
+sys:math(set, 4, reg11) then
+sys:math(multo, 4, reg3) then
+sys:math(abs, 4) then
+sys:math(addto, 12, reg4) then
+sys:math(set, 5, 0) then
+sys:cmp(2, reg12, reg5) then
+sys:math(set, 3, reg2) then
+sys:math(abs, 3) then
+sys:math(set, 4, 1) then
+sys:math(subto, 4, reg3) then
+sys:math(set, 13, reg4) then
+
+# 2 判序：inner5=4+2*red → reg0
+sys:math(set, 0, reg11) then
+sys:math(multo, 0, 2) then
+sys:math(addto, 0, 4) then
+
+# inner4 = (1−third)*5 + third*inner5 → reg1
+sys:math(set, 1, 1) then
+sys:math(subto, 1, reg10) then
+sys:math(multo, 1, 5) then
+sys:math(set, 2, reg10) then
+sys:math(multo, 2, reg0) then
+sys:math(addto, 1, reg2) then
+
+# inner3 = (1−strong)*3 + strong*inner4 → reg0
+sys:math(set, 0, 1) then
+sys:math(subto, 0, reg9) then
+sys:math(multo, 0, 3) then
+sys:math(set, 2, reg9) then
+sys:math(multo, 2, reg1) then
+sys:math(addto, 0, reg2) then
+
+# inner2 = drop*2 + (1−drop)*inner3 → reg1
+sys:math(set, 1, reg8) then
+sys:math(multo, 1, 2) then
+sys:math(set, 2, 1) then
+sys:math(subto, 2, reg8) then
+sys:math(multo, 2, reg0) then
+sys:math(addto, 1, reg2) then
+
+# inner1 = (1−x)*1 + x*inner2 → reg0
+sys:math(set, 0, 1) then
+sys:math(subto, 0, reg7) then
+sys:math(set, 2, reg7) then
+sys:math(multo, 2, reg1) then
+sys:math(addto, 0, reg2) then
+
+# state = nc * inner1 → reg1；非法输入 state=0
+sys:math(set, 1, reg6) then
+sys:math(multo, 1, reg0) then
+sys:math(multo, 1, reg13) then
+
+# 可用 = (state==4) → reg4
+sys:math(set, 5, 4) then
+sys:cmp(2, reg1, reg5) then
+sys:math(set, 3, reg2) then
+sys:math(abs, 3) then
+sys:math(set, 4, 1) then
+sys:math(subto, 4, reg3) then
+
+# 3 出参：8=state 9=可用
+sys:math(set, 8, reg1) then
+sys:math(set, 9, reg4) then
+sys:result(reg8) then
+sys:result(reg9) then
+
+# 4 认知层轨迹（不打印 RESULT；输出已在前）
+sys:contrast(reg8, reg9) then
+置信折算(reg8, reg9) then
+择高(reg8, reg9) then

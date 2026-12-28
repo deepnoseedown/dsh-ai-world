@@ -1,0 +1,29 @@
+# 用途: 学科发展_可问率初测口径 —— 初测可问率主数与补同义词/补标后命中率另列，纯算术两出参
+# v: 1
+# 口径: reg8=H0*100/Q0（Q0=0→0）；reg9=H1*100/Q1（Q1=0→0）；不取整，保留浮点；进4个非负整数计数
+# in: 4 => reg0=H0 初测命中数；reg1=Q0 初测问数；reg2=H1 补同义词/补标后命中数；reg3=Q1 补标后问数
+# out: 2 => reg8=主数·初测可问率%；reg9=另列·补后命中率%
+# check: reg8 = Q0>0 ? H0*100/Q0 : 0；reg9 = Q1>0 ? H1*100/Q1 : 0（H0/Q0 主数只认初测，不混补后命中）
+# 来源: 世界实体 节·学科发展学·本典·2026·12·26·561d34ee85「可问率主数只认初测，补同义词后的命中另列。」；节·学科发展学·本典·2026·12·26·e08b5fbc8f「不把可问当已验」；学科发展学·经验卡002·存储改造后逐篇准入走docImport.md:9「可问率主数只认初测；补同义词/补标后的 8/8 单列。」；学科发展学·经验卡003·表体系批量准入三道预检.md:9「补后8/8不是可问率，主数只认初测」；口径同 认知_摄取六率仪表 可问率 H*100/Q
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+# 主数·初测可问率：reg8 = H0*100/Q0，Q0=0 时 0
+sys:math(set, 4, 0) then
+sys:math(set, 5, 1) then
+sys:when_lt(4, 1) then sys:math(set, 5, reg1) then
+sys:math(set, 8, 0) then
+sys:when_lt(4, 1) then sys:math(set, 8, reg0) then
+sys:when_lt(4, 1) then sys:math(multo, 8, 100) then
+sys:math(divto, 8, reg5) then
+# 另列·补后命中率：reg9 = H1*100/Q1，Q1=0 时 0
+sys:math(set, 6, 1) then
+sys:when_lt(4, 3) then sys:math(set, 6, reg3) then
+sys:math(set, 9, 0) then
+sys:when_lt(4, 3) then sys:math(set, 9, reg2) then
+sys:when_lt(4, 3) then sys:math(multo, 9, 100) then
+sys:math(divto, 9, reg6) then
+sys:math(set, 10, reg8) then
+sys:math(set, 11, reg9) then
+sys:math(get, 10) then
+sys:math(get, 11) then

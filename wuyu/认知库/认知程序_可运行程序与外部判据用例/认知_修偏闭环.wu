@@ -1,0 +1,83 @@
+# 用途: 认知_修偏闭环 —— 修复骨·补差回中 × 内观骨·自检分级：向目标两修一步，再给偏差定级
+# v: 1
+# 口径: 真七夸克执行体组合（不是纯算术）：补差回中=衡+差，自检分级=差+衡+晶
+# in: 5  => reg0=当前值x0，reg1=目标t，reg2=单步上限m，reg3=预警阈，reg4=告警阈
+# out: 8 => reg8=最终读数x2，reg9=最终残余r2=x2−t，reg10=总修正量x2−x0，reg11=达标位2，reg12=等级，reg13=有符号偏差(x2−基线t)，reg14=第一修后读数x1，reg15=第一修残余r1=x1−t
+# 用例: 92,100,5,3,8 => 100,0,8,1,0,0,97,-3
+# 用例: 100,100,5,3,8 => 100,0,0,1,0,0,100,0
+# 用例: 80,100,5,3,8 => 90,-10,10,0,2,-10,85,-15
+# 用例: 108,100,5,3,8 => 100,0,-8,1,0,0,103,3
+# 用例: 95,100,2,3,8 => 99,-1,-4,0,0,-1,97,-3
+# 用例: 92,100,2,3,8 => 96,-4,4,0,1,-4,94,-6
+# check: 92→100 m=5 必须两修 97→100；100→100 必须零修正且达标；80→100 m=5 两修只到90，残余-10 判告警2；108→100 两修 103→100；95→100 m=2 两修只到99；92→100 m=2 两修只到96 判预警1
+# 来源: 人工算
+# 来源说明: 按两骨定义手推（补差回中每步封顶m、x'=x−sign(x−t)·min(|x−t|,m)；自检分级以t为基线，|偏差|>预警阈记1、>告警阈再加1），不看程序实现
+# 模式: call
+# 槽约定：修偏_修复 槽0=当前值、槽1=目标；修偏_自检 槽0=基线t、槽1=预警阈、槽2=告警阈、槽3=暂存m、槽4=暂存第一修后x1
+# 寄存器纪律：补差回中占1..13（仅 reg0/14/15 幸存）；自检分级占1,2,5..10（reg3/4/11..15 幸存）；故两修之间把 x1 暂存节点槽4，最终结果才一次性搬到 reg8..reg15
+# 已知边界：固定调用两次补差回中（第一次已达标时第二次为0修正，幂等）；自检分级不改槽、只固化本轮痕，故基线取目标值t
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# ── 一 · 保底：输入 x0/t 放进补差回中不碰的 reg14/reg15 ──
+sys:math(set, 14, reg0) then
+sys:math(set, 15, reg1) then
+
+# ── 二 · 写修复骨节点：槽0=当前值x0，槽1=目标t ──
+sys:crystallize(log, 修偏_修复) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg0) then
+sys:math(vset, reg1, 1, reg15) then
+
+# ── 三 · 写内观骨节点：槽0=基线t，槽1=预警阈，槽2=告警阈，槽3=暂存m ──
+sys:crystallize(log, 修偏_自检) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg15) then
+sys:math(vset, reg1, 1, reg3) then
+sys:math(vset, reg1, 2, reg4) then
+sys:math(vset, reg1, 3, reg2) then
+
+# ── 四 · 第一修：补差回中，x0→x1 ──
+补差回中(修偏_修复, reg2) then
+sys:math(set, 4, reg8) then
+sys:crystallize(log, 修偏_自检) then
+sys:into(1) then
+sys:math(vset, reg1, 4, reg4) then
+sys:math(vget, reg1, 3, reg2) then
+
+# ── 五 · 第二修：补差回中，x1→x2；残余/达标位先落暂存 ──
+补差回中(修偏_修复, reg2) then
+sys:math(set, 4, reg8) then
+sys:math(set, 0, reg9) then
+sys:math(set, 12, reg4) then
+sys:math(subto, 12, reg14) then
+sys:crystallize(log, 修偏_自检) then
+sys:into(1) then
+sys:math(vget, reg1, 4, reg13) then
+sys:math(set, 3, reg13) then
+sys:math(subto, 3, reg15) then
+
+# ── 六 · 内观骨：用最终读数 x2 对基线 t 定级（等级→reg8，偏差→reg9）──
+# gem: 自检分级 体内末句 crystallize(log,#wave) 只认字面量；写 reg+4 让 math_get_var 的 atoi("+4") 认成 reg4，而 crystallize 的前缀检查只看 reg 后紧跟的一位是否数字（'+' 不是）→ 不当成寄存器名、无告警。这是库自身 #wave 兼作节点名的绕法，不是新骨。
+自检分级(reg+4, 修偏_自检) then
+sys:math(set, 14, reg8) then
+sys:math(set, 15, reg9) then
+sys:math(set, 5, reg13) then
+
+# ── 七 · 出参重排到 reg8..reg15（证明机在末尾追加 get 8/9/…，只认 reg8 起连续 N 个）──
+sys:math(set, 10, reg12) then
+sys:math(set, 12, reg14) then
+sys:math(set, 13, reg15) then
+sys:math(set, 8, reg4) then
+sys:math(set, 9, reg0) then
+sys:math(set, 14, reg5) then
+sys:math(set, 15, reg3) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then
+sys:result(reg14) then
+sys:result(reg15) then

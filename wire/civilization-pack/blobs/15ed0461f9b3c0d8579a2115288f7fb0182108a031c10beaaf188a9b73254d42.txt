@@ -1,0 +1,13 @@
+## 039 input｜从控制台读取用户输入
+
+髓：input：从控制台读取用户输入（模块 内置，对应 Windows API ReadConsoleW）；参数：提示字符串；返回：输入字符串；示例：task = input("What...?")；用途：接收用户语音/文字任务指令。
+链：# 039 input → 函数名 input → 所在模块 内置 → 对应Windows API ReadConsoleW → 功能 从控制台读取用户输入 → 参数 提示字符串 → 返回值 输入字符串 → 示例代码 task = input("What...?") → 来源文件 ai_desktop_agent.py → 用途 接收用户语音/文字任务指令
+判据：查 #039 条目是否给全原文所给字段：函数名 input；所在模块 内置；对应 Windows API ReadConsoleW；功能 从控制台读取用户输入；参数、返回值、示例代码；来源文件 ai_desktop_agent.py；用途 接收用户语音/文字任务指令。
+钥：input 内置 从控制台读取用户输入 ReadConsoleW
+界：只适用 #039 条目所记 input 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:802-821
+抓时：2026-12-26T05:42:05.738Z
+骨谱：4aaa683edc20db1d
+层：L3
+批：代码程序-20261226-01

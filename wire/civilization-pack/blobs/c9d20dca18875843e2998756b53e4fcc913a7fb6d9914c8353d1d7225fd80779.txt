@@ -1,0 +1,6 @@
+### 1 统一工作入口（便宜·先做）
+
+- 输入：一个问题 / 一张单。
+- 路径：sf_diancang_views / sf_diancang_map → 候选 → wire_source 分页读 → sf_diancang_verify / sf_verdict → 记账。
+- 验收：新助手照一张卡走完“找→读→验→交”，不靠背 50+ 工具。
+- 现状：views / map / tree / verify 已有；缺的是把它们串成一张流程卡。

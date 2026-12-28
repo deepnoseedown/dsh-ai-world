@@ -1,0 +1,57 @@
+## 链 14 · 四个闸门，每个都有独立理由
+
+**知识来源**：行业共识 —— 「多个早退条件分开写，好打日志」
+**我看到的实例**：`noa/world.js` 的 `possiblyQueueChunkForMeshing`（2026）
+
+**问题**
+一个区块什么时候该重新生成网格？条件很多，怎么写才不会漏、不会重？
+
+**想法**
+**四个独立的早退判断，每个只回答一个问题。**
+
+```js
+function possiblyQueueChunkForMeshing(world, chunk) {
+    // ① 它变了吗？
+    if (!(chunk._terrainDirty || chunk._objectsDirty)) return false
+
+    // ② 造网格所需的信息齐了吗？
+    if (chunk._neighborCount < chunk.minNeighborsToMesh) return false
+
+    // ③ 已经在队列里了吗？（普通队列）
+    if (world._chunksToMesh.includes(chunk.i, chunk.j, chunk.k)) return false
+
+    // ④ 已经在优先队列里了吗？
+    if (world._chunksToMeshFirst.includes(chunk.i, chunk.j, chunk.k)) return false
+
+    // 都过了 → 按邻居完整度分到两条队列之一
+    var queue = (chunk._neighborCount === 26)
+        ? world._chunksToMeshFirst   // 邻居全齐，优先
+        : world._chunksToMesh        // 邻居不满，普通
+    queue.add(chunk.i, chunk.j, chunk.k)
+
+    // 排序是惰性的：每加 20 个才排一次
+    world._sortMeshQueueEvery++
+    if (world._sortMeshQueueEvery > 20) {
+        sortQueueByDistanceFrom(world, queue)
+        world._sortMeshQueueEvery = 0
+    }
+    return true
+}
+```
+
+**凭什么这样想是对的**
+- **每个闸门回答一个独立问题**：变了没 / 齐了没 / 重复没 / 优先级对没
+- **闸门顺序是先便宜后昂贵**：布尔判断 → 比较 → 两次 `includes`（线性查找）
+- **排队和排序分开**：先保证「进得来」，再考虑「排得对」
+
+**特别值得记：** `_neighborCount === 26` 才进优先队列 —— **26 是 3×3×3 减 1**。
+邻居全齐的区块才能一次性正确造出网格；缺邻居的造出来会在边界显示错误的洞。
+
+**反例**
+把所有条件写成一个 `if (a && b && c && d)`。
+**出问题时不知道卡在第几个条件**，而且不能给每个条件加日志。
+
+**可迁移的**
+
+> **一组「该不该做」的条件，写成串联的独立早退，不要写成一个复合 `&&`。**
+> 每个早退都能单独打日志、单独计数、单独关掉。

@@ -1,0 +1,18 @@
+### 他怎么切分世界
+
+**「可写」不是布尔值，是三态：**
+
+```c
+if (IS_SUBP(mp) || IS_WRITABLE(txn, mp))
+    return MDB_SUCCESS;              // ① 本事务已经改过它
+
+if (!IS_MUTABLE(txn, mp)) {
+    ... 新分配一页，复制 ...        // ② 只读快照里的页
+} else if (!IS_DIRTY_NW(txn, mp)) {
+    rc = mdb_page_unspill(txn, mp, &np);   // ③ 脏但被换出去了
+} else {
+    ... 属于祖先事务，复制一份 ...   // ④ 脏但在父事务里
+}
+```
+
+**四种处理，不是两种。**

@@ -1,0 +1,4 @@
+## 链 50 · 边界键是哨兵，不是数据
+
+**知识来源**：CLRS 的哨兵节点
+**我看到的实例**：`LMDB/mdb.c` 的 `mdb_node_search` + `mdb_page_search_root`（2011–）

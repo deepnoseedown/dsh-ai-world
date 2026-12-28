@@ -1,0 +1,34 @@
+# 经验·PC控制·微信控制与系统音量·2026-12-27
+
+环境：Windows 1920x1080 @125%（DPI 120）。以下坐标均为物理像素。微信进程 Weixin.exe，窗口类 Qt51514QWindowIcon（Qt 自绘）。
+
+## 一、微信暴露了什么（实测 UIA 树）
+主窗口 hwnd 853094，标题"微信"，最大化 [-9,-9,1938,1038]。pc_helper -cmd tree -hwnd 853094 -max 400 -depth 12 只回 8 个节点：
+[0] Window '微信'
+[1] Pane 'Weixin' rect=[1919,1019,1,1]
+[2] Pane 'MMUIRenderSubWindowHW' rect=[0,0,1920,1020]
+[3] TitleBar '微信'（offscreen）
+[4] Button '最小化' id=Minimize
+[5] Button '还原' id=Restore
+[6] Button '上下文帮助' id=Help
+[7] Button '关闭' id=Close
+联系人和聊天内容都不在 UIA 树里，读不到；只能靠坐标（或截图+OCR/视觉、键盘快捷键）。
+
+## 二、微信坐标（实测）
+1. 任务栏微信图标：Button '微信 - 1 个运行窗口' rect=[1348,1020,55,60] 中心=(1375,1050)。实测落点 (1376,1049)/(1365,1050)。
+   - 单击 = 打开/恢复；双击 = 恢复后第二下又最小化（实测双击后仍最小化）。固定用单击。
+2. 单击后窗口可能不是最大化：实测恢复成 [401,140,1118,809]，需 ShowWindow(hwnd,3) 才到 [-9,-9,1938,1038]（zoomed=True）。后面所有坐标按最大化记。
+3. 联系人"jsfsz（孟源）"：最大化主窗内落点 (192,378)。双击它 → 弹出独立聊天窗口（新顶层 hwnd，实测 19925254，标题 'jsfsz（孟源）'，rect=[460,140,766,809]）。
+4. 聊天窗口输入框：落点 (625,800) 实测成功（首测 (631,811) 也在框内）。
+5. 发送按钮：落点 (1152,904)（在聊天窗口 rect 内右下角）。未确认发送前不要点。
+6. 关键坑：聊天窗是独立顶层窗口，键鼠动作必须指定聊天窗 hwnd（19925254），不能对主窗 853094 发 keys——pc_helper keys 会先激活主窗，把字打到主窗去了（实测第一次就错在这里）。正确：pc_helper -cmd click -hwnd <chatH> -x 625 -y 800；再 pc_helper -cmd keys -hwnd <chatH> -keysB64 <base64('123')>；不要按回车（回车=发送）。
+
+## 三、系统音量（统一走系统音量）
+1. 任务栏音量按钮（永久固定位置）：Button '音量 扬声器 (HECATE G15 GAMING HEADSET): 72%' rect=[1775,1020,30,60] 中心=(1790,1050)。实测落点 (1790,1050)。名字里的百分比是当前系统音量。
+2. 调音量的首选（不用点坐标）：keybd_event VK_VOLUME_DOWN=0xAE / VK_VOLUME_UP=0xAF，每次约 2%；实测 63% →（DOWN×5）52% →（UP×10）72%，小窗播放时照常生效，OSD 会弹出。
+3. 读当前值：pc_helper -cmd tree -hwnd 65760 -max 220 -depth 10 → Button name 以 '音量 ' 开头，含 'N%'。
+4. 要精确到指定百分比：CoreAudio IAudioEndpointVolume.SetMasterVolumeLevelScalar（无 OSD）；要镜头里有 OSD 就用音量键。
+5. 结论：声音调节统一走系统音量。任务栏音量按钮坐标 (1790,1050) 作为固定参考已记录；实际调节直接用音量键/系统接口，不需要进入该坐标。
+
+## 四、入口对比（备查）
+吾语终端.exe --exec "pc windows" 是薄包装，转给同一个 D:\bianyiqi\pc_helper.exe，输出 JSON 一致；pc 子命令覆盖 windows/tree/wait/shot/activate/click/keys/paste/el。缺口（读鼠标坐标、双击、ShowWindow、VK 音量键、循环/计时/JSON 解析）用 PowerShell 补。

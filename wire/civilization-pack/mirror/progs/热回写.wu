@@ -1,0 +1,40 @@
+# 用途: 热回写 —— 按壳网检索命中次数，算出「热」几级：热:1（冷）／热:2（温）／热:3（热）
+# v: 7
+# 出处: 解释器0 箱「入 progs/热回写.wu 按检索命中次数写 热 1或2或3 回流第一版」
+# 依据（写之前先读世界的吾语硬约束，不再靠试错）:
+#   蓝图 08-吾语植入·蓝图.md 第 4 段 H18：语言只有 12 个数字槽，tags 是字符串看不见也写不了
+#     ⟹ 语言判数字，宿主写语义。本程序**只算热级，不回写**，写回由宿主做。
+#   第 6 段「力晶：能用与别用」：能用 cmp/addto/set/get/when/when_eq/when_lt；**clampreg 不在清单里**。
+#   when 系列的标准用法（照 种子1292_固定支出占比.wu L22-28 的既有写法）:
+#     先把两个操作数放进 reg0 与 reg1，再 `when/when_eq/when_lt then <一个动作> then`
+#     —— 条件成立才执行紧跟的那个动作，不成立就跳过它。
+#   实测 2026-12-15：cmp(A,B) 返回 -1/0/1 落 reg2；shell_count 命中数落 reg8。
+# 口径: 命中数 = sys:shell_count(词槽)，写 reg8（main.c:4415）。
+#   热级：默认 1；命中≥2 升到 2；命中≥6 升到 3。用 when_lt 逆着写（命中<阈值 就退回低档）：
+#     reg9 = 3
+#     reg0=命中, reg1=6；when_lt（命中<6）→ reg9=2
+#     reg0=命中, reg1=2；when_lt（命中<2）→ reg9=1
+#   两个 when_lt 顺序不能反：先判高档，再用低档覆盖，低档更严所以最后落的值才对。
+# 模式: call
+# in: 0
+# out: 2
+# check: 出 reg8=命中数、reg9=热级（1/2/3）；末态把这两个真出参留在 reg8/reg9
+#   用例 2026-12-15 实测：词槽=壳网 → 命中 30 ⟹ reg9=3
+#   反例：词槽=阿巴阿巴绝无此词汇zzz → 命中 0 ⟹ reg9=1
+#   反例：reg9 只许 1/2/3（v1 出 4、v5 出 -1，都是同源错）
+# 回滚: 删 progs/热回写.wu 即回滚（新建文件，无被引用；世界零改动）
+痛苦 then
+晶:时(爆, 999) then
+sys:shell_count(壳网) then
+系统:math(set, 3, reg8) then
+系统:math(set, 9, 3) then
+系统:math(set, 0, reg3) then
+系统:math(set, 1, 6) then
+系统:when_lt then 系统:math(set, 9, 2) then
+系统:math(set, 0, reg3) then
+系统:math(set, 1, 2) then
+系统:when_lt then 系统:math(set, 9, 1) then
+系统:math(get, 3) then
+系统:math(get, 9) then
+系统:math(set, 8, reg3) then
+系统:math(set, 9, reg9) then

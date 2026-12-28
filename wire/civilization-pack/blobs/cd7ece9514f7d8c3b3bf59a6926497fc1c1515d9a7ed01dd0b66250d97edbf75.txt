@@ -1,0 +1,9 @@
+## 十三、数据模型
+
+```
+世界 = 一组实体 + 一条 delta 日志 + 一个版本号（= 最后一条 delta 的 seq）
+delta = {seq,id,act,field,old,new,at,wall,actor}；字段级（一次改 3 字段 = 3 条）
+日志只追加（历史不可变）；删字段只标 deprecated，改语义只许改名
+checksum = canonical() 的 sha256 前 16 位，只由一处算（锁 m1）
+```
+未定：合并规则（倾向「冲突不合并、标待裁决」）、资产包格式。`缺[未]`

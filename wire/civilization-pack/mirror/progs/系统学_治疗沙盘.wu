@@ -1,0 +1,52 @@
+# 用途: 系统学_治疗沙盘 —— 处方卡＋可行性沙盘：带宽/归因→处方码；成本因子/转译/合法性→可行指数→系统治疗位；综合位
+# v: 1
+# in: 8
+# out: 4
+# 界: 入 reg0=带宽B(0..1) reg1=结构证据E reg2=同症复现R reg3=结构异常S reg4=只治个体A(0/1) reg5=f=min(1,Ci/Cs) reg6=转译率Tr(0..1) reg7=合法性L(0..1)；出 reg8=处方码(0观察 1治系统 2治个体 3转介) reg9=可行指数×100 reg10=系统治疗位(0/1/2) reg11=综合位(1=处方码1且系统治疗位≥1)
+# check: 处方码规则同系统学_处方卡；reg9=100*L*Tr*f；reg10: ≥50→2,≥25→1,否则0；reg11= (reg8=1 且 reg10≥1)
+# 来源: 人工算——R4 处方卡＋治疗成本比（补14 L462-464、补15 L472-474）合成；L0 操作化
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+# 带宽位 → reg12
+sys:math(set, 13, 0.3) then
+sys:math(set, 12, 0) then
+sys:when_ge(0, 13) then sys:math(set, 12, 1) then
+# 系统优先位 → reg14
+sys:math(set, 14, 0) then
+sys:math(set, 13, 2) then
+sys:when_ge(1, 13) then sys:math(set, 14, 1) then
+sys:when_ge(3, 13) then sys:math(set, 14, 1) then
+sys:math(set, 13, 1) then
+sys:when_ge(2, 13) then sys:math(set, 14, 1) then
+# 转介位 → reg15
+sys:math(set, 15, 0) then
+sys:math(set, 13, 0) then
+sys:when_eq(12, 13) then sys:math(set, 15, 1) then
+# 处方码 → reg8
+sys:math(set, 8, 0) then
+sys:math(set, 13, 1) then
+sys:when_eq(4, 13) then sys:math(set, 8, 2) then
+sys:when_eq(14, 13) then sys:math(set, 8, 1) then
+sys:when_eq(15, 13) then sys:math(set, 8, 3) then
+# 可行指数 → reg9
+sys:math(set, 9, reg7) then
+sys:math(multo, 9, reg6) then
+sys:math(multo, 9, reg5) then
+sys:math(multo, 9, 100) then
+# 系统治疗位 → reg10
+sys:math(set, 10, 0) then
+sys:math(set, 13, 25) then
+sys:when_ge(9, 13) then sys:math(set, 10, 1) then
+sys:math(set, 13, 50) then
+sys:when_ge(9, 13) then sys:math(set, 10, 2) then
+# 综合位 → reg11
+sys:math(set, 11, 0) then
+sys:math(set, 13, 1) then
+sys:when_eq(8, 13) then sys:math(set, 11, 1) then
+sys:math(set, 13, 0) then
+sys:when_eq(10, 13) then sys:math(set, 11, 0) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then

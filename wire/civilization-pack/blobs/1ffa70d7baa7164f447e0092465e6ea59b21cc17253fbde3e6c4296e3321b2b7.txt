@@ -1,0 +1,4 @@
+## 链 40 · 按数量对半分是错的：分裂点要按字节算，还要加偏向
+
+**知识来源**：Knuth TAOCP Vol.3 / Comer 1979
+**我看到的实例**：`LMDB/mdb.c` 的 `mdb_page_split` 分裂点选择（Howard Chu，2011–）

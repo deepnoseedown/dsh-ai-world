@@ -1,0 +1,85 @@
+# 用途: 认知_调度医案偏置诊 —— 世界OS v8 调度里医案加成（∇P百分点+证型码×10）把有效最高优先推过330/360阈值的偏置诊：给有效优先、医疗加价、距两阈余量、是否被医疗加成改带
+# v: 1
+# 口径: 读数对撞（对撞细库，两读数→有符号差/方向码/绝对差）比较 有效优先 与 330；算术：有效优先 eff=base+nablaPct+syndrome×10；医疗加价 delta=nablaPct+syndrome×10；距330余量 m330=eff−330（读数对撞 reg8）；距360余量 m360=eff−360；阈值漂移位 flip=(base<330≤eff)∨(base<360≤eff)
+# in: 3 => reg0=base（最高优先分=优先场分+龄，>=0）；reg1=nablaPct（医案∇P百分点，0..100）；reg2=syndrome（证型码0平人/不适用..8崩溃，0..8）
+# out: 5 => reg8=有效优先 eff；reg9=医疗加价 delta；reg10=距330有符号余量 m330；reg11=距360有符号余量 m360；reg12=阈值漂移位 flip（医疗加成把base从阈下推过330或360→1，否则0）
+# 用例: 320,5,1 => 335,15,5,-25,1
+# 用例: 320,5,0 => 325,5,-5,-35,0
+# 用例: 350,5,1 => 365,15,35,5,1
+# 用例: 350,5,0 => 355,5,25,-5,0
+# 用例: 330,0,0 => 330,0,0,-30,0
+# 用例: 329,0,1 => 339,10,9,-21,1
+# 用例: 0,0,0 => 0,0,-330,-360,0
+# 用例: 100,80,8 => 260,160,-70,-100,0
+# 用例: 300,10,5 => 360,60,30,0,1
+# 用例: 360,20,0 => 380,20,50,20,0
+# 用例: 319,0,1 => 329,10,-1,-31,0
+# 用例: 329,0,3 => 359,30,29,-1,1
+# check: eff=base+nablaPct+syndrome×10；delta=nablaPct+syndrome×10；m330=eff−330有符号；m360=eff−360有符号；flip=1当且仅当 base<330且eff>=330（320,5,1→335 flip1）或 base<360且eff>=360（350,5,1→365 flip1；300,10,5→360 flip1），若base已在阈上不叫漂移（330,0,0→330 flip0；360,20,0→380 flip0）；边界 eff=330不漂（base=330）；eff=360且base<360算漂（300,10,5→360 flip1）；319→329未过330 flip0；329→359只过330 flip1
+# 模式: call
+# 背景: 2026-12-19 工位7·thresh 学习世界OS v8（调度.wu v8：有效最高优先=最高优先+∇P×100+证型码×10，再走v7阈值330/360）与新增对撞骨细分库后写：审计医案输入是否把基础优先推过调度阈值；不替代调度程序，只做偏置诊断
+# 寄存器: 入参存 11=base 12=nablaPct 13=syndrome；eff→reg14；delta→reg15；读数对撞(reg14,330) 占 reg6/7/3/2/8/9/10 与 into(1)→reg1，reg8=margin330；之后 m360→reg4、effge330→reg2、baselt330→reg5、flip330→reg6、effge360→reg3、baselt360→reg7、flip360→reg0、flip→reg6；最后出 8..12
+# 边界: base以分为单位（优先场分+龄），nablaPct与证型码须按调度 v8 口径折成整数百分点/码；不重算调度最终动作、不读世界、不执行 tick、不写回；不判医案证型真伪或∇P来源；仅测是否跨330/360阈值带；β等权阈值由外部口径固定
+# 来源: 人工算
+# 来源种子: 世界OS·内核·调度 v8（有效最高优先=最高优先+round(∇P×100)+证型码×10；阈值≥330/≥360）与调度.wu v8 + 对撞骨细分库 读数对撞（工位7·thresh 2026-12-19）
+# 来源说明: 按 调度.wu v8 口径与阈值手推；读数对撞由本任新建的细分库提供，余量计算先由读数对撞给 eff−330，再同式减360。与程序实现不同源
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+import 认知库/各骨细分专题力晶库/对撞细库sssss then
+
+# 0 入参存 11=base 12=nablaPct 13=syndrome；eff=base+nablaPct+syndrome×10→reg14；delta=nablaPct+syndrome×10→reg15
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:math(set, 14, reg11) then
+sys:math(addto, 14, reg12) then
+sys:math(set, 3, reg13) then
+sys:math(multo, 3, 10) then
+sys:math(addto, 14, reg3) then
+sys:math(set, 15, reg12) then
+sys:math(addto, 15, reg3) then
+
+# 1 对撞骨细分：读数对撞(eff,330) → reg8=eff−330=m330，reg9=方向，reg10=绝对差
+读数对撞(reg14, 330) then
+
+# 2 m360=eff−360→reg4；零→reg1；effge330→reg2；baselt330→reg5；flip330→reg6
+sys:math(set, 4, reg14) then
+sys:math(subto, 4, 360) then
+sys:math(set, 1, 0) then
+sys:cmp(2, reg8, reg1) then
+sys:math(addto, 2, 1) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 5, 330) then
+sys:math(subto, 5, reg11) then
+sys:cmp(3, reg5, reg1) then
+sys:math(set, 5, reg3) then
+sys:clampreg(5, 0, 1, 5) then
+sys:math(set, 6, reg2) then
+sys:math(multo, 6, reg5) then
+
+# 3 effge360→reg3；baselt360→reg7；flip360→reg0；flip=clamp(flip330+flip360,0,1)→reg6
+sys:cmp(3, reg4, reg1) then
+sys:math(addto, 3, 1) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 7, 360) then
+sys:math(subto, 7, reg11) then
+sys:cmp(5, reg7, reg1) then
+sys:math(set, 7, reg5) then
+sys:clampreg(7, 0, 1, 7) then
+sys:math(set, 0, reg3) then
+sys:math(multo, 0, reg7) then
+sys:math(addto, 6, reg0) then
+sys:clampreg(6, 0, 1, 6) then
+
+# 4 出参：8=eff 9=delta 10=m330 11=m360 12=flip
+sys:math(set, 10, reg8) then
+sys:math(set, 8, reg14) then
+sys:math(set, 9, reg15) then
+sys:math(set, 11, reg4) then
+sys:math(set, 12, reg6) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

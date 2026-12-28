@@ -1,0 +1,36 @@
+痛苦 then
+# in: 6
+# 界: 入 reg0=记忆0/1 reg1=异源0/1 reg2=痛0/1 reg3=退出成本E reg4=收益G reg5=外部代偿0/1
+# out: 1
+# 用例: 1,1,0,3000,1000,0 => 1
+#   入 reg0..5 真入参（2026-12-18 由 fixture 改真入参；原 fixture 见备份 .bak-20261218-0520）
+晶:时(爆, 999) then
+# check: 入 reg0..5=[记忆,异源,痛,E,G,外部代偿]（2026-12-18 改真入参）。# out: 1 只读 reg8=扎根(1/0)。校验：(1,1,1,3000,1000,0)→1｜(1,1,0,3000,1000,0)→1｜(1,1,1,1000,3000,0)→1｜(1,1,1,3000,1000,1)→0。原钥L76：三问各0/1；③痛到极限可用E/G>1代入；总分3才扎根；外部代偿买断则③=0
+系统:console_print("== 种子第1367行 扎根三条件 0/1 乘积 ==") then
+系统:console_print("判据 三分=完整记忆 异源标尺 痛到极限, 各判0/1; 乘积=3 才叫扎根, <=2 记挂着; 痛可用 退出成本/收益>1 代入") then
+系统:console_print("用法 reg0=记忆0/1 reg1=异源0/1 reg2=痛0/1 reg3=退出成本E reg4=收益G reg5=外部代偿买断0/1") then
+系统:math(set, 10, reg0) then 系统:math(set, 11, reg1) then 系统:math(set, 12, reg2) then
+系统:math(set, 13, reg3) then 系统:math(set, 14, reg4) then 系统:math(set, 15, reg5) then
+系统:math(set, 7, reg13) then 系统:math(divto, 7, reg14) then 系统:math(multo, 7, 100) then
+系统:math(set, 8, 0) then
+系统:math(set, 0, reg7) then 系统:math(subto, 0, 100) then 系统:math(set, 1, 0) then
+系统:when then 系统:math(set, 8, 1) then
+系统:when_eq then 系统:math(set, 8, 0) then
+系统:math(set, 6, reg12) then
+系统:math(addto, 6, reg8) then
+系统:math(set, 0, reg6) then 系统:math(set, 1, 1) then
+系统:when then 系统:math(set, 6, 1) then
+系统:math(set, 0, reg15) then 系统:math(set, 1, 0) then
+系统:when then 系统:math(set, 6, 0) then
+系统:math(set, 9, reg10) then 系统:math(multo, 9, reg11) then 系统:math(multo, 9, reg6) then
+系统:math(set, 4, reg10) then 系统:math(addto, 4, reg11) then 系统:math(addto, 4, reg6) then
+系统:math(set, 5, 1) then
+系统:math(set, 0, reg4) then 系统:math(set, 1, 3) then
+系统:when_lt then 系统:math(set, 5, 0) then
+系统:console_print("退出成本/收益 % =") then 系统:math(get, 7) then
+系统:console_print("痛可代入 =") then 系统:math(get, 8) then
+系统:console_print("三问=痛有效 =") then 系统:math(get, 6) then
+系统:console_print("总分 =") then 系统:math(get, 4) then
+系统:console_print("乘积 =") then 系统:math(get, 9) then
+系统:console_print("扎根 =") then 系统:math(get, 5) then
+sys:math(set, 8, reg5) then

@@ -1,0 +1,66 @@
+# 占用: 无
+操作卡_解析几何:
+sys:console_print("【解几】1.设直线y-y0=k(x-x0)") then sys:console_print("【解几】2.代入曲线消元") then sys:console_print("【解几】3.韦达得x1+x2/x1x2") then sys:console_print("【解几】4.弦长/面积/向量求解") then
+
+操作卡_立体几何:
+sys:console_print("【立几】1.画图标注已知条件") then sys:console_print("【立几】2.找线面平行/垂直关系") then sys:console_print("【立几】3.用三垂线定理推导") then
+
+操作卡_向量:
+sys:console_print("【向量】1.写各点坐标") then sys:console_print("【向量】2.算数量积/模长") then sys:console_print("【向量】3.判平行(a//b→x1y2=x2y1)或垂直(a*b=0)") then
+
+操作卡_导数:
+sys:console_print("【导数】1.对f(x)求导得f'(x)") then sys:console_print("【导数】2.令f'(x)=0求临界点") then sys:console_print("【导数】3.分区间判f'正负得单调性") then sys:console_print("【导数】4.比较极值与端点得最值") then
+
+操作卡_方程:
+sys:console_print("【方程】1.识别类型(二次/分式/根式)") then sys:console_print("【方程】2.因式分解或求根公式") then sys:console_print("【方程】3.检验根是否满足条件") then
+
+操作卡_值域:
+sys:console_print("【值域】1.配方法或单调性法") then sys:console_print("【值域】2.求最大值/最小值") then sys:console_print("【值域】3.写成区间形式") then
+
+操作卡_集合:
+sys:console_print("【集合】1.化简集合表达式") then sys:console_print("【集合】2.求交集/并集/补集") then sys:console_print("【集合】3.写成解集形式") then
+
+操作卡_不等式:
+sys:console_print("【不等式】1.移项标准化") then sys:console_print("【不等式】2.构造函数或放缩") then sys:console_print("【不等式】3.证明不等式成立") then
+
+操作卡_三角函数:
+sys:console_print("【三角】1.诱导公式化简") then sys:console_print("【三角】2.和差化积/二倍角") then sys:console_print("【三角】3.辅助角公式整合") then
+
+操作卡_概率:
+sys:console_print("【概率】1.分类所有可能结果") then sys:console_print("【概率】2.套古典/几何概型公式") then sys:console_print("【概率】3.求期望或方差") then
+
+操作卡_复数:
+sys:console_print("【复数】1.加减(a+bi)±(c+di)") then sys:console_print("【复数】2.乘除及共轭") then sys:console_print("【复数】3.求模|z|") then
+
+操作卡_排列组合:
+sys:console_print("【排列】1.判排列A或组合C") then sys:console_print("【排列】2.套公式A(n,m)或C(n,m)") then sys:console_print("【排列】3.二项式定理展开") then
+
+操作卡_数列:
+sys:console_print("【数列】1.判等差/等比类型") then sys:console_print("【数列】2.求通项an") then sys:console_print("【数列】3.求和Sn(裂项/错位)") then
+
+操作卡_建模:
+sys:console_print("【建模】1.设未知数") then sys:console_print("【建模】2.列方程或不等式") then sys:console_print("【建模】3.求解并检验实际意义") then
+
+操作卡_图像交点:
+sys:console_print("【交点】1.联立两曲线方程") then sys:console_print("【交点】2.消元求解") then sys:console_print("【交点】3.写出交点坐标") then
+
+操作卡_极值:
+sys:console_print("【极值】1.求导得f'(x)") then sys:console_print("【极值】2.解f'(x)=0") then sys:console_print("【极值】3.判极大/极小值") then
+
+操作卡_奇偶:
+sys:console_print("【奇偶】1.算f(-x)") then sys:console_print("【奇偶】2.比较f(-x)与f(x)") then sys:console_print("【奇偶】3.判奇函数/偶函数/周期性") then
+
+操作卡_比较:
+sys:console_print("【比较】1.作差或作商") then sys:console_print("【比较】2.用单调性或特殊值") then sys:console_print("【比较】3.得大小关系结论") then
+
+操作卡_定义域:
+sys:console_print("【定义域】1.列分母/根号/对数约束") then sys:console_print("【定义域】2.解不等式组") then sys:console_print("【定义域】3.写成区间") then
+
+操作卡_图像:
+sys:console_print("【图像】1.识别原函数类型") then sys:console_print("【图像】2.判平移/对称/伸缩") then sys:console_print("【图像】3.写出新解析式") then
+
+操作卡_映射:
+sys:console_print("【映射】1.识别函数对应关系") then sys:console_print("【映射】2.逐层代入求值") then sys:console_print("【映射】3.得出最终结果") then
+
+操作卡_条件翻译:
+sys:console_print("【条件】1.几何条件→代数方程") then sys:console_print("【条件】2.代入已知数据") then sys:console_print("【条件】3.求解并验证") then

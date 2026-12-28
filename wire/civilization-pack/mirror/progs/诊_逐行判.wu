@@ -1,0 +1,47 @@
+# 用途: 只测一件事 —— 加 6 条 seqput 之后，同样的逐行判还对不对
+# v: 42
+# 模式: call
+# in: 0
+# out: 3
+# 用例: 0 => 4,2,8
+# 判据: 出=[ERROR(码1)数, WARN(码2)数, 行数]。表 1,3,1,2,3,1,2,1 ⟹ [4,2,8]。
+#   与 诊_逐行判 v41 同构，只多 6 条 seqput（值全部内联字面量），看写序列会不会弄坏后续判断。
+import 世界库
+痛苦 then
+sys:seqclear(0) then
+sys:seqput(1, 0, 1) then
+sys:seqput(2, 0, 3) then
+sys:seqput(3, 0, 1) then
+sys:seqput(4, 0, 2) then
+sys:seqput(5, 0, 3) then
+sys:seqput(6, 0, 1) then
+sys:math(set, 2, 0) then
+sys:math(set, 3, 0) then
+sys:math(set, 0, 1) then
+sys:math(set, 1, 1) then
+when_eq then sys:math(addto, 2, 1) then
+sys:math(set, 0, 3) then
+sys:math(set, 1, 2) then
+when_eq then sys:math(addto, 3, 1) then
+sys:math(set, 0, 1) then
+sys:math(set, 1, 1) then
+when_eq then sys:math(addto, 2, 1) then
+sys:math(set, 0, 2) then
+sys:math(set, 1, 2) then
+when_eq then sys:math(addto, 3, 1) then
+sys:math(set, 0, 3) then
+sys:math(set, 1, 1) then
+when_eq then sys:math(addto, 2, 1) then
+sys:math(set, 0, 1) then
+sys:math(set, 1, 1) then
+when_eq then sys:math(addto, 2, 1) then
+sys:math(set, 0, 2) then
+sys:math(set, 1, 2) then
+when_eq then sys:math(addto, 3, 1) then
+sys:math(set, 0, 1) then
+sys:math(set, 1, 1) then
+when_eq then sys:math(addto, 2, 1) then
+sys:math(set, 8, reg2) then
+sys:math(set, 9, reg3) then
+sys:math(set, 10, 8) then
+系统:math(get, 8) then

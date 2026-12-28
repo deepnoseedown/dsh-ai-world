@@ -1,0 +1,27 @@
+# 用途: 认知_内存（数据内存，seq1，8 格）——op0读 op1写后读回
+# v: 1
+# 口径: 入 op(0读/1写), addr(0..7), val；seq1 初值 10,20,...,80；出 reg8=mem[addr]（写后读回）
+# in: 3 => reg0=op，reg1=addr，reg2=val
+# out: 1 => reg8=读回值
+# 来源: 人工算（工位1_lead16 2026-12-20 内存骨架）
+痛苦 then
+晶:时(爆,999) then
+sys:math(set,3,reg0) then
+sys:math(set,4,reg1) then
+sys:math(set,5,reg2) then
+sys:seqlen(1) then
+sys:math(set,0,reg8) then
+sys:math(set,1,0) then
+sys:when_eq then sys:seqput(0,1,10) then
+sys:when_eq then sys:seqput(1,1,20) then
+sys:when_eq then sys:seqput(2,1,30) then
+sys:when_eq then sys:seqput(3,1,40) then
+sys:when_eq then sys:seqput(4,1,50) then
+sys:when_eq then sys:seqput(5,1,60) then
+sys:when_eq then sys:seqput(6,1,70) then
+sys:when_eq then sys:seqput(7,1,80) then
+sys:math(set,0,reg3) then
+sys:math(set,1,1) then
+sys:when_eq then sys:seqput(reg4,1,reg5) then
+sys:seqat(9,1,reg4) then
+sys:math(set,8,reg9) then

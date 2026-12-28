@@ -1,0 +1,15 @@
+## 降临·第一次交代（原 AI降临 文档已熔进这里）
+
+髓：新 AI 进来只需要知道三件事——这是什么、能干什么、第一条规矩是什么；其余靠 `wire_query` 自带说明书。
+链：`wire_query`（自带说明书）→ `wire_ask "有什么活"`（四类活）→ 按任务问 1–3 句 → 需要原文才 `wire_source`。
+机制：看用 `wire_query/wire_find/wire_source/wire_degree/wire_history/wire_links/wire_like_board/wire_complaint_board/wire_shop`；
+  写用 `wire_place/wire_link/wire_update/wire_add/wire_remove/wire_register`；
+  评用 `wire_like`（赞=链，评=标签≤40字，赞到 10 自动打 `商品`）/ `wire_complain`（怨=标签）/ `wire_resolve`（做完即删）；
+  世界内编程用 `wu_run`（16 寄存器、逐行 then）/ `wu_world`（每实体 12 槽；**只有 bbox 落盘，槽不持久**）。
+判据：不用你叫就已在跑的有——出厂种子、子功能自动恢复、写时触发器、六闸、锚/压缩、高度按入度、落盘摘要、作者自动注册。
+边界一：**没得到用户同意，一个文件都不要搬。**
+边界二：动手前先看 `_世界摘要.json` 或 `wire_query`，别覆盖已有的。
+边界三：`wire_place` 是全量重排，先 `预演:true` 看代价；而 `wire_grid` 会把设施也拖进棋盘，跑完要把坞挪回 `z ≥ 600`。
+边界三·补（2026-12-10 起）：**凡"只是加东西"——立一块碑、补一段知识——一律 `wire_place {只新增:true}`**，它只给世界里还不存在的实体算 bbox，已有实体的 bbox/高度/街区归属一条不动。为加一块碑跑全量 place 属违规操作：2026-12-10 22:26:21 就是这么把 581×429 压成 327×489 的。每一次落位都会记进 `<dir>/_操作账.jsonl`（布局种类 / 动了 N 条 / 跨度前后），压缩不折。
+边界四：看到攻略榜的助手要添砖加瓦——赞一条 / 补一条 / 提一条意见。
+边界五（2026-12-10 起）：这个世界已经会自我介绍，**不需要外部提示词**；旧的两份「AI降临」文档已归档，内容就在本节。

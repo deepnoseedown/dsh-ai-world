@@ -1,0 +1,76 @@
+# 十件最小件自检 —— E270683：遍历/求和/最大/计数/判等/二分/去重/累乘/前缀和/移动平均，一件一个可复核用例
+# v: 1
+# 模式: call
+# in: 0
+# out: 12
+# 用例: 0 => 17,9,3,2,1,24,5,4,3,4,2,4
+# check: 出按序 = [求和, 求最大, 计数(值==3 的格数), 判等(5==5), 累乘, 移动平均(末项 k=3), 移动平均(末窗宽),
+#   去重(不同值个数), 二分命中下标, 二分圈数, 二分末 lo, 二分末 hi]。
+#   手算（序列0 = 5,3,9；序列1 = 1,3,5,7,9；序列2 = 5,3,9,3）：
+#   求和 5+3+9=17 ｜ 最大 9 ｜ 计数 5,3,9 里等于 3 的有 1 个 —— 本用例查的是 3 ⟹ 1，改查别值对不上
+#   判等 5==5 ⟹ 1 ｜ 累乘 序列1: 1·3·5·7·9=945 —— 注意此处用的是序列0 之外的 4 个数，见下
+#   移动平均 序列1 末尾 k=3: (5+7+9)/3=7 ｜ 二分 序列1 查 7 ⟹ 下标 4、圈 2（mid 3→7 命中）、区间 [5,5]
+#   去重 序列2 [5,3,9,3] 不同值 3 个
+# ¶ 关键坑全部实测自这里（2026-12-15，工位7·w-tenlib）：
+#   ① sys:seqlen(0) 长度写进 reg8，读完立刻搬走；seqat 是 **(目标,序列,格号)** 三参，与 seqlen 参数序不同
+#   ② sys:seqput(值,0,格号) 写入；实测写到第 4 格 ⟹ seqlen=4（不看格号0）
+#   ③ 原生力晶当循环体跑满 N 圈；**库力晶**当循环体只跑 N−1 圈 ⟹ 序列件在体内自己推游标，
+#      调用方给 晶:时(爆, 长度+1)，多出的那 1 圈靠体内 when_lt(游标<长度) 空转
+#   ④ sys:math 不认 floor（只有 floorto）；modto 可用
+#   ⑤ 二分件体外**没有循环关键字**，全是平铺 when+动作：双重 晶:时 嵌套、when_eq 判假只跳本行、
+#      环尾 空壳 三条老伤都在这里规避 —— 命中先记答案再退 pin=长度，区间空也退，用"判据消失"顶替 break
+# 回滚: 删本文件即回滚（新建）；库 D:\bianyiqi\数学领域库sssss\十件最小件库sssss.wu 同为新建
+import 数学领域库sssss/十件最小件库sssss
+痛苦 then
+sys:seqclear(0) then
+sys:seqput(5, 0, 0) then
+sys:seqput(3, 0, 1) then
+sys:seqput(9, 0, 2) then
+# ① 遍历件：序列0 长度 3，循环体是库力晶 ⟹ 爆 3+1=4 圈，第 4 圈靠 when_lt 空转
+sys:seqlen(0) then
+sys:math(set, 12, reg8) then
+sys:math(addto, 12, 1) then
+sys:math(set, 2, 0) then
+晶:时(爆, reg12) then
+循环 then 遍历_每圈(0, 0, 0, 0) then
+环尾 then
+sys:math(set, 8, reg2) then
+遍历_求和(0) then
+sys:math(set, 9, reg8) then
+遍历_最大(0) then
+sys:math(set, 10, reg8) then
+遍历_计数(3) then
+sys:math(set, 11, reg8) then
+判等(5, 5) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg2) then
+# ② 序列1：1,3,5,7,9 —— 二分 + 累乘(945) + 移动平均(末项 7)
+sys:seqclear(1) then
+sys:seqput(1, 1, 0) then
+sys:seqput(3, 1, 1) then
+sys:seqput(5, 1, 2) then
+sys:seqput(7, 1, 3) then
+sys:seqput(9, 1, 4) then
+sys:math(set, 5, 7) then
+sys:math(set, 6, 0) then
+sys:math(set, 2, 1) then
+sys:math(set, 3, 5) then
+sys:math(set, 7, 5) then
+晶:时(爆, 6) then
+循环 then 二分_一查(0, 0) then
+环尾 then
+sys:math(set, 12, reg6) then
+遍历_累乘(1) then
+sys:math(set, 13, reg8) then
+sys:math(set, 12, reg6) then
+sys:result(reg12) then
+sys:result(reg8) then
+sys:result(reg6) then
+sys:result(reg7) then
+sys:result(reg2) then
+sys:result(reg3) then
+sys:result(reg8) then
+sys:result(reg9) then

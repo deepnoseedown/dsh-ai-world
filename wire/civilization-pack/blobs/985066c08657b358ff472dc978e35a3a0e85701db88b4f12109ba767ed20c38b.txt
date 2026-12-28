@@ -1,0 +1,92 @@
+## 链 80 · 环形缓冲的边界契约：`next` 必须是块边界，否则消费者静默重复
+
+**来自**：DSH `docs/subsystems/jobs.md` 的 `The output ring`（2026，密度 57.7）
+
+**轴**
+
+**一个任务的输出用一个有界环形缓冲装：**
+
+```ts
+interface JobChunk {
+  readonly at: number          // 块首字节的绝对偏移，分配后永不移位
+  readonly text: string        // 追加时的原文（可能被保留策略截掉尾巴）
+  readonly channel?: JobChannel // 流标签
+  readonly gapBefore?: true    // 这个块紧前面的字节丢了（生产者或保留策略导致）
+}
+
+interface JobOutputRead {
+  chunks: readonly JobChunk[]  // 与 [from, total) 重叠的保留块
+  next: number                 // 从哪续读 —— 环的当前 total
+  lossy: boolean               // from 低于最老保留字节时为 true
+}
+```
+
+**而 `next` 的注释是整段里最重的一句：**
+
+> **Always a chunk boundary: appends land whole and trimming only advances
+> chunk starts, and consumers concatenate `chunks` under that assumption,
+> so a provider serving partial chunks would silently duplicate text.**
+
+**翻译：**
+
+```
+next 永远是块边界，因为：
+  追加时整块进（不切）
+  裁剪时只从块开头裁（不切）
+  → 消费者按「块拼起来」的假设合并数据
+
+如果 provider 返回半个块 → 消费者会静默重复文本
+```
+
+**凭什么**
+
+**这是「两个不变量」撑起「一个假设」：**
+
+| 不变量 | 谁维护 | 保证了什么 |
+| - | - | - |
+| **追加整块进** | 写入方 | 块不会被劈成两半 |
+| **裁剪只动块首** | 保留策略 | 留下的块仍然完整 |
+
+**因为这两条，`next` 必然是块边界 —— 消费者可以直接按块拼接，不用检查重叠。**
+
+**如果没有这两条：**
+
+```
+消费者按 next 续读
+  ↓ next 落在块中间
+  ↓ 下一批 chunk 从块中间开始
+  ↓ 前半块上次已经拼过 → 重复
+```
+
+**而「重复」比「丢失」更隐蔽 —— 丢失会看到 gapBefore，重复什么标记都没有。**
+
+**注意 `lossy` 和 `gapBefore` 是两种不同的缺失：**
+
+```
+gapBefore: true      ← 这一块前面有洞（生产阶段就丢了）
+lossy: true          ← 你要读的起点太老，已经被裁了
+```
+
+**一个标在块上，一个标在读取结果上。**
+
+**砌砖**
+
+**书页只会整页撕，不会半页撕。所以你可以按页码续读 —— 如果允许撕半页，你可能把同一段读两遍。**
+
+**认知密码**
+
+> **增量读取的接口，必须保证「续读点」是一个完整的单元边界。**
+> **否则消费者的拼接会产生静默重复，而重复没有任何标记。**
+
+**判据**
+
+**设计流式/增量读取接口时：**
+**① 续读点（cursor / next / offset）落在单元边界上吗？不保证 → 会重复**
+**② 追加和裁剪会不会切断单元？会 → 要么禁止，要么让 cursor 指向切点**
+**③ 「缺数据」有几种形态？只有一种 → 区分不了「生产时丢」和「保留时丢」**
+
+**失效**
+
+**不裁剪、只追加、消费者每次从头读全量的场景，不需要这层约束。**
+
+---

@@ -1,0 +1,13 @@
+## 一、文件结构
+
+髓：一、文件结构 '''
+链：一、文件结构 ｜ ''' ｜ 代码投影层/ ｜ └── 心理干预引擎/ ｜ ├── safety_container.py          # 已填充 ｜ ├── flow_state_engine.py         # 已填充 ｜ ├── strength_identifier.py       # 已填充 ｜ ├── black_box_reverse.py         # 新骨架 ｜ ├── trace_reverse.py             # 新骨架 ｜ ├── functional_detour.py         # 新骨架 ｜ ├── variable_manipulation.py     # 新骨架 ｜ ├── deconstruct_exception.py     # 新骨架 ｜ ├── performance_regulator.py     # 新骨架 ｜ └── team_cohesion.py             # 新骨架 ｜ '''
+判据：查 一、文件结构 是否给出原文所给字段：核、公理。
+钥：一、文件结构 
+界：只适用 一、文件结构 条目；超出该条目所述则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：11胚种网络/《胚种代码投影层》.txt:9-23
+抓时：2026-12-26T06:19:19.409Z
+骨谱：c62248cf44157932
+层：L3
+批：11胚种网络-20261226-04

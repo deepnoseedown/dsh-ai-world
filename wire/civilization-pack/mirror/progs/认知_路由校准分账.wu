@@ -1,0 +1,117 @@
+# 用途: 认知_路由校准分账 —— 路由（按自报把握挑谁说）与校准（按实际命中挑谁说）拆成两笔账：选择/是否同选/被选者把握与实际命中
+# v: 1
+# 口径: 内观骨·自检偏差（cB−cA 定置信路由方向）+ 算术：命中路由按 hB vs hA；一致位=两路由同选且非平局；被选者=置信路由所选那一个
+# in: 4 => reg0=cA（A 自报把握）；reg1=cB；reg2=hA（A 实际命中 0/1）；reg3=hB
+# out: 5 => reg8=置信路由选择(1=A/2=B/0=平)；reg9=命中路由选择(1=A/2=B/0=平)；reg10=两路由同选位；reg11=被选者把握；reg12=被选者实际命中
+# 用例: 90,40,1,0 => 1,1,1,90,1
+# 用例: 90,40,0,1 => 1,2,0,90,0
+# 用例: 50,50,1,0 => 0,1,0,0,0
+# 用例: 50,50,0,0 => 0,0,0,0,0
+# 用例: 30,80,0,1 => 2,2,1,80,1
+# 用例: 30,80,1,0 => 2,1,0,80,0
+# check: 置信路由高把握者=cA>cB→A(1)、cB>cA→B(2)、相等→0；命中路由 hA>hB→1、hB>hA→2、相等→0；同选位=两路由相等且非0。
+#   例 90,40,0,1：把握挑 A，但命中挑 B → 同选0、被选者把握90、被选者实际命中0（自信而错，路由与校准分账）
+# 模式: call
+# 背景（联网查得）: 用一个标量同时做路由与估不确定度会把两件事混在一起（What Confidence Routing Is Actually Doing, arXiv 2609.27822）
+# 寄存器: 自检偏差占 1,2,3,5..10，不碰 11..15 → cA/cB/hA/hB 存 11..14；方向→choice_conf 存 15；choice_hit 存 4；agree 存 6
+# 已知边界: 两候选；平局一律 0 不选；一致位对双平局也为 0（没路由谈不上同选）；被选者命中只取该候选这一次的 0/1，不是长期命中率
+# 来源: 人工算
+# 来源说明: 按定义手推（argmax c vs argmax h；同选=相等且非0；被选者取其 c/h），不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=cA 12=cB 13=hA 14=hB
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:math(set, 14, reg3) then
+
+# 1 基线节点：槽0=cA 槽1=0（差不为0即非平局）
+sys:crystallize(log, 路由校准_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg11) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 1, reg5) then
+
+# 2 内观骨：cB 对 cA → 差 reg8
+自检偏差(reg12, 路由校准_基) then
+sys:math(set, 10, reg8) then
+
+# 3 置信路由选择：cB−cA>0→2、<0→1、=0→0 → reg15
+sys:math(set, 3, reg10) then
+sys:math(set, 6, 0) then
+sys:cmp(2, reg3, reg6) then
+sys:math(set, 5, reg2) then
+sys:clampreg(5, 0, 1, 5) then
+sys:math(set, 3, reg10) then
+sys:math(set, 6, 0) then
+sys:cmp(2, reg3, reg6) then
+sys:math(set, 7, 0) then
+sys:math(subto, 7, reg2) then
+sys:clampreg(7, 0, 1, 7) then
+sys:math(set, 15, reg5) then
+sys:math(multo, 15, 2) then
+sys:math(addto, 15, reg7) then
+
+# 4 命中路由选择：hB−hA>0→2、<0→1、=0→0 → reg4
+sys:cmp(2, reg14, reg13) then
+sys:math(set, 5, reg2) then
+sys:clampreg(5, 0, 1, 5) then
+sys:math(set, 7, 0) then
+sys:math(subto, 7, reg2) then
+sys:clampreg(7, 0, 1, 7) then
+sys:math(set, 4, reg5) then
+sys:math(multo, 4, 2) then
+sys:math(addto, 4, reg7) then
+
+# 5 同选位 = (choice_conf == choice_hit) 且两者非0 → reg6
+sys:cmp(2, reg15, reg4) then
+sys:math(set, 5, reg2) then
+sys:math(abs, 5) then
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg5) then
+sys:math(set, 10, reg15) then
+sys:clampreg(10, 0, 1, 10) then
+sys:math(multo, 6, reg10) then
+sys:math(set, 3, reg4) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(multo, 6, reg3) then
+
+# 6 被选者（置信路由所选）：bit1=(conf==1) → reg3；bit2=(conf==2) → reg7
+sys:math(set, 0, 1) then
+sys:cmp(2, reg15, reg0) then
+sys:math(set, 7, reg2) then
+sys:math(abs, 7) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg7) then
+sys:math(set, 0, 2) then
+sys:cmp(2, reg15, reg0) then
+sys:math(set, 7, reg2) then
+sys:math(abs, 7) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg7) then
+# 被选者实际命中 = bit1*hA + bit2*hB → reg0
+sys:math(set, 0, reg13) then
+sys:math(multo, 0, reg3) then
+sys:math(set, 1, reg14) then
+sys:math(multo, 1, reg5) then
+sys:math(addto, 0, reg1) then
+# 被选者把握 = bit1*cA + bit2*cB → reg2
+sys:math(set, 2, reg11) then
+sys:math(multo, 2, reg3) then
+sys:math(set, 1, reg12) then
+sys:math(multo, 1, reg5) then
+sys:math(addto, 2, reg1) then
+
+# 7 出参：8=conf选择 9=hit选择 10=同选位 11=被选者把握 12=被选者实际命中
+sys:math(set, 12, reg0) then
+sys:math(set, 11, reg2) then
+sys:math(set, 10, reg6) then
+sys:math(set, 9, reg4) then
+sys:math(set, 8, reg15) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

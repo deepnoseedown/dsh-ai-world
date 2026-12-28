@@ -1,0 +1,5 @@
+## 攻略·过闸要说 violated 不说 ok
+
+链：checkers.runAll() → 返回 {pass, violated, report} → 没有 ok 字段
+髓：写 `gate.ok === true` 恒假，会把全过的世界报成"过闸 false"。
+边界：判据一律用 `violated.length === 0`。

@@ -1,0 +1,7 @@
+﻿# 正统写法：多种夸克自然组合
+正统写:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(log, #wave) then
+
+# 委曲求全写法：全靠 weigh 撑场面
+委曲写:
+sys:explore(file, #wave) then sys:weigh(time) then sys:crystallize(log, #wave) then

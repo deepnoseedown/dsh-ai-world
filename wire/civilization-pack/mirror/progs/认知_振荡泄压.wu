@@ -1,0 +1,54 @@
+# 用途: 认知_振荡泄压 —— 情感骨读出效价强度，用语法符 oscillate 把"强度即压力"逐档振荡泄掉（每轮 P-=0.1，低于阈值即停，最多三轮）
+# v: 1
+# 口径: 情感骨·效价标定_读（连+衡：较零点定极性/强度）→ 强度映射为初始场压 P0=min(强度,10)/10 → 释放骨式振荡泄压（语法符 oscillate，涨通道，真动场）→ 回读剩余场压
+# in: 1   => reg0=效价读数 x（正=趋近，负=回避，0=中性）
+# out: 3  => reg8=剩余场压 P；reg9=极性码（-1/0/1）；reg10=强度|x|
+# 用例: 0 => 0,0,0
+# 用例: 3 => 0.3,1,3
+# 用例: 6 => 0.5,1,6
+# 用例: 8 => 0.5,1,8
+# 用例: 10 => 0.7,1,10
+# 用例: 12 => 0.7,1,12
+# 用例: -12 => 0.7,-1,12
+# 用例: -1 => 0.1,-1,1
+# check: P0=min(|x|,10)/10（场压夹在 0..1）；每轮若 P≥0.6 则 oscillate 一轮（P-=0.1、B-=0.1、下限 0），最多三轮；故 x=0→0，0<x<6→|x|/10，6≤|x|→依次 0.5 / 0.5 / 0.7 / 0.7
+# 模式: call
+# 为什么用 oscillate 而不复用效价调场的 up/down：up/down 每次只动 P ±0.05；oscillate 一次同时泄 P 0.1 与呼吸 B 0.1，是"连续振荡泄压"的一个整档——本程序测的是这个语法符的行为。
+# 已知边界：泄压是分档（0.1/轮、最多三轮），不是连续映射；呼吸 B 未被读出，因为 B 受时晶节律影响、不是本程序的输出口径。
+# 寄存器：效价标定_读 占 2,3,6,7,8,9 → 极性搬 12、强度搬 13；P0 存 4；判位 0/1；出参 8,9,10。
+# 来源: 人工算
+# 来源说明: 小测试实测 oscillate 每轮 P-=0.1、B-=0.1、下限 0（P=0.8→0.7、B=0.5→0.4）；when_ge 在 reg0≥reg1 时执行本行动作；据此手推 P0 与三轮阈值
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# ── 一 · 情感骨：读效价（极性 → reg12，强度 → reg13）──
+效价标定_读(振荡_情感, reg0) then
+sys:math(set, 12, reg8) then
+sys:math(set, 13, reg9) then
+
+# ── 二 · 强度即压力强度：P0 = 强度/10，写进场压（域外由 set P 夹到 0..1）──
+sys:math(set, 4, reg13) then
+sys:math(divto, 4, 10) then
+sys:math(set, P, reg4) then
+
+# ── 三 · 振荡泄压：压 ≥0.6 就振荡一轮（P-=0.1、B-=0.1），三轮为限 ──
+sys:math(set, 0, P) then
+sys:math(set, 1, 0.6) then
+sys:when_ge then oscillate then
+
+sys:math(set, 0, P) then
+sys:math(set, 1, 0.6) then
+sys:when_ge then oscillate then
+
+sys:math(set, 0, P) then
+sys:math(set, 1, 0.6) then
+sys:when_ge then oscillate then
+
+# ── 四 · 出参：剩余场压 → reg8，极性 → reg9，强度 → reg10 ──
+sys:math(set, 8, P) then
+sys:math(set, 9, reg12) then
+sys:math(set, 10, reg13) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then

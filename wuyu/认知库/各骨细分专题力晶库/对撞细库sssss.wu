@@ -1,0 +1,22 @@
+# 对撞细库sssss —— 对撞骨的细分执行体（两读数对撞：有符号差/方向码/绝对差）
+# 2026-12-19 · 工位7·thresh 建；写库走 追加力晶.mjs（锁+备份+回读对账）
+# 引入：认知库/各骨细分专题力晶库/对撞细库sssss then （cwd=D:\bianyiqi）
+# 说明：对撞骨正统正名=对撞/干涉/反复交锋（文件/场操作）；本细分补数值读数对撞，不调别的库力晶、不循环、不插 weigh。
+
+# 追加·2026-12-19T14:50:49.186Z·工位7·thresh
+读数对撞:
+sys:math(set, 7, #wave) then
+sys:math(set, 6, #amber) then
+sys:math(set, 3, reg7) then
+sys:math(subto, 3, reg6) then
+sys:contrast(reg7, reg6) then
+sys:cmp(2, reg7, reg6) then
+sys:math(set, 8, reg3) then
+sys:math(set, 9, reg2) then
+sys:math(set, 10, reg3) then
+sys:math(abs, 10) then
+sys:crystallize(log, 读数对撞_痕) then
+sys:into(1) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then

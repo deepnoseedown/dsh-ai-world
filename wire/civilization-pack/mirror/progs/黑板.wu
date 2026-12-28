@@ -1,0 +1,37 @@
+# 用途: 黑板 —— 只读显示被动程序各自记忆节点里的真实槽位，不再读 reg14 的旧槽（reg14 节点已被回收）
+# v: 6
+# 模式: call
+# in: 0
+# out: 8
+# check: 出=[增量哨槽0, 增量哨槽1, 趋势哨槽0, 趋势哨槽1, 稳量账槽8, 稳量账槽9, 稳量账槽10, 稳量账槽11] 落 reg8..reg15；显示型，无判据
+# 槽位表（世界级约定，谁再写程序就照这个占）:
+#   增量哨_记忆: 槽0=上次读数(实体数) 槽1=上次增量
+#   趋势哨_记忆: 槽0=上次读数 槽1=上上次读数
+#   稳量账_记忆: 槽8=上次实体数 槽9=上次链数 槽10=壳网节点数 槽11=程序数（10/11 宿主写，v6 起黑板读）
+# 为什么: 增量哨 v4 / 趋势哨 v4 / 稳量账 v3 已改用自建节点（reg14 注入节点被回收会报找不到节点）；
+#   本版黑板改 crystallize 同名节点（同名字复用、幂等）读它们的真实槽，不再读 reg14 的 0/1/5/6/7。
+# 调用: wu_world act=call 且 save:true（壳网节点跨运行留存）。
+痛苦 then
+晶:时(爆, 999) then
+sys:crystallize(log, 增量哨_记忆) then
+sys:into(1) then
+sys:math(vget, reg1, 0, reg8) then
+sys:math(get, 8) then
+sys:math(vget, reg1, 1, reg9) then
+sys:math(get, 9) then
+sys:crystallize(log, 趋势哨_记忆) then
+sys:into(1) then
+sys:math(vget, reg1, 0, reg10) then
+sys:math(get, 10) then
+sys:math(vget, reg1, 1, reg11) then
+sys:math(get, 11) then
+sys:crystallize(log, 稳量账_记忆) then
+sys:into(1) then
+sys:math(vget, reg1, 8, reg12) then
+sys:math(get, 12) then
+sys:math(vget, reg1, 9, reg13) then
+sys:math(get, 13) then
+sys:math(vget, reg1, 10, reg14) then
+sys:math(get, 14) then
+sys:math(vget, reg1, 11, reg15) then
+sys:math(get, 15) then

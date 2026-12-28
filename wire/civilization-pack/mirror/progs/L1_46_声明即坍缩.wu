@@ -1,0 +1,27 @@
+痛苦 then
+# L1候选判据 section-9ca13e3f44e5 声明即坍缩
+# in: 2
+# out: 1
+# 输入: reg0=t 分钟(0–59) · reg1=w 表一格宽度(分钟, w>0)
+# 观察量: d = (w − t%w) % w
+# 阈值: d > 0 → 输出1(单边往后吞) · 否则0
+# 例+: 7,15 → 1；14,15 → 1
+# 例−: 15,15 → 0；0,15 → 0
+# 用例: 7,15 => 1
+# 用例: 15,15 => 0
+# 用例: 0,15 => 0
+# 用例: 14,15 => 1
+# 用例: 30,15 => 0
+# 用例: 59,15 => 1
+# 用法: sf_prove 在 晶:时 行后注入 reg0/reg1；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 2, reg0) then
+sys:math(modto, 2, reg1) then
+sys:math(set, 3, reg1) then
+sys:math(subto, 3, reg2) then
+sys:math(modto, 3, reg1) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg3) then
+sys:when_lt(0, 1) then sys:math(set, 8, 1) then
+sys:math(get, 8) then

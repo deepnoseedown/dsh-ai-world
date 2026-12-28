@@ -1,0 +1,7 @@
+## 实测坑与边界
+
+- app.asar 里的预设：`tools.glob`/rg 报「系统找不到指定的路径」；用 read 工具直读，或用 `ELECTRON_RUN_AS_NODE=1 $env:DSH_NODE_EXECUTABLE -e …` 的 ASAR-aware Node。
+- `plugin_manager list_plugins` 的 `limit` 只能 1–100；找 `preset-xueke` 要 offset 100→200。
+- 不要把世界工具写进 plugins（Host 全局已有）；不要手改 profile 的 package.json + cordis.patch.yml。
+- 本次没加：plugin-manager、cordis、PTC、Office 文档、fork。
+- 依据：dsh-doc references/compositions.md；本机 slim.patch.yml；plugin_manager 安装回执；list_plugins 回 `preset-xueke … fiberPhase: active`。

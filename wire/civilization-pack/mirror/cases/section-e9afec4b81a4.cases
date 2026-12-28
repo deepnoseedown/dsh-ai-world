@@ -1,0 +1,12 @@
+# 来源: 人工算（工位1_lead16 2026-12-20 独立复核：实调 wire_ask + 实读 知识大陆/_tmp/消费账.jsonl，不读实现）
+# 对象: section-e9afec4b81a4「信息消费专精是什么工程」的行为回归外部用例（非吾语程序，仿 verdict.cases）
+# 口径: 每行 观察项 => 应得；复算=wire_ask {问:"信息消费专精是什么工程"} + 读 _tmp/消费账.jsonl
+# 实测时点: 2026-12-20；消费账 6 行（adopt 5 / feedback 1）；该卡采纳 1 次 + 反馈 1 条(支持)
+问「信息消费专精是什么工程」top1 id => section-e9afec4b81a4
+答案[0].source 出处 => 实体:section-e9afec4b81a4
+消费账该卡 adopt 条数 => 1
+该 adopt 的 hit,like,strength => 1,1,0.55
+消费账该卡 feedback 条数 => 1
+该 feedback 的 outcome => 支持
+消费账总行数 adopt+feedback => 5+1
+未采纳卡 section-1197e929dbed 在消费账条数 => 0

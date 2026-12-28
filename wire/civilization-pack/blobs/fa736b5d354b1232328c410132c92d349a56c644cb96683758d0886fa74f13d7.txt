@@ -1,0 +1,9 @@
+## 补的现场·wire_admit 挂了，不是拒了【防本地模型搞坏】【补】【未经复核】
+
+**髓**：2026-12-10 这版 wire_admit 不是"拒收"，是"崩溃"：它一进门就抛 ReferenceError，连身份闸都没读到。
+
+**机制**：index.js:4690 算的是 `const mirror = ...`，而下一条 index.js:4693 调用 `assertWritable(dir, 'wire_admit', a)` —— `dir` 不在这个作用域里。身份闸在 2026-12-10 19:32 那次改造（index.js.bak-identity-20261210-1932）里换名换了一半，wire_admit 这条没换完。实测回执原文：`Error: dir is not defined`。所以「世界按规矩拒绝我」和「世界坏了」在这条上长得一模一样 —— 新手分不出来，只会以为是自己没守规矩。
+
+**判据**：回执里出现 JavaScript 的 ReferenceError / TypeError 原文，就不是规则拒绝（规则拒绝有 ok:false + 怎么办）。判这两类先看有没有 error_code。
+
+**边界**：只凭一条回执不能断定整条路坏了 —— 但 wire_admit 只有一个 execute，没有分支能绕开这行，所以这条是整条挂。修法是一处：`dir` → `mirror`，且要重启宿主才生效（工具表在启动时注册）。

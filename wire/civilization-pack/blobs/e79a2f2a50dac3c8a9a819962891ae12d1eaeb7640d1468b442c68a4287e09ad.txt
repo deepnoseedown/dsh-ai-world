@@ -1,0 +1,13 @@
+## 060 pyautogui.moveTo｜移动鼠标到指定坐标
+
+髓：pyautogui.moveTo：移动鼠标到指定坐标（模块 pyautogui，对应 Windows API SendInput）；参数：x、y、移动时长；返回：无；示例：原文未给；用途：控制鼠标移动。
+链：# 060 pyautogui.moveTo → 函数名 moveTo → 所在模块 pyautogui → 对应Windows API SendInput → 功能 移动鼠标到指定坐标 → 参数 x、y、移动时长 → 返回值 无 → 示例代码 原文未给 → 来源文件 desktop_ctrl.py → 用途 控制鼠标移动
+判据：查 #060 条目是否给全原文所给字段：函数名 moveTo；所在模块 pyautogui；对应 Windows API SendInput；功能 移动鼠标到指定坐标；原文未给 示例代码；来源文件 desktop_ctrl.py；用途 控制鼠标移动。
+钥：pyautogui.moveTo pyautogui 移动鼠标到指定坐标 SendInput
+界：只适用 #060 条目所记 pyautogui.moveTo 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:1119-1128
+抓时：2026-12-26T05:42:05.738Z
+骨谱：a3f43bec23da8753
+层：L3
+批：代码程序-20261226-01

@@ -1,0 +1,13 @@
+## 任务冲突转化后增强凝聚力
+
+髓：# 任务冲突转化后增强凝聚力 self.cohesion_score = min(１.０, self.cohesion_score + ０.０３)
+链：# 任务冲突转化后增强凝聚力 ｜ self.cohesion_score = min(1.0, self.cohesion_score + 0.03) ｜ elif conflict.type == ConflictType.PROCESS: ｜ self.cohesion_score = min(1.0, self.cohesion_score + 0.02) ｜ for member_id in conflict.parties: ｜ if member_id in self.members: ｜ self.members[member_id].trust_score = min( ｜ 1.0, ｜ self.members[member_id].trust_score + 0.05 ｜ ) ｜ def add_ritual(self, ritual: str) -> None: ｜ """添加共享仪式""" ｜ self.rituals.append(ritual) ｜ for member in self.members.values(): ｜ member.trust_score = min(1.0, member.trust_score + 0.02) ｜ self._update_cohesion() ｜ def _update_cohesion(self) -> None: ｜ """更新凝聚力评分""" ｜ if not self.members: ｜ return ｜ avg_alignment = sum(m.goal_alignment for m in self.members.values()) / ｜ len(self.members) ｜ avg_trust = sum(m.trust_score for m in self.members.values()) / ｜ len(self.members) ｜ avg_comm = sum(m.communication_frequency for m in ｜ self.members.values()) / len(self.members) ｜ communication_factor = min(1.0, avg_comm / 10) ｜ ritual_factor = min(1.0, len(self.rituals) * 0.05) ｜ unresolved_conflicts = sum(1 for c in self.conflicts if not c.resolved) ｜ conflict_penalty = unresolved_conflicts * 0.03 ｜ self.cohesion_score = min(1.0, max(0.0, ｜ avg_alignment * 0.3 + ｜ avg_trust * 0.3 + ｜ communication_factor * 0.2 + ｜ ritual_factor * 0.2 - ｜ conflict_penalty ｜ )) ｜ def get_team_health(self) -> Dict: ｜ """团队健康度报告""" ｜ return { ｜ 'team': self.team_name, ｜ 'cohesion': round(self.cohesion_score, 3), ｜ 'members': len(self.members), ｜ 'shared_goals': len(self.shared_goals), ｜ 'rituals': len(self.rituals), ｜ 'active_conflicts': sum(1 for c in self.conflicts if not c.resolved), ｜ 'resolved_conflicts': sum(1 for c in self.conflicts if c.resolved), ｜ 'recommendation': self._get_recommendation() ｜ } ｜ def _get_recommendation(self) -> str: ｜ if self.cohesion_score < 0.4: ｜ return "优先建立共享目标与安全沟通环境" ｜ elif self.cohesion_score < 0.7: ｜ return "增加共享仪式，主动转化任务冲突" ｜ else: ｜ return "维持当前节奏，可承接更高挑战任务" ｜ '''
+判据：查 任务冲突转化后增强凝聚力 是否给出原文所给字段：核、公理。
+钥：任务冲突转化后增强凝聚力 
+界：只适用 任务冲突转化后增强凝聚力 条目；超出该条目所述则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：11胚种网络/《胚种代码投影层》.txt:907-972
+抓时：2026-12-26T06:19:19.409Z
+骨谱：a63dde62d8b1b936
+层：L3
+批：11胚种网络-20261226-04

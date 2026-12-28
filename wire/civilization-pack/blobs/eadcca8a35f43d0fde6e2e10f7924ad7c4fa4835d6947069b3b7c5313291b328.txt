@@ -1,0 +1,17 @@
+## 四、寄存器与判断
+
+- 只有 `reg0` ~ `reg15`，**没有变量名**。
+- `sys:lines` / `sys:count` / `file_exists` / `shell_find` 的结果都写 `reg0`，后算的覆盖先算的 ⟹ 算完立刻 `set(5, reg0)` 存走。
+- 比较用 `cmp`，**不是** `contrast`（那玩意儿是查文件在不在）：
+
+```
+系统:math(set, 0, 7) then 系统:math(set, 1, 5) then
+系统:cmp(2, reg0, reg1) then      ← reg2 = 1/0/-1
+系统:math(get, 2) then            ← 打出来应该是 1
+```
+
+- 条件：
+```
+系统:when_eq then  <动作>
+```
+⚠ 比较 **reg0 与 reg1**；**判假只跳过本行后面的动作，下一行照常跑**（2026-12-08 已修，详见「五·补」）。

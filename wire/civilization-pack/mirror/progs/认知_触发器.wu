@@ -1,0 +1,17 @@
+# 用途: 认知触发器 #1138：一痛触发，持续锁存，复位才停
+# v: 1
+# 口径: out=0 if reset>0；else 1 if trigger>0；else prev（prev 取0/1）
+# in: 3 => reg0=trigger，reg1=reset，reg2=prev
+# out: 1 => reg8=状态
+# 来源: 人工算（工位1_lead16 2026-12-20 依 #1135-#1139 同构表手推）
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 3, reg0) then
+sys:math(set, 4, reg1) then
+sys:math(set, 8, reg2) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg3) then
+sys:when_lt(0, 1) then sys:math(set, 8, 1) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg4) then
+sys:when_lt(0, 1) then sys:math(set, 8, 0) then

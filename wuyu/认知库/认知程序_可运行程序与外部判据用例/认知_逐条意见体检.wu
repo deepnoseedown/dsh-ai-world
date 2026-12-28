@@ -1,0 +1,109 @@
+# 用途: 认知_逐条意见体检 —— 对真实 33 条 意· 快照逐行体检：逐行取回（sys:linerange），逐行问「这一条带不带 判据/验收/回滚」，数带这些要素的条数，并给首/末条带判据的行号
+# v: 1
+# 模式: run
+# in: 0 => 不读入参；固定读 D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt（真实 意· 快照，33 行，一行一条，5075 字节，32 个 LF、无末换行，sha256 0022B2A336C3F2367277CB6E86B91B783A2DF2EC3CD7A090BB056AF6001B8474）
+# out: 8 => reg8=总条数 reg9=带判据条数 reg10=带验收条数 reg11=带回滚条数 reg12=三件齐(判据+验收+回滚)条数 reg13=至少带一件(判据|验收|回滚)条数 reg14=首条带判据的行号(1起，无则0) reg15=末条带判据的行号(1起，无则0)
+# 用例: 0 => 33,6,0,0,0,6,2,14
+# 来源: 快照为世界日志实态（sha256 0022B2A3…实读）；人工逐行读快照：判据在行 2,10,11,12,13,14 共 6 行，验收/回滚 0 行，三件齐 0、至少一件 6。数值经本程序 QIYUAN_NOSAVE=1 实跑，与外部用例对齐。
+# check: 逐行口径与全箱「认知_当班一页」对照（当班一页用 sys:countfile 数全文出现）：总33 判据6 验收0 回滚0；本程序按行判：总33 带判据6 带验收0 带回滚0。两口径差=出现次数 vs 含该词的行数；本快照每行每词至多 1 次，故同值。不变量: reg12<=min(reg9,reg10,reg11)，reg13=至少一件的行数。
+# 口径: 「带判据」=该行文本含字面「判据」；每行先 sys:linerange(路径, reg5, reg5) 取回（行号 1 起，只覆盖这一行），再 sys:shell_find(词) 查当前读入文本，返回 reg0=1/0。同一行同词出现多次只计 1 条（与 countfile 的全文次数不同）；首/末条行号只数带判据的行。
+# 认知层: 看一眼(看快照)→oscillate/up→看判(快照较 README 尺子)→称记→sys:explore/contrast/weigh/crystallize→固一枚→down；之后才做逐行算术，免得骨力晶冲掉计数。
+# 回滚: 新建文件；删本文件与同名 .cases 即回滚；未改输入、库、main.c 与其他程序。
+import 认知库sssss then
+痛苦 then
+# ═══════ 一 · 认知层：看 / 较 / 称 / 固（骨下力晶） ═══════
+看一眼(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt) then
+oscillate then
+up then
+看判(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/README.md) then
+称记(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/README.md) then
+# ═══════ 二 · 直接七夸克原语：同址复看、复较、量时、再凝审计记录 ═══════
+sys:explore(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt) then
+sys:contrast(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/README.md) then
+sys:weigh(time) then
+sys:crystallize(log, 认知_逐条意见体检_结论已凝) then
+固一枚(认知_逐条意见体检_完成) then
+down then
+# ═══════ 三 · 逐行体检：linecount 定总条数，循环里一行一条 ═══════
+# 寄存器分区：reg2=环次数(总条数) reg3=总条数副本 reg5=当前行号
+#   reg4/reg6/reg7=本行 判据/验收/回滚 命中位(1/0)  reg8=linerange 返回(会被覆盖，不作计数)
+#   reg9/reg10/reg11=带判据/带验收/带回滚 条数  reg12=三件齐条数  reg13=至少一件条数
+#   reg14=首条带判据行号(0=尚无)  reg15=末条带判据行号(0=尚无)
+sys:linecount(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt) then
+sys:math(set, 3, reg8) then
+sys:math(set, 2, reg8) then
+sys:math(set, 5, 0) then
+sys:math(set, 9, 0) then
+sys:math(set, 10, 0) then
+sys:math(set, 11, 0) then
+sys:math(set, 12, 0) then
+sys:math(set, 13, 0) then
+sys:math(set, 14, 0) then
+sys:math(set, 15, 0) then
+晶:时(爆, reg2) then
+# 注：本构建里中文「循环」经 zh_to_en 先命中 loop 别名，静默只跑 1 圈；用规范运算符 cycle 才是真循环（实测 33 圈）
+cycle then
+sys:math(addto, 5, 1) then
+sys:linerange(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, reg5, reg5) then
+# 本行三问（每问只看刚读回的这一行）
+sys:shell_find(判据) then
+sys:math(set, 4, reg0) then
+sys:shell_find(验收) then
+sys:math(set, 6, reg0) then
+sys:shell_find(回滚) then
+sys:math(set, 7, reg0) then
+# 带判据 / 带验收 / 带回滚：本行命中位=1 则对应条数 +1（reg0=0<reg1=flag 判真）
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg4) then
+when_lt then 系统:math(addto, 9, 1) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg6) then
+when_lt then 系统:math(addto, 10, 1) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg7) then
+when_lt then 系统:math(addto, 11, 1) then
+# 三件齐 = 判据位 × 验收位 × 回滚位（0/1 乘）+ 进 reg12
+sys:math(set, 0, reg4) then
+sys:math(multo, 0, reg6) then
+sys:math(multo, 0, reg7) then
+sys:math(addto, 12, reg0) then
+# 至少一件：s=判据位+验收位+回滚位；0<s 则 reg13 +1
+sys:math(set, 0, reg4) then
+sys:math(addto, 0, reg6) then
+sys:math(addto, 0, reg7) then
+sys:math(set, 1, reg0) then
+sys:math(set, 0, 0) then
+when_lt then 系统:math(addto, 13, 1) then
+# 首条带判据行号：仅当 reg14 仍为 0 且本行判据位=1，把 reg5×1 加进 reg14
+sys:math(set, 6, reg5) then
+sys:math(multo, 6, reg4) then
+sys:math(set, 0, reg14) then
+sys:math(set, 1, 0) then
+when_eq then 系统:math(addto, 14, reg6) then
+# 末条带判据行号：本行判据位=1 就覆盖成 reg5
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg4) then
+when_lt then 系统:math(set, 15, reg5) then
+环尾 then
+# 总条数回填 reg8；reg9..reg15 已是最终出参
+sys:math(set, 8, reg3) then
+# ═══════ 四 · 人可读回执 ═══════
+sys:console_print(== 认知_逐条意见体检 ==) then
+sys:console_print(总条数/带判据/带验收/带回滚/三件齐/至少一件/首条判据行/末条判据行) then
+sys:printnum(reg8) then
+sys:printnum(reg9) then
+sys:printnum(reg10) then
+sys:printnum(reg11) then
+sys:printnum(reg12) then
+sys:printnum(reg13) then
+sys:printnum(reg14) then
+sys:printnum(reg15) then
+# ═══════ 五 · 机可读出参（reg8..reg15，共 8 个） ═══════
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then
+sys:result(reg14) then
+sys:result(reg15)

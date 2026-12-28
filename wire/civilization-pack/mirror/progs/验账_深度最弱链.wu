@@ -1,0 +1,74 @@
+# 用途: 验账_深度最弱链 —— 判据专精第二助手需求：纯数字判「验证深度 D0–D5 + 最弱链代码」；不读文件、不联网
+# v: 2
+# 口径: 纯算术；自检缺口=5−depth 只作为设计注记，不调 自检偏差（它内含 sys:result 会污染出参，2026-12-18修）；输入全为数字位/计数
+# in: 8 => reg0=r0 有判据(0/1)；reg1=r1 有程序(0/1)；reg2=r2 有外部cases(0/1)；reg3=r3 验次数 n；reg4=r4 mask位值(1复算 2反例 4对账 8独立来源 16跨人)；reg5=r5 人数k（本版不参与判定，仅入）；reg6=r6 争议d；reg7=r7 有外部实测数据(0/1)
+# out: 2 => reg8=深度档 D0–D5；reg9=最弱链代码(0已达D5 1缺判据 2缺程序/cases 3缺验记录 4缺异人异法mask16 5缺独立来源锚mask8 6缺外部实测 7有争议d>0优先)
+# 用例: 0,0,0,0,0,0,0,0 => 0,1
+# 用例: 1,0,0,0,0,0,0,0 => 1,2
+# 用例: 1,1,1,1,1,1,0,0 => 2,4
+# 用例: 1,1,1,2,21,2,0,0 => 3,5
+# 用例: 1,1,1,2,25,2,0,0 => 4,6
+# 用例: 1,1,1,2,16,2,1,0 => 2,7
+# 用例: 1,1,1,3,29,2,0,1 => 5,0
+# check: D1=r0；D2=r0&r1&r2&(r3>0)&(mask&(1|2|4|16))>0；D3=D2&mask16&d==0；D4=D3&mask8；D5=D4&r7；d>0→最弱码7优先。深度=r0+D2+D3+D4+D5；最弱码按 7→1→(2/3)→4→5→6→0
+# 模式: call
+# 定稿口径(2026-12-18复核): D2 验法位=mask 含 1/2/4/16 任一即可（mask16 跨人配对本身即验记录）；用例6 [1,1,1,2,16,2,1,0]→[2,7] 口径一致
+# 背景: 判据专精第二助手：把 Node _验证链体检.mjs 的深度/最弱链逻辑改成纯数字认知程序；后续他负责复核/attest/结算并替换 Node 段
+# 寄存器: 先纯算术算完深度/码（reg12/reg13），末尾直接 sys:result(reg8/9) 出参；wu_world call 与 sf_prove 均读同一对结果
+# 已知边界: 纯数字；r0/r1/r2/r7 按 0/1；r5 人数k不参与本版规则；缺判据优先于缺程序（r0=0→码1）；有争议d>0最高优先码7；D2验法位含1/2/4/16
+# 来源: 人工算/四格推
+# 来源说明: 按 判据专精助手 规则手推 + 7 条给定期望用例对齐；D2含16 的修订依据用例6
+痛苦 then
+晶:时(爆, 999) then
+
+# ── 1 拆 mask 位：b1→11 b2→12 b4→13 b8→14 b16→15（用 floor/除2取奇偶）──
+sys:math(set, 8, reg4) then sys:math(set, 9, reg8) then sys:math(divto, 9, 2) then sys:math(floorto, 9) then sys:math(multo, 9, 2) then sys:math(set, 10, reg8) then sys:math(subto, 10, reg9) then sys:math(set, 11, reg10) then
+sys:math(set, 8, reg4) then sys:math(divto, 8, 2) then sys:math(floorto, 8) then sys:math(set, 9, reg8) then sys:math(divto, 9, 2) then sys:math(floorto, 9) then sys:math(multo, 9, 2) then sys:math(subto, 8, reg9) then sys:math(set, 12, reg8) then
+sys:math(set, 8, reg4) then sys:math(divto, 8, 4) then sys:math(floorto, 8) then sys:math(set, 9, reg8) then sys:math(divto, 9, 2) then sys:math(floorto, 9) then sys:math(multo, 9, 2) then sys:math(subto, 8, reg9) then sys:math(set, 13, reg8) then
+sys:math(set, 8, reg4) then sys:math(divto, 8, 8) then sys:math(floorto, 8) then sys:math(set, 9, reg8) then sys:math(divto, 9, 2) then sys:math(floorto, 9) then sys:math(multo, 9, 2) then sys:math(subto, 8, reg9) then sys:math(set, 14, reg8) then
+sys:math(set, 8, reg4) then sys:math(divto, 8, 16) then sys:math(floorto, 8) then sys:math(set, 9, reg8) then sys:math(divto, 9, 2) then sys:math(floorto, 9) then sys:math(multo, 9, 2) then sys:math(subto, 8, reg9) then sys:math(set, 15, reg8) then
+
+# ── 2 hasBasic = b1|b2|b4|b16 → reg11；r2 存 reg4（腾 reg2 给 cmp）──
+sys:math(set, 8, reg11) then sys:math(addto, 8, reg12) then sys:math(addto, 8, reg13) then sys:math(addto, 8, reg15) then sys:clampreg(8, 0, 1, 8) then sys:math(set, 11, reg8) then
+sys:math(set, 4, reg2) then
+
+# ── 3 npos=(r3>0) → reg2 ──
+sys:math(set, 9, reg3) then sys:math(set, 10, 0) then sys:cmp(2, reg9, reg10) then sys:clampreg(2, 0, 1, 2) then
+
+# ── 4 D2 → reg5 ──
+sys:math(set, 5, reg0) then sys:math(multo, 5, reg1) then sys:math(multo, 5, reg4) then sys:math(multo, 5, reg2) then sys:math(multo, 5, reg11) then
+
+# ── 5 d0flag=(d==0) → reg9；D3→reg8；D4→reg9；D5→reg10 ──
+sys:math(set, 9, reg6) then sys:math(set, 10, 0) then sys:cmp(2, reg9, reg10) then sys:math(set, 8, reg2) then sys:math(abs, 8) then sys:math(set, 9, 1) then sys:math(subto, 9, reg8) then
+sys:math(set, 8, reg5) then sys:math(multo, 8, reg15) then sys:math(multo, 8, reg9) then
+sys:math(set, 9, reg8) then sys:math(multo, 9, reg14) then
+sys:math(set, 10, reg9) then sys:math(multo, 10, reg7) then
+
+# ── 6 depth = r0 + D2 + D3 + D4 + D5 → reg12 ──
+sys:math(set, 12, reg0) then sys:math(addto, 12, reg5) then sys:math(addto, 12, reg8) then sys:math(addto, 12, reg9) then sys:math(addto, 12, reg10) then
+
+# ── 7 disputed=(d>0)→reg13；notDisputed→14；missingJudge→15 ──
+sys:math(set, 13, reg6) then sys:math(set, 14, 0) then sys:cmp(2, reg13, reg14) then sys:math(set, 13, reg2) then sys:clampreg(13, 0, 1, 13) then
+sys:math(set, 14, 1) then sys:math(subto, 14, reg13) then
+sys:math(set, 15, 1) then sys:math(subto, 15, reg0) then
+
+# ── 8 missingProg=1−r1*r2cases → reg3；C_low=3−missingProg → reg11 ──
+sys:math(set, 11, reg1) then sys:math(multo, 11, reg4) then sys:math(set, 3, 1) then sys:math(subto, 3, reg11) then
+sys:math(set, 11, 3) then sys:math(subto, 11, reg3) then
+
+# ── 9 X = 嵌套：D2==0→C_low；D2&D3==0→4；D2&D3&D4==0→5；D2..D4&D5==0→6；全过→0 ──
+sys:math(set, 2, 1) then sys:math(subto, 2, reg10) then sys:math(multo, 2, 6) then
+sys:math(set, 3, 1) then sys:math(subto, 3, reg9) then sys:math(multo, 3, 5) then sys:math(multo, 2, reg9) then sys:math(addto, 3, reg2) then
+sys:math(set, 2, 1) then sys:math(subto, 2, reg8) then sys:math(multo, 2, 4) then sys:math(multo, 3, reg8) then sys:math(addto, 2, reg3) then
+sys:math(set, 3, 1) then sys:math(subto, 3, reg5) then sys:math(multo, 11, reg3) then sys:math(multo, 2, reg5) then sys:math(addto, 11, reg2) then
+
+# ── 10 Y = missingJudge + (1−missingJudge)*X → reg3；code = 7*disputed + notDisputed*Y → reg10 ──
+sys:math(set, 3, 1) then sys:math(subto, 3, reg15) then sys:math(multo, 3, reg11) then sys:math(addto, 3, reg15) then
+sys:math(set, 10, reg13) then sys:math(multo, 10, 7) then sys:math(multo, 3, reg14) then sys:math(addto, 10, reg3) then
+
+# ── 11 存 code→reg13；直接出参（2026-12-18修：删 自检偏差 调用，因它内含 sys:result 会把偏差/超阈挤进出参；wu_world call 曾读成 [-2,1]）──
+sys:math(set, 13, reg10) then
+sys:math(set, 8, reg12) then
+sys:math(set, 9, reg13) then
+sys:result(reg8) then
+sys:result(reg9) then

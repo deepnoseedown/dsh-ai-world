@@ -1,0 +1,175 @@
+# 占用: reg0..reg12
+import 世界库
+# 任务库sssss.wu —— AI 的任务生活：状态机、优先级、租约，三个纯数值判据（2026-12-12 第4任）
+#
+# 为什么单独造库：任务生成后，整个生命周期都在做这三类判定，而每写一次场程序就要
+#   把同样的减法乘法再拼一遍（优先场、迁移场 已经各拼了一次）。库化之后改规矩只改这里。
+#
+# 依赖：调用方必须先 import 世界库（提供 装常数/比较归零一/比大/等于）与 基础库sssss。
+# 槽位约定：入参在 reg0/reg1/reg2，出参在 reg8，暂存只用 reg6/7/9/11/12（不碰 5，不碰 10/13/15）。
+#
+# 状态码（与 迁移场 v5 一致）：0 不是状态｜1 待｜2 做｜3 完｜4 弃
+#
+# 边界口径（2026-12-12 13号，与世界侧宿主对齐）：**到期即失效**——
+#   判过期(截止,现在) 现在 ≥ 截止 → 1；判超时 差额 ≥ 租期 → 1。两条都含"正好到点"。
+#   宿主那侧对应规则是「截止 <= 现在 就回榜」，与此一致；别再改成严格大于。
+# 哨兵值公约：域外统一 **−999**（不用 −1——−1 与 floor 的取值重叠，下游分不清负数与真值）。
+#
+# v2（2026-12-12 第5任）：判迁移/判超时 改成**纯 sys:** 的写法。
+#   实测：库力晶里调另一个库的力晶（装常数/比较归零一）**静默不执行** ——
+#   判迁移(1,2) 回 0（本该 1），判超时(100,160,60) 回 0（本该 1）。毛病在 import 链，不在算式。
+#   现在把「比较并归一成 0/1」原样展开：sys:cmp 给 ±1/0，(c²+c)/2 归一到 {0,1}，再乘进累加器 reg8。
+#   判据（实测）：cmp(a,b) = 1 / 0 / -1；归一 = (c²+c)/2。
+#
+# ─────────────────────────────────────────────────────────
+# 判迁移(旧,新)：1=这次状态变更合法，0=不允许
+#   规则：两端 ∈{1,2,3,4} ∧ 新>旧 ∧ 不许 完(3)→弃(4)
+#   例：(1,2)→1｜(3,4)→0｜(0,1)→0｜(2,1)→0
+# 判据: 1 iff 旧,新∈{1,2,3,4} ∧ 新>旧 ∧ ¬(旧=3∧新=4)
+判迁移:
+sys:math(set, 8, 1) then
+sys:math(set, 7, 0) then
+sys:math(addto, 7, reg0) then
+sys:math(set, 6, 5) then
+sys:math(subto, 6, reg0) then
+sys:math(multo, 7, reg6) then
+sys:math(set, 6, 0) then
+sys:cmp(9, reg7, reg6) then
+sys:math(set, 11, 0) then
+sys:math(addto, 11, reg9) then
+sys:math(set, 7, 0) then
+sys:math(addto, 7, reg11) then
+sys:math(multo, 11, reg7) then
+sys:math(addto, 11, reg7) then
+sys:math(set, 6, 2) then
+sys:math(divto, 11, reg6) then
+sys:math(multo, 8, reg11) then
+sys:math(set, 7, 0) then
+sys:math(addto, 7, reg1) then
+sys:math(set, 6, 5) then
+sys:math(subto, 6, reg1) then
+sys:math(multo, 7, reg6) then
+sys:math(set, 6, 0) then
+sys:cmp(9, reg7, reg6) then
+sys:math(set, 11, 0) then
+sys:math(addto, 11, reg9) then
+sys:math(set, 7, 0) then
+sys:math(addto, 7, reg11) then
+sys:math(multo, 11, reg7) then
+sys:math(addto, 11, reg7) then
+sys:math(set, 6, 2) then
+sys:math(divto, 11, reg6) then
+sys:math(multo, 8, reg11) then
+sys:cmp(9, reg1, reg0) then
+sys:math(set, 11, 0) then
+sys:math(addto, 11, reg9) then
+sys:math(set, 7, 0) then
+sys:math(addto, 7, reg11) then
+sys:math(multo, 11, reg7) then
+sys:math(addto, 11, reg7) then
+sys:math(set, 6, 2) then
+sys:math(divto, 11, reg6) then
+sys:math(multo, 8, reg11) then
+sys:math(set, 7, 0) then
+sys:math(addto, 7, reg0) then
+sys:math(set, 6, 3) then
+sys:math(subto, 7, reg6) then
+sys:math(set, 11, 0) then
+sys:math(addto, 11, reg7) then
+sys:math(multo, 7, reg11) then
+sys:math(set, 12, 0) then
+sys:math(addto, 12, reg1) then
+sys:math(set, 6, 4) then
+sys:math(subto, 12, reg6) then
+sys:math(set, 11, 0) then
+sys:math(addto, 11, reg12) then
+sys:math(multo, 12, reg11) then
+sys:math(addto, 7, reg12) then
+sys:math(set, 6, 0) then
+sys:cmp(9, reg7, reg6) then
+sys:math(set, 11, 0) then
+sys:math(addto, 11, reg9) then
+sys:math(set, 7, 0) then
+sys:math(addto, 7, reg11) then
+sys:math(multo, 11, reg7) then
+sys:math(addto, 11, reg7) then
+sys:math(set, 6, 2) then
+sys:math(divto, 11, reg6) then
+sys:math(multo, 8, reg11) then
+
+# 算优先(状态,待邻数,做邻数)：越大越该先做
+#   出 = (4−状态)×100 + 待邻数×10 + 做邻数
+#   例：(1,3,1)→331｜(2,0,0)→200｜(3,0,0)→100
+# 判据: (4 − 状态)×100 + 待邻数×10 + 做邻数
+算优先:
+sys:math(set, 6, 4) then
+sys:math(subto, 6, reg0) then
+sys:math(multo, 6, 100) then
+sys:math(multo, 1, 10) then
+sys:math(addto, 6, reg1) then
+sys:math(addto, 6, reg2) then
+sys:math(set, 8, reg6) then
+
+# 判超时(领取时刻, 现在, 租期)：1=租约到期，应收回重派
+#   三参数都按"同一单位的时间数"给（秒或毫秒都行，只要一致）
+#   例：(100,160,60)→1｜(100,150,60)→0
+# 判据: 1 iff (现在 − 领取时刻) ≥ 租期
+判超时:
+sys:math(set, 7, 0) then
+sys:math(addto, 7, reg1) then
+sys:math(subto, 7, reg0) then
+sys:cmp(9, reg2, reg7) then
+sys:math(set, 11, 0) then
+sys:math(addto, 11, reg9) then
+sys:math(set, 7, 0) then
+sys:math(addto, 7, reg11) then
+sys:math(multo, 11, reg7) then
+sys:math(addto, 11, reg7) then
+sys:math(set, 6, 2) then
+sys:math(divto, 11, reg6) then
+sys:math(set, 8, 1) then
+sys:math(subto, 8, reg11) then
+
+# 探针：只为确认库力晶到底有没有被执行（返回 42）
+测一:
+sys:math(set, 8, 42) then
+
+测二:
+sys:math(set, 8, reg0) then
+
+测三:
+sys:math(set, 8, reg1) then
+
+测四:
+sys:math(set, 8, reg2) then
+
+# ───────── 2026-12-12 13号（世界侧定边界：判据归语言，世界归平台）─────────
+# 只补两个纯函数，全部 sys:* 写法；不碰 判超时（已存在，别造第二份）。
+# 入参 reg0/reg1，出参 reg8；暂存只用 reg6/7/9/11。
+
+# 判过期(截止, 现在)：1=现在 **≥** 截止（到点即过期，与 判超时/宿主 <= 同口径），0=还没到
+#   例：(100,150)→1｜(150,100)→0｜(100,100)→**1**
+#   算法：c = cmp(现在, 截止) ∈{-1,0,1}；负部 = (c²−c)/2；出 = 1 − 负部
+# 判据: 1 iff 现在 ≥ 截止
+判过期:
+sys:math(set, 7, 0) then
+sys:math(addto, 7, reg1) then
+sys:math(set, 6, 0) then
+sys:math(addto, 6, reg0) then
+sys:cmp(9, reg7, reg6) then
+sys:math(set, 11, 0) then
+sys:math(addto, 11, reg9) then
+sys:math(multo, 11, reg9) then
+sys:math(subto, 11, reg9) then
+sys:math(set, 6, 2) then
+sys:math(divto, 11, reg6) then
+sys:math(set, 8, 1) then
+sys:math(subto, 8, reg11) then
+
+# 算截止(现在, 租期)：出 = 现在 + 租期（同单位时间数，秒或毫秒都行）
+#   例：(1000,60)→1060
+# 判据: 现在 + 租期
+算截止:
+sys:math(set, 8, 0) then
+sys:math(addto, 8, reg0) then
+sys:math(addto, 8, reg1) then

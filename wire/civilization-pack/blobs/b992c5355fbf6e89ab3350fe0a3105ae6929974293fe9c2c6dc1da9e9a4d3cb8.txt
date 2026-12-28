@@ -1,0 +1,41 @@
+## 链 10 · 让热路径的形状永远一样
+
+**知识来源**：行业共识 —— 「热路径上让对象形状稳定」
+**我看到的实例**：`noa/registry.js`（2026）
+
+**问题**
+方块注册表要按 blockID 查「实心 / 不透明 / 材质」。用对象还是数组？
+
+**想法**
+**用扁平数组，而且强制每个方块都有 6 个材质槽。**
+
+```js
+var blockSolidity = [false]    // 按 blockID 索引
+var blockMats = [0,0,0,0,0,0]  // 按 blockID*6 + face 索引
+
+// always store 6 material IDs per blockID, so material lookup is monomorphic
+```
+
+**凭什么这样想是对的**
+- **JS 引擎对「每次访问都在同一形状的对象上」做内联缓存**
+- 有的方块 2 个材质、有的 6 个 → **形状变了，缓存失效**
+- 强制 6 槽（哪怕全是 null）→ 访问路径永远同一条
+
+**还有一招：防空洞**
+
+```js
+// 注册 id=100 时，自动把 1..99 填满空块
+while (id > blockSolidity.length) {
+    this.registerBlock(blockSolidity.length, {})
+}
+```
+
+稀疏数组会退化成字典，**比普通对象还慢**。
+
+**反例**
+用 `{ solid, opaque, material }` 对象。可读，但在热路径上每次多一次属性查找，**而且每格多一个对象指针**。
+
+**可迁移的**
+
+> **热路径上，形状稳定比代码漂亮值钱。**
+> 代价是可读性，换来可预测的性能。**只在热路径上这么干。**

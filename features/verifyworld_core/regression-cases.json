@@ -1,0 +1,25 @@
+{
+  "tool": "sf_verify_world",
+  "world": "E:/DeepSeek 工作区/知识大陆",
+  "updated": "2026-12-20",
+  "note": "改 claim 阈值/候选逻辑/证据聚合前后逐条实调；任何 case 结果变化先判方向再合并。实体可能随世界更新消失，消失时以当前 world 为准并记录。",
+  "cases": [
+    { "id": "R01", "kind": "claim", "claim": "读代码怎么看认知链", "expect": { "targetId": "section-f136b0f7bf64", "verdict": "无从判起" } },
+    { "id": "R02", "kind": "claim", "claim": "世界OS由哪些部件组成", "expect": { "targetId": "世界OS·初阶", "verdict": "只有一方" } },
+    { "id": "R03", "kind": "claim", "claim": "app-认知_资产处置诊可信吗", "expect": { "targetId": "app-认知_资产处置诊", "verdict": "证成" } },
+    { "id": "R04", "kind": "claim", "claim": "知识资产怎样算有价值", "expect": { "targetId": "section-67032ce5cf76", "verdict": "无从判起" } },
+    { "id": "R05", "kind": "claim", "claim": "阈值漏检律 弱偏差 累积", "expect": { "targetId": "app-认知_阈值漏检诊" } },
+    { "id": "R06", "kind": "claim", "claim": "这个世界的操作系统有哪些零件", "expect": { "targetId": null, "status": "need_clarification" } },
+    { "id": "R07", "kind": "claim", "claim": "zzzz不存在的问题xyz", "expect": { "targetId": null, "status": "need_clarification" } },
+    { "id": "R08", "kind": "claim", "claim": "太阳从西边升起", "expect": { "targetId": null, "status": "need_clarification" } },
+    { "id": "R09", "kind": "claim", "claim": "张伟昨天提交的报销单批了没有", "expect": { "targetId": null, "status": "need_clarification" } },
+    { "id": "R10", "kind": "claim", "claim": "把七张知识卡按规矩处置一下", "expect": { "targetId": null, "status": "need_clarification" } },
+    { "id": "R11", "kind": "claim", "claim": "缓存淘汰", "expect": { "targetId": null, "status": "need_clarification" } },
+    { "id": "R12", "kind": "claim", "claim": "LRU cache", "expect": { "targetId": null, "status": "need_clarification" } },
+    { "id": "R13", "kind": "entity", "entity": "认知_资产处置诊", "expect": { "targetId": "app-认知_资产处置诊", "verdict": "证成" } },
+    { "id": "R14", "kind": "entity", "entity": "价值是后验量·不当准入闸", "expect": { "targetId": "section-67032ce5cf76" } },
+    { "id": "R15", "kind": "entity", "entity": "section-doesnotexist0000", "expect": { "ok": false, "errorCode": "ENTITY_NOT_FOUND" } },
+    { "id": "R16", "kind": "entity", "entity": "认知_调度医案偏置诊", "expect": { "targetId": "app-认知_调度医案偏置诊", "verdict": "证成" } },
+    { "id": "R17", "kind": "entity", "entity": "世界OS·初阶", "expect": { "targetId": "世界OS·初阶", "verdict": "只有一方" } }
+  ]
+}

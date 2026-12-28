@@ -1,0 +1,125 @@
+# 用途: 因果链_推演路由 —— 推演模型 v0 §二 路由表：起点码＋条件位＋域 → 候选元链A/B、同域同链型纯命中壳数、状态
+# v: 1
+# 口径: 入 reg0=起点码S（1差 2连 3空 4衡 5压 6晶 7涨）
+#   reg1=条件位C（差：0未知 1受压 2明确无压；晶：0无 1自指 2时 3自指+时；连/空/衡/压 忽略C）
+#   reg2=域码D（0审计 1商业 2法律 3其他）；C∉[0,3] 或 D∉[0,3] → 状态3
+#   出 reg8=元链A（1..8；0=无） reg9=元链B（仅 差·未知→4，否则0） reg10=链A壳数 reg11=链B壳数
+#   reg12 状态码：0单候选·有域壳｜1单候选·域壳缺[未]｜2双候选·缺[未]（条件未知，须锚）｜3缺[未]（无模板/入越界）
+#   壳数来源=归链统计.json 元链.ids：审计 1..7→1；商业 1→10 2→6 3→4 4..7→3；法律 1→2 2..7→1；链8/其他→0
+#   元链：1差→压→衡→晶｜2连→衡→晶｜3空→连→涨｜4差→涨→晶｜5衡→空→晶｜6压→连→衡｜7晶→自指→涨｜8晶→时→盲→空
+#   路由只给候选；起点同不等于全链同；壳数只是计数、不是置信度；不添阈值
+# in: 3
+# out: 5
+# check: key=10×S+C；键10→A1 B4、11→A1、12→A4、20..23→A2、30..33→A3、40..43→A5、50..53→A6、61→A7、62→A8、其余→A0；壳数=域权×命中指示（wR,w1,w2,w3：审计1,0,0,0；商业3,7,3,1；法律1,1,0,0）；状态码见口径
+# 来源: 人工算·卷·因果链·推演模型·2026·12·27（§二 L10-22）；壳池=_tmp/学科发展-因果链/dev-gui/归链统计.json 元链.ids（审计7｜商业32｜法律8；共47纯命中）
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+# 1) 出默认：A0 B0 壳数0 状态3(缺[未])
+sys:math(set, 8, 0) then
+sys:math(set, 9, 0) then
+sys:math(set, 10, 0) then
+sys:math(set, 11, 0) then
+sys:math(set, 12, 3) then
+# 2) key=10×S+C，s=floor(key/10)
+sys:math(set, 3, reg0) then
+sys:math(multo, 3, 10) then
+sys:math(addto, 3, reg1) then
+sys:math(set, 5, reg3) then
+sys:math(divto, 5, 10) then
+sys:math(floorto, 5) then
+# 3) 差 S=1：key 10→A1+B4；11→A1；12→A4
+sys:math(set, 4, 10) then
+sys:when_eq(3, 4) then sys:math(set, 8, 1) then
+sys:when_eq(3, 4) then sys:math(set, 9, 4) then
+sys:math(set, 4, 11) then
+sys:when_eq(3, 4) then sys:math(set, 8, 1) then
+sys:math(set, 4, 12) then
+sys:when_eq(3, 4) then sys:math(set, 8, 4) then
+# 4) 连2 / 空3 / 衡5 / 压6（按 s 判）
+sys:math(set, 4, 2) then
+sys:when_eq(5, 4) then sys:math(set, 8, 2) then
+sys:math(set, 4, 3) then
+sys:when_eq(5, 4) then sys:math(set, 8, 3) then
+sys:math(set, 4, 4) then
+sys:when_eq(5, 4) then sys:math(set, 8, 5) then
+sys:math(set, 4, 5) then
+sys:when_eq(5, 4) then sys:math(set, 8, 6) then
+# 5) 晶 S=6：key 61→A7；62→A8；60/63 与涨/越界→A0（缺[未]）
+sys:math(set, 4, 61) then
+sys:when_eq(3, 4) then sys:math(set, 8, 7) then
+sys:math(set, 4, 62) then
+sys:when_eq(3, 4) then sys:math(set, 8, 8) then
+# 6) 域权：reg6=wR reg7=w1 reg14=w2 reg15=w3（壳数=wR·[1≤x≤7]+w1·[x=1]+w2·[x=2]+w3·[x=3]）
+sys:math(set, 6, 0) then
+sys:math(set, 7, 0) then
+sys:math(set, 14, 0) then
+sys:math(set, 15, 0) then
+sys:math(set, 13, 0) then
+sys:when_eq(2, 13) then sys:math(set, 6, 1) then
+sys:math(set, 13, 1) then
+sys:when_eq(2, 13) then sys:math(set, 6, 3) then
+sys:when_eq(2, 13) then sys:math(set, 7, 7) then
+sys:when_eq(2, 13) then sys:math(set, 14, 3) then
+sys:when_eq(2, 13) then sys:math(set, 15, 1) then
+sys:math(set, 13, 2) then
+sys:when_eq(2, 13) then sys:math(set, 6, 1) then
+sys:when_eq(2, 13) then sys:math(set, 7, 1) then
+# 7) 链A壳数→reg10：x=reg8；inRange=[x>0]×[x<8]
+sys:math(set, 4, reg8) then
+sys:math(set, 3, 0) then
+sys:math(set, 13, 0) then
+sys:when_lt(13, 4) then sys:math(set, 3, 1) then
+sys:math(set, 5, 0) then
+sys:math(set, 13, 8) then
+sys:when_lt(4, 13) then sys:math(set, 5, 1) then
+sys:math(multo, 3, reg5) then
+sys:math(set, 5, reg6) then
+sys:math(multo, 5, reg3) then
+sys:math(set, 3, 0) then
+sys:math(set, 13, 1) then
+sys:when_eq(4, 13) then sys:math(set, 3, 1) then
+sys:math(multo, 3, reg7) then
+sys:math(addto, 5, reg3) then
+sys:math(set, 3, 0) then
+sys:math(set, 13, 2) then
+sys:when_eq(4, 13) then sys:math(set, 3, 1) then
+sys:math(multo, 3, reg14) then
+sys:math(addto, 5, reg3) then
+sys:math(set, 3, 0) then
+sys:math(set, 13, 3) then
+sys:when_eq(4, 13) then sys:math(set, 3, 1) then
+sys:math(multo, 3, reg15) then
+sys:math(addto, 5, reg3) then
+sys:math(set, 10, reg5) then
+# 8) 链B壳数→reg11（B只可能=4，链4 壳数=wR×[B>0]）
+sys:math(set, 13, 0) then
+sys:when_lt(13, 9) then sys:math(set, 11, reg6) then
+# 9) 状态码：默认0；壳数A=0→1；A=0→3；B>0→2
+sys:math(set, 12, 0) then
+sys:math(set, 13, 0) then
+sys:when_eq(10, 13) then sys:math(set, 12, 1) then
+sys:when_eq(8, 13) then sys:math(set, 12, 3) then
+sys:when_lt(13, 9) then sys:math(set, 12, 2) then
+# 10) 入域校验：C∉[0,3] 或 D∉[0,3] → 清空出、状态3
+sys:math(set, 4, 1) then
+sys:math(set, 6, 0) then
+sys:when_lt(1, 6) then sys:math(set, 4, 0) then
+sys:math(set, 6, 3) then
+sys:when_lt(6, 1) then sys:math(set, 4, 0) then
+sys:math(set, 6, 0) then
+sys:when_lt(2, 6) then sys:math(set, 4, 0) then
+sys:math(set, 6, 3) then
+sys:when_lt(6, 2) then sys:math(set, 4, 0) then
+sys:math(set, 6, 0) then
+sys:when_eq(4, 6) then sys:math(set, 8, 0) then
+sys:when_eq(4, 6) then sys:math(set, 9, 0) then
+sys:when_eq(4, 6) then sys:math(set, 10, 0) then
+sys:when_eq(4, 6) then sys:math(set, 11, 0) then
+sys:when_eq(4, 6) then sys:math(set, 12, 3) then
+# 11) 出五数：A、B、壳数A、壳数B、状态
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then
+sys:math(get, 12) then

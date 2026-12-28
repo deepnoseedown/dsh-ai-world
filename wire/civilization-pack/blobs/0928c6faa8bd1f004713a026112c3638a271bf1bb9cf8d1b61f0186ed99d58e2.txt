@@ -1,0 +1,5 @@
+## 坑：sys:http_post 的 @ 后必须绝对路径
+髓：@body.json 相对路径会按 D:\bianyiqi 工作目录找不到，被当字面 body 发出，桥回 400。
+链：执行器读不到相对文件 → @body.json 原样进 curl body → HTTP 400 → bridge 执行器 0 次、程序无报错，误判「桥没接线」。
+判据：看源码 @ 后是否绝对路径（临时模板用 {{QIYUAN_HOST_BRIDGE_DIR}}/xxx.json）；看 curl body 是否为文件内容。
+边界：主路用 sys:host_call 文件轮询后不靠 http_post；保留 http_post 口与排查时仍适用。

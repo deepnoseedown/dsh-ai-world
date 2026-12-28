@@ -1,0 +1,56 @@
+# 用途: 光脑_注意力聚焦（器官: 注意力）——7色光强选峰; 痛觉 P>0.5 才聚焦
+# v: 1
+# 口径: 入 a0..a6=7色振幅(任意实数), P=痛觉[0,1]; 光强=a^2; 出 focus=最大光强通道(平局取小), peak=最大光强; P<=0.5 → focus=-1,peak=0
+# in: 8 => reg0..6=七色振幅，reg7=痛觉P
+# out: 2 => reg8=focus，reg9=peak
+# 来源: 人工算（工位1_lead16 2026-12-20 依 25器官总纲·注意力=痛觉驱动聚焦；阈值0.5为自定）
+痛苦 then
+晶:时(爆,999) then
+sys:math(set,15,reg7) then
+sys:math(set,8,0) then
+sys:math(set,9,reg0) then
+sys:math(multo,9,reg0) then
+sys:math(set,10,reg1) then
+sys:math(multo,10,reg1) then
+sys:math(set,0,reg9) then
+sys:math(set,1,reg10) then
+sys:when_lt(0,1) then sys:math(set,9,reg10) then
+sys:when_lt(0,1) then sys:math(set,8,1) then
+sys:math(set,10,reg2) then
+sys:math(multo,10,reg2) then
+sys:math(set,0,reg9) then
+sys:math(set,1,reg10) then
+sys:when_lt(0,1) then sys:math(set,9,reg10) then
+sys:when_lt(0,1) then sys:math(set,8,2) then
+sys:math(set,10,reg3) then
+sys:math(multo,10,reg3) then
+sys:math(set,0,reg9) then
+sys:math(set,1,reg10) then
+sys:when_lt(0,1) then sys:math(set,9,reg10) then
+sys:when_lt(0,1) then sys:math(set,8,3) then
+sys:math(set,10,reg4) then
+sys:math(multo,10,reg4) then
+sys:math(set,0,reg9) then
+sys:math(set,1,reg10) then
+sys:when_lt(0,1) then sys:math(set,9,reg10) then
+sys:when_lt(0,1) then sys:math(set,8,4) then
+sys:math(set,10,reg5) then
+sys:math(multo,10,reg5) then
+sys:math(set,0,reg9) then
+sys:math(set,1,reg10) then
+sys:when_lt(0,1) then sys:math(set,9,reg10) then
+sys:when_lt(0,1) then sys:math(set,8,5) then
+sys:math(set,10,reg6) then
+sys:math(multo,10,reg6) then
+sys:math(set,0,reg9) then
+sys:math(set,1,reg10) then
+sys:when_lt(0,1) then sys:math(set,9,reg10) then
+sys:when_lt(0,1) then sys:math(set,8,6) then
+sys:math(set,14,0) then
+sys:math(set,0,0.5) then
+sys:math(set,1,reg15) then
+sys:when_lt(0,1) then sys:math(set,14,1) then
+sys:math(set,0,reg14) then
+sys:math(set,1,1) then
+sys:when_lt(0,1) then sys:math(set,8,-1) then
+sys:when_lt(0,1) then sys:math(set,9,0) then

@@ -1,0 +1,23 @@
+痛苦 then
+# L1候选判据 section-3c726c5522ba 断言便宜证伪昂贵
+# in: 2
+# out: 1
+# 输入: reg0=A 断言成本(元或小时) · reg1=C 证伪成本(元或小时)
+# 观察量: C − A
+# 阈值: C > A → 输出1(证伪贵) · 否则0
+# 例+: A=1 C=100 → 1
+# 例−: A=1 C=1 → 0
+# 用例: 1,100 => 1
+# 用例: 1,1 => 0
+# 用例: 100,101 => 1
+# 用例: 100,99 => 0
+# 用例: 0,1 => 1
+# 用法: sf_prove 在 晶:时 行后注入 reg0/reg1；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 2, reg1) then
+sys:math(subto, 2, reg0) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg2) then
+sys:when_lt(0, 1) then sys:math(set, 8, 1) then
+sys:math(get, 8) then

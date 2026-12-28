@@ -1,0 +1,9 @@
+## 消费账·2026-12-20
+
+髓：消费账只记「用」不记库存：采纳 4 卡次（hit=1 like=1 strength=0.55）＋反馈 1 条（支持，回执 98256e76366e35b9，target section-e9afec4b81a4）。
+
+链：wire_ask 采纳回写.项 → 逐卡 append adopt；sf_verify_world 反馈 recorded → append feedback；账在 out\7lead15\消费账·2026-12-20.jsonl。
+
+判据：一行一条，字段照抄回执；今日 4 adopt + 1 feedback；底数 episode 76 行（episode72/feedback2/未标2）。
+
+界：手工账，未接自动写钩子；自动 append 是下一刀。

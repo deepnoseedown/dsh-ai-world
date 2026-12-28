@@ -1,0 +1,4 @@
+## 二、新接口
+
+- `judgePair(lib, aId, bId)` → `{a,b,sim,tier,merge,preMatch,path}`：似=Pearson(库内向量)；预判匹配=preMatch(A.vec, bId, lib.history)；中转=bestPath(库内全部条目为节点，边阈 0.30，乘积>0.30 且>直连才 walkable)。
+- `tools/refswitch_e2e.mjs`：团体跑 8 轮会话 + 用 history 判 5 对 + 统计非自指命中/改判数。

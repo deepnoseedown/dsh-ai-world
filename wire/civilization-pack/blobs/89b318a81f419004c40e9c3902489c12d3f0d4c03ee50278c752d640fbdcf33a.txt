@@ -1,0 +1,11 @@
+## 五、改、删、回带
+
+```
+wire_update {id或标签, patch:{...}}   改一条（只改一条时用它，别整片重摆）
+wire_remove {id或标签, force?}        删一条（墓碑，不是物理删）
+wire_pull   {after: seq, prefix?}     按游标拉 delta（多 AI 共享记忆）
+wire_revert {to: seq}                 夺回：回到某个 seq（补补偿 delta，历史不改写）
+```
+
+`wire_revert` 的语义是**内容回到那时，历史仍是追加的**，不是时光倒流。
+一个世界若不能回答「这条是谁放进来的、被谁改过」，它就只是植入机器——`actor`+`seq`+可回放是全部技术含义。

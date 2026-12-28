@@ -1,0 +1,174 @@
+# 用途: 系统学_五阶段推演 —— 双域系统学推演引擎（三参→阶段/达阈/蜕皮）
+# v: 1
+# in: 6
+# out: 4
+# 界: 入 reg0..5 = S存量,V流速,R结构,主体性,可迁移,窗口（0..1）；出 reg8=阶段码(1扩张2双锁3漂移4空壳5崩解) reg9=当前阶段达阈位(0/1) reg10=蜕皮度×100 reg11=蜕皮级(0分裂失败1险胜2真蜕皮)
+# check: reg8=argmax(1−|S−S_p|−|V−V_p|−|R−R_p|) 五中心点，并列取靠前阶段；reg9=当前阶段阈值是否满足；reg10=100*(0.5*reg3+0.3*reg4+0.2*reg5)；reg11 按≥70真/≥50险胜
+# 来源: 人工算——公理总种子库涟漪语翻译-20261226-21.md L101-107（计算层五阶段阈值与蜕皮度）；鬼世界·推演机 v4.1 计算层 L2/L3/L5（_tmp/iflynote-export/text/8f0OP.txt L930-953）
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+# 初始 best / best-stage
+sys:math(set, 13, -99) then
+sys:math(set, 14, 0) then
+# 阶段1 扩张 (0.8,0.8,0.3)
+sys:math(set, 12, 1) then
+sys:math(set, 15, reg0) then
+sys:math(subto, 15, 0.8) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:math(set, 15, reg1) then
+sys:math(subto, 15, 0.8) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:math(set, 15, reg2) then
+sys:math(subto, 15, 0.3) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:when_lt(13, 12) then sys:math(set, 14, 1) then
+sys:when_lt(13, 12) then sys:math(set, 13, reg12) then
+# 阶段2 双锁 (0.7,0.3,0.7)
+sys:math(set, 12, 1) then
+sys:math(set, 15, reg0) then
+sys:math(subto, 15, 0.7) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:math(set, 15, reg1) then
+sys:math(subto, 15, 0.3) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:math(set, 15, reg2) then
+sys:math(subto, 15, 0.7) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:when_lt(13, 12) then sys:math(set, 14, 2) then
+sys:when_lt(13, 12) then sys:math(set, 13, reg12) then
+# 阶段3 漂移 (0.5,0.15,0.75)
+sys:math(set, 12, 1) then
+sys:math(set, 15, reg0) then
+sys:math(subto, 15, 0.5) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:math(set, 15, reg1) then
+sys:math(subto, 15, 0.15) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:math(set, 15, reg2) then
+sys:math(subto, 15, 0.75) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:when_lt(13, 12) then sys:math(set, 14, 3) then
+sys:when_lt(13, 12) then sys:math(set, 13, reg12) then
+# 阶段4 空壳 (0.3,0.15,0.85)
+sys:math(set, 12, 1) then
+sys:math(set, 15, reg0) then
+sys:math(subto, 15, 0.3) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:math(set, 15, reg1) then
+sys:math(subto, 15, 0.15) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:math(set, 15, reg2) then
+sys:math(subto, 15, 0.85) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:when_lt(13, 12) then sys:math(set, 14, 4) then
+sys:when_lt(13, 12) then sys:math(set, 13, reg12) then
+# 阶段5 崩解 (0.15,0.1,0.9)
+sys:math(set, 12, 1) then
+sys:math(set, 15, reg0) then
+sys:math(subto, 15, 0.15) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:math(set, 15, reg1) then
+sys:math(subto, 15, 0.1) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:math(set, 15, reg2) then
+sys:math(subto, 15, 0.9) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:when_lt(13, 12) then sys:math(set, 14, 5) then
+sys:when_lt(13, 12) then sys:math(set, 13, reg12) then
+# 出阶段码
+sys:math(set, 8, reg14) then
+# 达阈位默认 0
+sys:math(set, 9, 0) then
+# 阶段1 扩张→双锁：V<0.4 & R>0.6
+sys:math(set, 15, 0) then
+sys:math(set, 14, 1) then
+sys:when_eq(8, 14) then sys:math(set, 15, 1) then
+sys:math(set, 6, 0) then
+sys:math(set, 7, 0.4) then
+sys:when_lt(1, 7) then sys:math(set, 6, 1) then
+sys:math(set, 13, 0) then
+sys:math(set, 7, 0.6) then
+sys:when_lt(7, 2) then sys:math(set, 13, 1) then
+sys:math(multo, 6, reg13) then
+sys:math(multo, 15, reg6) then
+sys:math(set, 13, 1) then sys:when_eq(15, 13) then sys:math(set, 9, 1) then
+# 阶段2 双锁→漂移：V<0.3 & R>0.6
+sys:math(set, 15, 0) then
+sys:math(set, 14, 2) then
+sys:when_eq(8, 14) then sys:math(set, 15, 1) then
+sys:math(set, 6, 0) then
+sys:math(set, 7, 0.3) then
+sys:when_lt(1, 7) then sys:math(set, 6, 1) then
+sys:math(set, 13, 0) then
+sys:math(set, 7, 0.6) then
+sys:when_lt(7, 2) then sys:math(set, 13, 1) then
+sys:math(multo, 6, reg13) then
+sys:math(multo, 15, reg6) then
+sys:math(set, 13, 1) then sys:when_eq(15, 13) then sys:math(set, 9, 1) then
+# 阶段3 漂移→空壳：S<0.4 & V<0.2 & R>0.8
+sys:math(set, 15, 0) then
+sys:math(set, 14, 3) then
+sys:when_eq(8, 14) then sys:math(set, 15, 1) then
+sys:math(set, 6, 0) then
+sys:math(set, 7, 0.4) then
+sys:when_lt(0, 7) then sys:math(set, 6, 1) then
+sys:math(set, 13, 0) then
+sys:math(set, 7, 0.2) then
+sys:when_lt(1, 7) then sys:math(set, 13, 1) then
+sys:math(multo, 6, reg13) then
+sys:math(set, 13, 0) then
+sys:math(set, 7, 0.8) then
+sys:when_lt(7, 2) then sys:math(set, 13, 1) then
+sys:math(multo, 6, reg13) then
+sys:math(multo, 15, reg6) then
+sys:math(set, 13, 1) then sys:when_eq(15, 13) then sys:math(set, 9, 1) then
+# 阶段4 空壳→崩解：S≤0.15 & V≤0.1
+sys:math(set, 15, 0) then
+sys:math(set, 14, 4) then
+sys:when_eq(8, 14) then sys:math(set, 15, 1) then
+sys:math(set, 6, 0) then
+sys:math(set, 7, 0.15) then
+sys:when_le(0, 7) then sys:math(set, 6, 1) then
+sys:math(set, 13, 0) then
+sys:math(set, 7, 0.1) then
+sys:when_le(1, 7) then sys:math(set, 13, 1) then
+sys:math(multo, 6, reg13) then
+sys:math(multo, 15, reg6) then
+sys:math(set, 13, 1) then sys:when_eq(15, 13) then sys:math(set, 9, 1) then
+# 蜕皮度×100 = 100*(0.5*主体性 + 0.3*可迁移 + 0.2*窗口)
+sys:math(set, 10, reg3) then
+sys:math(multo, 10, 0.5) then
+sys:math(set, 6, reg4) then
+sys:math(multo, 6, 0.3) then
+sys:math(addto, 10, reg6) then
+sys:math(set, 6, reg5) then
+sys:math(multo, 6, 0.2) then
+sys:math(addto, 10, reg6) then
+sys:math(multo, 10, 100) then
+# 蜕皮级
+sys:math(set, 11, 0) then
+sys:math(set, 7, 50) then
+sys:when_ge(10, 7) then sys:math(set, 11, 1) then
+sys:math(set, 7, 70) then
+sys:when_ge(10, 7) then sys:math(set, 11, 2) then
+# 出四数
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then

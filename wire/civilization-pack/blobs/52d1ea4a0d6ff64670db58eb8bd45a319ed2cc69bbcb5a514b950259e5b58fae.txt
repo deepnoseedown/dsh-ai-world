@@ -1,0 +1,12 @@
+## Glow·题目是独立资产，不塞进知识点
+
+髓：题目是独立资产，有自己的题干/答案/讲解与复习状态；它与知识点用显式桥表和类型链接，不把题当节点的一条备注。
+链：Problem 独立表（stem/answer/explanation/difficulty、自己的 SM-2）→ KnowledgeProblemLink(nodeId,problemId,relation) → 三种 NodeProblemRelation：EXAMINES/APPLIED_IN/DERIVED_FROM。
+判据：读 schema：Problem 有独立 ref 与 SM-2 字段；KnowledgeProblemLink 用 @@unique([nodeId,problemId,relation])。
+界：Glow 的教学题库口径；无题目实体时别为了对齐硬造题。
+
+来源：原始/Glow/prisma/schema.prisma:168-200
+抓时：2026-12-19T08:54:45.856Z
+骨谱：c9c9797c484c46e8
+层：L3
+批：Glow知识模型-20261219

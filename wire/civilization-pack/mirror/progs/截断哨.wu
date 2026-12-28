@@ -1,0 +1,54 @@
+# 用途: 截断哨 —— 读之前先问：这几个账本吾语读得动吗（下游截断在 1023 字节，别在上游调参）
+# v: 1
+# 出处: 公理库补遗「下游截断，上游调参全是空转」＋ 世界的性质「宁可拒绝，不可降级」
+#   explore 只读入前 1023 字节；超了它给 -1，不报半份数据。此程序把 -1 变成可见的一个数。
+# in: 0
+# out: 2
+# check: 出=[读不动的文件数, 读得动的文件数]，落 reg8/reg9。两数和应等于探的 3 个
+# 判据: 读不动(flag=1)的文件必须走 countfile/分组，不许 explore；读得动(flag=0)才可 lines/count
+# 用例: => 2,1
+# 探的三个: _工作史.jsonl(125KB 读不动) · _交活拒收.jsonl(849B 读得动) · _触发记录.jsonl(大 读不动)
+痛苦 then
+晶:时(爆, 999) then
+系统:math(set, 12, 0) then
+系统:math(set, 13, 0) then
+sys:explore(file, "E:/DeepSeek 工作区/知识大陆/_工作史.jsonl") then
+sys:lines then
+系统:math(set, 1, 0) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 3, 1) then
+系统:math(subto, 3, reg2) then
+系统:math(divto, 3, 2) then
+系统:math(floorto, 3) then
+系统:math(addto, 12, reg3) then
+系统:math(set, 4, 1) then
+系统:math(subto, 4, reg3) then
+系统:math(addto, 13, reg4) then
+sys:explore(file, "E:/DeepSeek 工作区/知识大陆/_交活拒收.jsonl") then
+sys:lines then
+系统:math(set, 1, 0) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 3, 1) then
+系统:math(subto, 3, reg2) then
+系统:math(divto, 3, 2) then
+系统:math(floorto, 3) then
+系统:math(addto, 12, reg3) then
+系统:math(set, 4, 1) then
+系统:math(subto, 4, reg3) then
+系统:math(addto, 13, reg4) then
+sys:explore(file, "E:/DeepSeek 工作区/知识大陆/_触发记录.jsonl") then
+sys:lines then
+系统:math(set, 1, 0) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 3, 1) then
+系统:math(subto, 3, reg2) then
+系统:math(divto, 3, 2) then
+系统:math(floorto, 3) then
+系统:math(addto, 12, reg3) then
+系统:math(set, 4, 1) then
+系统:math(subto, 4, reg3) then
+系统:math(addto, 13, reg4) then
+系统:math(set, 8, reg12) then
+系统:math(set, 9, reg13) then
+系统:math(get, 8) then
+系统:math(get, 9) then

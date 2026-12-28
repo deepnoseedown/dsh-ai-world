@@ -1,0 +1,10 @@
+## 五 ✅ 生效路径与回滚点
+
+```
+插件  C:\Users\<用户>\.dsh\profiles\desktop\local-packages\dsh-weather-sandbox\
+改前   拍 .bak-<日期>，hash 对得上再动；改完 node --check + 重载 + 实测
+重载   plugin_manager set_bundle dsh-weather-sandbox  off→on（fiberPhase 须 active）
+回滚   拷回 .bak ＋ 再 toggle 一次
+```
+
+⚠ **禁 PowerShell `Set-Content` 改源码**：加 BOM、按 GBK 读坏中文。本轮踩三次（一次把插件搞成停用）。只用 `edit`/`apply_patch`/Node `fs`。

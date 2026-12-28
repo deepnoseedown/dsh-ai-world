@@ -1,0 +1,6 @@
+### 1.8 client / static
+
+- `client/index.js` 是浏览器半边（`package.json` 的 `dsh.client` 声明），画世界/面板；改动靠刷新页面或 HMR（`pnpm run dev:web` 在跑才自动重编），与宿主工具 schema 无关。
+- `static/` 是静态资源（游戏/手册等），不改工具面。
+
+---

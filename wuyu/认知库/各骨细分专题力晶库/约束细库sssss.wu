@@ -1,0 +1,45 @@
+# 约束细库sssss —— 约束骨的细分执行体（数值配额夹取：夹后值/越界码/越界量/合规位）
+# 2026-12-19 · 工位7·bound 建；写库走 追加力晶.mjs（锁+备份+回读对账）
+# 引入：认知库/各骨细分专题力晶库/约束细库sssss then （cwd=D:\bianyiqi）
+# 说明：约束骨正统正名=限定/框定/收束划界（场操作）；本细分补数值配额夹取，只用 sys: 原语、不调别的库力晶、不循环、不插 weigh。
+
+# 追加·2026-12-19T15:58:01.920Z·工位7·bound
+配额夹:
+sys:math(set, 7, #wave) then
+sys:math(set, 6, #amber) then
+sys:contrast(reg7, reg6) then
+sys:math(set, 3, 0) then
+sys:cmp(1, reg7, reg3) then
+sys:cmp(2, reg6, reg3) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 4, reg6) then
+sys:math(multo, 4, reg2) then
+sys:math(set, 2, reg1) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 5, reg7) then
+sys:math(multo, 5, reg2) then
+sys:cmp(2, reg5, reg4) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 3, reg4) then
+sys:math(multo, 3, reg2) then
+sys:math(set, 8, 1) then
+sys:math(subto, 8, reg2) then
+sys:math(multo, 8, reg5) then
+sys:math(addto, 8, reg3) then
+sys:math(set, 10, reg7) then
+sys:math(subto, 10, reg8) then
+sys:math(abs, 10) then
+sys:math(set, 3, 0) then
+sys:math(subto, 3, reg1) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 9, reg2) then
+sys:math(subto, 9, reg3) then
+sys:math(set, 11, 1) then
+sys:math(subto, 11, reg2) then
+sys:math(subto, 11, reg3) then
+sys:crystallize(log, 配额夹_痕) then
+sys:into(1) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then

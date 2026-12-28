@@ -1,0 +1,11 @@
+{
+  "tool": "sf_verify_world",
+  "world": "E:/DeepSeek 工作区/知识大陆",
+  "updated": "2026-12-20",
+  "note": "调参后未见过的问法，用来检验泛化；结果按当前世界记，实体变化时重新确认。",
+  "cases": [
+    { "id": "H01", "kind": "claim", "claim": "认知_调度医案偏置诊 靠不靠谱", "expect": { "targetId": "app-认知_调度医案偏置诊", "verdict": "证成" } },
+    { "id": "H02", "kind": "claim", "claim": "熊猫为什么会发射火箭", "expect": { "targetId": null, "status": "need_clarification" } },
+    { "id": "H03", "kind": "entity", "entity": "app-认知_调度医案偏置诊", "expect": { "targetId": "app-认知_调度医案偏置诊", "verdict": "证成" } }
+  ]
+}

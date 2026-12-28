@@ -1,0 +1,13 @@
+## 三、判「≥」现在怎么写（when_ge 还没上）
+
+```
+系统:math(set, 0, 5) then      # a
+系统:math(set, 1, 5) then      # b
+sys:cmp(2, reg0, reg1) then
+系统:math(addto, 2, 1) then    # cmp ∈ {-1,0,1} → {0,1,2}
+系统:math(set, 0, reg2) then
+系统:math(set, 1, 0) then       # 比 0：cmp+1 > 0 ⟺ a ≥ b（写 1 就变成 a > b，等号漏掉）
+系统:when then 系统:console_print("a >= b") then
+```
+**判据**：`cmp+1 > 0` 等价于 `a ≥ b`。判「≤」同法，把 cmp 结果取反（`multo, 2, -1`）。
+**已踩过**：写成 `set 1,1` 就变成判 `a > b`，等号情形静默漏掉（2026-12-13 校对实测：a=b=5 零输出）。

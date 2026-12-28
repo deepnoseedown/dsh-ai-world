@@ -1,0 +1,29 @@
+# 用途: 只测一件事 —— when_eq 是不是「≤」而不是「==」
+# v: 40
+# 模式: call
+# in: 0
+# out: 3
+# 用例: 0 => 1,0,0
+# 判据: 出=[甲(0 比 1 判), 乙(0 比 0 判), 丙(2 比 1 判)]。
+#   若 when_eq 是真正的相等：应为 [0,1,0]。
+#   若它其实是「reg0 ≤ reg1」：则 0≤1 真 → 甲=1、0≤0 真 → 乙=1、2≤1 假 → 丙=0 ⟹ [1,1,0]。
+#   这就能解释「超过阈值也照样命中」。
+import 世界库
+痛苦 then
+sys:seqclear(0) then
+sys:math(set, 2, 0) then
+sys:math(set, 3, 0) then
+sys:math(set, 4, 0) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, 1) then
+when_eq then sys:math(addto, 2, 1) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, 0) then
+when_eq then sys:math(addto, 3, 1) then
+sys:math(set, 0, 2) then
+sys:math(set, 1, 1) then
+when_eq then sys:math(addto, 4, 1) then
+sys:math(set, 8, reg2) then
+sys:math(set, 9, reg3) then
+sys:math(set, 10, reg4) then
+系统:math(get, 8) then

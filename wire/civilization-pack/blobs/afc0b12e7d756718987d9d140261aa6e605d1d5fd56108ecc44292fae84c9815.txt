@@ -1,0 +1,12 @@
+## 认知链96·版本化存储：一次文件里可能同时有三种版本的值
+
+髓：**存储的版本是「每条数据」的属性，不是「整个库」的属性**——因为旧数据不会被自动重写，混合是常态
+链：`version`（当前读/写格式）｜`compatibleVersions`（还能读的旧版本列表）；①`compatibleVersions` lists older versions whose values can still be read ②**Ordinary compatible opens and reads do not restamp or normalize saved values** ③序列化失败（发布前）或 SQLite 回滚成功→保留之前的状态 ④`per-record` 布局逐条检查、逐条打戳，不支持的那条单独处理 ⑤**A v2 unit may contain untouched v1 values** ⑥A v3 reader accepting stamp 2 must still decode the v2 layout ⑦**Keep a consistent backup before writing a new format if return to an older reader is required**；把版本当成「整个文件的属性」（v1 文件→升级→v2 文件）；真实情况是**混合的**:一个存储单元里有些值还是 v1 写的（从来没被改过）、有些已是 v2（被更新过）、有些刚从 v3 写进来；每条数据带自己的版本戳，读的时候**按戳解码，不按「文件版本」解码**；读不重写（不 restamp）→**读操作不应该产生写副作用**｜不 normalize→读取时改数据＝一次读变成一次潜在迁移｜v3 读 v2 的戳要能解→因为混合是常态；你一旦写了 v2，v1 的代码就读不了了→如果用户降级→**数据丢了**→所以写之前先备份
+判据：①版本戳在「文件头」还是「每条记录」（文件头→混合数据没法表示）②读操作会不会重写（会→一次读变成一次迁移，风险极大）③写了新格式，旧版本代码还读得了吗（读不了→必须先备份）④`compatibleVersions` 是「能读」还是「能写」（没说清→会误用）
+界：失效：数据量小、能全量迁移重写
+
+来源：认知链库.md:847-858
+抓时：2026-12-19T09:12:16.913Z
+骨谱：7b47101ae26f7c53
+层：L3
+批：白嫖资源改造库-20261219

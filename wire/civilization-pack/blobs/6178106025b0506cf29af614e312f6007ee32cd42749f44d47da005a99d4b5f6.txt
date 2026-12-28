@@ -1,0 +1,78 @@
+## 链 111 · 「我尽力了，但只覆盖这些」要好过「我全管了」
+
+**来自**：DSH `docs/subsystems/sandbox.md` 的 `SandboxEnforcement`（2026）
+
+**轴**
+
+```ts
+/**
+ * Enforcement completeness for this host. `partial` means an active backend or
+ * older kernel ABI cannot govern every promised file effect; callers requiring
+ * an absolute boundary must not treat it as `full`.
+ */
+type SandboxEnforcement = 'full' | 'partial'
+```
+
+**而 `SandboxMode` 只有三个，其中一个是「不设防」：**
+
+```ts
+type SandboxMode = 'read-only' | 'workspace-write' | 'danger-full-access'
+
+/** 只有前两个能传给 provider */
+type ConfinedSandboxMode = Exclude<SandboxMode, 'danger-full-access'>
+```
+
+**凭什么**
+
+**安全类的接口有一个反复出现的陷阱：**
+
+```
+「我承诺隔离」
+  ↓ 但某个内核版本做不到
+  ↓ 于是要么「报错不能用」（过度严格）
+  ↓ 要么「假装做到了」（危险）
+```
+
+**DSH 选了第三条：**
+
+```
+承诺：我会限制文件影响
+  ↓
+附加事实：限制的完整性是 full 还是 partial
+  ↓
+调用方自己决定要不要接受 partial
+```
+
+**而 `danger-full-access` 的处理更彻底：**
+
+**它不是一个「更宽松的沙箱模式」，而是「根本没有沙箱」—— 所以它被 `Exclude` 掉了，不进入传参的类型。**
+
+**翻译：**
+
+```
+你可以跟沙箱说「只读」
+你可以跟沙箱说「允许写工作区」
+你不能跟沙箱说「别管我」← 这句话不是沙箱能理解的
+```
+
+**砌砖**
+
+**安全带不是「有 / 没有」两档，是「有、而且它在某些车上只能护住一半」。厂家写在说明书里，而不是假装每辆车都一样。**
+
+**认知密码**
+
+> **安全能力的「完整性」必须作为一个**被上报的事实**，不是一个默认假设。**
+> **而且「不设防」不该是安全模式的一个取值 —— 它根本不在那个集合里。**
+
+**判据**
+
+**设计任何「安全/隔离/权限」接口时：**
+**① 有「我做到了几成」这个字段吗？没有 → 调用方只能假设全做到了**
+**② 「不设防」是模式之一，还是被排除在模式集合之外？**模式之一 → 会有人传它**
+**③ 文档说了「partial 不能当 full 用」吗？没说 → 有人会当**
+
+**失效**
+
+**能力总是完整实现（不存在老内核/降级）时，不需要这个字段。**
+
+---

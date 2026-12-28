@@ -1,0 +1,177 @@
+# 用途: 认知_证据合议裁决 —— 三路带可靠度权重的有符号证据合议：算支持质量/反对质量/加权净分/平衡度，给出法定人数不足、支持、反对、冲突悬置四态裁决
+# v: 1
+# 口径: 入参 si∈[-100,100]（正支持负反对，越界夹取）、wi∈[0,100]（可靠度权重，越界夹取）；P=Σmax(si,0)*wi/100；N=Σmax(-si,0)*wi/100；W=Σwi；净质量=P−N；毛质量=P+N；加权净分S=净质量*100/W（W=0→0）；平衡度B=净质量*100/毛质量（毛质量=0→0）；有效源数n=#{wi>0}；充分= n≥2 且 毛质量≥10；裁决D：充分=0→0（证据不足），否则 B>50→1（支持），B<−50→2（反对），其余→3（冲突悬置）；边界用严格 >50 / <−50，B=±50 归悬置
+# in: 6 => reg0=s1；reg1=s2；reg2=s3（三路有符号证据）；reg3=w1；reg4=w2；reg5=w3（三路可靠度权重）
+# out: 6 => reg8=加权净分S(-100..100)；reg9=支持质量P；reg10=反对质量N；reg11=有效源数n；reg12=平衡度B(-100..100)；reg13=裁决D(0不足/1支持/2反对/3冲突悬置)
+# 用例: 80,60,100,50,100,50 => 75,150,0,3,100,1
+# 用例: -80,-60,-100,50,100,50 => -75,0,150,3,-100,2
+# 用例: 60,-60,0,100,100,100 => 0,60,60,3,0,3
+# 用例: 90,90,90,100,0,0 => 90,90,0,1,100,0
+# 用例: 80,-20,50,100,0,100 => 65,130,0,2,100,1
+# 用例: 100,-30,-30,20,100,100 => -18.1818,20,60,3,-50,3
+# 用例: 50,-30,0,5,5,0 => 10,2.5,1.5,2,25,0
+# 用例: 60,-40,0,10,10,0 => 10,6,4,2,20,3
+# 用例: 90,-30,0,100,100,0 => 30,90,30,2,50,3
+# 用例: 91,-30,0,100,100,0 => 30.5,91,30,2,50.4132,1
+# 用例: 30,-91,0,100,100,0 => -30.5,30,91,2,-50.4132,2
+# 用例: 50,-20,100,0,0,0 => 0,0,0,0,0,0
+# 用例: 0,0,0,50,100,20 => 0,0,0,3,0,0
+# 用例: 120,-150,50,50,150,-10 => -33.3333,50,100,2,-33.3333,3
+# check: P/N 只取各自方向的质量，失衡/信任度不改符号；S 除以总权重W，B 除以毛质量P+N，两者分母不同（见 100,-30,-30,20,100,100：S=-18.18 而 B=-50）；充分需 n≥2 且毛质量≥10（50,-30,0,5,5,0 毛4不足；60,-40,0,10,10,0 恰10已充分）；B=+50 与 −50 都悬置（90,-30,0,100,100,0 与 100,-30,-30,20,100,100），仅严格越50才判方向；单一有效源即使B=100也判不足（90,90,90,100,0,0）；全权重0与证据全0均保底0且不足；越界输入先夹取 s∈[-100,100], w∈[0,100]（120,-150,50,50,150,-10 夹成 100,-100,50,50,100,0）
+# 模式: call
+# 背景: 在 102 个存量认知程序里查重：两尺同源/两尺对撞只做两路差或同源位，问世界裁决只按top分差弃答，度量细库·加权评只做8槽特征权重和；缺「3路有符号证据×可靠度权重→支持/反对质量、有效源法定人数、平衡度与冲突悬置」的通用合议基础件
+# 寄存器: 入参先用 reg0..5 并原地夹取；P/N 458 累积用 reg6/7，W→reg8，n→reg9，临时 reg10/2；算完搬安全位 11=S 12=P 13=N 14=n 4=B；充分位暂存 15；自检偏差只占 1,3,5..9,10（不碰 0,4,11..15）；判断后用 6→15 存 D，再重排到 reg8..13
+# 边界: 固定三路证据、固定充分线与 ±50 死区（改线需改常量）；不判证据内容真假、不学各源历史命中率（可靠度权重由外部按校准账给），不出候选排名也不写世界；权重负值按0、证据越范围按夹取；非数值输入不适用；D=0 表示不可下方向结论（与冲突悬置D=3分开）
+# 来源: 人工算
+# 来源说明: 按口径定义手推全部14例（P/N/毛质量/W/S/B/n 逐位算）；不跑程序抄数
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参夹取：s∈[-100,100]，w∈[0,100]
+sys:clampreg(0, -100, 100, 0) then
+sys:clampreg(1, -100, 100, 1) then
+sys:clampreg(2, -100, 100, 2) then
+sys:clampreg(3, 0, 100, 3) then
+sys:clampreg(4, 0, 100, 4) then
+sys:clampreg(5, 0, 100, 5) then
+
+# 1 支持/反对分子累积（reg6=P*100, reg7=N*100）
+sys:math(set, 6, 0) then
+sys:math(set, 7, 0) then
+sys:math(set, 10, reg0) then
+sys:clampreg(10, 0, 100, 10) then
+sys:math(multo, 10, reg3) then
+sys:math(addto, 6, reg10) then
+sys:math(set, 10, 0) then
+sys:math(subto, 10, reg0) then
+sys:clampreg(10, 0, 100, 10) then
+sys:math(multo, 10, reg3) then
+sys:math(addto, 7, reg10) then
+sys:math(set, 10, reg1) then
+sys:clampreg(10, 0, 100, 10) then
+sys:math(multo, 10, reg4) then
+sys:math(addto, 6, reg10) then
+sys:math(set, 10, 0) then
+sys:math(subto, 10, reg1) then
+sys:clampreg(10, 0, 100, 10) then
+sys:math(multo, 10, reg4) then
+sys:math(addto, 7, reg10) then
+sys:math(set, 10, reg2) then
+sys:clampreg(10, 0, 100, 10) then
+sys:math(multo, 10, reg5) then
+sys:math(addto, 6, reg10) then
+sys:math(set, 10, 0) then
+sys:math(subto, 10, reg2) then
+sys:clampreg(10, 0, 100, 10) then
+sys:math(multo, 10, reg5) then
+sys:math(addto, 7, reg10) then
+sys:math(divto, 6, 100) then
+sys:math(divto, 7, 100) then
+
+# 2 W=总权重→reg8；n=有效源数（wi>0）→reg9
+sys:math(set, 8, reg3) then
+sys:math(addto, 8, reg4) then
+sys:math(addto, 8, reg5) then
+sys:math(set, 9, 0) then
+sys:math(set, 10, 0) then
+sys:cmp(2, reg3, reg10) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(addto, 9, reg2) then
+sys:cmp(2, reg4, reg10) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(addto, 9, reg2) then
+sys:cmp(2, reg5, reg10) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(addto, 9, reg2) then
+
+# 3 安全位：12=P, 13=N, 14=n；reg6=净质量P−N，reg7=毛质量P+N
+sys:math(set, 12, reg6) then
+sys:math(set, 13, reg7) then
+sys:math(set, 14, reg9) then
+sys:math(set, 6, reg12) then
+sys:math(subto, 6, reg13) then
+sys:math(set, 7, reg12) then
+sys:math(addto, 7, reg13) then
+
+# 4 加权净分 S=净质量*100/W（W=0→0）→reg11
+sys:math(set, 1, 0) then
+sys:cmp(2, reg8, reg1) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg2) then
+sys:math(addto, 3, reg8) then
+sys:math(set, 11, reg6) then
+sys:math(multo, 11, 100) then
+sys:math(divto, 11, reg3) then
+
+# 5 平衡度 B=净质量*100/毛质量（毛质量=0→0）→reg4
+sys:math(set, 1, 0) then
+sys:cmp(2, reg7, reg1) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg2) then
+sys:math(addto, 3, reg7) then
+sys:math(set, 4, reg6) then
+sys:math(multo, 4, 100) then
+sys:math(divto, 4, reg3) then
+
+# 6 充分位=(n≥2)∧(毛质量≥10)→reg15（先严格大于，再补等号）
+sys:math(set, 0, reg14) then
+sys:math(set, 1, 2) then
+sys:cmp(2, reg0, reg1) then
+sys:math(set, 3, reg2) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 5, reg2) then
+sys:math(abs, 5) then
+sys:math(set, 0, 1) then
+sys:math(subto, 0, reg5) then
+sys:math(addto, 3, reg0) then
+sys:math(set, 0, reg7) then
+sys:math(set, 1, 10) then
+sys:cmp(2, reg0, reg1) then
+sys:math(set, 5, reg2) then
+sys:clampreg(5, 0, 1, 5) then
+sys:math(set, 0, reg2) then
+sys:math(abs, 0) then
+sys:math(set, 1, 1) then
+sys:math(subto, 1, reg0) then
+sys:math(addto, 5, reg1) then
+sys:math(multo, 3, reg5) then
+sys:math(set, 15, reg3) then
+
+# 7 真实轨迹：内观骨·自检偏差，以 B 对基线0/容差50 自检；超阈位(reg9)=|B|>50
+sys:crystallize(log, 证据合议_基) then
+sys:into(1) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 0, reg5) then
+sys:math(set, 5, 50) then
+sys:math(vset, reg1, 1, reg5) then
+自检偏差(reg4, 证据合议_基) then
+
+# 8 裁决：D=充分×(充分? (过阈?(B>0?1:2):3) :0) → reg15
+sys:math(set, 1, 0) then
+sys:cmp(2, reg4, reg1) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 3, 1) then
+sys:math(addto, 3, reg2) then
+sys:math(set, 5, reg9) then
+sys:math(multo, 5, reg3) then
+sys:math(set, 6, 3) then
+sys:math(subto, 6, reg5) then
+sys:math(multo, 6, reg15) then
+sys:math(set, 15, reg6) then
+
+# 9 出参重排：8=S 9=P 10=N 11=n 12=B 13=D
+sys:math(set, 8, reg11) then
+sys:math(set, 9, reg12) then
+sys:math(set, 10, reg13) then
+sys:math(set, 11, reg14) then
+sys:math(set, 12, reg4) then
+sys:math(set, 13, reg15) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then

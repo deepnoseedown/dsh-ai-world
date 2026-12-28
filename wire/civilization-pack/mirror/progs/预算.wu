@@ -1,0 +1,19 @@
+# 用途: 世界预算（场程序）—— 每跑一步 自用-1，到0钳住
+# v: 1
+# 口径: 出=max(0, 自用-1)
+# in: 5
+# out: 1
+# 模式: run
+# 参与轴: reg0
+# 用例: 3,0,0,0,0 => 2
+# 用例: 1,0,0,0,0 => 0
+# 用例: 0,0,0,0,0 => 0
+# check: 出=max(0,自用-1)
+# 来源: 人工算
+import 世界库
+痛苦 then
+sys:math(set, 8, reg0) then
+sys:math(set, 1, 1) then
+sys:math(subto, 8, reg1) then
+sys:clampreg(8, 0, 9999, 8) then
+系统:console_print("#判据:name=预算;v=1;ok=1") then

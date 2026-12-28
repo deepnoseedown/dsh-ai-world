@@ -1,0 +1,83 @@
+## 链 108 · 「活着」和「存着」是两个独立的布尔量
+
+**来自**：DSH `docs/subsystems/session-query.md` 的 `SessionRecord`（2026）
+
+**轴**
+
+```ts
+interface SessionRecord {
+  header: SessionHeader
+  /** Whether the id currently exists in `ctx.sessions`. */
+  live: boolean
+  /** Whether the active persistence backend currently lists the id,
+   *  including a created-but-not-yet-[written] one. */
+  persisted: boolean
+  formatStatus?: 'current' | 'migration-required'
+}
+```
+
+**注意 `live` 和 `persisted` 是**两个字段**，不是一个状态。**
+
+**凭什么**
+
+**四种组合，全都是真实存在的：**
+
+| `live` | `persisted` | 含义 |
+| - | - | - |
+| **true** | **true** | 正常：在内存里，也落了盘 |
+| **true** | **false** | **刚创建还没写盘 / 写盘失败** |
+| **false** | **true** | **进程重启后，磁盘上有但还没加载** |
+| **false** | **false** | 不存在（列表里不该有） |
+
+**如果合成一个状态：**
+
+```ts
+status: 'live' | 'persisted' | 'gone'
+```
+
+**那么 `live: true, persisted: false` 就只能表示成 `'live'`；**
+**而恢复时的 `live: false, persisted: true` 只能表示成 `'persisted'`。**
+
+**两者都丢了关键信息：**
+
+```
+live=true, persisted=false  → 用户关掉程序会丢数据吗？【会】
+live=false, persisted=true  → 这是崩溃恢复中，还是已经删除？【恢复中】
+```
+
+**而 `formatStatus` 又是第三个维度：**
+
+```
+'current'             格式是最新的
+'migration-required'  格式要迁移
+```
+
+**一个会话可以同时是：**
+```
+live: true, persisted: true, formatStatus: 'migration-required'
+```
+
+**三个正交的事实，三个字段。**
+
+**砌砖**
+
+**「房子还在」和「房本上有」是两件事。有房子没房本（违建），有房本没房子（已拆），都真实存在。**
+
+**认知密码**
+
+> **「内存里有」和「磁盘上有」是两个独立事实。**
+> **合成一个状态，就区分不了「没保存」和「没加载」。**
+
+**判据**
+
+**设计任何「有内存态、有持久态」的系统时：**
+**① 有没有一个 `live`（或 `inMemory`）字段？**
+**② 有没有一个 `persisted`（或 `onDisk`）字段？**
+**③ 合并成一个 `status` 了吗？合并 → 丢「只在一个地方存在」的情况**
+**④ 还有格式版本这类第三维吗？有 → 也单独列**
+
+**失效**
+
+**内存和磁盘永远同步（每写内存必写盘、每启动必全量加载）时，一个字段就够。**
+
+---

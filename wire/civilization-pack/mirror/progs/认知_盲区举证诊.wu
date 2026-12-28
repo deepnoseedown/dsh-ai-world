@@ -1,0 +1,62 @@
+# 用途: 认知_盲区举证诊 —— 未见维度≠盲：必须举证「不可能看到」才可标 盲；举不出只能记 缺[未]
+# v: 1
+# 口径: 内观骨·自检偏差（已见 seen 对 总维 all，差=seen−all）+ 算术：未见=max(0,all−seen)；可标盲 = 有未见 且 举证位=1；应记缺未 = 有未见 且 举证位=0
+# in: 3 => reg0=seen（已观测维度数）；reg1=all（应有/总维度数）；reg2=claim（举证位：1=能举证为何看不到，0=不能）
+# out: 3 => reg8=未见维度数；reg9=可标盲位；reg10=应记缺[未]位
+# 用例: 5,8,1 => 3,1,0
+# 用例: 5,8,0 => 3,0,1
+# 用例: 8,5,1 => 0,0,0
+# 用例: 8,8,0 => 0,0,0
+# 用例: 0,3,1 => 3,1,0
+# 用例: 3,0,1 => 0,0,0
+# check: 世界侧意见 E151673：判「盲」须举证「不可能给出」；举不出只能记 缺[未]。故 claim=1 且有未见→可标盲；claim=0 且有未见→只能记缺未；seen≥all→全见，两记皆 0
+# 模式: call
+# 背景: 意见箱 E151673「建议做sf_blindspot盲区:我看不见什么 必须举证不可能看到 今晚最贵的错全是盲区」
+# 寄存器: 自检偏差占 1,2,3,5..10，不碰 11..15 → seen=11 all=12 claim=13；差 reg8、越阈 reg9
+# 已知边界: 只判「能不能标盲」不判断举证本身真不真；未见按 all−seen 计（多算 seen>all 视为全见 0 未见）
+# 来源: 人工算
+# 来源说明: 按定义手推（gap=max(0,all−seen)；gap>0 时 claim 1→可标盲 / 0→缺未），不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=seen 12=all 13=claim
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+
+# 1 基线节点：槽0=总维 all 槽1=0（差非0即有缺口）
+sys:crystallize(log, 盲区举证_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg12) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 1, reg5) then
+
+# 2 内观骨：已见 seen 对 总维 all → 差 reg8=seen−all
+自检偏差(reg11, 盲区举证_基) then
+
+# 3 未见维度数 = max(0, all−seen) = max(0, −差) → reg5
+sys:math(set, 5, 0) then
+sys:math(subto, 5, reg8) then
+sys:clampreg(5, 0, 999, 5) then
+
+# 4 有未见位 = (未见 > 0) → reg2
+sys:math(set, 6, 0) then
+sys:cmp(2, reg5, reg6) then
+sys:clampreg(2, 0, 1, 2) then
+
+# 5 可标盲位 = 有未见 × 举证位 → reg14；应记缺[未]位 = 有未见 × (1−举证位) → reg15
+sys:math(set, 14, reg2) then
+sys:math(multo, 14, reg13) then
+sys:math(set, 15, reg2) then
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg13) then
+sys:math(multo, 15, reg6) then
+
+# 6 出参：8=未见数 9=可标盲位 10=应记缺[未]位
+sys:math(set, 8, reg5) then
+sys:math(set, 9, reg14) then
+sys:math(set, 10, reg15) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then

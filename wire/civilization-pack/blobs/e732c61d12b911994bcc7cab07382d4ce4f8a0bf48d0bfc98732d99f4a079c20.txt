@@ -1,0 +1,13 @@
+## 058 pyautogui.position｜获取当前鼠标坐标
+
+髓：pyautogui.position：获取当前鼠标坐标（模块 pyautogui，对应 Windows API GetCursorPos）；参数：无；返回：(x, y)；示例：原文未给；用途：获取鼠标位置。
+链：# 058 pyautogui.position → 函数名 position → 所在模块 pyautogui → 对应Windows API GetCursorPos → 功能 获取当前鼠标坐标 → 参数 无 → 返回值 (x, y) → 示例代码 原文未给 → 来源文件 desktop_ctrl.py → 用途 获取鼠标位置
+判据：查 #058 条目是否给全原文所给字段：函数名 position；所在模块 pyautogui；对应 Windows API GetCursorPos；功能 获取当前鼠标坐标；原文未给 示例代码；来源文件 desktop_ctrl.py；用途 获取鼠标位置。
+钥：pyautogui.position pyautogui 获取当前鼠标坐标 GetCursorPos
+界：只适用 #058 条目所记 pyautogui.position 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:1093-1102
+抓时：2026-12-26T05:42:05.738Z
+骨谱：2719d70eb3e3284d
+层：L3
+批：代码程序-20261226-01

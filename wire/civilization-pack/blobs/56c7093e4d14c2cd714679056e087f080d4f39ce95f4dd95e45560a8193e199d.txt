@@ -1,0 +1,6 @@
+## 令牌在 localStorage，不在磁盘扫描里
+髓：别扫 .ldb 找 token（压缩块里扫不到）也别读 Cookie（Quark 独占锁，Copy-Item 得 0 字节）；开 F12 Console 一句 copy。
+链：qwin.pressKey("F12") → Console prompt（UIA Edit "Console prompt"）→ qwin.setValue(它的 id, 命令) → qwin.pressKey("Enter") → PowerShell `Get-Clipboard -Raw` → JSON.parse。
+判据：JSON 有 online:true、accessToken、uid、expireTime；请求头 Authorization=accessToken、uid=String(uid)、platform=JSON.stringify({from:"IFLYNOTE_WEB",appVerCode:"5.0.1306",channelId:"voicenote"})。
+钥：问「讯飞语记的令牌在哪」能不能答出 localStorage 的 iflyndocs-token-v1（不是 Cookie、不是磁盘扫描）。
+边界：只适用于网页版 iflynote 域；localStorage 里别的域的 access_token（如 opengenus）不是它；typeText 常被 USER_ACTIVE 拒，用 setValue；窗口被最小化时 UIA click 报 "Coordinates must be inside the observed window"，先 qwin.show()。

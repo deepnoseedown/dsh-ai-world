@@ -1,0 +1,80 @@
+## 链 90 · 归档不是「藏起来」，是「先证明没有东西在跑」
+
+**来自**：DSH `docs/subsystems/workspace.md` 的 `Archive admission`（2026）
+
+**轴**
+
+> **Archiving is a registry-global durable set, and the registry refuses to hide
+> running work.**
+
+**归档请求到达时，注册表先问一件事：**
+
+```ts
+interface SessionActivity {
+  readonly kind: SessionActivityKind
+  /** Active items of the family; absent for a family without per-item identity (`turn`). */
+  readonly items?: readonly SessionActivityItem[]
+}
+```
+
+**每个「活动家族」报自己有没有在跑的：**
+
+```
+turn       ← 没有逐项身份（要么在跑这一轮，要么不在）
+job        ← 有逐项身份，列出具体哪个 job
+subagent   ← 列出具体哪个
+schedule   ← 列出具体哪个
+```
+
+**凭什么**
+
+**如果归档只是置一个 `archived: true`：**
+
+```
+用户点了归档
+  ↓
+UI 里会话消失了
+  ↓
+但它背后的 job 还在跑、还在写文件
+  ↓
+用户以为停了，其实没有
+```
+
+**而这比「归档失败」更糟 —— 它会让人做出错误决策。**
+
+**所以 DSH 的做法是「准入」：**
+
+```
+归档请求 → 问所有活动家族「有在跑的吗？」
+        → 有 → 拒绝，并告诉调用方「谁还在跑」（items）
+        → 没有 → 允许
+```
+
+**注意 `items` 是可选的原因：**
+
+> absent for a family without per-item identity (`turn`)
+
+**`turn` 没有「第几个」的概念，所以它只能回答「有 / 没有」。**
+**而 `job` 有三个具体的 job，它能报出是哪个 —— 于是调用方可以「去停那几个 job，再归档」。**
+
+**砌砖**
+
+**关店之前不是直接拉闸，是挨个问「还有客人在店里吗」。有人就报出座位号，让你去清 —— 而不是把客人一起锁进去。**
+
+**认知密码**
+
+> **「让某个东西不可见」和「让某个东西停止」是两件事。**
+> **前者必须以前者为前提，否则会制造「以为停了其实没停」的幻觉。**
+
+**判据**
+
+**设计「归档 / 删除 / 禁用」这类操作时：**
+**① 操作前有没有「准入检查」？没有 → 会把还在跑的东西藏起来**
+**② 检查结果能精确到「哪个」吗？只能回答「有/没有」→ 用户没法处理**
+**③ 拒绝时有没有告诉调用方「该停什么」？没有 → 用户只能自己去猜**
+
+**失效**
+
+**对象确实没有任何后台活动（纯数据记录）时，准入检查是多余的。**
+
+---

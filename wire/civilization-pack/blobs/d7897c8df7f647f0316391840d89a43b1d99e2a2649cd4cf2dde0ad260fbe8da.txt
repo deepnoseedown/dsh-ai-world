@@ -1,0 +1,11 @@
+## 5 经验（合）
+
+- 小文直接 read；scan 累计回执 ≥ 原文 → 停。四段空话 → wire_admit 判「不能进」。
+- 同骨 0.6027 的「新句」常是同义改写 → skip + 给旧段加别名，不补差。
+- 可问率：初测 5/8 就报 5/8，补问命中单列；有验率全是 0，别吹「已验」。
+- 存储改造后别走 wire_place；走 wire_admit → sf_diancang_import → wire_tag → wire_link → wire_ask → 账。
+- 机械层：wire_tag_many / wire_ask_batch（详 节·经验·lead·机械层工具化·2026-12-26）。
+- 表体系批量：guard 预检（髓数字0 + 围栏0 + 节点数对 + rootPreview 不撞）。
+- 冷启动验收：固定同一组原句复问，逐题记 top1/answer/评；区分 检索错/抽取错/真缺；top1 对题 ≠ answer 可读。
+- 提问法九式：问法决定回什么；出活 = 逻辑边界问、极限施压问；瞎想问必须标 [瞎]。
+- 讯飞语记批量导出：api.iflynote.com + localStorage 令牌 + export/v2 → PDF → pypdf；别点 UI。

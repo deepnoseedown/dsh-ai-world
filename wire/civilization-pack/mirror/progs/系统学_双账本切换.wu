@@ -1,0 +1,33 @@
+# 用途: 系统学_双账本切换 —— 跃迁/姿态切换要过两本账：能量账（净付≤0）与推力账（净推力≥门阈），同过才切；痛不入补贴
+# v: 1
+# in: 6
+# out: 4
+# 界: 入 reg0=当前能耗E0 reg1=目标能耗E1 reg2=切换成本C reg3=补贴S reg4=净推力F(外痛+内生饥渴−阻力) reg5=推力门阈θ；出 reg8=能量账净付×100 reg9=能量账过位(净付≤0) reg10=推力账过位(F≥θ) reg11=切换位(两位AND)
+# check: reg8=100*(E1−E0+C−S)；reg9=1 iff reg8≤1e-6；reg10=1 iff F≥θ−1e-6；reg11=reg9×reg10
+# 来源: 人工算——两轮施压问答（双账本：能量账净付=ΔE+C−S，推力账痛≥门阈；后改净推力含内生饥渴）＋怀疑与匹配学·切换成本律；L0 操作化
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+# 能量账
+sys:math(set, 8, reg1) then
+sys:math(subto, 8, reg0) then
+sys:math(addto, 8, reg2) then
+sys:math(subto, 8, reg3) then
+sys:math(multo, 8, 100) then
+sys:math(set, 6, 0.000001) then
+sys:math(set, 9, 0) then
+sys:when_le(8, 6) then sys:math(set, 9, 1) then
+# 推力账
+sys:math(set, 7, reg4) then
+sys:math(subto, 7, reg5) then
+sys:math(addto, 7, reg6) then
+sys:math(set, 10, 0) then
+sys:math(set, 6, 0) then
+sys:when_ge(7, 6) then sys:math(set, 10, 1) then
+# 切换位
+sys:math(set, 11, reg9) then
+sys:math(multo, 11, reg10) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then

@@ -1,0 +1,48 @@
+# 用途: 认知_连越确认轮 —— 数据驱动 N 轮固定读数，每轮喂突发骨·连越定跃（连续 k 轮严格大于 T 才确认），看连续计数与确认位怎么走
+# v: 1
+# 口径: 时晶·爆 regN 的单动作环体（cycle then 紧跟一个力晶，不写 环尾）× 突变骨·连越定跃（差+涨+晶：严格大于判越阈 → 连越计数/清零 → 达 k 确认）
+# in: 4 => reg0=N（轮数），reg1=x（固定读数），reg2=T（阈值），reg3=k（所需连续轮数≥1）
+# out: 4 => reg8=末轮确认位(0/1)；reg9=末轮连续越阈计数 c；reg10=末轮余量 x−T；reg11=轮数 N
+# 用例: 3,85,80,3 => 1,3,5,3
+# 用例: 2,85,80,3 => 0,2,5,2
+# 用例: 4,80,80,1 => 0,0,0,4
+# 用例: 2,70,80,2 => 0,0,-10,2
+# 用例: 1,81,80,1 => 1,1,1,1
+# 用例: 5,90,80,2 => 1,5,10,5
+# check: 每轮 x>T(严格大于) 则 c+1，否则 c=0；c>=k 确认=1。x=85,T=80,k=3：N=3 时 c=1,2,3 → 末轮确认1；N=2 时 c=2 确认0；x=80 恰等阈不越、c=0
+# 模式: call
+# 为什么单动作循环：多动作环体调库力晶只跑 1 圈（已投意见箱）；单动作 cycle then + 一个力晶、不写环尾 → 按 N 圈（认知1 验证，代价是触发 cycle 没写环尾警告 exec_failed=1，输出全对）
+# 槽约定: 节点 连越确认_锚 槽0=T 槽1=k 槽2=连续计数c（力晶写回）
+# 寄存器: 连越定跃 占 1,2,3,5..15（不碰 reg0/reg4）；故 reg0=x、reg4=N；每轮后 reg8/9/10 为当轮确认/计数/余量
+# 已知边界: 读数固定不变（不是逐轮变化序列）；下轮会从上轮 c 继续（正因如此 N 轮才见连越）；x<=T 时首轮就清零
+# 来源: 人工算
+# 来源说明: 按 连越定跃 定义手推（x>T 严格大于；c 连越累加否则清零；确认=c>=k），不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参：N→reg4，x→reg0；T(reg2)、k(reg3) 留作初始化
+sys:math(set, 4, reg0) then
+sys:math(set, 0, reg1) then
+
+# 1 初始化锚节点：槽0=T 槽1=k 槽2=连续计数 c=0
+sys:crystallize(log, 连越确认_锚) then
+sys:into(1) then
+sys:math(set, 5, reg2) then
+sys:math(vset, reg1, 0, reg5) then
+sys:math(set, 5, reg3) then
+sys:math(vset, reg1, 1, reg5) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 2, reg5) then
+
+# 2 数据驱动循环：爆 reg4 次，环体只有一个力晶（连越定跃）；不写环尾
+晶:时(爆, reg4) then
+cycle then
+连越定跃(reg0, 连越确认_锚) then
+
+# 3 出参：reg8/9/10 留最后一轮读数；reg11=N
+sys:math(set, 11, reg4) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then

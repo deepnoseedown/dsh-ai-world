@@ -1,0 +1,15 @@
+### 凭什么这样写好
+
+**1. 每一条都是「你会看到什么现象」。**
+
+**「It's very quiet, so there's no indication of progress」** —— 用户跑一次，看到没输出，**就知道这是已知问题，不是自己用错了。**
+
+**2. 每一条都带 issue 链接。**
+
+**用户可以点进去看：有没有人报过、有没有在修、有多难。**
+
+**3. 第 4 条最诚实：**
+
+> **stops replacing after the first instance in the given scope which is often not what you want**
+
+**「often not what you want」—— 直接说「这可能会让你踩坑」，而不是「行为可能不符合预期」。**

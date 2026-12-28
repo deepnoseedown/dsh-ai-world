@@ -1,0 +1,57 @@
+# 用途: 因果链_货币ΔC —— 因果货币协议 ΔC、跨域扣分（主0.7/次0.3）与账户破产位
+# v: 1
+# 口径: 入 reg0=节点数(整数) reg1=分支数(整数) reg2=跨域系数(0=域内,1=跨域) reg3=账户余额(与 ΔC 同一尺度,实数,0..1000)
+#   出 reg8=ΔC=(节点数×0.1)+(分支数×0.05)+(跨域系数×0.2)
+#   reg9=主域扣：域内=ΔC；跨域=ΔC×0.7
+#   reg10=次域扣：域内=0；跨域=ΔC×0.3
+#   reg11=破产位：reg3−reg9<0 → 1，否则 0（=0 不算破产；原文「C<0 禁新链」）
+#   算法：内部以千分之一为单位做整数算术（ΔC×1000=100n+50b+200d），输出前 /1000；不添任何阈值
+# in: 4
+# out: 4
+# check: reg8=(reg0*100+reg1*50+reg2*200)/1000；reg9=reg8*(reg2>0?0.7:1)；reg10=reg2>0?reg8*0.3:0；reg11=(reg3−reg9<0)
+# 来源: 人工算·因果链·本典·2026·12·27·§四「因果货币协议」（L53），非程序生成
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+# 1) ΔC×1000 = 100*n + 50*b + 200*d （整数算术，无浮点误差）
+sys:math(set, 8, 0) then
+sys:math(set, 12, reg0) then
+sys:math(multo, 12, 100) then
+sys:math(addto, 8, reg12) then
+sys:math(set, 12, reg1) then
+sys:math(multo, 12, 50) then
+sys:math(addto, 8, reg12) then
+sys:math(set, 12, reg2) then
+sys:math(multo, 12, 200) then
+sys:math(addto, 8, reg12) then
+# 2) 默认域内：reg9=ΔC×1000，reg10=0
+sys:math(set, 9, reg8) then
+sys:math(set, 10, 0) then
+# 3) 跨域候选：reg13=ΔC×0.7（千分位整数：×7÷10），reg4=ΔC×0.3（×3÷10）
+sys:math(set, 13, reg8) then
+sys:math(multo, 13, 7) then
+sys:math(divto, 13, 10) then
+sys:math(set, 4, reg8) then
+sys:math(multo, 4, 3) then
+sys:math(divto, 4, 10) then
+# 4) 跨域判定：reg7=0；when_lt(7,2) 即 0<跨域系数 → 取跨域主/次扣
+sys:math(set, 7, 0) then
+sys:when_lt(7, 2) then sys:math(set, 9, reg13) then
+sys:when_lt(7, 2) then sys:math(set, 10, reg4) then
+# 5) 破产位：reg11=0；reg6=主扣原尺度；reg5=reg3−reg6；reg5<0（对 reg15=0）→ reg11=1
+sys:math(set, 11, 0) then
+sys:math(set, 15, 0) then
+sys:math(set, 6, reg9) then
+sys:math(divto, 6, 1000) then
+sys:math(set, 5, reg3) then
+sys:math(subto, 5, reg6) then
+sys:when_lt(5, 15) then sys:math(set, 11, 1) then
+# 6) 千分位 → 原尺度
+sys:math(divto, 8, 1000) then
+sys:math(divto, 9, 1000) then
+sys:math(divto, 10, 1000) then
+# 7) 出四数
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then

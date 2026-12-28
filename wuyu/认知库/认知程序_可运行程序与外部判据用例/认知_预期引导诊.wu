@@ -1,0 +1,108 @@
+# 用途: 认知_预期引导诊 —— A*启发式背后的认知链（不是写寻路算法）：已知代价g+对未来代价的估计h→当前注意先投向哪条候选；记住h只是估计；启发不可采纳/过度乐观时预期会带偏注意→按标定乐观偏差b做保守修正，偏差超容忍则误导致警/降权/改用保守依据
+# v: 2
+# 口径: 入 g=已知代价(夹≥0)、h=对未来代价的启发估计(夹≥0)、adm=可采纳/可靠位(1=可采纳可靠下界/0=不可采纳或已标过度乐观)、b=标定的乐观偏差量(≥0，只在adm=0时计入)、tol=偏差容忍(≥0)；乐观偏差量B=(1−adm)×b；保守综合引导分F=g+h+B（adm=1时F=g+h即原始估计，仍只是估计不是真值；adm=0时用保守依据g+h+b防止低估未来代价）；超容忍位over=[B>tol]（严格>）；采信状态T：adm=1→2可采信，adm=0且over=0→1降权观察，adm=0且over=1→0误导告警；优先位P：adm=1→1按F正常优先，adm=0且over=0→0降权候选（不置顶），adm=0且over=1→−1误导阻停（不得用启发F主导注意，改用只按g保守排序或重标定）；原因码R：adm=1→0可采信按F引导；adm=0且over=0→1不可采信但偏差在容忍内降权；adm=0且over=1→2不可采信且超容忍误导致警
+# in: 5 => reg0=g已知代价；reg1=h对未来代价的估计；reg2=adm可采纳/可靠位(0/1)；reg3=b标定乐观偏差量；reg4=tol偏差容忍
+# out: 5 => reg8=综合引导分F(越小越该先注意，已含保守修正)；reg9=优先位P(1正常优先按F排/0降权不置顶/−1误导致警阻停)；reg10=乐观偏差量B；reg11=采信状态T(2可采信/1降权观察/0误导告警)；reg12=原因码R(0可采信引导/1偏差内降权/2超容忍误导致警)
+# 认知链卡: ①动作=预期/注意分配（用已知代价+对未知未来代价的估计给候选排注意优先；预期只是预期，不是已知）；②成立=路径代价可加、g是已付出真实代价、h是未来代价的估计；adm=1表示h已证为可采纳下界，可放心按F=g+h排序但仍不得当真实终值；adm=0表示h可能过度乐观，必须用保守依据F=g+h+b修正并把候选降权；③失效=adm=0且B>tol（乐观偏差超容忍）→预期会系统性把注意带偏向看似便宜实际更贵的方向：误导致警、优先位−1阻停，改用只按g的保守排序或重标定启发，绝不把g+h当真实代价；adm=0但B≤tol仅降权观察不告警；adm=1时b不计（即使历史偏差大也不污染已证下界）；④迁移=搜索注意排序/预算有限的候选探索顺序/推荐与工单优先队列/多方案成本估计的保守选路/资源投放先投向估计总代价低的候选。
+# 认知链卡·外部用例与反例: 人工手推14例见下与.cases；反例/边界：adm=1时b=100也不计入（0,10,1,100,1→10,1,0,2,0）；adm=0且b=tol=2等号不算超容忍只降权（5,3,0,2,2→10,0,2,1,1）；b=3>tol=2才告警阻停（5,3,0,3,2→11,-1,3,0,2）；b=0,tol=0也不可采信（0>0假）→降权不告警；保守分总≥原始g+h：F_cons=g+h+b。
+# 用例: 5,3,1,10,2 => 8,1,0,2,0
+# 用例: 0,10,1,100,1 => 10,1,0,2,0
+# 用例: 5,3,0,2,2 => 10,0,2,1,1
+# 用例: 5,3,0,3,2 => 11,-1,3,0,2
+# 用例: 10,4,0,0,0 => 14,0,0,1,1
+# 用例: 10,4,0,1,0 => 15,-1,1,0,2
+# 用例: 0,0,1,5,1 => 0,1,0,2,0
+# 用例: 0,0,0,0,0 => 0,0,0,1,1
+# 用例: 0,0,0,5,0 => 5,-1,5,0,2
+# 用例: 10,0,1,50,10 => 10,1,0,2,0
+# 用例: 7,8,0,4,5 => 19,0,4,1,1
+# 用例: 7,8,0,6,5 => 21,-1,6,0,2
+# 用例: 100,90,1,0,0 => 190,1,0,2,0
+# 用例: 3,4,0,10,10 => 17,0,10,1,1
+# check: 预期引导：F=g+h+(1−adm)b；adm=1→T2/P1/B0/R0，b不计（5,3,1,10,2→8,1,0,2,0；0,10,1,100,1→10,1,0,2,0）；adm=0→B=b，F=g+h+b，超容忍over=[b>tol]严格>：b=tol等号只降权T1/P0/R1（5,3,0,2,2→10,0,2,1,1；3,4,0,10,10→17,0,10,1,1），b>tol→告警T0/P−1/R2（5,3,0,3,2→11,-1,3,0,2；10,4,0,1,0→15,-1,1,0,2）；b=0,tol=0不超容忍但不可采信→降权T1/P0/R1（10,4,0,0,0→14,0,0,1,1；0,0,0,0,0→0,0,0,1,1）；极大g/h仍按F（100,90,1,0,0→190,1,0,2,0）；内观骨·自检偏差以F对原始g+h基线/容差tol触发轨迹，偏差正好=B
+# 模式: call
+# 背景: wire_ask「预期引导诊/A星启发式/已知代价/可采纳/过度乐观/偏差告警」仅命中流程·世界布局重排（已知代价字面）、app-认知_基线偏差哨兵（基线偏差告警）、README 已有程序；wire find 启发=0、可采纳=0、程序名=0；边界收缩诊在有序前提下排除半区不看代价估计；证据合议裁决合成证据方向；信念更新诊改先验把握；可靠承诺诊裁固化承诺；缺「g+h估计→注意优先、可采纳位与乐观偏差修正/误导致警」的预期引导基础件
+# 寄存器: 入参 reg0=g 1=h 2=adm 3=b 4=tol 原地夹取；nota→reg5；B→reg6；raw=g+h→reg7；F→reg8；over→reg9；T→reg14 P→reg12 R→reg15；输出暂存安全位11=F 12=P 13=B 14=T 15=R，raw基线移reg0(安全)；内观骨·自检偏差(F对raw基线/容差tol)轨迹8步2种，只占1,2,3,5..10不碰0,4,11..15；最后重排reg8..12
+# 认知链卡·主路径: over=[B>tol] 由 内观骨·自检偏差(B对tol基线)+情感骨·效价标定_读(dev) 判；P/T/R 由 over×adm/nota 合成；删它则 over/P/T/R 失效
+# 边界: 只评单个候选的引导分与采信状态，不取多点min、不实现A*搜索/寻路/优先队列；多候选由外部按F升序排（P<1者不得置顶或按g保守排）；g,h,b,tol只信外部给数（非负，负值夹0；adm夹0..1的位）；adm=1时b被忽略因为已证下界；b是标定偏差不是程序自测；F是排序估计不是真实总代价；不写世界不改候选
+# 来源: 人工算
+# 来源说明: 按口径逐例手推14例（F/P/B/T/R），不跑程序抄数
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参夹取
+sys:clampreg(0, 0, 1000, 0) then
+sys:clampreg(1, 0, 1000, 1) then
+sys:clampreg(2, 0, 1, 2) then
+sys:clampreg(3, 0, 1000, 3) then
+sys:clampreg(4, 0, 1000, 4) then
+
+# 1 nota=1−adm→reg5；B=nota×b→reg6；raw=g+h→reg7；F=raw+B→reg8
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg2) then
+sys:math(set, 6, reg3) then
+sys:math(multo, 6, reg5) then
+sys:math(set, 7, reg0) then
+sys:math(addto, 7, reg1) then
+sys:math(set, 8, reg7) then
+sys:math(addto, 8, reg6) then
+
+# 2 暂存：F→11 nota→12 B→13 adm→14（tol留 reg4）
+sys:math(set, 11, reg8) then
+sys:math(set, 12, reg5) then
+sys:math(set, 13, reg6) then
+sys:math(set, 14, reg2) then
+
+# 2b 内观骨·自检偏差：dev=B−tol（对基线 tol）→ reg8；存 reg10
+sys:crystallize(log, 预期超限_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg4) then
+sys:math(set, 6, 0) then
+sys:math(vset, reg1, 1, reg6) then
+自检偏差(reg13, 预期超限_基) then
+sys:math(set, 10, reg8) then
+
+# 2c 情感骨·效价标定_读(dev) → 极性；over=[B>tol]严格大于 = clamp(极性,0,1) → reg9
+效价标定_读(预期超限_极, reg10) then
+sys:math(set, 9, reg8) then
+sys:clampreg(9, 0, 1, 9) then
+
+# 3 输出合成：F→11已；B→13已；P=adm−nota×over；T=(1−over)×nota+2×adm；R=nota×(over+1)
+sys:math(set, 2, reg12) then
+sys:math(multo, 2, reg9) then
+sys:math(set, 5, reg14) then
+sys:math(subto, 5, reg2) then
+sys:math(set, 2, 1) then
+sys:math(subto, 2, reg9) then
+sys:math(multo, 2, reg12) then
+sys:math(set, 3, reg14) then
+sys:math(multo, 3, 2) then
+sys:math(addto, 2, reg3) then
+sys:math(set, 14, reg2) then
+sys:math(set, 3, reg9) then
+sys:math(addto, 3, 1) then
+sys:math(multo, 3, reg12) then
+sys:math(set, 15, reg3) then
+sys:math(set, 12, reg5) then
+
+# 4 真实轨迹：内观骨·自检偏差，F对基线raw=g+h/容差tol自检（偏差正好=B，超阈=|B|>tol）
+sys:math(set, 0, reg11) then
+sys:math(subto, 0, reg13) then
+sys:crystallize(log, 预期引导_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg0) then
+sys:math(vset, reg1, 1, reg4) then
+自检偏差(reg11, 预期引导_基) then
+
+# 5 出参重排：8=F 9=P 10=B 11=T 12=R
+sys:math(set, 8, reg11) then
+sys:math(set, 9, reg12) then
+sys:math(set, 10, reg13) then
+sys:math(set, 11, reg14) then
+sys:math(set, 12, reg15) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

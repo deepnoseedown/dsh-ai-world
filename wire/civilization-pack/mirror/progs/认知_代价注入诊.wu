@@ -1,0 +1,69 @@
+# 用途: 认知_代价注入诊 —— 认知病理学 #10 代价注入律的应用：对特定信息附加痛感后，压缩时优先舍弃、判断绕开，盲区沿痛感路径生成；强制去痛机制可部分抵消注入
+# v: 1
+# 口径: 内观骨·自检偏差（有效痛感 P_eff vs 直面耐受阈值 c，给 dev=P_eff−c）+ 算术：P_eff=max(p−d,0) 有效痛感；去痛抵消量=p−P_eff=min(p,d)；回避/舍弃位=[dev>0]（严格）；盲区压力=max(dev,0)=回避位×dev
+# in: 3 => reg0=p（原始痛感强度，>=0）；reg1=d（强制去痛强度，>=0）；reg2=c（直面能耗/耐受阈值，>=0）
+# out: 5 => reg8=有效痛感 P_eff=max(p−d,0)；reg9=去痛抵消量 p−P_eff；reg10=净余量 dev=P_eff−c；reg11=回避/舍弃位 [P_eff>c]；reg12=盲区压力 max(P_eff−c,0)
+# 用例: 80,0,30 => 80,0,50,1,50
+# 用例: 80,20,30 => 60,20,30,1,30
+# 用例: 80,50,30 => 30,50,0,0,0
+# 用例: 80,90,30 => 0,80,-30,0,0
+# 用例: 80,80,0 => 0,80,0,0,0
+# 用例: 50,0,50 => 50,0,0,0,0
+# 用例: 50,0,60 => 50,0,-10,0,0
+# 用例: 0,0,10 => 0,0,-10,0,0
+# 用例: 100,40,20 => 60,40,40,1,40
+# 用例: 30,100,10 => 0,30,-10,0,0
+# check: 严格边界：P_eff=c 时 dev=0 不回避（80,50,30→P_eff30,dev0,回避0；50,0,50 同）；P_eff>c 才回避且盲区压力=dev（80,0,30→50,1,50；80,20,30→60,20,30,1,30）；P_eff<c 不回避压力0（50,0,60→dev−10）；d>=p 有效痛感0且抵消量封顶于p（80,90,30→0,80,-30,0,0；80,80,0→0,80,0,0,0）；p=0 全不回避（0,0,10）
+# 模式: call
+# 背景: 2026-12-19 纯正认知编程线工位7·thresh 自排队列第7件；种子 #8/#5/#4/#2/#3/#6/#7/#9 已程序化，#10 代价注入律未做程序；问世界命中种子库:97、种子展开·怕无账痛有账·2026-12-18 等非同名程序，glob 代价/注入 0
+# 寄存器: 入参存 11=p 12=d 13=c；P_eff 算在 reg5、抵消量 reg6，自检前搬 14=P_eff 15=抵消量；自检偏差(reg14, 基槽0=c 槽1=0) 占1,2,3,5..10（不碰0,4,11..15），dev 在 reg8；回避位→reg3、压力→reg10；最后重排 8..12
+# 边界: 只判一条信息路径的痛感注入→回避选择→盲区压力，不判痛感来源是否正当、不判多条路径竞争；p,d,c 须>=0；P_eff=c 算耐受不回避；强制去痛 d 与痛感 p 同尺度且抵消封顶于 p；盲区压力是超出耐受的百分点不是概率
+# 来源: 人工算
+# 来源种子: 认知病理学 · 种子库 #10 代价注入律 L97–L103「评价体系对特定信息附加痛感→该信息压缩时被优先舍弃→判断绕开→盲区沿痛感路径生成；髓：谁给某类信息附加痛感，谁就在压缩阶段定向删掉它；盲区沿痛感路径长出来；边界：有强制去痛机制时，注入被部分抵消。」
+# 来源说明: 按种子原文手推：P_eff=max(p−d,0) 去痛后有效痛感；抵消量=p−P_eff；dev=P_eff−c；回避位=[dev>0]；盲区压力=max(dev,0)。与程序实现不同源
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=p 12=d 13=c；diff=p−d→reg4；P_eff=max(diff,0)→reg5；抵消量=p−P_eff→reg6
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:math(set, 4, reg11) then
+sys:math(subto, 4, reg12) then
+sys:math(set, 2, 0) then
+sys:cmp(3, reg4, reg2) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 5, reg4) then
+sys:math(multo, 5, reg3) then
+sys:math(set, 6, reg11) then
+sys:math(subto, 6, reg5) then
+
+# 1 搬安全区：P_eff→reg14 抵消量→reg15；基线槽0=c 槽1=0；内观骨·自检偏差(P_eff, c) → dev=P_eff−c 在 reg8
+sys:math(set, 14, reg5) then
+sys:math(set, 15, reg6) then
+sys:crystallize(log, 代价注入_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg13) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 1, reg5) then
+自检偏差(reg14, 代价注入_基) then
+
+# 2 回避/舍弃位=[dev>0]→reg3；盲区压力=回避位×dev→reg10
+sys:math(set, 2, 0) then
+sys:cmp(3, reg8, reg2) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 10, reg8) then
+sys:math(multo, 10, reg3) then
+
+# 3 出参：8=P_eff 9=抵消量 10=dev 11=回避位 12=盲区压力
+sys:math(set, 12, reg10) then
+sys:math(set, 11, reg3) then
+sys:math(set, 10, reg8) then
+sys:math(set, 8, reg14) then
+sys:math(set, 9, reg15) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

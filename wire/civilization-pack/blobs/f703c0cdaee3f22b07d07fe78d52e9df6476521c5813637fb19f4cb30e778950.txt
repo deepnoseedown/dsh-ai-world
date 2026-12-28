@@ -1,0 +1,75 @@
+## 链 85 · 测量用「基线 + 有符号增量」，不每次全量重算
+
+**来自**：DSH `docs/subsystems/token-meter.md`（2026，密度 46.1）
+
+**轴**
+
+```ts
+interface TokenMeasurement {
+  readonly logRevision: SessionLogOffset    // 消费了多少个事件
+  readonly baseline: TokenMeasurementBaseline // provider 或启发式锚点
+  readonly surfaceDeltaTokens: number       // 相对基线的【有符号】重定价
+  readonly totalTokens: number              // 非负的当前压力
+  readonly surfaceTokens: number            // 当前表面的路由计价请求 token
+  readonly nodes: readonly TokenSurfaceNode[]
+}
+```
+
+**注意 `surfaceDeltaTokens` 是 `number`，可以负数。**
+
+**注释：**
+
+> Signed repricing of current surface content relative to the baseline anchor.
+
+**而 `totalTokens` 是非负的。**
+
+**凭什么**
+
+**每个 token 预算测量都要遍历所有消息，代价高。**
+
+**如果把结构拆成「锚点 + 增量」：**
+
+```
+baseline     = provider 一次给定的锚（比较慢，但只算一次）
+delta        = 之后每次消息变化，只算变化部分（正数=变多，负数=变少）
+total        = baseline + delta
+```
+
+**为什么 delta 必须允许负数？**
+
+**因为「压缩」（compaction）会把内容变少。**
+
+**如果 delta 只能非负，压缩就没法表达 —— 只能重新算 baseline。**
+
+**这是个很具体的理由：压缩是 DSH 自己的功能，所以 delta 必须有符号。**
+
+**而 `totalTokens` 和 `surfaceDeltaTokens` 分开：**
+
+```
+surfaceDeltaTokens   相对基线的变化（有符号，用于结算/增量）
+totalTokens          当前绝对压力（非负，用于判断「还能不能再塞」）
+```
+
+**两个用途不同，所以两个字段。**
+
+**砌砖**
+
+**体重秤不是每次重新称，是「上次 70 公斤，今天轻了 2 公斤」。但要告诉你「现在 68」的时候，算出来给你。**
+
+**认知密码**
+
+> **增量可以是负数，绝对值不能 —— 因为「变少」是真实发生的事。**
+> **而「当前是多少」和「变了多少」是两个字段，别混。**
+
+**判据**
+
+**设计成本/预算测量时：**
+**① 每次是全量重算还是增量？全量 → 代价随规模线性涨**
+**② 增量字段允许负数吗？不允许 → 无法表达「压缩/删除」**
+**③ 有没有一个「当前绝对值」的字段？只有 delta → 使用者每次要自己累加**
+
+**失效**
+
+**规模很小（几十条消息）时，全量重算更简单，不需要增量。**
+
+---

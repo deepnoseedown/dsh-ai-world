@@ -1,0 +1,51 @@
+# 用途: 因果链_四字段闸 —— 因果纪元「表格式强制约束」四字段验收闸：缺项数 + 缺项掩码 + 可入位
+# v: 1
+# 口径: 入4位各取0/1（1=有该字段且可判，0=缺/不可判）；缺位=1−入位
+#   reg0=髓（一句可判的律） reg1=十二象（十二象已写） reg2=父引用（父引用可回） reg3=验证（验证字段在）
+#   出：reg8=缺项数（四位缺位之和，0..4） reg9=缺项掩码（bit0..bit3，权重1/2/4/8） reg10=可入位（缺项数=0→1，否则0）
+#   不添别的阈值；入位非0/1不在口径内
+# in: 4
+# out: 3
+# check: reg8=Σ_{i=0..3}(1−reg_i)；reg9=Σ_{i=0..3}(1−reg_i)×2^i；reg10=1 当且仅当 reg8=0
+# 来源: 人工算·因果链-因果网主网核心-20261226-07-1.md L57（表格式强制约束：表必须含 髓、十二象、父引用、验证 四字段，缺则拒绝入库）；卷·因果链·因果纪元·理论总表·2026·12·27 §三
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+# 1) 初始化：缺项数 reg8=0、掩码 reg9=0
+sys:math(set, 8, 0) then
+sys:math(set, 9, 0) then
+# 2) reg0 缺位：reg11=1−reg0；reg8+=reg11；reg9+=reg11×1
+sys:math(set, 11, 1) then
+sys:math(subto, 11, reg0) then
+sys:math(addto, 8, reg11) then
+sys:math(addto, 9, reg11) then
+# 3) reg1 缺位：reg11=1−reg1；reg8+=reg11；reg9+=reg11×2
+sys:math(set, 11, 1) then
+sys:math(subto, 11, reg1) then
+sys:math(addto, 8, reg11) then
+sys:math(set, 12, reg11) then
+sys:math(multo, 12, 2) then
+sys:math(addto, 9, reg12) then
+# 4) reg2 缺位：reg11=1−reg2；reg8+=reg11；reg9+=reg11×4
+sys:math(set, 11, 1) then
+sys:math(subto, 11, reg2) then
+sys:math(addto, 8, reg11) then
+sys:math(set, 12, reg11) then
+sys:math(multo, 12, 4) then
+sys:math(addto, 9, reg12) then
+# 5) reg3 缺位：reg11=1−reg3；reg8+=reg11；reg9+=reg11×8
+sys:math(set, 11, 1) then
+sys:math(subto, 11, reg3) then
+sys:math(addto, 8, reg11) then
+sys:math(set, 12, reg11) then
+sys:math(multo, 12, 8) then
+sys:math(addto, 9, reg12) then
+# 6) 可入位 reg10 = 1 当且仅当 缺项数 reg8==0
+sys:math(set, 10, 0) then
+sys:math(set, 0, reg8) then
+sys:math(set, 1, 0) then
+sys:when_eq then sys:math(set, 10, 1) then
+# 7) 出三数：reg8 缺项数、reg9 缺项掩码、reg10 可入位
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then

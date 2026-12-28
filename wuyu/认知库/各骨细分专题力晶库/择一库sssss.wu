@@ -1,0 +1,38 @@
+# 择一库sssss —— 模糊骨细分执行体（择二/择三/择四）
+# 2026-12-17 工位7·lead 从 认知库sssss.wu 分出（名字与语义一字未改，只换文件）
+#
+# 为什么分库：正统认知库只放每根骨的正名执行体（模糊骨的正名是 概率择一），
+#   同骨的细分动作（按候选数分 2/3/4）放这里，避免正统库无限膨胀。
+# 怎么用：import 认知库/各骨细分专题力晶库/择一库sssss then   （子目录路径已实测可载入）
+# 归一：本库体不依赖 认知库sssss；调用方若还要 概率择一/效价标定_读，两个库都要 import。
+
+# ═══════ 模糊骨 · 多候选择（量3，空+衡+差）· 2026-12-17 工位7·lead 补 E010838 ═══════
+# 写法照世界库/配方库：一行 then 串到底，不写 when 分支、不写 sys:stop、只往 reg8 落结果。
+# 为什么要拆三条：库力晶没法按变量下标读权重（seqat 序号只认字面量）、单条力晶正文有长度上限，
+#   所以槽号在体里写死，一个候选数一条力晶（一骨多力晶）。
+# 槽约定（#wave=记忆节点名，调用方先 vset 写好）：槽1=候选1权重 槽2=候选2权重 槽3=候选3权重 槽4=候选4权重。
+# 输出：reg8=中选序号（1..n）；总权重为 0 时 reg8=0（"选不出来"，不是错）。
+# 判据：判据用 weight-sum 比较——抽样 s∈[1,W]，累计权重首次 ≥ s 的那个候选即中选。
+#   n=2, w=(0,5)  → 单点比 w=(0,50) 更糙，建议权重写 0..100 的整数。
+# 复现：抽样走 sys:math(randto)，靠宿主 QIYUAN_SEED；程序内种子生成器要不改 main.c → 缺[未]。
+
+# 择二：两候选按权重择一。示例：择二(节点) 权重(0,9)→1；(9,0)→2；(5,5) 二选一随机。
+择二:
+sys:crystallize(log, #wave) then sys:into(1) then sys:math(vget, reg1, 1, reg11) then sys:math(vget, reg1, 2, reg12) then sys:math(set, 10, reg11) then sys:math(addto, 10, reg12) then sys:math(randto, 9, reg10) then sys:math(addto, 9, 1) then sys:contrast(reg10, reg9) then sys:math(set, 8, 3) then sys:math(set, 0, reg11) then sys:math(set, 1, reg9) then sys:cmp(2, reg0, reg1) then sys:math(addto, 2, 2) then sys:math(set, 3, 2) then
+sys:math(divto, 2, reg3) then sys:math(floorto, 2) then sys:math(subto, 8, reg2) then sys:math(set, 0, reg10) then sys:math(set, 1, reg9) then sys:cmp(2, reg0, reg1) then sys:math(addto, 2, 2) then sys:math(set, 3, 2) then sys:math(divto, 2, reg3) then sys:math(floorto, 2) then sys:math(subto, 8, reg2) then sys:math(set, 0, reg10) then sys:math(set, 1, 1) then sys:cmp(2, reg0, reg1) then sys:math(addto, 2, 2) then sys:math(set, 3, 2) then sys:math(divto, 2, reg3) then
+sys:math(floorto, 2) then sys:math(multo, 8, reg2) then sys:crystallize(log, #wave) then sys:into(1) then
+
+# 择三：三候选按权重择一。示例：权重(0,0,9)→3；(9,0,0)→1；(0,9,0)→2。
+择三:
+sys:crystallize(log, #wave) then sys:into(1) then sys:math(vget, reg1, 1, reg11) then sys:math(vget, reg1, 2, reg12) then sys:math(vget, reg1, 3, reg13) then sys:math(set, 10, reg11) then sys:math(addto, 10, reg12) then sys:math(addto, 10, reg13) then sys:math(randto, 9, reg10) then sys:math(addto, 9, 1) then sys:contrast(reg10, reg9) then sys:math(set, 13, reg11) then sys:math(addto, 13, reg12) then sys:math(set, 8, 4) then
+sys:math(set, 0, reg11) then sys:math(set, 1, reg9) then sys:cmp(2, reg0, reg1) then sys:math(addto, 2, 2) then sys:math(set, 3, 2) then sys:math(divto, 2, reg3) then sys:math(floorto, 2) then sys:math(subto, 8, reg2) then sys:math(set, 0, reg13) then sys:math(set, 1, reg9) then sys:cmp(2, reg0, reg1) then sys:math(addto, 2, 2) then sys:math(set, 3, 2) then sys:math(divto, 2, reg3) then sys:math(floorto, 2) then sys:math(subto, 8, reg2) then
+sys:math(set, 0, reg10) then sys:math(set, 1, reg9) then sys:cmp(2, reg0, reg1) then sys:math(addto, 2, 2) then sys:math(set, 3, 2) then sys:math(divto, 2, reg3) then sys:math(floorto, 2) then sys:math(subto, 8, reg2) then sys:math(set, 0, reg10) then sys:math(set, 1, 1) then sys:cmp(2, reg0, reg1) then sys:math(addto, 2, 2) then sys:math(set, 3, 2) then sys:math(divto, 2, reg3) then sys:math(floorto, 2) then sys:math(multo, 8, reg2) then
+sys:crystallize(log, #wave) then sys:into(1) then
+
+# 择四：四候选按权重择一。示例：权重(0,0,0,9)→4；(9,0,0,0)→1。
+择四:
+sys:crystallize(log, #wave) then sys:into(1) then sys:math(vget, reg1, 1, reg11) then sys:math(vget, reg1, 2, reg12) then sys:math(vget, reg1, 3, reg13) then sys:math(vget, reg1, 4, reg14) then sys:math(set, 10, reg11) then sys:math(addto, 10, reg12) then sys:math(addto, 10, reg13) then sys:math(addto, 10, reg14) then sys:math(randto, 9, reg10) then sys:math(addto, 9, 1) then sys:contrast(reg10, reg9) then sys:math(set, 5, reg11) then
+sys:math(addto, 5, reg12) then sys:math(set, 6, reg5) then sys:math(addto, 6, reg13) then sys:math(set, 8, 5) then sys:math(set, 0, reg11) then sys:math(set, 1, reg9) then sys:cmp(2, reg0, reg1) then sys:math(addto, 2, 2) then sys:math(set, 3, 2) then sys:math(divto, 2, reg3) then sys:math(floorto, 2) then sys:math(subto, 8, reg2) then sys:math(set, 0, reg5) then sys:math(set, 1, reg9) then sys:cmp(2, reg0, reg1) then sys:math(addto, 2, 2) then
+sys:math(set, 3, 2) then sys:math(divto, 2, reg3) then sys:math(floorto, 2) then sys:math(subto, 8, reg2) then sys:math(set, 0, reg6) then sys:math(set, 1, reg9) then sys:cmp(2, reg0, reg1) then sys:math(addto, 2, 2) then sys:math(set, 3, 2) then sys:math(divto, 2, reg3) then sys:math(floorto, 2) then sys:math(subto, 8, reg2) then sys:math(set, 0, reg10) then sys:math(set, 1, reg9) then sys:cmp(2, reg0, reg1) then sys:math(addto, 2, 2) then
+sys:math(set, 3, 2) then sys:math(divto, 2, reg3) then sys:math(floorto, 2) then sys:math(subto, 8, reg2) then sys:math(set, 0, reg10) then sys:math(set, 1, 1) then sys:cmp(2, reg0, reg1) then sys:math(addto, 2, 2) then sys:math(set, 3, 2) then sys:math(divto, 2, reg3) then sys:math(floorto, 2) then sys:math(multo, 8, reg2) then sys:crystallize(log, #wave) then sys:into(1) then
+

@@ -1,0 +1,41 @@
+痛苦 then
+# in: 6
+# 界: 入 reg0=缺席天数D reg1=D天内被他人使用天数u reg2=换位后旧位回用t1 reg3=换位后新位绕开t2 reg4=有书面归属0/1 reg5=使用成本正且稀缺0/1
+# out: 1
+# 用例: 10,1,2,7,0,0 => 1
+#   入 reg0..5 真入参（2026-12-18 由 fixture 改真入参；原 fixture 见备份 .bak-20261218-0524）
+晶:时(爆, 999) then
+# check: 入 reg0..5=[D,u,t1,t2,书面归属,成本稀缺]（2026-12-18 改真入参）。# out: 1 只读 reg8=固化挂位置(1/0)。校验：(10,1,2,7,0,0)→1｜(10,5,2,7,0,0)→1｜(3,5,2,7,0,0)→1｜(10,1,4,3,0,0)→0
+系统:console_print("== 种子第1505行 位置归属: 固化挂位置还是挂人 ==") then
+系统:console_print("判据 u/D<=0.1 且 D>=5 => 固化成规矩; u/D约1 => 只是谁在谁用; 换位后 旧位回用t1<=3 且 新位绕开t2>=5 => 固化挂在位置, 反之挂人") then
+系统:console_print("用法 入 reg0=缺席天数D reg1=D天内被他人使用天数u reg2=换位后旧位回用t1 reg3=换位后新位绕开t2 reg4=有书面归属0/1 reg5=使用成本正且稀缺0/1") then
+系统:math(set, 15, reg0) then 系统:math(set, 14, reg4) then 系统:math(set, 13, reg5) then
+系统:math(set, 6, reg1) then 系统:math(multo, 6, 100) then 系统:math(divto, 6, reg0) then
+系统:math(set, 7, 1) then
+系统:math(set, 0, reg15) then 系统:math(subto, 0, 5) then 系统:math(set, 1, 0) then
+系统:when_lt then 系统:math(set, 7, 0) then
+系统:math(set, 8, 1) then
+系统:math(set, 0, reg6) then 系统:math(subto, 0, 10) then 系统:math(set, 1, 0) then
+系统:when then 系统:math(set, 8, 0) then
+系统:math(set, 9, reg7) then 系统:math(multo, 9, reg8) then
+系统:math(set, 10, 1) then
+系统:math(set, 0, reg6) then 系统:math(subto, 0, 90) then 系统:math(set, 1, 0) then
+系统:when_lt then 系统:math(set, 10, 0) then
+系统:math(set, 11, 1) then
+系统:math(set, 0, reg2) then 系统:math(subto, 0, 3) then 系统:math(set, 1, 0) then
+系统:when then 系统:math(set, 11, 0) then
+系统:math(set, 12, 1) then
+系统:math(set, 0, reg3) then 系统:math(subto, 0, 5) then 系统:math(set, 1, 0) then
+系统:when_lt then 系统:math(set, 12, 0) then
+系统:math(set, 4, reg11) then 系统:math(multo, 4, reg12) then
+系统:math(set, 5, reg14) then 系统:math(addto, 5, reg13) then
+系统:console_print("u/D % =") then 系统:math(get, 6) then
+系统:console_print("D>=5 =") then 系统:math(get, 7) then
+系统:console_print("u/D<=10% =") then 系统:math(get, 8) then
+系统:console_print("固化成规矩 =") then 系统:math(get, 9) then
+系统:console_print("u/D>=90%(谁在谁用) =") then 系统:math(get, 10) then
+系统:console_print("t1<=3 =") then 系统:math(get, 11) then
+系统:console_print("t2>=5 =") then 系统:math(get, 12) then
+系统:console_print("固化挂位置 =") then 系统:math(get, 4) then
+系统:console_print("失效条件命中数(书面归属+稀缺) =") then 系统:math(get, 5) then
+sys:math(set, 8, reg4) then

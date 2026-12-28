@@ -1,0 +1,11 @@
+### 10.3 随包发的四份手册（`wire/docs/` → 自动装进技能目录）
+
+```
+wu-lang          吾语最小手册      160 行
+wu-world-prog    世界接口手册      114 行
+wire-world-deep  世界高级理解      126 行   ← 讲机制为什么这样，不讲怎么调工具
+wu-diag          诊断怎么读        118 行   ← 零证据/lock_coverage 是覆盖率/fix_chain 方向
+```
+
+`package.json files[]` 补齐：`wire/*.mjs`、`wire/*.md`、`wire/seed/`、`wire/docs/`。
+**此前一条 wire 都没有 ⟹ 发出去的包里没有引擎、没有种子、没有知识大陆。**

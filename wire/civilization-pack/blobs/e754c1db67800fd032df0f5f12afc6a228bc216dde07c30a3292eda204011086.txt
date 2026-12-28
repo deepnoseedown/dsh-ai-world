@@ -1,0 +1,13 @@
+## 049 process.exit｜退出程序
+
+髓：process.exit：退出程序（模块 process，对应 Windows API ExitProcess）；参数：退出码；返回：不返回；示例：process.exit(1)；用途：异常退出、结束进程。
+链：# 049 process.exit → 函数名 exit → 所在模块 process → 对应Windows API ExitProcess → 功能 退出程序 → 参数 退出码 → 返回值 不返回 → 示例代码 process.exit(1) → 来源文件 openclaw-connection.js → 用途 异常退出、结束进程
+判据：查 #049 条目是否给全原文所给字段：函数名 exit；所在模块 process；对应 Windows API ExitProcess；功能 退出程序；参数、返回值、示例代码；来源文件 openclaw-connection.js；用途 异常退出、结束进程。
+钥：process.exit process 退出程序 ExitProcess
+界：只适用 #049 条目所记 process.exit 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:964-974
+抓时：2026-12-26T05:42:05.738Z
+骨谱：314f68b9561bc3dc
+层：L3
+批：代码程序-20261226-01

@@ -1,0 +1,12 @@
+## 认知链106·资源发现的优先级用「数字等级」，不用「先找到谁」
+
+髓：**优先级用数字，不用顺序**——数字之间要留空档，**空档是给未来的自己留的位置**
+链：**100** `project-dsh` `<projectRoot>/.dsh/skills`｜**200** `project-agents` `<projectRoot>/.agents/skills`｜300 `custom` `Config.customSkillDirs`｜400 `user-dsh` `<dshHome>/skills`｜500 `user-agents` `<agentsHome>/skills`｜600 `bundled` 内置；`The project root is the nearest ancestor containing .git; without one, the current cwd is used.`；加一个新来源:要决定插在哪两个之间 vs **挑一个数字**｜表达「几乎最后」:没有写法 vs **900**｜排序逻辑:发现顺序的副作用 vs **显式**｜可测试:难（依赖文件系统遍历顺序）vs **易（比数字）**；以后想插一个「只在 project-dsh 和 project-agents 之间」的来源→用 **150**，不用改任何现有数字；只用 cwd 时:`<repo>/src/foo/` 下运行→cwd=src/foo→找不到 `.dsh/skills`，**但项目根明明有**
+判据：①优先级是数字还是顺序（顺序→加新来源要改逻辑）②数字之间留空档了吗（都是 1/2/3→加不进新的）③「项目根/配置根」怎么定位（只用 cwd→从子目录找不到）④文档把优先级表写出来了吗（没写→用户不知道谁覆盖谁）
+界：失效：来源固定只有一两个
+
+来源：认知链库.md:954-964
+抓时：2026-12-19T09:12:16.913Z
+骨谱：9e40cee71fa57909
+层：L3
+批：白嫖资源改造库-20261219

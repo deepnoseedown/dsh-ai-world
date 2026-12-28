@@ -1,0 +1,62 @@
+## 链 84 · 「这次为什么返回」和「进程什么状态」是两个独立问题
+
+**来自**：DSH `docs/subsystems/terminal.md`（2026，密度 54.1）
+
+**轴**
+
+**一个交互式 send 返回时，有两个描述它的类型，而且明确独立：**
+
+```ts
+/** Why one interactive send returned control to its caller. */
+type TerminalWaitReason = 'stdin_read' | 'inferred_idle' | 'timeout' | 'session_exit'
+
+/** Top-level PTY process status, independent of a send's wait reason. */
+type TerminalSessionStatus =
+  | { kind: 'running' }
+  | { kind: 'exited'; exitCode: number | null; signal: NodeJS.Signals | null }
+```
+
+**原文：**
+
+> **It is independent from `TerminalSessionStatus`.**
+
+**凭什么**
+
+**把两者合并会立刻出错：**
+
+| 情况 | `waitReason` | `status` | 如果合并会怎么错 |
+| - | - | - | - |
+| 有输出 | `stdin_read` | `running` | 合并成 "running" → 丢掉「有输出」 |
+| 空闲推测 | `inferred_idle` | **`running`** | 合并成 "idle" → **误以为进程死了** |
+| 超时 | `timeout` | **`running`** | 合并成 "timeout" → 不知道进程还活着 |
+| 进程退出 | `session_exit` | `exited` | 这时两个才对得上 |
+
+**四行里有三行，两者的值对不上。**
+
+**尤其 `inferred_idle`：**
+
+**「推测空闲」是一个**猜测** —— 可能只是它暂时没输出。**
+
+**如果把它和「进程状态」合并，就会变成「进程现在是空闲状态」—— 而从「没输出」到「空闲」是一个推断，不是事实。**
+
+**砌砖**
+
+**「我打了三次电话没人接」和「他搬走了」是两件事。前一个是我这边的观察，后一个是他那边的状态。**
+
+**认知密码**
+
+> **「观察到的现象」和「被观察对象的状态」要分成两个字段。**
+> **合并会制造出「观察即事实」的幻觉。**
+
+**判据**
+
+**设计任何「等待/轮询」接口时：**
+**① 返回结果里，「为什么返回」和「对象什么状态」是分开的吗？合并 → 会丢信息**
+**② 有没有「推测」类的返回原因？有 → 必须和真实状态分开，否则推测会被当事实**
+**③ 能不能出现「原因说结束了，但状态说还在跑」？能 → 对，这就是正确设计**
+
+**失效**
+
+**同步阻塞调用（调完必定结束）不需要区分，因为返回即结束。**
+
+---

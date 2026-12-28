@@ -1,0 +1,67 @@
+# 用途: 因果链_壳闸 —— 因果链知识单元（壳）进壳库前的格式验收闸：缺位计数 + 位掩码 + 可入位
+# v: 1
+# 口径: 入6位各取0/1（1=通过/可判，0=缺/坏）；缺位=1−入位
+#   reg0=髓可判（一句可复核的律，非空名） reg1=链可归（链能对回元链/七夸克/七公式/审计别形之一）
+#   reg2=父可追（父引用有对应实体或明确「无」） reg3=来源可回（有来源、可回原文）
+#   reg4=层不越级（没把 L0/L3·自证 写成已证；标对层） reg5=类型一致（七类型已标且不杂交，或明确不适用）
+#   出：reg8=硬伤数（六位缺位之和，0..6） reg9=硬伤掩码（bit0..bit5，权重1/2/4/8/16/32） reg10=可入壳库位（硬伤数=0→1，否则0）
+#   不添别的阈值；入位非0/1不在口径内
+# in: 6
+# out: 3
+# check: reg8=Σ_{i=0..5}(1−reg_i)；reg9=Σ_{i=0..5}(1−reg_i)×2^i；reg10=1 当且仅当 reg8=0
+# 来源: 人工算·卷·因果链·本典·2026·12·27（§一 判据 L9、§二 层·阶 L13-20）；六入位口径由 lead 题卡 2026-12-26 给出
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+# 1) 初始化：硬伤数 reg8=0、掩码 reg9=0
+sys:math(set, 8, 0) then
+sys:math(set, 9, 0) then
+# 2) reg0 缺位：reg11=1−reg0；reg8+=reg11；reg9+=reg11×1
+sys:math(set, 11, 1) then
+sys:math(subto, 11, reg0) then
+sys:math(addto, 8, reg11) then
+sys:math(addto, 9, reg11) then
+# 3) reg1 缺位：reg11=1−reg1；reg8+=reg11；reg9+=reg11×2
+sys:math(set, 11, 1) then
+sys:math(subto, 11, reg1) then
+sys:math(addto, 8, reg11) then
+sys:math(set, 12, reg11) then
+sys:math(multo, 12, 2) then
+sys:math(addto, 9, reg12) then
+# 4) reg2 缺位：reg11=1−reg2；reg8+=reg11；reg9+=reg11×4
+sys:math(set, 11, 1) then
+sys:math(subto, 11, reg2) then
+sys:math(addto, 8, reg11) then
+sys:math(set, 12, reg11) then
+sys:math(multo, 12, 4) then
+sys:math(addto, 9, reg12) then
+# 5) reg3 缺位：reg11=1−reg3；reg8+=reg11；reg9+=reg11×8
+sys:math(set, 11, 1) then
+sys:math(subto, 11, reg3) then
+sys:math(addto, 8, reg11) then
+sys:math(set, 12, reg11) then
+sys:math(multo, 12, 8) then
+sys:math(addto, 9, reg12) then
+# 6) reg4 缺位：reg11=1−reg4；reg8+=reg11；reg9+=reg11×16
+sys:math(set, 11, 1) then
+sys:math(subto, 11, reg4) then
+sys:math(addto, 8, reg11) then
+sys:math(set, 12, reg11) then
+sys:math(multo, 12, 16) then
+sys:math(addto, 9, reg12) then
+# 7) reg5 缺位：reg11=1−reg5；reg8+=reg11；reg9+=reg11×32
+sys:math(set, 11, 1) then
+sys:math(subto, 11, reg5) then
+sys:math(addto, 8, reg11) then
+sys:math(set, 12, reg11) then
+sys:math(multo, 12, 32) then
+sys:math(addto, 9, reg12) then
+# 8) 可入壳库位 reg10 = 1 当且仅当 硬伤数 reg8==0
+sys:math(set, 10, 0) then
+sys:math(set, 0, reg8) then
+sys:math(set, 1, 0) then
+sys:when_eq then sys:math(set, 10, 1) then
+# 9) 出三数：reg8 硬伤数、reg9 硬伤掩码、reg10 可入壳库位
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then

@@ -1,0 +1,13 @@
+## 068 Image.frombytes｜从像素数据生成图片并保存
+
+髓：Image.frombytes：从像素数据生成图片并保存（模块 PIL.Image，对应 Windows API CreateFileW、WriteFile）；参数：尺寸、数据、格式；返回：图片对象；示例：原文未给；用途：保存截图为png。
+链：# 068 Image.frombytes → 函数名 frombytes → 所在模块 PIL.Image → 对应Windows API CreateFileW、WriteFile → 功能 从像素数据生成图片并保存 → 参数 尺寸、数据、格式 → 返回值 图片对象 → 示例代码 原文未给 → 来源文件 desktop_ctrl.py → 用途 保存截图为png
+判据：查 #068 条目是否给全原文所给字段：函数名 frombytes；所在模块 PIL.Image；对应 Windows API CreateFileW、WriteFile；功能 从像素数据生成图片并保存；原文未给 示例代码；来源文件 desktop_ctrl.py；用途 保存截图为png。
+钥：Image.frombytes PIL.Image 从像素数据生成图片并保存 CreateFileW、WriteFile
+界：只适用 #068 条目所记 Image.frombytes 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:1223-1232
+抓时：2026-12-26T05:42:05.738Z
+骨谱：01a476534da937ed
+层：L3
+批：代码程序-20261226-01

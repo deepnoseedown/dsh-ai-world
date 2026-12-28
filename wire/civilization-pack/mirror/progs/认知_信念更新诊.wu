@@ -1,0 +1,174 @@
+# 用途: 认知_信念更新诊 —— 贝叶斯式信念修正：先验把握×证据强度×方向 → 后验把握、信念修正量、是否反转、是否越行动阈、原因码；证据太弱不更新，极端先验锁死交模型重设
+# v: 2
+# 口径: 入 p=先验把握%(夹0..100)、e=证据强度(0..100)、d=证据方向(+1支持/-1反驳/0中性)、A=行动阈%(0..100)、W=太弱下限(0..100)；更新条件 upd=[e≥W]×[e>0]×[d≠0]；似然比对称 L=(100+e)/100（d=+1）或 100/(100+e)（d=-1）；F=100+e·[d>0]，G=100+e·[d<0]；后验 p'=[upd]×100·p·F/(p·F+(100−p)·G)+[¬upd]×p；Δ=p'−p；反转位=[(p−50)(p'−50)<0]；越行动阈位=[p'≥A]；原因码：0证据太弱/中性不更新（upd=0），1已更新未反转，2已更新且反转（先验被证据推翻越过50%），3极端先验p=0或100锁死（upd=1但乘法似然无法修正，需重设先验/模型而非继续喂证据）
+# in: 5 => reg0=p(先验把握%)；reg1=e(证据强度0..100)；reg2=d(方向+1支持/-1反驳/0中性)；reg3=A(行动阈%)；reg4=W(证据太弱不更新下限)
+# out: 5 => reg8=后验把握p'%；reg9=信念修正量Δ(后验−先验，有符号)；reg10=反转位(1=越过50%换边)；reg11=越行动阈位(后验≥A)；reg12=原因码(0太弱不更新/1更新未反转/2先验被推翻/3极端先验锁死)
+# 用例: 50,50,1,80,10 => 60,10,0,0,1
+# 用例: 60,100,-1,80,10 => 42.8571,-17.1429,1,0,2
+# 用例: 40,100,1,40,10 => 57.1429,17.1429,1,1,2
+# 用例: 40,5,1,50,10 => 40,0,0,0,0
+# 用例: 70,9,-1,60,10 => 70,0,0,1,0
+# 用例: 70,80,0,60,10 => 70,0,0,1,0
+# 用例: 50,0,1,50,0 => 50,0,0,1,0
+# 用例: 100,80,-1,90,10 => 100,0,0,1,3
+# 用例: 0,80,1,10,10 => 0,0,0,0,3
+# 用例: 50,10,1,50,10 => 52.381,2.381,0,1,1
+# 用例: 50,50,1,60,10 => 60,10,0,1,1
+# 用例: 70,100,1,90,10 => 82.3529,12.3529,0,0,1
+# 用例: 30,100,1,50,10 => 46.1538,16.1538,0,0,1
+# 用例: 60,25,-1,50,10 => 54.5455,-5.4545,0,1,1
+# check: 贝叶斯机制：把握→赔率 p/(100−p)，支持证据乘 (100+e)/100、反驳除以 (100+e)/100，再折回百分比 p'=100·pF/(pF+(100−p)G)；证据越强修正越大，支持把把握推高、反驳推低，方向非对称体现在同一似然比；证据太弱/中性不更新：e<W 或 e=0 或 d=0→p'=p,Δ=0,R=0（40,5,...,W10不更新；e=W=10恰更新52.381）；先验被推翻=后验越过50%换边（60,100,-1,A80→42.857,Δ−17.143,反转1,R2；40,100,+1→57.143,反转1,R2）；反转与越行动阈独立（42.857反转但未过80；57.143反转且过40）；越行动阈等号算过（50,50,+1→60,A60→越阈1；40,5不更新但40<50不越）；极端先验p=0或100为吸收态：乘法似然无法推翻（100,80,-1→100,Δ0,R3；0,80,+1→0,R3），需重设先验/模型而非继续同模型喂证据；p=50为中性起点，向任一侧更新不算反转（50,50,+1→60反转0）
+# 模式: call
+# 背景: 查重 wire_ask「信念更新/贝叶斯/先验/后验」只命中 section-7a9bca6b91c1（证据强度分档）、app-认知_把握校准（自报把握 vs 实际命中）、经验账；wire find 信念更新=0/贝叶斯=0/程序名=0；把握校准只做事后命中对账不做先验→后验修正；校准曲线账只按档统计ECE；证据合议裁决把三路证据合成方向态，不更新主观把握；弃权闸做是否输出的元认知闸，不修改信念；缺一个贝叶斯式先验→后验的信念修正基础件
+# 寄存器: 入参 reg0..4 原地夹取；upd→reg9；F→reg7、G→reg8、分子→reg5、分母→reg6；结果暂存安全位 11=p' 12=Δ 13=反转 14=越阈 15=原因，先验 p 移 reg4；内观骨·自检偏差(p' 对基线p/容差0) 得真修正量轨迹，只占1,2,3,5..10，不碰0,4,11..15；最后重排到 reg8..12
+# 认知链卡·主路径: 反转由 自检偏差(p/p'对50基线)+效价标定_读 判两侧极性合成；越行动阈由 自检偏差(p'对A基线)+效价标定_读 判；后验 p' 仍为贝叶斯算术；删力晶则 反转/越阈/原因码 变
+# 边界: 似然比仅取对称线性强度 100+e 与 100/(100+e)，不是任意专家似然；p/e/A/W 夹界，d夹[-1,1]仅认正负；p=0/100极端先验乘法下不可修正；不判证据内容真假、不学证据源历史可靠性（外部可按校准账给 e）；不处理多证据序贯与相关性（可多次调用但相关证据会重复计数）；反转只按50%中立线，不按行动阈；不写世界不改分数
+# 来源: 人工算
+# 来源说明: 按赔率更新公式逐例手推14例（p'、Δ、反转、越阈、原因码），不跑程序抄数
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参夹取
+sys:clampreg(0, 0, 100, 0) then
+sys:clampreg(1, 0, 100, 1) then
+sys:clampreg(2, -1, 1, 2) then
+sys:clampreg(3, 0, 100, 3) then
+sys:clampreg(4, 0, 100, 4) then
+
+# 1 更新条件 upd=[e≥W]×[e>0]×[d≠0] → reg9
+sys:cmp(10, reg1, reg4) then
+sys:clampreg(10, 0, 1, 5) then
+sys:math(set, 6, 1) then
+sys:math(abs, 10) then
+sys:math(subto, 6, reg10) then
+sys:math(addto, 5, reg6) then
+sys:math(set, 7, 0) then
+sys:cmp(10, reg1, reg7) then
+sys:clampreg(10, 0, 1, 6) then
+sys:cmp(10, reg2, reg7) then
+sys:math(abs, 10) then
+sys:math(set, 7, reg10) then
+sys:math(set, 9, reg5) then
+sys:math(multo, 9, reg6) then
+sys:math(multo, 9, reg7) then
+
+# 2 似然因子 F=100+e·[d>0]→reg7，G=100+e·[d<0]→reg8
+sys:math(set, 5, reg2) then
+sys:clampreg(5, 0, 1, 5) then
+sys:math(set, 6, 0) then
+sys:math(subto, 6, reg2) then
+sys:clampreg(6, 0, 1, 6) then
+sys:math(set, 7, reg1) then
+sys:math(multo, 7, reg5) then
+sys:math(addto, 7, 100) then
+sys:math(set, 8, reg1) then
+sys:math(multo, 8, reg6) then
+sys:math(addto, 8, 100) then
+
+# 3 贝叶斯后验候选 p*=100·p·F / (pF+(100−p)G) → reg5
+sys:math(set, 5, reg0) then
+sys:math(multo, 5, reg7) then
+sys:math(multo, 5, 100) then
+sys:math(set, 6, reg0) then
+sys:math(multo, 6, reg7) then
+sys:math(set, 10, 100) then
+sys:math(subto, 10, reg0) then
+sys:math(multo, 10, reg8) then
+sys:math(addto, 6, reg10) then
+sys:math(divto, 5, reg6) then
+
+# 4 证据太弱/中性则不更新：p'=upd×候选+(1−upd)×p → reg5
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg9) then
+sys:math(multo, 5, reg9) then
+sys:math(set, 7, reg0) then
+sys:math(multo, 7, reg6) then
+sys:math(addto, 5, reg7) then
+sys:math(set, 11, reg5) then
+
+# 5 修正量 Δ=p'−p → reg12
+sys:math(set, 6, reg5) then
+sys:math(subto, 6, reg0) then
+sys:math(set, 12, reg6) then
+
+# 6 反转位：内观骨·自检偏差(p对50基线)+情感骨·效价标定_读 判两边极性 → 反转→13
+sys:math(set, 4, reg3) then
+sys:math(set, 15, reg9) then
+sys:crystallize(log, 信念中界_基) then
+sys:into(1) then
+sys:math(set, 2, 50) then
+sys:math(vset, reg1, 0, reg2) then
+sys:math(set, 6, 0) then
+sys:math(vset, reg1, 1, reg6) then
+自检偏差(reg0, 信念中界_基) then
+sys:math(set, 10, reg8) then
+效价标定_读(信念中界_极, reg10) then
+sys:math(set, 13, reg8) then
+自检偏差(reg11, 信念中界_基) then
+sys:math(set, 10, reg8) then
+效价标定_读(信念中界_极, reg10) then
+sys:math(set, 10, reg13) then
+sys:math(multo, 10, reg8) then
+sys:math(set, 13, 0) then
+sys:math(subto, 13, reg10) then
+sys:clampreg(13, 0, 1, 13) then
+
+# 7 越行动阈位：自检偏差(p'对A基线)→dev；效价标定_读(dev) → 越阈=[dev≥0]=clamp(pol+1,0,1)→14
+sys:crystallize(log, 信念行动_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg4) then
+sys:math(set, 6, 0) then
+sys:math(vset, reg1, 1, reg6) then
+自检偏差(reg11, 信念行动_基) then
+sys:math(set, 10, reg8) then
+效价标定_读(信念行动_极, reg10) then
+sys:math(set, 14, reg8) then
+sys:math(addto, 14, 1) then
+sys:clampreg(14, 0, 1, 14) then
+
+# 8 极端先验位 ext=[p=0或p=100] → reg7
+sys:math(set, 8, 0) then
+sys:cmp(10, reg0, reg8) then
+sys:math(abs, 10) then
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg10) then
+sys:math(set, 8, 100) then
+sys:cmp(10, reg0, reg8) then
+sys:math(abs, 10) then
+sys:math(set, 8, 1) then
+sys:math(subto, 8, reg10) then
+sys:math(addto, 7, reg8) then
+sys:clampreg(7, 0, 1, 7) then
+
+# 9 原因码 R=upd×(1+rev+ext×(2−rev)) → reg15
+sys:math(set, 9, reg15) then
+sys:math(set, 10, 1) then
+sys:math(addto, 10, reg13) then
+sys:math(set, 6, 3) then
+sys:math(subto, 6, reg10) then
+sys:math(multo, 6, reg7) then
+sys:math(addto, 10, reg6) then
+sys:math(multo, 10, reg9) then
+sys:math(set, 15, reg10) then
+
+# 10 真实轨迹：内观骨·自检偏差，后验 p' 对基线=先验p/容差0 自检（Δ即信念修正量）
+sys:math(set, 4, reg0) then
+sys:crystallize(log, 信念更新_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg4) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 1, reg5) then
+自检偏差(reg11, 信念更新_基) then
+
+# 11 出参重排：8=p' 9=Δ 10=反转 11=越行动阈 12=原因码
+sys:math(set, 8, reg11) then
+sys:math(set, 9, reg12) then
+sys:math(set, 10, reg13) then
+sys:math(set, 11, reg14) then
+sys:math(set, 12, reg15) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

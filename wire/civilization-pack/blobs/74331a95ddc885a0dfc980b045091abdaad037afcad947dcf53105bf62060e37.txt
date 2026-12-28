@@ -1,0 +1,8 @@
+## 四、条件：只认 reg0/reg1，只跳到本行末
+
+- `when`：reg0 > reg1 才执行同一行后面那个动作
+- `when_eq`：reg0 == reg1
+- **假会跳掉「本行剩余全部动作」，下一行照跑**；要中止用 `系统:exit_program(1)`
+  （实测：`... then when then set 12·3 then set 0·reg14 then ...`，when 判假后**同一行后面的动作全不执行**；
+  想分段控制就把一段拆成独立一行，别在一行里连写两个 when）
+- **实测坑**：`when(reg5,reg6)` 带参形参会被无参拦截抢先（main.c:10763），比较前必须把数搬进 reg0/reg1

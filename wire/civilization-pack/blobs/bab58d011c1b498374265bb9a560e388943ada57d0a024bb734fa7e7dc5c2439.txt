@@ -1,0 +1,93 @@
+## 链 31 · 昂贵断言用环境变量开关，不用编译期开关
+
+**知识来源**：行业共识 —— 「断言用运行时开关，不用编译期」
+**我看到的实例**：`bbolt/internal/common/verify.go`（67 行，2026）
+
+**问题**
+有些断言很贵（比如遍历整个 map 对账）。**生产环境不能跑，测试必须跑。怎么办？**
+
+**三种常见做法：**
+
+| 做法 | 问题 |
+| - | - |
+| `if DEBUG { ... }`（编译期常量） | 生产构建里代码被删掉，**没法在生产临时打开看一次** |
+| 永远开着 | 太贵，生产跑不动 |
+| 注释掉 | 那就是没有 |
+
+**bbolt 的做法：跑在环境变量上。**
+
+```go
+const ENV_VERIFY = "BBOLT_VERIFY"
+
+type VerificationType string
+const (
+    ENV_VERIFY_VALUE_ALL    VerificationType = "all"
+    ENV_VERIFY_VALUE_ASSERT VerificationType = "assert"
+)
+
+func IsVerificationEnabled(verification VerificationType) bool {
+    env := getEnvVerify()
+    return env == string(ENV_VERIFY_VALUE_ALL) ||
+           env == strings.ToLower(string(verification))
+}
+
+// Verify performs verification if the assertions are enabled.
+// In the default setup running in tests and skipped in the production code.
+func Verify(f func()) {
+    if IsVerificationEnabled(ENV_VERIFY_VALUE_ASSERT) {
+        f()
+    }
+}
+```
+
+**凭什么这样想是对的**
+
+**1. 同一份二进制，两种行为。**
+
+**编译期的 `DEBUG` 常量做不到这件事** —— 二进制一旦构建完成，断言就在里面或者不在里面，改不了。
+
+**环境变量可以：**
+```bash
+# 生产环境怀疑有问题
+BBOLT_VERIFY=all ./myapp        # 开全部断言跑一次，出问题就 panic
+# 平时
+./myapp                         # 断言全部跳过
+```
+
+**2. 一个有返回值的开关，用来「开了再关掉」。**
+
+```go
+func EnableVerifications(verification VerificationType) func() {
+    previousEnv := getEnvVerify()
+    os.Setenv(ENV_VERIFY, string(verification))
+    return func() {
+        os.Setenv(ENV_VERIFY, previousEnv)   // 恢复原值，不是简单 unset
+    }
+}
+```
+
+**用法：**
+```go
+defer EnableAllVerifications()()   // 开；函数退出时关
+```
+
+**注意它恢复的是 `previousEnv`，而不是 `Unsetenv`。** 如果原本就是 `all`，恢复后还是 `all`。
+
+**3. 两级：`all` 和 `assert`。**
+
+```go
+return env == "all" || env == "assert"    // 查 "assert" 时，"all" 也算
+```
+
+**`all` 是超集。** 这样加新的校验类别（比如 `"leak"`）不用改 `all` 的判断逻辑。
+
+**可迁移的**
+
+> **昂贵的断言用环境变量控制，不要用编译期常量。**
+> **理由：编译期关掉的东西，生产出问题时你没法临时打开。**
+
+> **开/关函数返回一个「恢复原状」的闭包，调用方 `defer` 它就行。**
+
+**失效**：生产环境、断言成本本身可忽略时，不需要开关
+
+---

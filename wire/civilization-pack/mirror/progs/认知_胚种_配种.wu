@@ -1,0 +1,24 @@
+# 用途: 认知_胚种_配种 —— 胚种网 v0 阈值配种：match≥0.7 则配，杂交强度=(A+B)/2
+# v: 1
+# in: 3 => reg0=强度A，reg1=强度B，reg2=匹配度
+# out: 2 => reg8=是否配种(1/0)，reg9=杂交强度
+# 来源: 人工算（工位1_lead16 2026-12-21 胚种网v0 配种）
+痛苦 then
+晶:时(爆,999) then
+sys:math(set,3,reg0) then
+sys:math(set,4,reg1) then
+sys:math(set,5,reg2) then
+sys:math(set,8,0) then
+sys:math(set,0,0.7) then
+sys:math(set,1,reg5) then
+sys:when_lt(0,1) then sys:math(set,8,1) then
+sys:math(set,0,reg5) then
+sys:math(set,1,0.7) then
+sys:when_eq then sys:math(set,8,1) then
+sys:math(set,0,reg3) then
+sys:math(addto,0,reg4) then
+sys:math(divto,0,2) then
+sys:math(set,9,reg0) then
+sys:math(set,0,reg8) then
+sys:math(set,1,0) then
+sys:when_eq then sys:math(set,9,0) then

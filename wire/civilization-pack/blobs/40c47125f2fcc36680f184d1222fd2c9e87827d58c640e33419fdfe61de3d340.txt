@@ -1,0 +1,6 @@
+## 别再走 UI 弯路了
+髓：无障碍树一篇篇点走不通：列表只露 9 条，滚轮和 Scroll.SetScrollPercent 都不动，“全部”点击不切换，搜索框 setValue 能出结果但点结果不打开编辑器。
+链：读树 → 编辑区是 `Group selectionWritable=true = "..."`，值首行带 "请输入标题\n" 占位 → 单篇备用可以，批量别用。
+判据：能批量就走 API；UI 只用来开 F12 取令牌。
+钥：问「讯飞语记能不能靠点界面批量导出」能不能答出「不能，走 API」。
+边界：只适用于带 UIA 的 Chromium 窗口，纯画布应用不套用；CUA 桥在 PTC 里 `connectCua(() => tools.cua)`（dsh-cua/lib/bridge.js），window 方法 await app.getWindow(windowId)；要 details:true 的树才有 bounds 可 click；滚动用 relative:true 也可能被 USER_ACTIVE 拒。

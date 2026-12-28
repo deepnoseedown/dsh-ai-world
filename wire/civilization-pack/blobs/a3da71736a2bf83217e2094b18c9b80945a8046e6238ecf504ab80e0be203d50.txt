@@ -1,0 +1,12 @@
+## 2 生命周期（口径只在一处：#define QY_SHELL_*）
+
+- 新节点 `strength=0.5`，默认 `type=2`（候选）；
+- **转正**：`hit>=2` **或** `like>=1` → `type=0`、`strength=0.6`；
+- **回收**：`strength<0.02`（沉到 layer3 后）或 `type=2 且 age>100 且 hit<2`；
+- **快照池独立**：`type=5` 只留最新 N 条，`QIYUAN_SHELL_KEEP5`（旧名 `QIYUAN_SHELL_KEEP` 仍认），默认 200；
+- 老化：`age>60` 按规则衰减；`hit==0` 的节点按 `exp(-λ·age/100)` 衰减。
+
+**已修过的三个历史坑（别再当 bug 查）**：
+1. `like_count` 没有写入口 → 转正永不发生（0.2.64 修）；
+2. 装载把 `type0` 降成候选，强度每轮被打回 0.60（0.2.70 修）；
+3. 自动连边无阈值、`distance` 0.51 也连（0.2.72 起 `QIYUAN_LINK_MAXD`，默认 0.5）。

@@ -1,0 +1,9 @@
+## 消费账·怎么续
+
+髓：adopt 行照抄 wire_ask 采纳回写.项（card/shell_id/hit/like/strength），feedback 行照抄 sf_verify_world 反馈 recorded（target/receipt/outcome/依据/验证者）。
+
+链：采纳 → append adopt；反馈 → append feedback；一次一行不改旧行；新日新建文件。
+
+判据：看消费量不看库存量：被采纳卡数、反馈条数、strength 变化。
+
+界：消费账不是世界日志；不改世界；不把问了几次当消费。

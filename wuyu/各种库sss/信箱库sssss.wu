@@ -1,0 +1,9 @@
+# 占用: reg0..reg2
+信箱_写:
+sys:math(set, #wave, #amber) then sys:math(get, #wave) then
+
+信箱_和:
+sys:math(set, 3, reg0) then sys:math(addto, 3, reg1) then sys:math(addto, 3, reg2) then sys:math(get, 3) then
+
+信箱_清:
+sys:math(set, 0, 0) then sys:math(set, 1, 0) then sys:math(set, 2, 0) then

@@ -1,0 +1,192 @@
+# 用途: 认知_反馈探边界诊 —— AIMD（加性增·乘性减）背后的认知：无拥塞时小步加性试探上界；有拥塞时乘性回撤退出过界；触顶不再加、触底不再退；输入不合法则原样不动
+# v: 4
+# 口径: 无
+# in: 4 => reg0=w当前窗口；reg1=loss本轮反馈(0/1)；reg2=cap上界；reg3=floor下界
+# out: 6 => reg8=新窗口w'；reg9=动作码(1探增/−1撤减/0不动)；reg10=界限码(0未触界/1触顶/2触底)；reg11=失效位F；reg12=边界偏差dev（探增时 w'−cap，回撤时 w'−floor）；reg13=离界位(|dev|>0→1 还没贴到边界；0=正落在边界上)
+# 认知链卡: ①认知动作=反馈探边界（无拥塞信号→加性小步探上界；有拥塞信号→乘性回撤退出过界；触顶停增、触底停退）②成立条件：floor>=1 且 floor<=cap 且 w∈[floor,cap] 且 loss∈{0,1}；方向由效价标定_读的极性码给，触界由自检偏差的离界位判 ③失效边界：loss出{0,1}、w<floor、w>cap、floor>cap、floor<1 之一→F=1，窗口原样、动作0、界限0；合法但已触顶→不再增；已触底→不再退；只据本轮反馈更新一步 ④可迁移场景：拥塞控制窗口探测、学习率/预算试探、出价让步、探索-利用步长调节 ⑤手推用例与反例：见 .cases 20例（人工算）
+# 认知链卡·主路径: 效价标定_读 是主路径第一步（极性码→探/撤方向与所探边界）；自检偏差 是主路径第二步（离界位→触界位→界限码/触顶动作码）；删任一步，方向或界限结果就变。其余算术只做钳位与合成，不是判断来源。
+# 用例: 10,0,16,2 => 11,1,0,0,-5,1
+# 用例: 10,1,16,2 => 5,-1,0,0,3,1
+# 用例: 15,0,16,2 => 16,1,1,0,0,0
+# 用例: 16,0,16,2 => 16,0,1,0,0,0
+# 用例: 3,1,16,2 => 2,-1,2,0,0,0
+# 用例: 2,1,16,2 => 2,-1,2,0,0,0
+# 用例: 4,1,16,2 => 2,-1,2,0,0,0
+# 用例: 5,1,16,2 => 2,-1,2,0,0,0
+# 用例: 6,1,16,2 => 3,-1,0,0,1,1
+# 用例: 10,2,16,2 => 10,0,0,1,8,1
+# 用例: 1,0,16,2 => 1,0,0,1,-15,1
+# 用例: 20,1,16,2 => 20,0,0,1,18,1
+# 用例: 10,0,5,6 => 10,0,0,1,5,1
+# 用例: 10,0,16,0 => 10,0,0,1,-6,1
+# 用例: 10,-1,16,2 => 10,0,0,1,-6,1
+# 用例: 1,0,1,1 => 1,0,1,0,0,0
+# 用例: 2,0,16,2 => 3,1,0,0,-13,1
+# 用例: 8,1,16,2 => 4,-1,0,0,2,1
+# 用例: 16,1,16,2 => 8,-1,0,0,6,1
+# 用例: 2,0,2,2 => 2,0,1,0,0,0
+# check: pol=极性码(1−2·loss)∈{+1,−1}；loss=0→w'=min(w+1,cap)；loss=1→w'=max(floor(w/2),floor)；失效F=1→w'=w、A=0、B=0。base=cap 当 pol>0 否则 floor；dev=w'−base；离界位=[|dev|>0]；触界位=1−离界位。A=(pol>0 ? [w<cap] : −1)·(1−F)；B=(pol>0 ? 触界位 : 2·触界位)·(1−F)。效价标定_读 极性码定方向，自检偏差 离界位定触界，二者是主路径不是装饰
+# 模式: call
+# 背景: wire_ask「反馈探边界 加性增 乘性减 AIMD」未命中同名程序；grep 世界 progs 与认知程序目录 AIMD|加性增|乘性减|反馈探边界|探边界 均无匹配。v1/v2 为算术外壳+末尾自检偏差（末尾调用删掉核心输出不变）；v3 按「真认知程序判据·主路径」重写：方向由效价标定_读 极性码、触界由自检偏差 离界位 在主路径上产出
+# 寄存器: 入 w=11 loss=12 cap=13 floor=14；效价标定_读 后极性码→15；F→4；wUp→5 wDown→6；base→8；upMoved→14；调用自检偏差前暂存 11=w' 12=pol 13=F 14=upMoved；自检偏差占 2,3,5..10 不碰 11..15；最后重排 reg8..13
+# 来源: 人工算
+# 来源说明: 按口径与认知链卡逐例手推20例（w'/A/B/F/边界偏差/离界位），不看程序实现；v3 按主路径判据重写：方向/触界由骨力晶主路径产出
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参转存：w→11 loss→12 cap→13 floor→14
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:math(set, 14, reg3) then
+
+# 1 情感骨·效价标定_读：读数 signal=1−2·loss（loss=0→+1→极性+1 探增；loss=1→−1→极性−1 回撤）→ 极性码存 15
+sys:math(set, 5, reg12) then
+sys:math(multo, 5, 2) then
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg5) then
+效价标定_读(反馈方向_基, reg6) then
+sys:math(set, 15, reg8) then
+
+# 2 输入有效性 F（钳位/判定）：badLoss 或 w<floor 或 w>cap 或 floor>cap 或 floor<1 → 4
+sys:math(set, 5, reg12) then
+sys:math(set, 4, reg12) then
+sys:math(subto, 4, 1) then
+sys:math(multo, 5, reg4) then
+sys:math(abs, 5) then
+sys:math(set, 4, 0) then
+sys:cmp(7, reg5, reg4) then
+sys:clampreg(7, 0, 1, 7) then
+sys:math(set, 5, reg7) then
+sys:cmp(6, reg14, reg11) then
+sys:clampreg(6, 0, 1, 6) then
+sys:math(addto, 5, reg6) then
+sys:cmp(6, reg11, reg13) then
+sys:clampreg(6, 0, 1, 6) then
+sys:math(addto, 5, reg6) then
+sys:cmp(6, reg14, reg13) then
+sys:clampreg(6, 0, 1, 6) then
+sys:math(addto, 5, reg6) then
+sys:math(set, 6, 1) then
+sys:cmp(7, reg6, reg14) then
+sys:clampreg(7, 0, 1, 7) then
+sys:math(addto, 5, reg7) then
+sys:clampreg(5, 0, 1, 5) then
+sys:math(set, 4, reg5) then
+
+# 3 两条候选窗口：wUp=min(w+1,cap) → 5；wDown=max(floor(w/2),floor) → 6
+sys:math(set, 5, reg11) then
+sys:math(addto, 5, 1) then
+sys:cmp(6, reg5, reg13) then
+sys:clampreg(6, 0, 1, 6) then
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg6) then
+sys:math(multo, 5, reg7) then
+sys:math(set, 8, reg13) then
+sys:math(multo, 8, reg6) then
+sys:math(addto, 5, reg8) then
+
+sys:math(set, 6, reg11) then
+sys:math(set, 7, 2) then
+sys:math(divto, 6, reg7) then
+sys:math(floorto, 6) then
+sys:cmp(7, reg14, reg6) then
+sys:clampreg(7, 0, 1, 7) then
+sys:math(set, 8, 1) then
+sys:math(subto, 8, reg7) then
+sys:math(multo, 6, reg8) then
+sys:math(set, 9, reg14) then
+sys:math(multo, 9, reg7) then
+sys:math(addto, 6, reg9) then
+
+# 4 按极性码选候选：Ld=(1−pol)/2；wCand=wUp(1−Ld)+wDown·Ld → 5
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg15) then
+sys:math(set, 8, 2) then
+sys:math(divto, 7, reg8) then
+sys:math(set, 8, 1) then
+sys:math(subto, 8, reg7) then
+sys:math(multo, 5, reg8) then
+sys:math(multo, 6, reg7) then
+sys:math(addto, 5, reg6) then
+
+# 5 失效则回原窗口：wFinal=wCand(1−F)+w·F → 5
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg4) then
+sys:math(multo, 5, reg7) then
+sys:math(set, 6, reg11) then
+sys:math(multo, 6, reg4) then
+sys:math(addto, 5, reg6) then
+
+# 6 本轮所探边界 base：upFlag=(pol+1)/2 → 6；base=upFlag·cap+(1−upFlag)·floor → 8
+sys:math(set, 6, reg15) then
+sys:math(addto, 6, 1) then
+sys:math(set, 7, 2) then
+sys:math(divto, 6, reg7) then
+sys:math(floorto, 6) then
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg6) then
+sys:math(set, 8, reg13) then
+sys:math(multo, 8, reg6) then
+sys:math(set, 9, reg14) then
+sys:math(multo, 9, reg7) then
+sys:math(addto, 8, reg9) then
+
+# 7 探增是否真的动了一步：upMoved=[w<cap] → 14
+sys:cmp(7, reg13, reg11) then
+sys:clampreg(7, 0, 1, 7) then
+sys:math(set, 14, reg7) then
+
+# 8 出参暂存：11=wFinal 12=pol 13=F 14=upMoved；base→5 备写基线槽
+sys:math(set, 11, reg5) then
+sys:math(set, 12, reg15) then
+sys:math(set, 13, reg4) then
+sys:math(set, 5, reg8) then
+
+# 9 内观骨·自检偏差：写基线节点 槽0=base 槽1=0，比 新窗口 vs 本轮所探边界 → reg8=边界偏差；reg9=离界位(|dev|>0)
+sys:crystallize(log, 反馈边界_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg5) then
+sys:math(set, 6, 0) then
+sys:math(vset, reg1, 1, reg6) then
+自检偏差(reg11, 反馈边界_基) then
+
+# 10 合成出参：upFlag=(pol+1)/2→0；触界位=1−离界位→1；A=upFlag·upMoved+(1−upFlag)·pol；B=触界位·(2−upFlag)；F=1 时 A/B 归零
+sys:math(set, 0, reg12) then
+sys:math(addto, 0, 1) then
+sys:math(set, 1, 2) then
+sys:math(divto, 0, reg1) then
+sys:math(floorto, 0) then
+sys:math(set, 1, 1) then
+sys:math(subto, 1, reg9) then
+sys:math(set, 2, reg14) then
+sys:math(multo, 2, reg0) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg0) then
+sys:math(set, 4, reg12) then
+sys:math(multo, 4, reg3) then
+sys:math(addto, 2, reg4) then
+sys:math(set, 3, 2) then
+sys:math(subto, 3, reg0) then
+sys:math(multo, 1, reg3) then
+sys:math(set, 4, 1) then
+sys:math(subto, 4, reg13) then
+sys:math(multo, 2, reg4) then
+sys:math(multo, 1, reg4) then
+
+# 11 重排输出：8=w' 9=A 10=B 11=F 12=边界偏差dev 13=离界位
+sys:math(set, 5, reg8) then
+sys:math(set, 6, reg9) then
+sys:math(set, 8, reg11) then
+sys:math(set, 9, reg2) then
+sys:math(set, 10, reg1) then
+sys:math(set, 11, reg13) then
+sys:math(set, 12, reg5) then
+sys:math(set, 13, reg6) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then

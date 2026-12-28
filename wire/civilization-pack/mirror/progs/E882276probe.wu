@@ -1,0 +1,11 @@
+# v1
+# out: 2
+# input: 1
+# 【2026-12-16 工位7 · sf_readin 实测】这里 input: 1 的意思是「靠外部注入 reg0 才能测」，
+#   不是「程序读第 0 号轴」——程序里 set,0,42 自己把 reg0 写成 42，所以从外部注入什么都不变。
+#   本程序的真用途：验 sys:result 对常量与对寄存器两条路的取值是否一致（11 与 42）。
+# 判据: 两个出参都走 sys:result 打到 [RESULT]，不出现在末行
+sys:math(set, 2, 11) then
+sys:result(reg2) then
+sys:math(set, 0, 42) then
+sys:result(reg0) then

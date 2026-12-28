@@ -1,0 +1,13 @@
+## Ω-胚种-团队凝聚力工程
+
+髓：核：共同目标+开放沟通+冲突管理+共享仪式→高凝聚力团队
+链：#[Ω-胚种-团队凝聚力工程] 代码投影 ｜ 核：共同目标+开放沟通+冲突管理+共享仪式→高凝聚力团队 ｜ 变异口：目标对齐度、沟通渠道、冲突转化策略、仪式设计 ｜ 未竟故事：凝聚力能否量化？量化后是否丢失质性维度？ ｜ """ ｜ from typing import List, Dict, Set, Optional ｜ from dataclasses import dataclass ｜ from enum import Enum ｜ class ConflictType(Enum): ｜ TASK = "task"        # 任务冲突 ｜ RELATIONSHIP = "relationship"  # 关系冲突 ｜ PROCESS = "process"  # 过程冲突 ｜ @dataclass ｜ class TeamMember: ｜ id: str ｜ role: str ｜ goal_alignment: float  # 0-1 ｜ trust_score: float     # 0-1 ｜ communication_frequency: int ｜ @dataclass ｜ class Conflict: ｜ type: ConflictType ｜ parties: Set[str] ｜ description: str ｜ resolved: bool = False ｜ transformed_to: Optional[str] = None ｜ class TeamCohesionEngine: ｜ def __init__(self, team_name: str): ｜ self.team_name = team_name ｜ self.members: Dict[str, TeamMember] = {} ｜ self.shared_goals: List[str] = [] ｜ self.conflicts: List[Conflict] = [] ｜ self.rituals: List[str] = [] ｜ self.cohesion_score: float = 0.5 ｜ def add_member(self, member: TeamMember) -> None: ｜ self.members[member.id] = member ｜ self._update_cohesion() ｜ def set_shared_goals(self, goals: List[str]) -> None: ｜ """建立清晰的共同目标""" ｜ self.shared_goals = goals ｜ for member in self.members.values(): ｜ member.goal_alignment = min(1.0, member.goal_alignment + 0.1 * ｜ len(goals)) ｜ self._update_cohesion() ｜ def communicate(self, sender_id: str, receiver_id: str, ｜ message_type: str) -> None: ｜ """开放有效的沟通""" ｜ if sender_id in self.members and receiver_id in self.members: ｜ self.members[sender_id].communication_frequency += 1 ｜ self.members[receiver_id].trust_score = min( ｜ 1.0, ｜ self.members[receiver_id].trust_score + 0.01 ｜ ) ｜ self._update_cohesion() ｜ def log_conflict(self, conflict: Conflict) -> None: ｜ """记录冲突""" ｜ self.conflicts.append(conflict)
+判据：查 Ω-胚种-团队凝聚力工程 是否给出原文所给字段：核、变异口。
+钥：Ω-胚种-团队凝聚力工程 核 变异口
+界：只适用 Ω-胚种-团队凝聚力工程 条目；超出该条目所述则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：11胚种网络/《胚种代码投影层》.txt:835-895
+抓时：2026-12-26T06:19:19.409Z
+骨谱：0c4def269ad71ca4
+层：L3
+批：11胚种网络-20261226-04

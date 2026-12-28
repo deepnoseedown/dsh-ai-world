@@ -1,0 +1,12 @@
+## 认知链94·不缓存，就是热更新机制
+
+髓：如果「每次都读」的代价足够低，**它比「缓存＋通知」更可靠——因为通知会漏，而重读不会**
+链：`CredentialRef`（POSIX 风格环境变量名·branded）｜`ResolvedCredential { value（非空秘密值）, source（哪一层提供:env/file/project-env/user-env） }`｜`resolve(ref): ResolvedCredential | undefined`；`Consumers re-resolve at each operation and never cache across operations — that per-operation read is the hot-update mechanism.`；热更新通常要加一套机制（监听文件变化/推送通知/重建缓存）；但「每次都读」时:用户改 `.env`→下次操作重新 resolve→读到的就是新的——**不需要任何监听**；热更新:天然支持 vs 需要实现监听｜一致性:永远最新 vs 窗口期内可能旧｜成本:每次一次 IO/查表 vs 首次＋通知开销｜风险:慢 vs **通知漏发→永久旧值**；要能「每次都读」，代价是**读必须便宜**（凭据解析是一次环境变量查询，足够便宜）；并提前承认:`Ambient process-environment changes are not observable and never emit. Consumers do not need the event (they re-resolve per operation); it exists for configuration surfaces refreshing a "configured" badge.`
+判据：①读的代价有多便宜（很便宜→考虑不缓存）②有「观察不到的变化」吗（有→缓存方案一定会漏）③用了缓存，通知机制覆盖了所有变化来源吗（不覆盖→会留永久旧值）
+界：失效：读取代价高（网络请求·大文件解析）→那时靠短 TTL 而不是精确通知
+
+来源：认知链库.md:825-835
+抓时：2026-12-19T09:12:16.913Z
+骨谱：98b58d6a2818d569
+层：L3
+批：白嫖资源改造库-20261219

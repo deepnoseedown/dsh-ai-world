@@ -1,0 +1,88 @@
+# 用途: 认知_验账结算资格诊 —— 判据专精的结算闸：给 深度D / 争议d / 已结算位 S → 可结算位、已结算位、状态码（已结算/可申请/深度不够/有争议）
+# v: 1
+# 口径: 内观骨·自检偏差（深度 D vs D3 门槛，触发轨迹）+ 算术：可结算位=(S=0 且 D≥3 且 d=0)；状态码 0已结算 1可申请结算 2深度不够 3有争议搁置
+# in: 3 => reg0=D（深度档 0..5）；reg1=d（争议数）；reg2=S（已结算位 0/1）
+# out: 3 => reg8=可结算位(1=可申请)；reg9=已结算位；reg10=状态码（0已结算 1可申请 2深度不够 3有争议）
+# 用例: 3,0,0 => 1,0,1
+# 用例: 2,0,0 => 0,0,2
+# 用例: 5,0,1 => 0,1,0
+# 用例: 4,1,0 => 0,0,3
+# 用例: 3,1,1 => 0,1,0
+# 用例: 0,0,0 => 0,0,2
+# check: 已结算(S=1)优先→码0不可再申请；否则 d>0→码3；否则 D≥3→码1可申请；否则码2。可结算位=非已结算×D≥3×d=0（与码1等价）
+# 模式: call
+# 背景: 预判 判据专精助手 在 验账_深度最弱链 之后要用的结算闸：达到 D3（交叉已验）且 d=0 才能申请结算；本程序只裁资格，attest/结算写入由外骨骼做
+# 寄存器: 自检偏差占 1,2,3,5..10，不碰 11..15 → D=11 d=12 S=13；基线槽0=3
+# 已知边界: 纯数字；D 按 验账_深度最弱链 的 0..5；d 按争议数；S 按 0/1；已结算后状态恒0（不再可申请）
+# 来源: 人工算
+# 来源说明: 按 判据专精 口径手推（D3=交叉已验且d=0；已结算优先），不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=D 12=d 13=S
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+
+# 1 基线节点：槽0=3（D3门槛）槽1=0
+sys:math(set, 5, 3) then
+sys:crystallize(log, 结算资格_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg5) then
+sys:math(set, 6, 0) then
+sys:math(vset, reg1, 1, reg6) then
+
+# 2 内观骨：D vs 3（触发轨迹）；dev=D−3
+自检偏差(reg11, 结算资格_基) then
+
+# 3 dpos=(d>0) → reg5
+sys:math(set, 7, 0) then
+sys:math(set, 14, reg12) then
+sys:cmp(2, reg14, reg7) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 5, reg2) then
+
+# 4 depthOk=(D>=3) ⇔ (dev>=0) → reg6
+sys:math(set, 7, 0) then
+sys:cmp(2, reg8, reg7) then
+sys:math(set, 3, reg2) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 4, reg2) then
+sys:math(abs, 4) then
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg4) then
+sys:math(set, 6, reg3) then
+sys:math(addto, 6, reg7) then
+
+# 5 inner = dpos*3 + (1−dpos)*(2−depthOk) → reg3
+sys:math(set, 10, 2) then
+sys:math(subto, 10, reg6) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg5) then
+sys:math(multo, 3, reg10) then
+sys:math(set, 9, reg5) then
+sys:math(multo, 9, 3) then
+sys:math(addto, 3, reg9) then
+
+# 6 code = (1−S) * inner → reg3
+sys:math(set, 9, 1) then
+sys:math(subto, 9, reg13) then
+sys:math(multo, 3, reg9) then
+
+# 7 可结算位 = depthOk * (1−dpos) * (1−S) → reg7
+sys:math(set, 7, reg6) then
+sys:math(set, 9, 1) then
+sys:math(subto, 9, reg5) then
+sys:math(multo, 7, reg9) then
+sys:math(set, 9, 1) then
+sys:math(subto, 9, reg13) then
+sys:math(multo, 7, reg9) then
+
+# 8 出参：8=可结算位 9=已结算位 10=状态码
+sys:math(set, 8, reg7) then
+sys:math(set, 9, reg13) then
+sys:math(set, 10, reg3) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then

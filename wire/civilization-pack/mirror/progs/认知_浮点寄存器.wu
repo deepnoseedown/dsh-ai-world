@@ -1,0 +1,31 @@
+# 用途: 认知_浮点寄存器 —— #1148 ST0–ST7 八个浮点寄存器（seq3，千分位定点存）
+# v: 1
+# in: 3 => reg0=addr(0..7)，reg1=write_en，reg2=data(浮点)
+# out: 1 => reg8=读回值
+# 口径: seq3 只能存整数，所以用 千分位定点（值×1000 存，读回 ÷1000）；we=1 写入后读回
+# 来源: 人工算（工位1_lead16 2026-12-21 浮点寄存器 ST0–ST7）
+痛苦 then
+晶:时(爆,999) then
+sys:math(set,3,reg0) then
+sys:math(set,4,reg1) then
+sys:math(set,5,reg2) then
+sys:seqlen(3) then
+sys:math(set,0,reg8) then
+sys:math(set,1,0) then
+sys:when_eq then sys:seqput(0,3,0) then
+sys:when_eq then sys:seqput(1,3,1000) then
+sys:when_eq then sys:seqput(2,3,2000) then
+sys:when_eq then sys:seqput(3,3,3000) then
+sys:when_eq then sys:seqput(4,3,4000) then
+sys:when_eq then sys:seqput(5,3,5000) then
+sys:when_eq then sys:seqput(6,3,6000) then
+sys:when_eq then sys:seqput(7,3,7000) then
+sys:math(set,6,reg5) then
+sys:math(multo,6,1000) then
+sys:math(floorto,6) then
+sys:math(set,0,reg4) then
+sys:math(set,1,1) then
+sys:when_eq then sys:seqput(reg3,3,reg6) then
+sys:seqat(9,3,reg3) then
+sys:math(set,8,reg9) then
+sys:math(divto,8,1000) then

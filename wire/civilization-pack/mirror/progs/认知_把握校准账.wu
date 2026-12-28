@@ -1,0 +1,70 @@
+# 用途: 认知_把握校准账 —— 把「自报把握 p% × 实际 n 次里命中 h 次」开成一笔可复算的账：实际命中率、校准偏差、越阈位、Brier 分
+# v: 1
+# 口径: 内观骨·自检偏差（实际命中率 − 自报把握；|偏差|>tol→越阈位）+ 算术：Brier = (偏差/100)² + a(1−a)，a=实际命中率/100
+# in: 4 => reg0=p（自报把握%，如 80 表示八成）；reg1=n（总次数）；reg2=h（实际命中次数）；reg3=tol（校准偏差容忍百分点）
+# out: 4 => reg8=校准偏差（实际命中率−自报把握，百分点）；reg9=越阈位(|偏差|>tol)；reg10=实际命中率%；reg11=Brier 分
+# 用例: 80,10,8,5 => 0,0,80,0.16
+# 用例: 80,10,5,5 => -30,1,50,0.34
+# 用例: 80,10,10,5 => 20,1,100,0.04
+# 用例: 80,1,0,5 => -80,1,0,0.64
+# 用例: 50,4,2,5 => 0,0,50,0.25
+# 用例: 80,4,3,5 => -5,0,75,0.19
+# check: 实际命中率=h*100/n（n=0 保底 0）；偏差=实际−自报；Brier=(偏差/100)^2+a(1−a)。例 80,10,5：实际50 偏差−30 Brier=0.09+0.25=0.34
+# 模式: call
+# 背景（联网查得）: 2025-2026 文献：推理模型的口头把握校准差、自信而错（aclanthology 2025.emnlp-main.73）；「八成把握时真实命中率没人算过」是世界的真实抱怨——本程序把这一笔算出来
+# 寄存器: 自检偏差占 1,2,3,5..10 → 入参存 11=p 12=n 13=h 14=tol；实际命中率存 reg4（自检偏差不碰）；偏差/越阈结果在 reg8/9
+# 已知边界: 单档汇总（不是多档校准曲线）；n=0 时实际命中率保底 0（无样本时偏差无意义，只保证不除零）；Brier 按该档固定把握与命中率的二项近似
+# 来源: 人工算
+# 来源说明: 按定义手推（实际=h*100/n；dev=实际−p；Brier=(p/100−a)^2+a(1−a) 等价标准二项 Brier），不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=p 12=n 13=h 14=tol
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:math(set, 14, reg3) then
+
+# 1 实际命中率% = h*100/n，n=0 保底 0（乘 n>0 位，分母 n+(1−位)）
+sys:math(set, 5, reg12) then
+sys:math(set, 6, 0) then
+sys:cmp(2, reg5, reg6) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 10, reg13) then
+sys:math(multo, 10, 100) then
+sys:math(multo, 10, reg2) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg2) then
+sys:math(addto, 3, reg12) then
+sys:math(divto, 10, reg3) then
+sys:math(set, 4, reg10) then
+
+# 2 基线节点：槽0=自报把握 p 槽1=容忍 tol
+sys:crystallize(log, 校准账_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg11) then
+sys:math(vset, reg1, 1, reg14) then
+
+# 3 内观骨：实际命中率 vs 自报把握 → 校准偏差 / 越阈位
+自检偏差(reg4, 校准账_基) then
+
+# 4 Brier = (偏差/100)^2 + a(1−a)，a=实际/100 → reg15
+sys:math(set, 5, reg8) then
+sys:math(divto, 5, 100) then
+sys:math(multo, 5, reg5) then
+sys:math(set, 15, reg5) then
+sys:math(set, 5, reg4) then
+sys:math(divto, 5, 100) then
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg5) then
+sys:math(multo, 5, reg6) then
+sys:math(addto, 15, reg5) then
+
+# 5 出参：8=校准偏差 9=越阈位 10=实际命中率% 11=Brier
+sys:math(set, 10, reg4) then
+sys:math(set, 11, reg15) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then

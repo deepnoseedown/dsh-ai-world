@@ -1,0 +1,30 @@
+# 用途: 认知_域窗对读 —— 实证 域晶·价域 把 explore 读窗砍半：同一个 3000 字节 600 行夹具，默认能数和 600 行，价域下 explore 截断 → sys:lines 拒给（-1）
+# v: 1
+# 口径: 语法符 晶:域(价) × sys:explore 读窗 × sys:lines 返回（注意 sys:lines 写 reg0，不是 reg8）
+# in: 0
+# out: 2 => reg8=默认域下 sys:lines 行数；reg9=价域下 sys:lines 行数（截断时为 -1）
+# 用例: => 600,-1
+# check: 夹具 3000 字节 = 600 行 × "abcd\n"；默认域读窗 4095 → 全读 → lines=600；晶:域(价) 读窗 2047 → 截断 → [报警] 拒给行数 → reg0=-1
+# 模式: call
+# 依赖: 夹具 D:\bianyiqi\认知库\认知程序_可运行程序与外部判据用例\fixtures\域窗对读_600行.txt（换文件/改内容则用例失效，需重算）
+# 为什么: 域晶此前没人用；它是"真作用域"但只对 explore 读窗生效——此程序把它的效果钉成可复算的 [600,-1]
+# 注意: 本程序两次 sys:explore → 实测 [诊断] 轨迹=2步 种类=1（只有 explore 一种通道，<2 不算认知动作门槛）；它只证明 域晶 的读窗作用，不冒充认知动作
+# 寄存器: sys:lines 写 reg0；已读入内容槽会被后一次 explore 覆盖（所以先取数再切域）
+# 来源: 人工算
+# 来源说明: 按回执实测（默认读 4095 字节→600 行；价域读 2047 字节→拒给 -1）手推，夹具 600 行 × 5 字节
+痛苦 then
+晶:时(爆, 999) then
+
+# 1 默认域（space_domain）读 3000 字节夹具 → lines 应得 600
+sys:explore(file, D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/域窗对读_600行.txt) then
+sys:lines then
+sys:math(set, 8, reg0) then
+
+# 2 切 价域（explore 读窗 /2）再读同一夹具 → 截断 → lines 拒给 -1
+晶:域(价) then
+sys:explore(file, D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/域窗对读_600行.txt) then
+sys:lines then
+sys:math(set, 9, reg0) then
+
+sys:result(reg8) then
+sys:result(reg9) then

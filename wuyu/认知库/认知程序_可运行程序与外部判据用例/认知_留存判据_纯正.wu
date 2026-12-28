@@ -1,0 +1,128 @@
+# 用途: 认知_留存判据_纯正 —— 只 import 认知库sssss 的纯正版留存判据：一次调用连做 20 次 递归骨·验留存 记忆探针，出本轮命中/累计命中/累计次数/留存率%/标记位/判据阈值/通过位/探针数
+# v: 1
+# 模式: run
+# in: 0 => 不读入参；固定自建槽：节点 认知_留存判据_纯正_记忆 槽5先播0，标记42，判据阈值80，探针20次
+# out: 8 => reg8=本轮命中(20次探针内累计,0..20) reg9=累计命中 reg10=累计次数 reg11=留存率% reg12=标记位(42) reg13=判据阈值(80) reg14=通过位(1=留存率>=阈值,否则0) reg15=探针数(20)
+# 用例: 0 => 19,19,20,95,42,80,1,20
+# 来源: 人工算
+# 来源说明: 按 验留存 语义手推（槽5==标记→hit1，不等→hit0；写回槽5=42；槽6+=hit；槽7+=1；率=槽6*100/槽7）。先播槽5=0、槽6=0、槽7=0：第1次探针 0≠42→hit0，第2..20次槽5已为42→各hit1；故20次共命中19，累计19/20=95%，95>=80→通过位1。
+# check: 一次跑完20次 验留存，无循环（避免「环内调库力晶只跑1圈」与 cycle 缺环尾警告）；每轮把 验留存 的 reg8(本轮hit) 累加到 reg12，另 reg13 计探针数；末轮 reg9/10/11 为槽6/槽7/留存率。
+# 口径: 每次运行开头显式重播槽5=0、槽6=0、槽7=0（自建节点），故 QIYUAN_NOSAVE=1 与有盘时都同样可复算为 19,19,20,95；这是「单次运行内20次探针」的累计口径，不是跨进程持久累计。若不清槽而依赖旧盘，首跑/二跑会随历史槽值变化，本程序不做那种依赖。
+# 认知层: 观察骨·看一眼 × 度量骨·称记（真实快照与 README 对比）→ 递归骨·验留存 × 20；只用认知库力晶 + 七夸克原语（sys:explore/contrast/weigh/crystallize 由上述力晶内部调用，不 import 世界库/基础库）。
+# 记忆: 节点 认知_留存判据_纯正_记忆 只用槽5/6/7（沿用 验留存 约定：槽5标记、槽6累计命中、槽7累计次数）。
+# 寄存器纪律: 验留存 占 1,2,3,5..11；自有累加器 12(本轮命中)/13(探针数) 不在其占用内；收尾重排 to reg8..15。
+# 回滚: 新建文件；删本文件与同名 .cases 即回滚；未改库、main.c、其他程序。
+import 认知库sssss then
+痛苦 then
+晶:时(爆, 999) then
+# ═══════ 一 · 认知层开场（只用认知库力晶：看一眼/称记） ═══════
+看一眼(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt) then
+称记(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/README.md) then
+# ═══════ 二 · 自建记忆节点并显式播槽：槽5=0（旧标记），槽6=0（累计命中），槽7=0（累计次数） ═══════
+sys:crystallize(log, 认知_留存判据_纯正_记忆) then
+sys:into(1) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 5, reg5) then
+sys:math(vset, reg1, 6, reg5) then
+sys:math(vset, reg1, 7, reg5) then
+sys:math(set, 12, 0) then
+sys:math(set, 13, 0) then
+# ═══════ 三 · 一次跑 20 次 验留存 探针（递归骨；标记=42）；逐次把 hit 累加进 reg12、探针数进 reg13 ═══════
+验留存(认知_留存判据_纯正_记忆, 42) then
+sys:math(addto, 12, reg8) then
+sys:math(addto, 13, 1) then
+验留存(认知_留存判据_纯正_记忆, 42) then
+sys:math(addto, 12, reg8) then
+sys:math(addto, 13, 1) then
+验留存(认知_留存判据_纯正_记忆, 42) then
+sys:math(addto, 12, reg8) then
+sys:math(addto, 13, 1) then
+验留存(认知_留存判据_纯正_记忆, 42) then
+sys:math(addto, 12, reg8) then
+sys:math(addto, 13, 1) then
+验留存(认知_留存判据_纯正_记忆, 42) then
+sys:math(addto, 12, reg8) then
+sys:math(addto, 13, 1) then
+验留存(认知_留存判据_纯正_记忆, 42) then
+sys:math(addto, 12, reg8) then
+sys:math(addto, 13, 1) then
+验留存(认知_留存判据_纯正_记忆, 42) then
+sys:math(addto, 12, reg8) then
+sys:math(addto, 13, 1) then
+验留存(认知_留存判据_纯正_记忆, 42) then
+sys:math(addto, 12, reg8) then
+sys:math(addto, 13, 1) then
+验留存(认知_留存判据_纯正_记忆, 42) then
+sys:math(addto, 12, reg8) then
+sys:math(addto, 13, 1) then
+验留存(认知_留存判据_纯正_记忆, 42) then
+sys:math(addto, 12, reg8) then
+sys:math(addto, 13, 1) then
+验留存(认知_留存判据_纯正_记忆, 42) then
+sys:math(addto, 12, reg8) then
+sys:math(addto, 13, 1) then
+验留存(认知_留存判据_纯正_记忆, 42) then
+sys:math(addto, 12, reg8) then
+sys:math(addto, 13, 1) then
+验留存(认知_留存判据_纯正_记忆, 42) then
+sys:math(addto, 12, reg8) then
+sys:math(addto, 13, 1) then
+验留存(认知_留存判据_纯正_记忆, 42) then
+sys:math(addto, 12, reg8) then
+sys:math(addto, 13, 1) then
+验留存(认知_留存判据_纯正_记忆, 42) then
+sys:math(addto, 12, reg8) then
+sys:math(addto, 13, 1) then
+验留存(认知_留存判据_纯正_记忆, 42) then
+sys:math(addto, 12, reg8) then
+sys:math(addto, 13, 1) then
+验留存(认知_留存判据_纯正_记忆, 42) then
+sys:math(addto, 12, reg8) then
+sys:math(addto, 13, 1) then
+验留存(认知_留存判据_纯正_记忆, 42) then
+sys:math(addto, 12, reg8) then
+sys:math(addto, 13, 1) then
+验留存(认知_留存判据_纯正_记忆, 42) then
+sys:math(addto, 12, reg8) then
+sys:math(addto, 13, 1) then
+验留存(认知_留存判据_纯正_记忆, 42) then
+sys:math(addto, 12, reg8) then
+sys:math(addto, 13, 1) then
+# ═══════ 四 · 收尾：末轮 reg9/10/11 已在槽6/槽7/留存率；重排出参 reg8..15 ═══════
+sys:math(set, 4, reg11) then
+sys:math(set, 5, reg9) then
+sys:math(set, 6, reg10) then
+sys:math(set, 7, reg12) then
+sys:math(set, 8, reg7) then
+sys:math(set, 9, reg5) then
+sys:math(set, 10, reg6) then
+sys:math(set, 11, reg4) then
+sys:math(set, 12, 42) then
+sys:math(set, 13, 80) then
+sys:math(set, 15, reg10) then
+sys:math(set, 0, reg11) then
+sys:math(set, 1, reg13) then
+sys:cmp(2, reg0, reg1) then
+sys:math(set, 14, 0) then
+sys:when_ge then sys:math(set, 14, 1) then
+# ═══════ 五 · 人可读回执 ═══════
+sys:console_print(== 认知_留存判据_纯正 ==) then
+sys:console_print(本轮命中/累计命中/累计次数/留存率%/标记位/判据阈值/通过位/探针数) then
+sys:printnum(reg8) then
+sys:printnum(reg9) then
+sys:printnum(reg10) then
+sys:printnum(reg11) then
+sys:printnum(reg12) then
+sys:printnum(reg13) then
+sys:printnum(reg14) then
+sys:printnum(reg15) then
+sys:console_print(口径: 槽5先播0 标记42 20次探针; 率=命中*100/次数; 阈值80; 单次运行内累计) then
+# ═══════ 六 · 机可读出参（最后 8 条 RESULT，reg8..reg15） ═══════
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then
+sys:result(reg14) then
+sys:result(reg15)

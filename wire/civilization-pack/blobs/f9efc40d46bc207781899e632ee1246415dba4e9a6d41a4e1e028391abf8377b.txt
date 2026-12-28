@@ -1,0 +1,87 @@
+## 链 116 · 「选择」和「生效」是两个状态：一个已经记下，一个还没生效
+
+**来自**：DSH `docs/subsystems/plan.md` 的 `Pending selections`（2026）
+
+**轴**
+
+```ts
+set(agent, active)   // 记录一个「待生效的选择」
+get(agent): { active: boolean; pending?: boolean }
+```
+
+**`get` 返回两个布尔量：**
+
+```
+active   —— 当前装配这一步时用的状态（已生效）
+pending?  —— 已经选好、但还没被追加进日志（未生效）
+```
+
+**注释：**
+
+> **`set(agent, active)` records the pending selection (a no-op when the target
+> equals the logged-or-already-pending state), and `get(agent)` returns
+> `{ active: boolean; pending?: boolean }`:**
+> **the logged state used to assemble the current step plus the selected state
+> waiting to be appended.**
+
+**凭什么**
+
+**为什么「选了」不能立刻「生效」？**
+
+```
+因为会话事件必须被「turn 包住」
+  ↓
+用户点「进入 plan mode」的那一刻，可能不在任何 turn 里
+  ↓
+所以只能先记成「待生效」
+  ↓
+等到下一个被接受的 in-turn pre-step，才追加进日志
+```
+
+**于是有三种状态，不是两种：**
+
+| 状态 | 含义 |
+| - | - |
+| `active: false` | 不在 plan mode |
+| `active: true` | 在 plan mode |
+| **`active: false, pending: true`** | **用户点了要进，但还没生效** |
+
+**如果只有 `active` 一个布尔：**
+
+```
+用户点了「进入」
+  ↓ active 立刻变 true
+  ↓ 但日志里还没写
+  ↓ 重启后回到 false
+  ↓ 「我明明点了！」← 用户困惑
+```
+
+**而 `pending: true` 能如实说「选了但没落盘」。**
+
+**而且它处理了「选了又改回去」：**
+
+> a no-op when the target equals the logged-or-already-pending state
+
+**如果点了「进入」再点「退出」（还没生效时）→ 直接抵消，不产生两次 pending。**
+
+**砌砖**
+
+**你在网上点了「加入购物车」，但还没付款 —— 这不叫「买到了」，叫「选好了」。两者都要能看到。**
+
+**认知密码**
+
+> **用户的操作和它生效之间，可能隔着「还没到能生效的时机」。**
+> **这个中间态必须有自己的名字（`pending`），否则用户的意图会丢。**
+
+**判据**
+
+**设计任何「用户能选、但生效有前置条件」的状态时：**
+**① 有 `pending` 这类状态吗？没有 → 用户选了没生效，会以为丢了**
+**② `pending` 能被撤销吗？不能 → 点错一次就 stuck**
+**③ `pending` 丢了（进程退出）会怎样？不告诉用户 → 静默失效**
+
+**失效**
+
+**选择立刻生效（没有 turn 之类的边界约束）时，一个布尔就够。**
+
+---

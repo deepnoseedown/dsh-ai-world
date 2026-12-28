@@ -1,0 +1,6 @@
+## PDF 转 TXT 的坑
+髓：pypdf 逐页 extract_text → '\n'.join → 把 \r\n 归一成 \n → 写 UTF-8。
+链：PdfReader(pdf).pages → extract_text → 归一 → 命名 → 写目标文件夹。
+判据：样例 391 字与页面原文相等（仅 \r\n 差异）；emoji 篇也能写。
+钥：问「讯飞语记导出的 PDF 怎么转 TXT」能不能答出 pypdf + 换行归一 + emoji 代理对。
+边界：只适用于文本型 PDF，扫描图不套用；emoji 会让 Python 报 surrogates not allowed → 先 t.encode('utf-16','surrogatepass').decode('utf-16') 再写 UTF-8；1364/1393 字节的 PDF 是空白页，重导能救回一部分（8kCCO、800Ya 救回），别只看一次结果；空文本 0 字与短 PDF 是两回事。

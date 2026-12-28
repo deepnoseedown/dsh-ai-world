@@ -1,0 +1,58 @@
+# 用途: 系统学_闸位缺口 —— 四闸位→可跃位/缺闸数/先补闸码(主>压>共>税)/缺闸掩码（态势卡的先读闸/下一步）
+# v: 1
+# in: 4
+# out: 4
+# 界: 入 reg0=压位 reg1=主位 reg2=共振位 reg3=税位（各0/1，1=过/开）；出 reg8=可跃位(四位全1) reg9=缺闸数(0..4) reg10=先补闸码(0无 1压 2主 3共 4税；优先序 主→压→共→税) reg11=缺闸掩码(压=1 主=2 共=4 税=8)
+# check: reg9=4−sum(四位)；reg8=1 iff reg9=0；reg10 取优先序中第一个缺位；reg11 各缺位加权和
+# 来源: 人工算——四闸分层＋态势卡“先读闸/下一步”规则（主闸慢变量优先）；L0 操作化
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+# 缺闸数
+sys:math(set, 12, reg0) then
+sys:math(addto, 12, reg1) then
+sys:math(addto, 12, reg2) then
+sys:math(addto, 12, reg3) then
+sys:math(set, 9, 4) then
+sys:math(subto, 9, reg12) then
+# 可跃位
+sys:math(set, 8, 0) then
+sys:math(set, 6, 0) then
+sys:when_eq(9, 6) then sys:math(set, 8, 1) then
+# 缺闸掩码（重复加，避免乘法）
+sys:math(set, 11, 1) then
+sys:math(subto, 11, reg0) then
+# +2*(1−g1)
+sys:math(set, 13, 1) then
+sys:math(subto, 13, reg1) then
+sys:math(addto, 11, reg13) then
+sys:math(addto, 11, reg13) then
+# +4*(1−g2)
+sys:math(set, 13, 1) then
+sys:math(subto, 13, reg2) then
+sys:math(addto, 11, reg13) then
+sys:math(addto, 11, reg13) then
+sys:math(addto, 11, reg13) then
+sys:math(addto, 11, reg13) then
+# +8*(1−g3)
+sys:math(set, 13, 1) then
+sys:math(subto, 13, reg3) then
+sys:math(addto, 11, reg13) then
+sys:math(addto, 11, reg13) then
+sys:math(addto, 11, reg13) then
+sys:math(addto, 11, reg13) then
+sys:math(addto, 11, reg13) then
+sys:math(addto, 11, reg13) then
+sys:math(addto, 11, reg13) then
+sys:math(addto, 11, reg13) then
+# 先补闸码：按 税→共→压→主 覆盖，最终优先序 主→压→共→税
+sys:math(set, 10, 0) then
+sys:math(set, 7, 0) then
+sys:when_eq(3, 7) then sys:math(set, 10, 4) then
+sys:when_eq(2, 7) then sys:math(set, 10, 3) then
+sys:when_eq(0, 7) then sys:math(set, 10, 1) then
+sys:when_eq(1, 7) then sys:math(set, 10, 2) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then

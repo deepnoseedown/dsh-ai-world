@@ -1,0 +1,70 @@
+# 用途: 认知_单通路锁诊 —— 认知病理学 #3 单通路锁定律的应用：旧接口复用比新建便宜、备选通路不可感知/不可切、又无强制让出口时，旧接口锁住资源，单通路锁定
+# v: 1
+# 口径: 内观骨·自检偏差（旧接口复用成本 u vs 新接口新建成本 n，给有符号偏差 dev=u−n）+ 算术：C=[u<n]（复用严格便宜）；A=clamp(alt,0,1)（备选通路可感知/可切位）；F=clamp(force,0,1)（强制让出口位）；L=C×(1−A)×(1−F) 单通路锁定位
+# in: 4 => reg0=u（旧接口复用成本，≥0）；reg1=n（新接口新建成本，≥0）；reg2=alt（备选通路可感知/可切位，0/1）；reg3=force（强制让出口/强制占口位，0/1）
+# out: 5 => reg8=成本偏差 dev=u−n；reg9=复用省钱位 C；reg10=备选可切位 A；reg11=强制让口位 F；reg12=单通路锁定位 L
+# 用例: 5,20,0,0 => -15,1,0,0,1
+# 用例: 5,20,1,0 => -15,1,1,0,0
+# 用例: 5,20,0,1 => -15,1,0,1,0
+# 用例: 20,20,0,0 => 0,0,0,0,0
+# 用例: 25,20,0,0 => 5,0,0,0,0
+# 用例: 0,1,0,0 => -1,1,0,0,1
+# 用例: 10,10,1,1 => 0,0,1,1,0
+# 用例: 20,5,1,0 => 15,0,1,0,0
+# check: 严格边界：u=n 不算复用便宜（20,20→C=0,L=0；10,10,1,1→C=0）；备选可切 A=1 或强制让口 F=1 任一成立则 L=0（5,20,1,0 与 5,20,0,1 对照）；三条件全成立 5,20,0,0 才锁 L=1；新接口更便宜 25,20→C=0,L=0
+# 模式: call
+# 背景: 2026-12-19 纯正认知编程线工位7·thresh 自排队列第3件；种子 #8/#5/#4/#2 已程序化，#3 单通路锁定律未做程序。查重：wire_ask 只命中种子库:29 等非同名程序，glob 单通路 0
+# 寄存器: 入参存 11=u 12=n 13=alt 14=force；结果保护 reg4=C、reg0=A、reg15=F、reg13=L；自检偏差占 1,2,3,5..10（不碰 0,4,11..15），最后重排 reg8..12
+# 边界: 只判成本比较+通路可见性+强制让口三条件是否同时成立，不判旧接口实际质量/历史债务；u,n 须非负，alt,force 须 0/1；不适用多轮资源占满过程、备选通路的切换延迟、无锁域制度建模
+# 来源: 人工算
+# 来源种子: 认知病理学 · 种子库 #3 单通路锁定律 L29–L35「旧接口复用成本低 → 占住资源与执行口 → 新接口无资源可建；备选通路不在感知层 → 无法切换；髓：复用成本低于新建成本时旧接口锁定资源；单通路省资源，系统默认单通。边界：有强制占口或无锁域时，锁定被打破。」
+# 来源说明: 按种子原文手推：C=复用比新建便宜；A=备选可感知/可切；F=强制让口；无 A 无 F 且 C 成立时旧接口锁定资源。与程序实现不同源
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=u 12=n 13=alt 14=force
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:math(set, 14, reg3) then
+
+# 1 A=clamp(alt,0,1) → reg0；F=clamp(force,0,1) → reg15
+sys:math(set, 0, reg13) then
+sys:clampreg(0, 0, 1, 0) then
+sys:math(set, 15, reg14) then
+sys:clampreg(15, 0, 1, 15) then
+
+# 2 复用省钱位 C=[u<n]=[n>u] → reg4
+sys:cmp(2, reg12, reg11) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 4, reg2) then
+
+# 3 单通路锁定位 L=C×(1−A)×(1−F) → reg13
+sys:math(set, 6, reg4) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg0) then
+sys:math(multo, 6, reg3) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg15) then
+sys:math(multo, 6, reg3) then
+sys:math(set, 13, reg6) then
+
+# 4 基线节点：槽0=n 槽1=0（容差0）；内观骨·自检偏差(u, n) 给成本偏差
+sys:crystallize(log, 单通路锁_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg12) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 1, reg5) then
+自检偏差(reg11, 单通路锁_基) then
+
+# 5 出参：8=dev 9=C 10=A 11=F 12=L
+sys:math(set, 9, reg4) then
+sys:math(set, 10, reg0) then
+sys:math(set, 11, reg15) then
+sys:math(set, 12, reg13) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

@@ -1,0 +1,48 @@
+# 用途: 序列原语「能怎么用 / 不能怎么用」—— 实测坑表 + 可复跑的最小探针
+# v: 43
+# 模式: call
+# in: 0
+# out: 4
+# 用例: 0 => 1,3,5,7
+# 判据: 出=[格1,格2,格3,格4]。表 1,3,5,7 ⟹ 应为 [1,3,5,7]（本条已实测通过）。
+# ── 结论表（2026-12-15 工位7，逐条最小程序实测，每条都注明出自哪个程序）──
+# 能用：
+#   · seqput(格 0 值)：格号写死字面量；值可写 regN，也可写内联值（日志分析 v10 出 [3,2,8]）。
+#   · seqat(目标 0 格)：格号写死字面量；目标写 regN 或字面量（诊_连续回读 v17/v18/v20 都对）。
+#   · 连读多格：每条 seqat 换一个目标寄存器（诊_四连读 v31 [1,3] ✓、v32 [1,3,1,2] ✓）。
+#   · 环里读固定一格：爆 8 + 环尾 + 一条 seqat（诊_环内读格 v20 读数正确）。
+#   · 逐行判 + 计数：先 set(0/1) 再 when_eq 挂 addto，8 行都对（诊_逐行判 v41/v42 [4,2,8] ✓）。
+# 不能用（踩了会静默错，不报错）：
+#   ① reg9 当计数器 —— 恒 0（原语返回位由解释器清零）。出处：日志分析 v6 [2,2,8]。
+#   ② reg8 当计数器 —— 会被 seqput 改（它是「序列写到第几格」的越界闸）。出处：bug5。
+#   ③ 格号写 regN —— 不可信：seqat(9,0,3) 得 9、seqat(9,0,5) 得 0。出处：诊_序列参数 v8。
+#   ④ 环里一条 seqat 之后立刻用 reg0/reg1 判 —— 判据恒真（两者被写成同一个值）。出处：诊_计数存活 v8 [0,8,8]。
+#   ⑤ 8 格连读后把值串着用 —— 第 5 条起会读到前几格的值。出处：日志分析 v15..v19 全错 [2,2,8]。
+# ── 用法建议 ──
+#   要按「变量下标」扫序列：暂时做不干净；要按「固定格号」扫：可以，且每格一条、目标分开。
+#   要计数：计数位用 reg2..reg7、reg10..reg13；一条 seqat 只跟一次 when_eq。
+import 世界库
+痛苦 then
+sys:seqclear(0) then
+sys:seqput(1, 0, 1) then
+sys:seqput(2, 0, 3) then
+sys:seqput(3, 0, 5) then
+sys:seqput(4, 0, 7) then
+sys:math(set, 4, 0) then
+sys:seqat(4, 0, 1) then
+sys:console_print(甲) then
+sys:math(set, 12, reg4) then
+sys:math(set, 4, 0) then
+sys:seqat(4, 0, 2) then
+sys:math(set, 13, reg4) then
+sys:math(set, 4, 0) then
+sys:seqat(4, 0, 3) then
+sys:math(set, 14, reg4) then
+sys:math(set, 4, 0) then
+sys:seqat(4, 0, 4) then
+sys:math(set, 15, reg4) then
+sys:math(set, 8, reg12) then
+sys:math(set, 9, reg13) then
+sys:math(set, 10, reg14) then
+sys:math(set, 11, reg15) then
+系统:math(get, 8) then

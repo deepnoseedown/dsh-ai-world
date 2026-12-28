@@ -1,0 +1,6 @@
+## 三、常查入口
+
+- 总纲：`卷·编修本典·万镜归宗`；一键全视角：`sf_diancang_views`（13 视角）
+- 典藏：`sf_diancang_map` / `sf_diancang_tree` / `sf_diancang_verify` / `sf_diancang_curate` / `sf_diancang_gc` / `sf_diancang_import`
+- 盲区：`sf_blindspot`、`sf_gaps`、`sf_world_check`、`wire_query`（70 格：占用 38/70）
+- 账：`out\storage-blueprint\编修账-2026-12-21.md`、`退役执行记录-2026-12-21.md`

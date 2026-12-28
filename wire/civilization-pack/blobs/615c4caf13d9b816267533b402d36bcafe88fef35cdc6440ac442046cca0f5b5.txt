@@ -1,0 +1,5 @@
+## 九、直跑 qiyuan 时的保命三件
+
+1. `QIYUAN_MUTATE=0` —— 否则默认开随机变异，静默丢行
+2. `QIYUAN_NOSAVE=1` —— 否则默认落盘（shell_net 记忆节点、医案记录）
+3. 退码恒 0，`[FATAL]/[错误]` 混在 stdout 里，得自己切

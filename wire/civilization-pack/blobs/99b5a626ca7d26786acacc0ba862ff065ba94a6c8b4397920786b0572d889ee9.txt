@@ -1,0 +1,14 @@
+## 1 一条龙（现行 2026-12-26）
+
+0 开工：node _自限.mjs（熔断=true 停）→ sf_roster → sf_inbox → 读 _世界摘要.json 的 版本/实体/链。
+1 选件：≤20KB 直接 read 全文（别 scan；scan 累计回执 ≥ 原文就停）。大文：sf_intake_scan → 档计/骨架数 → 认知_文矿页顶 → sf read 开窗。一完整论证=1 条候选。
+2 候选 JSON：{批,抓时,源:{文件,路径,行数,字节,哈希},候选:[{键,标题,行:[a,b],坐标:"断:衡 界:认知",层:"L3",髓,链,判据,界,钥}]}。行号真，四段不空话。
+3 查重：sf_intake_preflight{文件} → 推荐（可入/补差/skip/退）。同骨→sf_intake_cover 看新句，有新才 1 条补差（wire_link kind=补差）；近亲照走；同源已入→停。
+4 guard：intake_guard.guard(cand).过===true（髓禁数字+量词；链禁 ``` → 换 '''；节点数=候选+1）。
+5 稿：node _摄取管道.mjs 稿 <候选json> --outdir <稿dir> --每份 25 → md；每个 md 最前加 "# 文档题"；sf_intake_grade → 种子。
+6 准入：wire_admit{源:稿dir, files, 理由:"待办·候选区涟漪436txt准入·2026-12-26：…", 坐标表, 确认:true} → sf_diancang_import{文件} → rootId + mapping。
+7 贴标：wire_tag_many 一次 world.edit：[层:L3, 来源:<文件>:<a>-<b>, 批:<批>, 断:衡, 界:认知, 抓时:2026-12-26, 骨谱:<指纹>]；根也加 批:。骨谱=sha256(净(标题+"|"+髓)).slice(0,16)。
+8 连链：wire_link 只连真关系（依据 ≤60 字）。
+9 可问：wire_ask_batch{问:[8 个陌生问法], 新节:[该批节 id]} → 中/总；未中 → wire_tag_many 加 问句:<问> → 复测（补后另列）。可问率主数只认初测。
+10 账：_摄取账.jsonl append 一行（批,时,条每批,源,初筛,覆盖,准入,可问,有验,率,实体,文档根,世界版本,回滚基线,方法,单位成本）。
+11 删源（先核哈希）→ sf_health。

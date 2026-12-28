@@ -1,0 +1,108 @@
+# 用途: 认知_意见可派性体检 —— 对一条世界意见做体检：认知层看→较→称→固，再用 sys:countfile 数七要素（判据/边界/验收/来源/回滚/命令/下一步）并判级
+# v: 1
+# 模式: run
+# in: 0  => 输入固定为一个样本文件：D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见样本_379词认知密度.txt
+# out: 8 => reg8=判据次 reg9=边界次 reg10=验收次 reg11=来源次 reg12=回滚次 reg13=命令次 reg14=下一步次 reg15=判级
+# 用例: 0 => 1,1,2,1,1,1,1,2
+# 来源: 需求来自世界侧工位7 lead 2026-12-17 派活；样本原文为真实意见「派 379词认知密度程序 三件事 定位失败5词 写成正式程序 补外部用例」，fixtures/ 里按七要素如实扩展成一条正式工作意见；数值为 2026-12-17 实跑本程序、逐字 sys:countfile 所得，非手猜。
+# check: 出=[判据次, 边界次, 验收次, 来源次, 回滚次, 命令次, 下一步次, 判级]。每种要素出现次>0 记命中 1，命中数 0..7。
+#        命中≥6 判 2=可派；命中 3–5 判 1=需补项；命中≤2 判 0=不可派。判级只由命中数定，出现次数原样输出供复核。
+#        判据=可判对错，边界=不碰什么，验收=怎样算成，来源=可追出处，回滚=错了怎么退，命令=怎么复跑，下一步=接着干什么。
+#
+# ── 这是什么认知程序 ──
+#   不是替意见扩写，是回答「这条意见现在能不能直接派出去」。
+#   认知层（认知库sssss 骨下力晶）：看一眼(看样本) → 看判(样本较门规) → 称记(较后再称) → 固一枚(凝结论) —— 看/较/称/固各一次；
+#   原语层（直接调七夸克）：sys:explore / sys:contrast / sys:weigh / sys:crystallize —— 同址复看复较、量时、另凝审计记录；
+#   语法符：oscillate（读前重置呼吸相位）、up（加压严格体检）、down（判定后降压收束）；
+#   五维参数：看一眼 自带 fluctuation 法则（实跑 observe：只读前 256 字节），节流生效。
+#   算术层：sys:countfile 逐词数七要素字面出现次数；>0 计命中 1，累加得命中数；按阈值判级。
+#   尺子用同目录 README.md（门规）；样本改动后重跑即可，计数会随样本变。
+#
+# 回滚: 新建文件；删本文件与同名 .cases、fixtures/意见样本_379词认知密度.txt 即回滚；未改任何已有文件、库与世界实体。
+import 认知库sssss then
+痛苦 then
+# ═══════ 一 · 认知层：看 / 较 / 称 / 固（骨下力晶） ═══════
+看一眼(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见样本_379词认知密度.txt) then
+oscillate then
+up then
+看判(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见样本_379词认知密度.txt, D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/README.md) then
+称记(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见样本_379词认知密度.txt, D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/README.md) then
+# ═══════ 二 · 直接七夸克原语：同址复看、复较、量时、再凝一条审计记录 ═══════
+sys:explore(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见样本_379词认知密度.txt) then
+sys:contrast(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见样本_379词认知密度.txt, D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/README.md) then
+sys:weigh(time) then
+sys:crystallize(log, 认知_意见可派性体检_结论已凝) then
+固一枚(认知_意见可派性体检_完成) then
+down then
+# ═══════ 三 · 算术层：七要素逐词计数（raw 次数落 reg8..reg14） ═══════
+sys:size(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见样本_379词认知密度.txt) then
+sys:math(set, 7, reg8) then
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见样本_379词认知密度.txt, 判据) then
+sys:math(set, 8, reg8) then
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见样本_379词认知密度.txt, 边界) then
+sys:math(set, 9, reg8) then
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见样本_379词认知密度.txt, 验收) then
+sys:math(set, 10, reg8) then
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见样本_379词认知密度.txt, 来源) then
+sys:math(set, 11, reg8) then
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见样本_379词认知密度.txt, 回滚) then
+sys:math(set, 12, reg8) then
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见样本_379词认知密度.txt, 命令) then
+sys:math(set, 13, reg8) then
+sys:countfile(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见样本_379词认知密度.txt, 下一步) then
+sys:math(set, 14, reg8) then
+# ═══════ 四 · 命中数：每项次数>0 计 1（0<次数 ⇒ when_lt 成立），累加进 reg6 ═══════
+sys:math(set, 6, 0) then
+sys:math(set, 2, 1) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg8) then
+when_lt then 系统:math(addto, 6, reg2) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg9) then
+when_lt then 系统:math(addto, 6, reg2) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg10) then
+when_lt then 系统:math(addto, 6, reg2) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg11) then
+when_lt then 系统:math(addto, 6, reg2) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg12) then
+when_lt then 系统:math(addto, 6, reg2) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg13) then
+when_lt then 系统:math(addto, 6, reg2) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg14) then
+when_lt then 系统:math(addto, 6, reg2) then
+# ═══════ 五 · 判级：reg6=命中数 → reg15（2 可派 / 1 需补项 / 0 不可派） ═══════
+sys:math(set, 15, 0) then
+sys:math(set, 0, 2) then
+sys:math(set, 1, reg6) then
+when_lt then 系统:math(set, 15, 1) then
+sys:math(set, 0, 5) then
+sys:math(set, 1, reg6) then
+when_lt then 系统:math(set, 15, 2) then
+# ═══════ 六 · 人可读回执 ═══════
+sys:console_print(== 认知_意见可派性体检 ==) then
+sys:console_print(字节/判据/边界/验收/来源/回滚/命令/下一步/命中/判级) then
+sys:printnum(reg7) then
+sys:printnum(reg8) then
+sys:printnum(reg9) then
+sys:printnum(reg10) then
+sys:printnum(reg11) then
+sys:printnum(reg12) then
+sys:printnum(reg13) then
+sys:printnum(reg14) then
+sys:printnum(reg6) then
+sys:printnum(reg15) then
+sys:console_print(判级: 2=可派 1=需补项 0=不可派) then
+# ═══════ 七 · 机可读出参（reg8..reg15，共 8 个） ═══════
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then
+sys:result(reg14) then
+sys:result(reg15) then

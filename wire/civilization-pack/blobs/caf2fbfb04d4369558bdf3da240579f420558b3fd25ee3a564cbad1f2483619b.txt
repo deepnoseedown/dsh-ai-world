@@ -1,0 +1,13 @@
+## 020 json.dumps｜字典转JSON字符串
+
+髓：json.dumps：字典转JSON字符串（模块 json，对应 Windows API 无（纯Python））；参数：对象、缩进、编码；返回：字符串；示例：原文未给；用途：结构化输出、日志、返回结果。
+链：# 020 json.dumps → 函数名 dumps → 所在模块 json → 对应Windows API 无（纯Python） → 功能 字典转JSON字符串 → 参数 对象、缩进、编码 → 返回值 字符串 → 示例代码 原文未给 → 来源文件 ai_desktop_agent.py → 用途 结构化输出、日志、返回结果
+判据：查 #020 条目是否给全原文所给字段：函数名 dumps；所在模块 json；对应 Windows API 无（纯Python）；功能 字典转JSON字符串；原文未给 示例代码；来源文件 ai_desktop_agent.py；用途 结构化输出、日志、返回结果。
+钥：json.dumps json 字典转JSON字符串 无（纯Python）
+界：只适用 #020 条目所记 json.dumps 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:375-393
+抓时：2026-12-26T05:42:05.738Z
+骨谱：c7e5c842317989af
+层：L3
+批：代码程序-20261226-01

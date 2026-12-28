@@ -1,0 +1,35 @@
+# 经验·PC控制·夸克演示流程·杀破狼MV·2026-12-27
+
+固定流程（2026-12-27 预演通过）：打开哔哩哔哩 → 播放《【1080P修复】JS - 杀破狼 MV》 → 播放器音量 50% → 画中画小窗 → 最小化夸克主窗 → 小窗保留 → 之后用系统音量灵活调节。
+环境：Windows 1920x1080@125%（DPI120）；夸克 D:\Quark\quark.exe；pc_helper D:\bianyiqi\pc_helper.exe；页面窗口最大化 [-9,-9,1938,1038]。
+
+## 阶段 A：打开 B 站并播放 MV
+1. 恢复/激活夸克窗口：pc_helper -cmd activate -hwnd <H>（若最小化先 ShowWindow(H,9)）。
+2. 地址栏设值 https://www.bilibili.com + {ENTER}：找 Edit '地址和搜索栏'（depth12 足够）；wait -titleContains '干杯~-bilibili'（实测约1s）。
+3. 深树：pc_helper -cmd tree -hwnd <H> -max 1500 -depth 40；找 role=Edit 且 name≠'地址和搜索栏'（搜索框，name 是占位词会变；rect≈[784,177,392,26]）。
+4. el 设值 '杀破狼 MV'（-elAction 设值 -expectName <占位词> -expectRole Edit -max 1500 -depth 40 -textB64 <base64>）+ keys {ENTER}；wait -titleContains '杀破狼 MV'（结果页标题 '杀破狼 MV-哔哩哔哩_bilibili - 夸克'）。
+5. 深树找 role=Hyperlink name='【1080P修复】JS - 杀破狼 MV'（index 会变，实测 185；别写死）；el -elAction 调用 -expectName ... -expectRole Hyperlink -max 1500 -depth 40。
+6. wait -titleContains '杀破狼 MV'；实测窗口标题 '【1080P修复】JS - 杀破狼 MV_哔哩哔哩_bilibili - 夸克'；等约 2s 让播放器渲染（首次树 240 节点无控件，2s 后 580 节点有控件）；TabItem 显示 '正在播放音频' 即已播。
+7. 播放器控件（实测）：Button '播放/暂停' [297,801,46,28]；'音量' [858,801,46,28] 中心(881,815)；'画中画' [948,801,46,28] 中心(971,815)；'网页全屏' [1038,801,46,28]；'全屏' [1083,801,46,28]。
+
+## 阶段 B：播放器音量 50%
+8. 播放器快捷键：keys -keysB64 <base64('{DOWN 20}{UP 5}')>；实测 toast Text '50%'（B 站播放器 ↑↓ 每步 10%；先 DOWN 到底再 UP 5 最稳，不受初始音量影响）。校验：深树找 Text 名字匹配 ^\d+%$，值应为 50%。
+
+## 阶段 C：小窗（画中画）
+9. 深树找 Button '画中画'；el -elAction 调用 -expectName '画中画' -expectRole Button -max 1500 -depth 40；等约 1.2s。
+10. 新顶层窗口出现（独立 hwnd，实测 622x391 @ [1280,611,622,391]，标题为视频标题，fg=True）。小窗 UIA 只有：'查看网站信息'、'返回到标签页'、'关闭'；没有音量控件。
+
+## 阶段 D：隐藏主窗
+11. 最小化主窗：ShowWindow(<主H>, 6)（或点最小化）；等约 0.7s；实测主窗最小化后小窗仍在、可见。别关闭主窗（关了视频可能停）。
+12. 验证：windows -visibleOnly 1 中只有小窗（x>-1000）和用户旧窗（x=-2147483648）。
+
+## 阶段 E：小窗后灵活调音量（系统音量）
+13. 小窗没有 B 站音量条，改走 Windows 系统音量：keybd_event VK_VOLUME_DOWN=0xAE / VK_VOLUME_UP=0xAF（每次约 2%）；实测 63% →（DOWN×5）52% →（UP×10）72%，小窗保持播放。
+14. 读当前系统音量：pc_helper -cmd tree -hwnd 65760 -max 160 -depth 8 → Button name 以 '音量 ' 开头，name 含 '63%' 之类。
+15. 要精确到指定百分比：可用 CoreAudio IAudioEndpointVolume.SetMasterVolumeLevelScalar（无 OSD）；要镜头里出现 OSD 就用音量键（按差值/2 次）。
+注意：播放器音量（B站内 50%）与系统音量是两级；小窗后调的是系统音量，最终响度≈两者相乘。
+
+## 固定下来的口径
+- 搜索与选视频一律按 role+name 匹配，打开后校验窗口标题；不要用固定坐标点视频结果（实测坐标曾点歪到别的视频）。
+- 坐标只作兜底（书签、搜索框、播放器按钮在最大化下稳定）。
+- 2026-12-27 预演：杀破狼 MV 播放、50%、画中画、主窗最小化后小窗仍在、系统音量 63→52→72 全部实测通过。

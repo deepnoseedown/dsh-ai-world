@@ -1,0 +1,23 @@
+### 他怎么切分世界
+
+**代码重构工具有两条路：**
+
+| | 要求代码能编译 | 不要求代码能编译 |
+| - | - | - |
+| **能用类型信息** | ✓ 精确 | ✗ |
+| **重构中途能用** | ✗ **编译不过就干不了** | ✓ |
+| **正确性** | 理论上 100% | **只保证 80%** |
+
+**他的选择：**
+
+> gopatch will attempt to do **80% of the work** for you in a transformation,
+> but it **cannot guarantee 100% correctness or completeness**.
+>
+> Part of this is owing to **the decision that gopatch must be able to operate
+> on code that doesn't yet compile** — which can often be the case **in the
+> middle of a refactor**.
+>
+> We may add features in the future that require compilable code, but
+> **we plan to always support transformation of partially-valid Go code.**
+
+**他选了「80% 立刻可用」。**

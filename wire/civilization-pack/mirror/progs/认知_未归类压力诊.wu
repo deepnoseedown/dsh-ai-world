@@ -1,0 +1,61 @@
+# 用途: 认知_未归类压力诊 —— 结构骨视角：未归类实体占比 vs 上限 → 占比%、超额百分点、越阈位（世界 379 / 1671 ≈ 22.7%）
+# v: 1
+# 口径: 内观骨·自检偏差（未归类占比 vs 上限 target；|偏差|>tol→越阈位）+ 算术：占比=U*100/E（E=0→0）；超额=占比−上限
+# in: 4 => reg0=E（实体总数）；reg1=U（未归类数）；reg2=target（未归类占比上限%）；reg3=tol（容差百分点）
+# out: 4 => reg8=未归类占比%；reg9=未归类数；reg10=超额百分点（占比−上限，正=超）；reg11=越阈位(|占比−上限|>tol)
+# 用例: 1671,379,10,5 => 22.681,379,12.681,1
+# 用例: 100,20,10,5 => 20,20,10,1
+# 用例: 100,10,10,5 => 10,10,0,0
+# 用例: 100,5,10,5 => 5,5,-5,0
+# 用例: 0,0,10,5 => 0,0,-10,1
+# 用例: 200,30,10,15 => 15,30,5,0
+# check: E=1671,U=379 → 37900/1671=22.681%、上限10 → 超额12.681、|差|>5 越阈1；E=0 占比保底0不除零；|超额|==tol 不越阈（100,5）；低于上限过多也越阈（绝对偏差口径）
+# 模式: call
+# 背景（世界实况 wire_query 版本91903）: 实体1671、未归类379、进不了格子773；结构骨已归 3 条力晶（归类/分层次/搭骨架）无细分库，归类覆盖缺口用数看
+# 寄存器: 自检偏差占 1,2,3,5..10，不碰 11..15 → E=11 U=12 target=13 tol=14；占比存 4
+# 已知边界: 只量「未归类占比 vs 上限」，不执行归类；不判单条实体该进哪个格
+# 来源: 人工算
+# 来源说明: 按定义手推（占比=U*100/E；dev=占比−target），不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=E 12=U 13=target 14=tol
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:math(set, 14, reg3) then
+
+# 1 E>0 位 → reg2；分母 E+(1−flag) → reg3
+sys:math(set, 6, 0) then
+sys:cmp(2, reg11, reg6) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg2) then
+sys:math(addto, 3, reg11) then
+
+# 2 未归类占比% = U*100/E → reg4
+sys:math(set, 10, reg12) then
+sys:math(multo, 10, 100) then
+sys:math(multo, 10, reg2) then
+sys:math(divto, 10, reg3) then
+sys:math(set, 4, reg10) then
+
+# 3 基线节点：槽0=target 槽1=tol
+sys:crystallize(log, 未归类_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg13) then
+sys:math(vset, reg1, 1, reg14) then
+
+# 4 内观骨：占比 vs target → dev=占比−target（reg8）、越阈位 reg9
+自检偏差(reg4, 未归类_基) then
+
+# 5 出参：8=占比 9=未归类数 10=超额(dev) 11=越阈位
+sys:math(set, 10, reg8) then
+sys:math(set, 11, reg9) then
+sys:math(set, 8, reg4) then
+sys:math(set, 9, reg12) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then

@@ -1,0 +1,52 @@
+### 他怎么切分世界
+
+**教科书说：B+树页满了就「对半分」。**
+
+**他分了三种情况，而且明确写出为什么对半分会失败：**
+
+```c
+/* When items are relatively large the split point needs
+ * to be checked, because being off-by-one will make the
+ * difference between success or failure in mdb_node_add.
+ *
+ * It's also relevant if a page happens to be laid out
+ * such that one half of its nodes are all "small" and
+ * the other half of its nodes are "large." If the new
+ * item is also "large" and falls on the half with
+ * "large" nodes, it also may not fit.
+ *
+ * As a final tweak, if the new item goes on the last
+ * spot on the page (and thus, onto the new page), bias
+ * the split so the new page is emptier than the old page.
+ * This yields better packing during sequential inserts.
+ */
+```
+
+**三个理由，一个比一个细：**
+
+| # | 理由 | 后果 |
+| - | - | - |
+| 1 | **差一个项的偏移** | 新项加不进任何一半 → 分裂后再失败 |
+| 2 | **一半全是小项，一半全是大项** | 新的大项落在「大项那半」→ 还是放不下 |
+| 3 | **新项落在页尾（会进新页）** | **让新页比旧页更空** → 顺序插入时打包更好 |
+
+**所以他的算法是：**
+
+```c
+psize = 0;
+for (; i != k; i += j) {          // 从一个方向逐个累加
+    psize += NODESIZE + EVEN(NODEKSZ(node)) + sizeof(indx_t);
+    if (IS_LEAF(mp)) {
+        if (F_ISSET(node->mn_flags, F_BIGDATA))
+            psize += sizeof(MDB_ovpage);      // 溢出页只算指针
+        else
+            psize += EVEN(NODEDSZ(node));     // 否则算真实数据大小
+    }
+    if (psize > pmax || i == k-j) {           // 精确到字节地超了才停
+        split_indx = i + (j<0);
+        break;
+    }
+}
+```
+
+**他数的是「字节」，不是「项数」。** 而且**大值（F_BIGDATA）只算指针大小**，因为真实数据在溢出页里。

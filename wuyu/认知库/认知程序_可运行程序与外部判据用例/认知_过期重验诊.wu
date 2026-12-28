@@ -1,0 +1,62 @@
+# 用途: 认知_过期重验诊 —— 判据专精需求#2 的纯正裁决半：对账「依赖总数 N / 已变 D / 缺hash H」→ 一致数、待重验数、缺[未]数、健康位
+# v: 1
+# 口径: 内观骨·自检偏差（N vs D+H，差=一致数）+ 算术：一致数=max(0,N−D−H)；健康位=(D==0 且 H==0)
+# in: 3 => reg0=N（依赖总数，快照里的依赖条数）；reg1=D（hash/mtime 变了的条数 → 待重验）；reg2=H（快照缺 hash 的条数 → 缺[未]）
+# out: 4 => reg8=一致数；reg9=待重验数 D；reg10=缺hash数 H（缺[未]）；reg11=健康位(D==0且H==0)
+# 用例: 28,3,4 => 21,3,4,0
+# 用例: 14,0,0 => 14,0,0,1
+# 用例: 10,1,0 => 9,1,0,0
+# 用例: 0,0,0 => 0,0,0,1
+# 用例: 5,0,1 => 4,0,1,0
+# 用例: 2,3,0 => 0,3,0,0
+# check: 一致数=N−D−H（不足0取0）；待重验=D；缺[未]=H；健康=D=0且H=0。例 28,3,4 → 21,3,4,0；14,0,0 → 14,0,0,1
+# 模式: call
+# 背景: 判据专精助手需求#2：读 依赖表·全量v1·2026-12-18、依赖快照·L1·14条·2026-12-18、索引·L1机检·验证账·2026-12-18，对 progs/cases mtime/hash 比一遍，出 待重验id+原因；缺hash记缺[未]不猜。外骨骼负责读三账、取 mtime/hash、出 id/原因；本程序做纯正对账裁决
+# 寄存器: 自检偏差占 1,2,3,5..10，不碰 11..15 → N=11 D=12 H=13；基线槽0=D+H
+# 已知边界: 只按调用方给的数裁；不自己读文件/hash（吾语无此原语，宿主做）；「mtime 变但 hash 未变」按调用方口径算不算 D 由外骨骼定；H>0 时健康位必0
+# 来源: 人工算
+# 来源说明: 按 判据专精助手 口径手推（一致=N−D−H；健康=D==0且H==0），不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=N 12=D 13=H
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+
+# 1 基线节点：槽0=D+H，槽1=0
+sys:math(set, 5, reg12) then
+sys:math(addto, 5, reg13) then
+sys:crystallize(log, 过期重验_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg5) then
+sys:math(set, 6, 0) then
+sys:math(vset, reg1, 1, reg6) then
+
+# 2 内观骨：N vs (D+H) → dev=一致数原值（reg8）
+自检偏差(reg11, 过期重验_基) then
+
+# 3 一致数=max(0,dev) → reg10
+sys:math(set, 10, reg8) then
+sys:clampreg(10, 0, 9999, 10) then
+
+# 4 健康位=(D+H==0) → reg5
+sys:math(set, 6, reg12) then
+sys:math(addto, 6, reg13) then
+sys:math(set, 3, 0) then
+sys:cmp(2, reg6, reg3) then
+sys:math(set, 5, reg2) then
+sys:math(abs, 5) then
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg5) then
+
+# 5 出参：8=一致数 9=待重验D 10=缺hashH 11=健康位
+sys:math(set, 8, reg10) then
+sys:math(set, 9, reg12) then
+sys:math(set, 10, reg13) then
+sys:math(set, 11, reg6) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then

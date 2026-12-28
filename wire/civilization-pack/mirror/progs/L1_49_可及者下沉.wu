@@ -1,0 +1,19 @@
+痛苦 then
+# L1候选判据 section-8cd014f33cbb 可及者下沉
+# in: 2
+# out: 1
+# 输入: reg0=A_top1 可及序头名 · reg1=Q_top1 质量序头名
+# 观察量: A_top1 − Q_top1
+# 阈值: 两数不等 → 输出1(两序不重合) · 否则0
+# 例+: 1,2 → 1
+# 例−: 1,1 → 0
+# 用例: 1,2 => 1
+# 用例: 1,1 => 0
+# 用例: 2,1 => 1
+# 用例: 0,0 => 0
+# 用例: 5,7 => 1
+# 用法: sf_prove 在 晶:时 行后注入 reg0/reg1；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:when_ne(0, 1) then sys:math(set, 8, 1) then
+sys:math(get, 8) then

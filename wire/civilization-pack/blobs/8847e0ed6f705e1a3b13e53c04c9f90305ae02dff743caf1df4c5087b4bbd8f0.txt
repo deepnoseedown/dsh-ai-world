@@ -1,0 +1,9 @@
+## 世界OS·初阶 运行手册
+
+髓：每轮 world OS tick 的固定步骤：读状态→时钟+1→预算-1→优先场最高→调度→场→调度账→状态卡。
+
+链：读 内核·状态卡 / 时钟 / 预算 → 预算0 先 wire_tag 补4 → wu_world run 时钟 1步 → wu_world run 预算 1步 → wire find 程序:优先场 取 max 优先 → wu_world call 调度 [最高优先,预算] → 1 跑生命(生true 生位true) 2 跑偏离场 0 停 → 记 _tmp\调度账.jsonl + wire_tag 内核·调度账 轮:N → 派生刷新 内核·状态卡。
+
+判据：轮后 时钟+1、预算-1、账里轮+1、状态卡 6 族值与 时钟/预算/优先场/账/版本 一致。
+
+界：调度 v5 不看 tick；预算只是自用计数；自动触发靠宿主 DSH schedule（30min，this_session），不是世界内生。

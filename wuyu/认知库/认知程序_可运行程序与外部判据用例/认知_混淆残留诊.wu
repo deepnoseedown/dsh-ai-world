@@ -1,0 +1,42 @@
+# 用途: 认知_混淆残留诊 —— 情感骨读效价；读数弱到判不准（强度<1）时做一次混淆检测，把"不确定"量化成残差 R 读出来
+# v: 1
+# 口径: 情感骨·效价标定_读（连+衡：较零点定极性/强度）→ 弱读数判据（强度<1）→ 语法符 confound（混淆检测，R+=0.5）→ 回读场量 R
+# in: 1   => reg0=效价读数 x（正=趋近，负=回避，0=中性）
+# out: 4  => reg8=残差浓度 R；reg9=极性码（-1/0/1）；reg10=强度|x|；reg11=混淆次数（0/1）
+# 用例: 0 => 0.5,0,0,1
+# 用例: 0.5 => 0.5,1,0.5,1
+# 用例: -0.5 => 0.5,-1,0.5,1
+# 用例: 1 => 0,1,1,0
+# 用例: 3 => 0,1,3,0
+# 用例: -12 => 0,-1,12,0
+# check: 强度=|x|；强度<1 ⟺ |x|<1；每次混淆检测 R+=0.5，本程序只触发一次；故 |x|<1 → R=0.5、混淆=1，|x|≥1 → R=0、混淆=0
+# 模式: call
+# 为什么：R（残差浓度）在执行期只有 confound 会抬（main.c:11680 是唯一的 +=0.5）；不读出来它只是诊断期的派生量。这条把"读数弱→混淆检测→残差"钉成可复算输出。
+# 已知边界：只有一档触发（强度<1），不是连续置信度；R=0.5 是 confound 的固定步长，不是概率。
+# 寄存器：效价标定_读 占 2,3,6,7,8,9 → 极性搬 12、强度搬 13；判位 0/1；出参 8,9,10,11。
+# 来源: 人工算
+# 来源说明: 小测试实测 confound 使 R 0→0.5、when_lt 在 reg0<reg1 时执行本行动作；据此手推 |x|<1 触发一次
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# ── 一 · 情感骨：读效价（极性 → reg12，强度 → reg13）──
+效价标定_读(混淆_情感, reg0) then
+sys:math(set, 12, reg8) then
+sys:math(set, 13, reg9) then
+
+# ── 二 · 弱读数判据：强度<1 才算判不准，做一次混淆检测 ──
+sys:math(set, 0, reg13) then
+sys:math(set, 1, 1) then
+sys:when_lt then confound then
+
+# ── 三 · 出参：残差 R → reg8，极性 → reg9，强度 → reg10，混淆次数（R/0.5）→ reg11 ──
+sys:math(set, 8, R) then
+sys:math(set, 9, reg12) then
+sys:math(set, 10, reg13) then
+sys:math(set, 11, reg8) then
+sys:math(multo, 11, 2) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then

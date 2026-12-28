@@ -1,0 +1,13 @@
+## 简化线性相关系数
+
+髓：# 简化线性相关系数 mean_x = sum(x_vals) / len(x_vals)
+链：# 简化线性相关系数 ｜ mean_x = sum(x_vals) / len(x_vals) ｜ mean_y = sum(y_vals) / len(y_vals) ｜ numerator = sum((x - mean_x) * (y - mean_y) for x, y in zip(x_vals, y_vals)) ｜ denominator_x = sum((x - mean_x) ** 2 for x in x_vals) ｜ denominator_y = sum((y - mean_y) ** 2 for y in y_vals) ｜ if denominator_x == 0 or denominator_y == 0: ｜ return 0.0 ｜ correlation = numerator / ((denominator_x * denominator_y) ** 0.5) ｜ if abs(correlation) > 0.5: ｜ self.causal_graph[independent] = self.causal_graph.get(independent, []) ｜ if dependent_measure not in self.causal_graph[independent]: ｜ self.causal_graph[independent].append(dependent_measure) ｜ return correlation ｜ def ab_test(self, group_a: Callable, group_b: Callable, ｜ sample_size: int = 100) -> Dict[str, float]: ｜ """简化的A/B测试""" ｜ results_a = [group_a() for _ in range(sample_size)] ｜ results_b = [group_b() for _ in range(sample_size)] ｜ mean_a = sum(results_a) / len(results_a) ｜ mean_b = sum(results_b) / len(results_b) ｜ return { ｜ 'group_a_mean': mean_a, ｜ 'group_b_mean': mean_b, ｜ 'lift': (mean_b - mean_a) / mean_a if mean_a > 0 else 0 ｜ } ｜ ''' ｜ 骨架5：解构-例外-建构 ｜ '''python ｜ """
+判据：查 简化线性相关系数 是否给出原文所给字段：核、公理。
+钥：简化线性相关系数 
+界：只适用 简化线性相关系数 条目；超出该条目所述则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：11胚种网络/《胚种代码投影层》.txt:610-646
+抓时：2026-12-26T06:19:19.409Z
+骨谱：92479dac7678302a
+层：L3
+批：11胚种网络-20261226-04

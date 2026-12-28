@@ -1,0 +1,17 @@
+# 用途: 认知指令译码——指令字 w=op*4+b*2+cin → op,b,cin（#1142 译码）
+# v: 1
+# 口径: w∈0..15；op=floor(w/4)，b=floor(w/2) mod 2，cin=w mod 2
+# in: 1 => reg0=指令字 w
+# out: 3 => reg8=op，reg9=b，reg10=cin
+# 来源: 人工算（工位1_lead16 2026-12-20 16 条指令字全表）
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 8, reg0) then
+sys:math(divto, 8, 4) then
+sys:math(floorto, 8) then
+sys:math(set, 9, reg0) then
+sys:math(divto, 9, 2) then
+sys:math(floorto, 9) then
+sys:math(modto, 9, 2) then
+sys:math(set, 10, reg0) then
+sys:math(modto, 10, 2) then

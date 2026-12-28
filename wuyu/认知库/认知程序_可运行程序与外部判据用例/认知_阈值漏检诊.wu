@@ -1,0 +1,131 @@
+# 用途: 认知_阈值漏检诊 —— 认知病理学 #4 阈值漏检律的应用：四轮弱偏差单轮都不越阈，累计到首次越阈才报警，给出首次越阈轮次与纯累积漏检位
+# v: 1
+# 口径: 内观骨·自检偏差（累计 S vs 阈值 T，触发轨迹）+ 算术。入参 x1..x4≥0、T>0；S=x1+x2+x3+x4；C=单轮读数严格 >T 的轮数；前缀 P_i=x1+..+xi；K=首个满足 P_i>T 的轮次（无则 0）；B=K>0 时 K−1，否则 0；L=1 当且仅当 K≥2 且第 K 轮读数 xK≤T（首次越阈只靠累积，不靠单轮尖峰；K 后轮次不影响 L）
+# in: 5 => reg0=x1；reg1=x2；reg2=x3；reg3=x4（四轮弱偏差，均非负）；reg4=T（单轮触发阈值）
+# out: 5 => reg8=累计 S；reg9=单轮过阈数 C；reg10=首次越阈轮次 K；reg11=触发前漏轮数 B；reg12=漏检位 L
+# 用例: 8,10,9,8,30 => 35,0,4,3,1
+# 用例: 40,5,0,0,30 => 45,1,1,0,0
+# 用例: 8,8,8,6,30 => 30,0,0,0,0
+# 用例: 5,5,5,5,10 => 20,0,3,2,1
+# 用例: 20,20,50,0,30 => 90,1,2,1,1
+# 用例: 10,10,10,10,10 => 40,0,2,1,1
+# 用例: 0,0,0,0,10 => 0,0,0,0,0
+# 用例: 5,5,5,40,30 => 55,1,4,3,0
+# 用例: 25,5,25,5,30 => 60,0,3,2,1
+# 用例: 0,20,0,20,30 => 40,0,4,3,1
+# check: 严格 >T 才算触发（前缀 =T 不触发，见 8,8,8,6,30；单轮 =T 不算过阈，见 10,10,10,10,10）；K=0 表示四轮内累计未越阈；L 只判首次越阈是否纯累积，K 后出现单轮尖峰不改变 L（见 20,20,50,0,30）；多峰弱读数 25,5,25,5,30 仍是纯累积、含零轮 0,20,0,20,30 也按累计判定
+# 模式: call
+# 背景: 2026-12-19 纯正认知编程线新一任上岗第一件；种子库 #8 痛感聚合诊、#5 局部归因锁诊已消化，#4 阈值漏检律未做程序
+# 寄存器: 入参先存 11..15；算术中间用 2,3,4,5,6,7,8,9,10；结果搬回 11..14 且 S 留 reg4；自检偏差占 1,2,3,5..10（不碰 0,4,11..15），最后重排到 reg8..12
+# 边界: 只判四轮窗口内的首次越阈与漏检形态，不判阈值 T 本身高低，不判谁应负责；xi 须非负（前缀单调是 K=5−越阈前缀数 的前提）；严格 >T；无越阈时 B=0、L=0；不适用：负偏差输入、四轮外第5轮、阈值随能耗动态变化（T 一次给定固定）
+# 来源: 人工算
+# 来源种子: 认知病理学 · 种子库 #4 阈值漏检律「校验有能耗阈值 → 弱偏差被过滤 → 弱信号不可辨 → 累积到阈值才触发 → 触发时已晚；髓：阈值是能耗约束的必然；弱偏差在触发前不可辨，只能靠累积溢出。」
+# 来源说明: 按种子原文手推：单轮弱偏差都 ≤T，单轮闸不响；累计 S 首次 >T 才响。L 标出「首响只靠累积」的病例，对应弱偏差在触发前不可辨
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=x1 12=x2 13=x3 14=x4 15=T
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:math(set, 14, reg3) then
+sys:math(set, 15, reg4) then
+
+# 1 累计 S → reg4；越阈前缀个数 Pcnt → reg6
+sys:math(set, 4, reg11) then
+sys:math(addto, 4, reg12) then
+sys:math(addto, 4, reg13) then
+sys:math(addto, 4, reg14) then
+sys:math(set, 6, 0) then
+sys:math(set, 5, reg11) then
+sys:cmp(2, reg5, reg15) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(addto, 6, reg2) then
+sys:math(addto, 5, reg12) then
+sys:cmp(2, reg5, reg15) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(addto, 6, reg2) then
+sys:math(addto, 5, reg13) then
+sys:cmp(2, reg5, reg15) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(addto, 6, reg2) then
+sys:math(addto, 5, reg14) then
+sys:cmp(2, reg5, reg15) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(addto, 6, reg2) then
+
+# 2 首次越阈轮 K = (5−Pcnt) × 总越阈位 → reg8；未越阈 K=0
+sys:cmp(2, reg4, reg15) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 8, 5) then
+sys:math(subto, 8, reg6) then
+sys:math(multo, 8, reg2) then
+
+# 3 单轮过阈数 C = 四个 xi 中严格 >T 的个数 → reg9
+sys:math(set, 9, 0) then
+sys:cmp(2, reg11, reg15) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(addto, 9, reg2) then
+sys:cmp(2, reg12, reg15) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(addto, 9, reg2) then
+sys:cmp(2, reg13, reg15) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(addto, 9, reg2) then
+sys:cmp(2, reg14, reg15) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(addto, 9, reg2) then
+
+# 4 触发前漏轮数 B = max(K−1, 0) → reg10
+sys:math(set, 10, reg8) then
+sys:math(subto, 10, 1) then
+sys:clampreg(10, 0, 15, 10) then
+
+# 5 取首次越阈轮的单轮读数 xK → reg7（K=0 时保持 0）
+sys:math(set, 7, 0) then
+sys:math(set, 0, reg8) then
+sys:math(set, 1, 1) then
+sys:when_eq then sys:math(set, 7, reg11) then
+sys:math(set, 1, 2) then
+sys:when_eq then sys:math(set, 7, reg12) then
+sys:math(set, 1, 3) then
+sys:when_eq then sys:math(set, 7, reg13) then
+sys:math(set, 1, 4) then
+sys:when_eq then sys:math(set, 7, reg14) then
+
+# 6 漏检位 L = (K>1) × (1 − [xK>T]) → reg2
+sys:math(set, 1, 1) then
+sys:cmp(2, reg8, reg1) then
+sys:clampreg(2, 0, 1, 2) then
+sys:cmp(3, reg7, reg15) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg3) then
+sys:math(multo, 2, reg5) then
+
+# 7 结果搬入 11=C 12=K 13=B 14=L（S 留 reg4），避开自检偏差会冲的区
+sys:math(set, 11, reg9) then
+sys:math(set, 12, reg8) then
+sys:math(set, 13, reg10) then
+sys:math(set, 14, reg2) then
+
+# 8 基线节点：槽0=T 槽1=0；内观骨·自检偏差 对累计 S vs 阈值 T 自检
+sys:crystallize(log, 阈值漏检_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg15) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 1, reg5) then
+自检偏差(reg4, 阈值漏检_基) then
+
+# 9 出参：8=累计S 9=单轮过阈数C 10=首次越阈轮K 11=触发前漏轮数B 12=漏检位L
+sys:math(set, 8, reg4) then
+sys:math(set, 9, reg11) then
+sys:math(set, 10, reg12) then
+sys:math(set, 11, reg13) then
+sys:math(set, 12, reg14) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

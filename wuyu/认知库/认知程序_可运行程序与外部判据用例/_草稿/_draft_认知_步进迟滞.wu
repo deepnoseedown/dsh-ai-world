@@ -1,0 +1,56 @@
+# 用途: 认知_步进迟滞 —— 用数据驱动的循环（时晶·爆 regN）把读数逐轮步进，由突变骨·迟滞越阈判状态，统计 ON 轮数
+# v: 1
+# 状态: 缺[未] —— 2026-12-17 19:28 实测：cycle/环尾 循环体内调用库力晶（迟滞越阈）只跑 1 轮；纯 addto 环体实测 3 轮正常 → 问题在“环内调库力晶”。sf_prove 6 条仅 2 过 4 反例，未通过，留作复现样本。
+# 口径: 时晶·爆(循环，次数来自入参 reg0) × 突变骨·迟滞越阈（晶+差，高阈80/低阈70/带内保持）；结果读回
+# in: 2 => reg0=轮数 N，reg1=起始读数 x0（每轮 +5）
+# out: 3 => reg8=ON轮数（状态为1的轮数）、reg9=末轮状态(0/1)、reg10=末轮结束后的 x（= x0+5N）
+# 用例: 4,70 => 2,1,90
+# 用例: 3,85 => 3,1,100
+# 用例: 3,66 => 0,0,81
+# 用例: 2,0 => 0,0,10
+# check: 高阈80低阈70初始态0：70/75带内保持0、80起开且之后1保持；N=4 x0=70 → 状态 0,0,1,1 → ON=2、末态1、末x=90
+# 模式: call
+# 为什么用 时晶爆 regN：这是刚复测成立的数据驱动循环（`晶:时(爆, regN) then` 换行 `cycle then`）；旧记录误说“只吃字面量”已更正
+# 槽约定: 节点 步进迟滞_阈 槽0=高阈80 槽1=低阈70 槽4=上状态 槽5=ON累计（本程序用）
+# 寄存器纪律: 迟滞越阈 占 1,2,3,5..15（不碰 reg0 与 reg4）；故 reg0=x、reg4=循环次数、reg8=每轮状态；ON累计存节点槽5
+# 已知边界: 步长固定 +5（不是入参）；阈值固定 80/70
+# 来源: 人工算
+# 来源说明: 按滞回定义手推（高开= x>=80，低关= x>=70，带内保持），逐轮列出状态：x0=70 四轮 x=70,75,80,85 → 0,0,1,1
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参落位：轮数 → reg4（循环次数），x → reg0
+sys:math(set, 4, reg0) then
+sys:math(set, 0, reg1) then
+
+# 1 初始化阈值节点（槽0=高80 槽1=低70 槽4=上状态0 槽5=ON累计0）
+sys:crystallize(log, 步进迟滞_阈) then
+sys:into(1) then
+sys:math(set, 5, 80) then
+sys:math(vset, reg1, 0, reg5) then
+sys:math(set, 5, 70) then
+sys:math(vset, reg1, 1, reg5) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 4, reg5) then
+sys:math(vset, reg1, 5, reg5) then
+
+# 2 数据驱动循环：爆 reg4 次，每轮判一次并累加 ON、x+=5
+晶:时(爆, reg4) then
+cycle then
+迟滞越阈(步进迟滞_阈, reg0) then
+sys:math(vget, reg1, 5, reg12) then
+sys:math(addto, 12, reg8) then
+sys:math(vset, reg1, 5, reg12) then
+sys:math(addto, 0, 5) then
+环尾 then
+
+# 3 出参 reorder：reg8=ON轮数、reg9=末态、reg10=末x
+sys:math(vget, reg1, 5, reg10) then
+sys:math(set, 11, reg0) then
+sys:math(set, 9, reg8) then
+sys:math(set, 8, reg10) then
+sys:math(set, 10, reg11) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then

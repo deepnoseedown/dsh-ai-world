@@ -1,0 +1,11 @@
+痛苦 then
+晶:时(爆,999) then
+# 用途: 光脑_复振幅_加 —— (a,b)+(c,d)
+# v: 1
+# in: 4 => reg0=a_re，reg1=a_im，reg2=b_re，reg3=b_im
+# out: 2 => reg8=re，reg9=im
+# 来源: 人工算（工位1_lead16 2026-12-20 复振幅基建）
+sys:math(set,8,reg0) then
+sys:math(addto,8,reg2) then
+sys:math(set,9,reg1) then
+sys:math(addto,9,reg3) then

@@ -1,0 +1,143 @@
+# 用途: 认知_资产处置诊 v2 —— 自动使用档×退役观察合并处置：输入从手动采纳改为壳网净自动想起 n_auto=max(0,hit−like)；退役/降观察压过使用档，报「U3可推荐但生命周期已退役/三缺」冲突并给单一处置码
+# v: 2
+# 口径: 内观骨·自检偏差（净自动想起 n_auto vs 基线0、容差2：dev=n_auto；常想起位 H=|dev|>2 即 n_auto>=3）+ 两套规则合并：自动使用档按 6.14（U0可问未过；U1净想起0；U2偶尔想起1–2次或常想起信用不够；U3常想起≥3且信用够）；退役位/降观察位按愿二（新版覆盖>有效反例>三缺只观察，三缺永不直接退役）；处置码：退役位1→0退役；否则降观察位1→1只降观察；否则按自动使用档：U0→2补可问；U1→3补自动想起；U2且未达常想起(H=0)→3补自动想起；U2且常想起但信用不够(H=1)→4补信用；U3→5可推荐；冲突位=原始U档=3且（退役位=1或降观察位=1）
+# in: 8 => reg0=可问位（0/1）；reg1=n_auto（壳网净自动想起=max(0,hit−like)，>=0整数；负值按0）；reg2=信用够位（0/1）；reg3=新版覆盖位（0/1）；reg4=有效反例位（0/1）；reg5=无引用位（0/1）；reg6=无验位（0/1）；reg7=无失效条件位（0/1）
+# out: 5 => reg8=使用档 U（0 U0可问未过/1 U1可问但净想起0/2 U2偶尔想起或常想起但信用不够/3 U3常想起且信用够可推荐）；reg9=退役位；reg10=降观察位；reg11=处置码（0退役/1只降观察/2补可问/3补自动想起/4补信用/5可推荐）；reg12=使用-处置冲突位
+# 用例: 1,3,1,0,0,0,0,0 => 3,0,0,5,0
+# 用例: 1,1,1,0,0,0,0,0 => 2,0,0,3,0
+# 用例: 1,2,0,0,0,0,0,0 => 2,0,0,3,0
+# 用例: 1,3,0,0,0,0,0,0 => 2,0,0,4,0
+# 用例: 1,0,1,0,0,0,0,0 => 1,0,0,3,0
+# 用例: 0,3,1,0,0,0,0,0 => 0,0,0,2,0
+# 用例: 1,3,1,1,0,0,0,0 => 3,1,0,0,1
+# 用例: 1,3,1,0,1,0,0,0 => 3,1,0,0,1
+# 用例: 1,3,1,0,0,1,1,1 => 3,0,1,1,1
+# 用例: 1,3,0,1,0,0,0,0 => 2,1,0,0,0
+# 用例: 1,3,0,0,0,1,1,1 => 2,0,1,1,0
+# 用例: 1,5,1,0,0,0,0,0 => 3,0,0,5,0
+# 用例: 1,-1,1,0,0,0,0,0 => 1,0,0,3,0
+# 用例: 0,5,1,0,0,0,0,0 => 0,0,0,2,0
+# check: 自动口径（6.14）：n_auto>=3且信用1才U3可推荐、处置码5；1–2次偶尔想起不论信用→U2且处置码3补自动想起（1,1,1与1,2,0）；≥3但信用0→U2缺信用、处置码4（1,3,0→2,0,0,4,0）；净想起0且可问→U1处置码3（1,0,1→1,0,0,3,0）；可问0优先U0处置码2；负n_auto按0。退役/降观察压过使用档：U3遇新版覆盖或有效反例→退役1、处置0、冲突1；U3遇三缺→降观察1、处置1、冲突1；U2遇覆盖→退役1、处置0、冲突0；冲突位只标原始U3与生命周期冲突
+# 模式: call
+# 背景: 2026-12-19 世界侧意见箱领单 E847793（工位7·lead·价值发现 支持请求，world 124449）：使用档诊/资产处置诊输入从手动采纳改为壳网净自动想起=max(0,hit−like)，详见价值卡6.14；不要点赞/采纳当门槛
+# 寄存器: 入参先存 11=可问位 12=n_auto 13=信用够位；退役计算消费原始 reg3..7 后存 reg4=退役位、reg0=降观察位；自检偏差(reg12, 基槽0=0槽1=2) 占 1,2,3,5..10（不碰0,4,11..15）；之后 Q=1 U0=2 P=3 C=5 U1=6 HC=7 H=9 U3=10 U2=14；U档→11；U2a→12 U2b→13；base_action→14；action→12；conflict→15；最后出 8..12
+# 边界: 八个输入中可问/信用/覆盖/反例/三缺位只定义0/1；n_auto 由外层从壳网 c3=hit、c4=like 算 max(0,hit−like) 后传入并clamp到[0,999999999]；本程序不直接读 shell_net.db；只出决策位/处置码，不删除不改世界不发布；新版是否真覆盖/反例是否真有效由验证账判
+# 来源: 人工算
+# 来源种子: 许愿单·认知程序·2026-12-19 愿一/愿二（E936914）+ 价值卡与估值试验 6.14 自动使用信号；资深裁定「只有新版覆盖或有效反例才退役；三缺只降观察/留档」
+# 来源说明: 按 6.14 新增自动想起档与愿二优先级手推：H=[n_auto>=3]，U3=可问×有净想起×H×信用；U2=可问×有净想起×(1−H×信用)；U1=可问×无净想起；U0=不可问。与程序实现不同源
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 存自动使用三入 11=可问位 12=n_auto 13=信用够位；n_auto 负值clamp到0
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:clampreg(12, 0, 999999999, 12) then
+
+# 1 先算退役/降观察（消费原始 reg3..7）：complete=u×v×w→reg8；A=覆盖位→reg9；B=反例位×(1−A)→reg10；C=三缺齐全×(1−A)×(1−B)→reg8
+sys:math(set, 8, reg5) then
+sys:math(multo, 8, reg6) then
+sys:math(multo, 8, reg7) then
+sys:math(set, 9, reg3) then
+sys:clampreg(9, 0, 1, 9) then
+sys:math(set, 10, reg4) then
+sys:clampreg(10, 0, 1, 10) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg9) then
+sys:math(multo, 10, reg3) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg10) then
+sys:math(multo, 8, reg3) then
+sys:math(multo, 8, reg5) then
+sys:math(set, 4, reg9) then
+sys:math(addto, 4, reg10) then
+sys:math(set, 0, reg8) then
+
+# 2 基线：槽0=0 槽1=2（容差2>0）；内观骨·自检偏差(n_auto, 0) → reg8=n_auto，reg9=常想起位 H（>=3）
+sys:crystallize(log, 资产处置_想起基) then
+sys:into(1) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 0, reg5) then
+sys:math(set, 5, 2) then
+sys:math(vset, reg1, 1, reg5) then
+自检偏差(reg12, 资产处置_想起基) then
+
+# 3 自动使用分支位：Q→reg1；U0=1−Q→reg2；P=[n_auto>0]→reg3；C=信用→reg5；U1→reg6；H×C→reg7；U3→reg10；U2→reg14
+sys:math(set, 1, reg11) then
+sys:clampreg(1, 0, 1, 1) then
+sys:math(set, 2, 1) then
+sys:math(subto, 2, reg1) then
+sys:math(set, 5, 0) then
+sys:cmp(3, reg8, reg5) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 5, reg13) then
+sys:clampreg(5, 0, 1, 5) then
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg3) then
+sys:math(multo, 6, reg1) then
+sys:math(set, 7, reg9) then
+sys:math(multo, 7, reg5) then
+sys:math(set, 10, reg1) then
+sys:math(multo, 10, reg3) then
+sys:math(multo, 10, reg7) then
+sys:math(set, 14, 1) then
+sys:math(subto, 14, reg7) then
+sys:math(multo, 14, reg1) then
+sys:math(multo, 14, reg3) then
+
+# 4 U档=U1+2×U2+3×U3 → reg11
+sys:math(set, 11, reg6) then
+sys:math(set, 15, reg14) then
+sys:math(multo, 15, 2) then
+sys:math(addto, 11, reg15) then
+sys:math(set, 15, reg10) then
+sys:math(multo, 15, 3) then
+sys:math(addto, 11, reg15) then
+
+# 5 处置码基值=2×U0+3×(U1+U2×(1−H))+4×(U2×H)+5×U3 → reg14；U2a→reg12 U2b→reg13
+sys:math(set, 12, 1) then
+sys:math(subto, 12, reg9) then
+sys:math(multo, 12, reg14) then
+sys:math(set, 13, reg14) then
+sys:math(multo, 13, reg9) then
+sys:math(set, 14, reg2) then
+sys:math(multo, 14, 2) then
+sys:math(set, 15, reg6) then
+sys:math(addto, 15, reg12) then
+sys:math(multo, 15, 3) then
+sys:math(addto, 14, reg15) then
+sys:math(set, 15, reg13) then
+sys:math(multo, 15, 4) then
+sys:math(addto, 14, reg15) then
+sys:math(set, 15, reg10) then
+sys:math(multo, 15, 5) then
+sys:math(addto, 14, reg15) then
+
+# 6 退役→0；降观察→1；否则 base_action：action=base×(1−retired)×(1−observe)+observe → reg12
+sys:math(set, 12, reg14) then
+sys:math(set, 15, 1) then
+sys:math(subto, 15, reg4) then
+sys:math(multo, 12, reg15) then
+sys:math(set, 15, 1) then
+sys:math(subto, 15, reg0) then
+sys:math(multo, 12, reg15) then
+sys:math(addto, 12, reg0) then
+
+# 7 冲突位=U3分支×(退役位+降观察位 clamp到0/1) → reg15
+sys:math(set, 15, reg4) then
+sys:math(addto, 15, reg0) then
+sys:clampreg(15, 0, 1, 15) then
+sys:math(multo, 15, reg10) then
+
+# 8 出参：8=U档 9=退役位 10=降观察位 11=处置码 12=冲突位（先读后写）
+sys:math(set, 8, reg11) then
+sys:math(set, 9, reg4) then
+sys:math(set, 10, reg0) then
+sys:math(set, 11, reg12) then
+sys:math(set, 12, reg15) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

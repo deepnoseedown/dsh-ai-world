@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>链账台</title>
+<style>
+  :root{color-scheme:light dark;--bg:#f6f5f1;--card:#fff;--ink:#1d2420;--muted:#6b756e;--line:#d8ddd7;--accent:#1c6b4a;--warn:#a25a12;--over:#a02b2b;}
+  @media(prefers-color-scheme:dark){:root{--bg:#151a17;--card:#1e2622;--ink:#e8efe9;--muted:#97a69c;--line:#33423a;--accent:#62c497;--warn:#e2a45a;--over:#f08a8a;}}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Microsoft YaHei",system-ui,sans-serif}
+  main{max-width:780px;margin:0 auto;padding:28px 16px 48px} header{margin:8px 0 20px}
+  h1{font-size:28px;margin:0 0 4px;letter-spacing:2px} h2{font-size:18px;margin:0} .sub{margin:0;color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+  .add{display:flex;gap:8px;flex-wrap:wrap} input[type=text]{flex:1 1 280px;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit;font:inherit}
+  input[type=date]{padding:9px 8px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit;font:inherit}
+  button{padding:9px 14px;border:1px solid var(--accent);border-radius:6px;background:transparent;color:var(--accent);font:inherit;cursor:pointer}
+  button:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)} .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .msg{min-height:22px;margin:8px 0 0;color:var(--accent)} .msg.bad{color:var(--over)} ul{list-style:none;margin:12px 0 0;padding:0}
+  .item{border-top:1px solid var(--line);padding:12px 0} .item:first-child{border-top:0} .top{display:flex;gap:10px;align-items:baseline}
+  .when,.note{color:var(--muted);font-size:13px} .text{margin:4px 0 8px;white-space:pre-wrap;word-break:break-word}
+  .foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap} .foot button{padding:5px 10px;font-size:14px}
+  .badge{font-size:13px;border-radius:4px;padding:2px 8px;border:1px solid var(--line);color:var(--muted)} .badge.today{color:var(--warn);border-color:var(--warn)} .badge.over{color:var(--over);border-color:var(--over)}
+  .empty{color:var(--muted);padding:10px 0} .doneItem .text{text-decoration:none} footer{color:var(--muted);font-size:13px;text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>链账台</h1><p class="sub">只追加，不改口；每个字都与前后连在一起。</p></header>
+  <section class="card">
+    <div class="add">
+      <input id="text" type="text" placeholder="要记住的事，例如：周五交报表" maxlength="200" autocomplete="off">
+      <input id="due" type="date" aria-label="到期日（可选）" title="到期日（可选）">
+      <button id="addBtn">记一笔</button>
+    </div>
+    <p id="msg" class="msg" role="status"></p>
+  </section>
+  <section class="card">
+    <div class="row"><h2>在办 <span id="openCount">0</span></h2><div><button id="refresh">刷新</button> <button id="verify">验账</button></div></div>
+    <ul id="openList"></ul>
+  </section>
+  <section class="card">
+    <h2>已完 <span id="doneCount">0</span></h2>
+    <ul id="doneList"></ul>
+  </section>
+  <footer id="meta">正在读账…</footer>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let state = null;
+function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function msg(t, bad) { const el = $('msg'); el.textContent = t || ''; el.className = 'msg' + (bad ? ' bad' : ''); }
+async function api(path, opt) {
+  const r = await fetch(path, opt);
+  let j;
+  try { j = await r.json(); } catch { throw new Error('服务器没有回合法 JSON'); }
+  if (!j.ok) throw new Error(j.message || '出错了');
+  return j;
+}
+function render() {
+  if (!state) return;
+  $('openCount').textContent = state.open.length;
+  $('doneCount').textContent = state.done.length;
+  $('openList').innerHTML = state.open.length ? state.open.map((it) => {
+    const d = it.due
+      ? `<span class="badge ${it.due.days < 0 ? 'over' : it.due.days === 0 ? 'today' : ''}">到期 ${esc(it.due.date)} · ${esc(it.due.label)}</span>`
+      : '<span class="badge">未设到期</span>';
+    return `<li class="item"><div class="top"><strong>#${it.n}</strong><span class="when">记于 ${esc(it.at)}</span></div><div class="text">${esc(it.text)}</div><div class="foot">${d}<button data-done="${it.n}">完成</button><button data-due="${it.n}">设/改到期</button></div></li>`;
+  }).join('') : '<li class="empty">在办空了。记一件要记住的事。</li>';
+  $('doneList').innerHTML = state.done.length ? state.done.map((it) =>
+    `<li class="item doneItem"><div class="top"><strong>#${it.ref}</strong><span class="text">${esc(it.text)}</span></div><div class="note">→ ${esc(it.note)} · 完成于 ${esc(it.doneAt)}</div></li>`
+  ).join('') : '<li class="empty">还没有完成的事。</li>';
+  $('meta').textContent = `账共 ${state.records} 条 · 刷新于 ${state.updatedAt}`;
+  document.querySelectorAll('[data-done]').forEach((b) => { b.onclick = () => doDone(Number(b.dataset.done)); });
+  document.querySelectorAll('[data-due]').forEach((b) => { b.onclick = () => doDue(Number(b.dataset.due)); });
+}
+async function refresh() { try { state = await api('/api/state'); render(); } catch (e) { msg('✗ ' + e.message, true); } }
+async function add() {
+  const text = $('text').value.trim();
+  if (!text) { msg('先写一件要记住的事', true); return; }
+  try {
+    const j = await api('/api/note', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, due: $('due').value || '' }) });
+    $('text').value = ''; $('due').value = ''; state = j; render(); msg(`已记 #${j.n}`);
+  } catch (e) { msg('✗ ' + e.message, true); }
+}
+async function doDone(n) {
+  const note = prompt(`#${n} 办完了，写一句说明（可留空）：`, '');
+  if (note === null) return;
+  try { state = await api('/api/done', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ n, note }) }); render(); msg(`#${n} 已办完`); }
+  catch (e) { msg('✗ ' + e.message, true); }
+}
+async function doDue(n) {
+  const d = prompt(`#${n} 的到期日（YYYY-MM-DD）：`, '');
+  if (!d) return;
+  try { state = await api('/api/due', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ n, due: d.trim() }) }); render(); msg(`#${n} 到期日已记`); }
+  catch (e) { msg('✗ ' + e.message, true); }
+}
+$('addBtn').onclick = add;
+$('text').addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
+$('refresh').onclick = () => { msg(''); refresh(); };
+$('verify').onclick = async () => { try { const j = await api('/api/verify'); msg(j.message); } catch (e) { msg(e.message, true); } };
+refresh();
+</script>
+</body>
+</html>

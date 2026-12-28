@@ -1,0 +1,8 @@
+### 1.2 world 核心（`wire/world.mjs`）
+
+- 世界 = 一个**追加式日志**文件：首行 `__base` 是单行 JSON 快照（全量实体），之后每行一条 delta（seq/id/act/field/old/new/at/actor…）。
+- `load` 按行重放：先立 base 再 fold；坏行返回 `{ok:false,error:'corrupt',line}` 且零副作用，**绝不把坏文件当空世界**。
+- `save` 原子写：锁文件 → 写 `.tmp` → fsync → rename。旁边有 `.anchors`（审计锚）、`.immunity`（免疫历史最高）、`.bak-prev`（上一版）、`place` 前的轮转快照。
+- 日志文件名 = 世界目录规范绝对路径的 fnv1a32 哈希 + `.log`（当前世界 → `wire/worlds/64b61005.log`）。
+- 插件进程里 `placeWorldFor` 用模块级单例缓存世界对象；重载插件才从磁盘重建。
+- 关键含义：**世界是「日志 + 重放」不是「内存里改对象」**；绕过 `world.save` 的写都会破 checksum/锚，或被内存单例盖回去。

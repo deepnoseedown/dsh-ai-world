@@ -1,0 +1,11 @@
+## 四 ✅ 四步进度（P4 界面取消）
+
+| 步 | 内容 | 状态与实测 |
+|---|---|---|
+| **P0 桥** | `wu_run(源码,模式)`：写临时 .wu → spawn `qiyuan.exe`（cwd=库根, 设 `QIYUAN_ONLY`）→ 收 stdout → 切 `DIAGNOSIS_JSON` | ✅ 注册已验；3 样本与终端手跑**逐字一致**；`ok=false ⟺ [FATAL]/[停止]/[错误]`；零输出另给 `empty+warnings` |
+| **P1 物化** | `genSnapshot/genExport/parseExport` + `世界库sssss.wu` | ✅ 20 实体×3 轮全等；真世界 110 实体／11 批／零重试 2/2；按下标寻址 11/22/33 |
+| **P2 回写** | `diffSlots → world.edit`，原子 | ✅ 只改一槽→diff 只一处（带**前/后**全 12 槽）→checksum 变→`applyRevert` 字段复原 |
+| **P3 判定** | 程序判 → 宿主落 rule | ✅ 真世界 J3 成立 |
+| ~~P4 界面~~ | 取消：**纯 AI 世界，人只与 AI 对话**。工具面即界面 | — |
+
+另在全量之外补：**子集模式**（`ids`／`limit`）、**回显**（程序打印带回）、**孤立榜**（`wire_degree`）、**读链**（`wire_links`）、**自带手册**（`wu-lang`／`wu-world-prog`，随插件装进技能目录）。

@@ -1,0 +1,48 @@
+痛苦 then
+# in: 7
+# 界: 入 reg0..2=最晚收工3天潜伏期 · reg3..5=最早收工3天潜伏期 · reg6=14天内出现天数
+# out: 1
+# 用例: 120,100,110,10,20,30,6 => 1
+#   入 reg0..6 真入参（2026-12-18 由 fixture 改真入参；原 fixture 见备份 .bak-20261218-0538）
+晶:时(爆, 999) then
+# 种子679·负荷反跳（原 出厂·140条 L679 L676-L684）。判据一字未改：最晚收工那3天潜伏期之和 − 最早那3天之和 ≥270（日均≥90）且 14天内≥5天 → 成立(1)；≤2天 → 不成规律(2)；其余未定(0)。入 reg0..2=最晚3天，reg3..5=最早3天，reg6=天数。
+sys:sumregs(0, 2, 8) then
+sys:sumregs(3, 5, 9) then
+系统:console_print("负荷一落·入睡反跳判定") then
+系统:console_print("最晚收工3天潜伏期之和(分):") then
+系统:math(get, 8) then
+系统:console_print("最早收工3天潜伏期之和(分):") then
+系统:math(get, 9) then
+系统:math(set, 11, reg8) then
+系统:math(subto, 11, reg9) then
+系统:console_print("差值=两和之差(分), ≥270 即日均≥90:") then
+系统:math(get, 11) then
+系统:console_print("14天内出现天数:") then
+系统:math(get, 6) then
+系统:math(subto, 11, 270) then
+系统:math(set, 0, 0) then
+sys:cmp(13, reg11, reg0) then
+系统:math(addto, 13, 1) then
+sys:clampreg(13, 0, 1, 15) then
+系统:math(set, 8, 5) then
+sys:cmp(13, reg6, reg8) then
+系统:math(addto, 13, 1) then
+sys:clampreg(13, 0, 1, 9) then
+系统:math(set, 8, 2) then
+sys:cmp(13, reg8, reg6) then
+系统:math(addto, 13, 1) then
+sys:clampreg(13, 0, 1, 12) then
+系统:math(multo, 15, reg9) then
+系统:math(set, 13, 1) then
+系统:math(subto, 13, reg12) then
+系统:math(multo, 15, reg13) then
+系统:math(multo, 12, 2) then
+系统:math(addto, 12, reg15) then
+系统:math(set, 0, reg12) then
+系统:math(set, 1, 1) then
+系统:when_eq then 系统:console_print("判定=成立｜卸负荷即反跳，越累越不肯睡") then
+系统:math(set, 1, 2) then
+系统:when_eq then 系统:console_print("判定=不成规律｜现象≤2天") then
+系统:math(set, 1, 0) then
+系统:when_eq then 系统:console_print("判定=未定｜差<90分 或 天数3~4") then
+sys:math(set, 8, reg12) then

@@ -1,0 +1,126 @@
+# 用途: 认知_注意窗宽诊 —— 滑动窗口背后的认知链（不是写滑窗算法）：注意/工作记忆只保留当前窗口内一段；新信息进窗、旧信息滑出/过期，窗内总量与边界随移动更新；窗太窄漏上下文→该扩窗，窗太宽超容量被旧信息淹没→该缩窗，边界要有意识；出窗越界或容量非法则停并报因
+# v: 1
+# 口径: 入 cur=窗内当前量(≥0)、enter=进窗新值(≥0)、leave=本轮应出窗旧值(≥0)、cap=窗口容量上限(>0)、floor=上下文最低需求(≥0)；入参负值夹0；边界非法=[leave>cur+enter]或[cap≤0]→不改窗：新窗=cur、实际滑出0、超界0、建议0、原因R3；合法：avail=cur+enter；raw=avail−leave；overflow=max(raw−cap,0)；新窗W'=raw−overflow=min(raw,cap)；实际滑出O'=leave+overflow（离开总量=计划滑出+超容量截掉的旧量，恒满足cur+enter=W'+O'）；超界位B=[raw>cap]；窄位=[W'<floor]；建议A：窄→+1扩窗（R1，优先），否则超界→−1缩窗（R2），否则0维持（R0）；合法但窄且超界同时成立时按窄优先报R1/A+1（容量都不够需扩）
+# in: 5 => reg0=cur窗内当前量；reg1=enter进窗新值；reg2=leave应出窗旧值；reg3=cap窗口容量上限；reg4=floor上下文最低需求
+# out: 5 => reg8=新窗值W'；reg9=实际滑出量O'；reg10=超界位B(1=raw>cap被截/0)；reg11=窗宽建议A(+1扩窗/−1缩窗/0维持)；reg12=原因码R(0平衡维持/1窗太窄漏上下文/2窗太宽超容量被旧信息淹没/3边界非法停)
+# 认知链卡: ①认知动作=注意窗边界移动与更新（只保留当前窗内一段；新进窗的进来、该走的滑出，窗内总量/边界随之更新；不是留忘价值处置，不排序删谁，只管窗边界与窗内/窗外状态）②成立=窗容量cap>0、出窗量不超窗内+新进（leave≤cur+enter）且入参非负；注意力预算有界，只有窗内可见，窗外视为过期/不可用；窗口下限floor是任务所需上下文量③失效=leave>cur+enter（出窗多于已有，边界账不平）或cap≤0（无容量窗）→拒绝更新保持原窗并报R3；窗太窄W'<floor→漏上下文，应扩窗(A+1,R1)；窗太宽raw>cap→被旧信息/超量淹没，超容量部分必须截出(O'含overflow)并建议缩窗(A−1,R2)；合法边界恒cur+enter=W'+O'；太窄与超界同时发生时窄优先（容量已不足）④迁移=工作记忆/上下文窗口管理（新消息进、旧消息过期、窗宽调节）/流式统计滑动窗口/日志只留近窗/对话只保留最近k轮并意识边界；与有限记忆取舍正交：那件按价值决定留/压缩/降级/删，本件只裁窗边界移动、窗内量守恒与宽窄调节；⑤外部手推16例与反例见下
+# 认知链卡·外部用例与反例: 人工手推16例见下与.cases；关键反例/边界：出窗量>窗内+新进→非法不改窗（3,1,5,10,2→3,0,0,0,3）；cap=0无容量窗非法（3,2,1,0,0→3,0,0,0,3）；窗太窄优先于超界（4,10,1,5,6→5,9,1,1,1 仍报R1扩窗）；恰等容量不超界（5,5,0,10,5→10,0,0,0,0）；恰等floor不窄（3,2,2,10,3→3,2,0,0,0）；W'=floor−1就窄（2,2,2,10,3→2,2,0,1,1）；超界1即截出并缩窗（9,2,0,10,1→10,1,1,-1,2）；空窗floor=0不报窄（4,0,4,10,0→0,4,0,0,0）
+# 用例: 5,3,2,10,3 => 6,2,0,0,0
+# 用例: 8,5,2,10,3 => 10,3,1,-1,2
+# 用例: 2,1,2,10,3 => 1,2,0,1,1
+# 用例: 4,10,1,5,6 => 5,9,1,1,1
+# 用例: 5,5,0,10,5 => 10,0,0,0,0
+# 用例: 3,2,2,10,3 => 3,2,0,0,0
+# 用例: 2,2,2,10,3 => 2,2,0,1,1
+# 用例: 5,0,3,10,1 => 2,3,0,0,0
+# 用例: 4,0,4,10,2 => 0,4,0,1,1
+# 用例: 4,0,4,10,0 => 0,4,0,0,0
+# 用例: 9,2,0,10,1 => 10,1,1,-1,2
+# 用例: 10,10,5,10,2 => 10,10,1,-1,2
+# 用例: 3,1,5,10,2 => 3,0,0,0,3
+# 用例: 3,2,1,0,0 => 3,0,0,0,3
+# 用例: 3,1,-2,10,1 => 4,0,0,0,0
+# 用例: 0,4,0,10,3 => 4,0,0,0,0
+# check: 窗边界与守恒：合法时W'=min(cur+enter−leave,cap)、O'=leave+max(raw−cap,0)，cur+enter=W'+O'恒成立（5,3,2,10,3→6,2,0,0,0；8,5,2,10,3→10,3,1,-1,2 raw11超1实际出3；10,10,5,10,2→10,10,1,-1,2 raw15超5出10；9,2,0,10,1→10,1,1,-1,2）；窄=[W'<floor]严格小于→A+1/R1（2,1,2,10,3→1,2,0,1,1；4,0,4,10,2→0,4,0,1,1），等号不窄（3,2,2,10,3→3,2,0,0,0；5,5,0,10,5→10,0,0,0,0）；窄优先于超界（4,10,1,5,6→5,9,1,1,1）；超界=[raw>cap]严格大于且非窄→A−1/R2（8,5,2,10,3）；非法不更新O'=0/B0/A0/R3：leave>cur+enter（3,1,5,10,2→3,0,0,0,3）或cap≤0（3,2,1,0,0→3,0,0,0,3）；负入参夹0（3,1,-2,10,1→4,0,0,0,0）；空窗floor0维持（4,0,4,10,0→0,4,0,0,0）；内观骨·自检偏差以W'对cur基线/容差0触发轨迹（delta=窗净变动）
+# 模式: call
+# 背景: wire_ask「注意窗宽诊/滑动窗口/工作记忆/窗边界移动/太窄漏上下文/太宽淹没/扩窗缩窗」无同名程序，仅命中 section-a32042862672（上下文真的变了才通知）、section-83f30c35ca68（原料别整段搬上下文）、README 新增 认知_有限记忆取舍（按价值留/压缩/降级/删的约束取舍，与本品窗边界移动/守恒正交）、chronicle-world；wire find 注意窗=0、滑动窗口=0、工作记忆=0；缺「注意窗边界滑动与宽窄诊断」基础件
+# 寄存器: 入参 reg0..4 原地夹非负；avail→reg5；leave超窗→reg6；capZero→reg8；inv→reg6；raw→reg9；overflow→reg10；newNormal→reg11；Bnormal→reg12；Onormal→reg13；narrow→reg14；notInv→reg5；W'→reg7；最终暂存安全位11=W' 12=O' 13=B 14=A 15=R；内观骨·自检偏差(W'对基线cur reg0/容差0)轨迹，只占1,2,3,5..10不碰0,4,11..15；最后重排reg8..12
+# 边界: 只做单步窗边界移动与窗宽建议，不排序留忘、不决定删哪条、不读真实消息；窗内量是数值标量（容量/时间窗须由外部统一折算成同尺数量）；窗容量cap>0且上限固定；floor只作最低上下文需求；超容量overflow必强制截出以守恒，但建议A仅是诊断不是自动改cap（扩缩窗由上层裁）；窄与超界同时成立以窄优先；不写世界不改输入流
+# 来源: 人工算
+# 来源说明: 按窗边界守恒与宽窄规则逐例手推16例（W'/O'/B/A/R），不跑程序抄数
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参夹取非负
+sys:clampreg(0, 0, 100000, 0) then
+sys:clampreg(1, 0, 100000, 1) then
+sys:clampreg(2, 0, 100000, 2) then
+sys:clampreg(3, 0, 100000, 3) then
+sys:clampreg(4, 0, 100000, 4) then
+
+# 1 avail=cur+enter→reg5；超窗=[leave>avail]→reg6；capZero=[cap=0]→reg8；inv=clamp(超窗+capZero)→reg6
+sys:math(set, 5, reg0) then
+sys:math(addto, 5, reg1) then
+sys:cmp(10, reg2, reg5) then
+sys:clampreg(10, 0, 1, 6) then
+sys:math(set, 7, 0) then
+sys:cmp(10, reg3, reg7) then
+sys:math(abs, 10) then
+sys:math(set, 8, 1) then
+sys:math(subto, 8, reg10) then
+sys:math(addto, 6, reg8) then
+sys:clampreg(6, 0, 1, 6) then
+
+# 2 raw=avail−leave→reg9；overflow=max(raw−cap,0)→reg10；newNormal=raw−overflow→reg11；Bnormal=[raw>cap]→reg12；Onormal=leave+overflow→reg13
+sys:math(set, 9, reg5) then
+sys:math(subto, 9, reg2) then
+sys:math(set, 10, reg9) then
+sys:math(subto, 10, reg3) then
+sys:clampreg(10, 0, 100000, 10) then
+sys:math(set, 11, reg9) then
+sys:math(subto, 11, reg10) then
+sys:math(set, 13, reg2) then
+sys:math(addto, 13, reg10) then
+sys:cmp(10, reg9, reg3) then
+sys:clampreg(10, 0, 1, 12) then
+
+# 3 narrow=[floor>newNormal]严格小于→reg14
+sys:cmp(10, reg4, reg11) then
+sys:clampreg(10, 0, 1, 14) then
+
+# 4 混合出参：notInv→reg5；W'→reg7→安全11；Bout temp→reg15；Oout→reg13
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg6) then
+sys:math(set, 7, reg11) then
+sys:math(multo, 7, reg5) then
+sys:math(set, 8, reg0) then
+sys:math(multo, 8, reg6) then
+sys:math(addto, 7, reg8) then
+sys:math(set, 11, reg7) then
+sys:math(set, 15, reg12) then
+sys:math(multo, 15, reg5) then
+sys:math(multo, 13, reg5) then
+
+# 5 Aout：p=(1−narrow)×Bnormal→reg7；A_normal=narrow−p→reg10；Aout=A_normal×notInv→reg10
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg14) then
+sys:math(multo, 7, reg12) then
+sys:math(set, 10, reg14) then
+sys:math(subto, 10, reg7) then
+sys:math(multo, 10, reg5) then
+
+# 6 Rnormal=narrow+2p→reg14；Rout=inv×3+notInv×Rnormal→reg7
+sys:math(multo, 7, 2) then
+sys:math(addto, 14, reg7) then
+sys:math(set, 7, reg14) then
+sys:math(multo, 7, reg5) then
+sys:math(set, 14, reg6) then
+sys:math(multo, 14, 3) then
+sys:math(addto, 7, reg14) then
+
+# 7 输出暂存安全位：11=W' 12=O' 13=B 14=A 15=R
+sys:math(set, 12, reg13) then
+sys:math(set, 13, reg15) then
+sys:math(set, 14, reg10) then
+sys:math(set, 15, reg7) then
+
+# 8 真实轨迹：内观骨·自检偏差，W'对基线cur(reg0)/容差0自检
+sys:crystallize(log, 注意窗_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg0) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 1, reg5) then
+自检偏差(reg11, 注意窗_基) then
+
+# 9 出参重排：8=W' 9=O' 10=B 11=A 12=R
+sys:math(set, 8, reg11) then
+sys:math(set, 9, reg12) then
+sys:math(set, 10, reg13) then
+sys:math(set, 11, reg14) then
+sys:math(set, 12, reg15) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

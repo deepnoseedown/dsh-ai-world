@@ -1,0 +1,112 @@
+# 用途: 认知_文档留存判 —— 判一份文档值不值得留存：认知层看→较→称→固，算术层数留存要素与文本质地，给出 留存/补证后留存/淘汰候选 判级
+# v: 1
+# 模式: run
+# in: 0
+# out: 8
+# 用例: 0 => 1392,15,92,3,0,0,0,18
+# 来源: 需求来自「认知程序示范」（判一份文档值不值得留存）与意见箱「意·工位7_lead·缺·progs142个无一认知程序…缺用认知库写的示范」；六要素取自世界硬规矩：判据/来源/用例/回滚/失效/数。数值为 2026-12-17 实跑 回滚三缺.md，参照 工位7·入职说明.md。
+# check: 出=[字节, 行数, 每行字节, 命中要素数, 判据次, 来源次, 用例次, 回滚次]（另：失效次与「数」次在回执里打印，不计入出参）。命中要素数=六要素中出现次数>0 的项数；≥5 判 2=留存；3–4 判 1=补证后留存；≤2 判 0=淘汰候选。每行字节=字节÷行数（整数除）。
+#
+# ── 这是什么认知程序 ──
+#   不是只看字数大小，是回答「这份知识该不该留在世界里」：
+#     · 它有没有可检验的承重件：判据、来源、用例、回滚、失效条件、具体数？缺承重=只有结论没有可核的锚。
+#     · 它读起来是密是疏：每行字节（>120 过密，<8 过疏）。
+#   认知层（认知库sssss 力晶）：看一眼/看判/称记/固一枚；
+#   原语层（直接调七夸克）：sys:explore / sys:contrast / sys:weigh / sys:crystallize —— 同址复看复较、量时、另凝审计记录；
+#   语法符：oscillate（读前重置呼吸相位）、up（加压严格判留存）、down（判定后降压收束）；
+#   五维参数：看一眼 自带 fluctuation 法则（实跑 observe：只读前 511 字节），节流生效。
+#   判级依据：回滚三缺.md 有 回滚18/失效2/数3 三项，缺 判据/来源/用例 —— 故命中 3，判 1=补证后留存（不是丢弃，是缺承重需补证）。
+#
+# 回滚: 新建文件，删 progs/认知_文档留存判.wu 即回滚；未改任何已有文件与世界实体。
+import 认知库sssss then
+import 基础库sssss then
+痛苦 then
+# ═══════ 一 · 认知层：看 / 较 / 称 / 固（力晶） ═══════
+看一眼(E:/DeepSeek 工作区/知识大陆/回滚三缺.md) then
+oscillate then
+up then
+看判(E:/DeepSeek 工作区/知识大陆/回滚三缺.md, E:/DeepSeek 工作区/知识大陆/工位7·入职说明.md) then
+称记(E:/DeepSeek 工作区/知识大陆/回滚三缺.md, E:/DeepSeek 工作区/知识大陆/工位7·入职说明.md) then
+# ═══════ 二 · 直接七夸克原语：同址复看、复较、量时、再凝一条审计记录 ═══════
+sys:explore(E:/DeepSeek 工作区/知识大陆/回滚三缺.md) then
+sys:contrast(E:/DeepSeek 工作区/知识大陆/回滚三缺.md, E:/DeepSeek 工作区/知识大陆/工位7·入职说明.md) then
+sys:weigh(time) then
+sys:crystallize(log, 认知_文档留存判_结论已凝) then
+固一枚(认知_文档留存判_完成) then
+down then
+# ═══════ 三 · 算术层：体量、每行字节（先算，避免与计数寄存器相撞） ═══════
+sys:size(E:/DeepSeek 工作区/知识大陆/回滚三缺.md) then
+sys:math(set, 5, reg8) then
+sys:linecount(E:/DeepSeek 工作区/知识大陆/回滚三缺.md) then
+sys:math(set, 9, reg8) then
+sys:math(set, 8, reg5) then
+sys:math(set, 10, 0) then
+除取整(reg8, reg9, 10) then
+# ═══════ 四 · 六要素计数：判据/来源/用例/回滚 直接落出参位；失效/数 借 reg8 中转 ═══════
+sys:countfile(E:/DeepSeek 工作区/知识大陆/回滚三缺.md, 判据) then
+sys:math(set, 12, reg8) then
+sys:countfile(E:/DeepSeek 工作区/知识大陆/回滚三缺.md, 来源) then
+sys:math(set, 13, reg8) then
+sys:countfile(E:/DeepSeek 工作区/知识大陆/回滚三缺.md, 用例) then
+sys:math(set, 14, reg8) then
+sys:countfile(E:/DeepSeek 工作区/知识大陆/回滚三缺.md, 回滚) then
+sys:math(set, 15, reg8) then
+sys:countfile(E:/DeepSeek 工作区/知识大陆/回滚三缺.md, 失效) then
+sys:math(set, 3, reg8) then
+sys:countfile(E:/DeepSeek 工作区/知识大陆/回滚三缺.md, 数) then
+sys:math(set, 6, reg8) then
+# ═══════ 五 · 命中要素数：每项次数>0 计 1（0<次数 ⇒ when_lt 成立） ═══════
+sys:math(set, 11, 0) then
+sys:math(set, 2, 1) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg12) then
+when_lt then 系统:math(addto, 11, reg2)
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg13) then
+when_lt then 系统:math(addto, 11, reg2)
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg14) then
+when_lt then 系统:math(addto, 11, reg2)
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg15) then
+when_lt then 系统:math(addto, 11, reg2)
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg3) then
+when_lt then 系统:math(addto, 11, reg2)
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg6) then
+when_lt then 系统:math(addto, 11, reg2)
+# ═══════ 六 · 字节放回 reg8；判级 reg4：2 留存（命中≥5）｜1 补证后留存（命中≥3）｜0 淘汰候选 ═══════
+sys:math(set, 8, reg5) then
+sys:math(set, 4, 0) then
+sys:math(set, 0, 2) then
+sys:math(set, 1, reg11) then
+when_lt then 系统:math(set, 4, 1)
+sys:math(set, 0, 4) then
+sys:math(set, 1, reg11) then
+when_lt then 系统:math(set, 4, 2)
+# ── 人可读回执 ──
+sys:console_print(== 认知_文档留存判 ==) then
+sys:console_print(字节/行数/每行字节/命中要素数/判据/来源/用例/回滚) then
+sys:printnum(reg8) then
+sys:printnum(reg9) then
+sys:printnum(reg10) then
+sys:printnum(reg11) then
+sys:printnum(reg12) then
+sys:printnum(reg13) then
+sys:printnum(reg14) then
+sys:printnum(reg15) then
+sys:console_print(另两项: 失效次 / 数_次) then
+sys:printnum(reg3) then
+sys:printnum(reg6) then
+sys:console_print(判级: 2=留存 1=补证后留存 0=淘汰候选) then
+sys:printnum(reg4) then
+# ── 机可读出参（reg8..reg15，共 8 个）──
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then
+sys:result(reg14) then
+sys:result(reg15)

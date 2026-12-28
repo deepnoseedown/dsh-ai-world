@@ -1,0 +1,124 @@
+# 用途: 认知_依赖解锁诊 —— 拓扑排序背后的认知：前置满足才可行动；有环=死锁（行动永远等不到）；缺几项前置说清楚
+# v: 3
+# 口径: 无
+# in: 3 => reg0=need前置要求数；reg1=have已满足前置数；reg2=cyc检出依赖环(0/1)
+# out: 6 => reg8=可行动位K(1可行动/0阻塞)；reg9=状态码S(0可行动/1前置未满足/2环死锁/3输入失效)；reg10=缺口数G=max(0,need−have)；reg11=偏差dev=have−need；reg12=极性码pol(+1超前/0恰好/−1不足)；reg13=失效位F
+# 认知链卡: ①认知动作=依赖解锁判定（前置满足才可行动；有环即死锁；不足说清缺几项）②成立条件=need≥0且have≥0且cyc∈{0,1}；dev≥0（极性码≥0）才叫前置满足；cyc=1 即死锁，不看满足数 ③失效边界=need<0/have<0/cyc出{0,1}→输入失效S=3；满足数多于需求视为超前满足（可行动、缺口0）；环检出由外部给，本程序不找环；只判不执行 ④可迁移场景=任务依赖解锁、构建依赖顺序、审批前置条件、技能树解锁、部署就绪检查 ⑤手推用例与反例：见 .cases 22例（人工算）
+# 认知链卡·主路径: 内观骨·自检偏差(have, 依赖基线 槽0=need 槽1=0) → dev=have−need 是主路径第一步；情感骨·效价标定_读(依赖极性, dev) → pol 是主路径第二步；sat=由 pol 得、G 由 dev 得、K/S 由 sat/cyc 合成；删任一步输出变
+# 用例: 3,3,0 => 1,0,0,0,0,0
+# 用例: 3,2,0 => 0,1,1,-1,-1,0
+# 用例: 3,0,0 => 0,1,3,-3,-1,0
+# 用例: 3,5,0 => 1,0,0,2,1,0
+# 用例: 0,0,0 => 1,0,0,0,0,0
+# 用例: 0,1,0 => 1,0,0,1,1,0
+# 用例: 3,3,1 => 0,2,0,0,0,0
+# 用例: 3,1,1 => 0,2,2,-2,-1,0
+# 用例: 1,0,1 => 0,2,1,-1,-1,0
+# 用例: -1,1,0 => 0,3,0,0,0,1
+# 用例: 3,-1,0 => 0,3,0,0,0,1
+# 用例: 3,2,2 => 0,3,0,0,0,1
+# 用例: 3,2,-1 => 0,3,0,0,0,1
+# 用例: 5,4,0 => 0,1,1,-1,-1,0
+# 用例: 5,2,0 => 0,1,3,-3,-1,0
+# 用例: 5,5,0 => 1,0,0,0,0,0
+# 用例: 10,7,0 => 0,1,3,-3,-1,0
+# 用例: 2,2,1 => 0,2,0,0,0,0
+# 用例: 4,4,1 => 0,2,0,0,0,0
+# 用例: 0,0,1 => 0,2,0,0,0,0
+# 用例: 7,10,0 => 1,0,0,3,1,0
+# 用例: 7,10,1 => 0,2,0,3,1,0
+# check: dev=have−need；pol=sign(dev)；sat=[dev≥0]；G=max(0,need−have)；F=[need<0∨have<0∨cyc∉{0,1}]；F=0时 K=sat·(1−cyc)、S=2cyc+(1−cyc)(1−sat)；F=1时 K=0、S=3、G=dev=pol=0
+# 模式: call
+# 背景: 读代码即读认知链待读清单「拓扑排序→依赖解锁/循环阻塞（前置满足才可行动，环=死锁）」。wire_ask 与 README/全表查：无并查集/依赖解锁异名程序（2026-12-20）；按主路径判据新写，未经他人 attest
+# 寄存器: 入 need=11 have=12 cyc=13；F→14；dev→15；pol→10；sat→5；G→6；最后重排 reg8..13。自检偏差占 2,3,5..10 不碰 11..15；效价标定_读占 2,3,6,7,8,9 不碰 10,13,14,15
+# 来源: 人工算
+# 来源说明: 按口径与认知链卡逐例手推22例，不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参转存：need→11 have→12 cyc→13
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+
+# 1 输入有效性 F = [need<0] + [have<0] + [cyc∉{0,1}] → 14
+sys:math(set, 4, 0) then
+sys:cmp(5, reg4, reg11) then
+sys:clampreg(5, 0, 1, 5) then
+sys:cmp(6, reg4, reg12) then
+sys:clampreg(6, 0, 1, 6) then
+sys:math(addto, 5, reg6) then
+sys:math(set, 6, reg13) then
+sys:math(subto, 6, 1) then
+sys:math(multo, 6, reg13) then
+sys:math(abs, 6) then
+sys:math(set, 7, 0) then
+sys:cmp(6, reg6, reg7) then
+sys:clampreg(6, 0, 1, 6) then
+sys:math(addto, 5, reg6) then
+sys:clampreg(5, 0, 1, 5) then
+sys:math(set, 14, reg5) then
+
+# 2 内观骨·自检偏差：写基线 槽0=need 槽1=0，比 have → reg8=dev=have−need；存 dev→15
+sys:crystallize(log, 依赖基线) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg11) then
+sys:math(set, 6, 0) then
+sys:math(vset, reg1, 1, reg6) then
+自检偏差(reg12, 依赖基线) then
+sys:math(set, 15, reg8) then
+
+# 3 情感骨·效价标定_读：判 dev 极性 pol → reg10
+效价标定_读(依赖极性, reg15) then
+sys:math(set, 10, reg8) then
+
+# 4 sat=clamp(pol+1,0,1)→5；G=(|dev|−dev)/2→6
+sys:math(set, 5, reg10) then
+sys:math(addto, 5, 1) then
+sys:clampreg(5, 0, 1, 5) then
+sys:math(set, 6, reg15) then
+sys:math(abs, 6) then
+sys:math(subto, 6, reg15) then
+sys:math(set, 7, 2) then
+sys:math(divto, 6, reg7) then
+sys:math(floorto, 6) then
+
+# 5 合成：0=1−F；1=1−cyc；2=K；3=S；4=G_out；5=dev_out；6=pol_out
+sys:math(set, 0, 1) then
+sys:math(subto, 0, reg14) then
+sys:math(set, 1, 1) then
+sys:math(subto, 1, reg13) then
+sys:math(set, 2, reg5) then
+sys:math(multo, 2, reg1) then
+sys:math(multo, 2, reg0) then
+sys:math(set, 3, reg13) then
+sys:math(multo, 3, 2) then
+sys:math(set, 4, 1) then
+sys:math(subto, 4, reg5) then
+sys:math(multo, 4, reg1) then
+sys:math(addto, 3, reg4) then
+sys:math(multo, 3, reg0) then
+sys:math(set, 4, reg14) then
+sys:math(multo, 4, 3) then
+sys:math(addto, 3, reg4) then
+sys:math(set, 4, reg6) then
+sys:math(multo, 4, reg0) then
+sys:math(set, 5, reg15) then
+sys:math(multo, 5, reg0) then
+sys:math(set, 6, reg10) then
+sys:math(multo, 6, reg0) then
+
+# 6 重排出参：8=K 9=S 10=G 11=dev 12=pol 13=F
+sys:math(set, 8, reg2) then
+sys:math(set, 9, reg3) then
+sys:math(set, 10, reg4) then
+sys:math(set, 11, reg5) then
+sys:math(set, 12, reg6) then
+sys:math(set, 13, reg14) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then

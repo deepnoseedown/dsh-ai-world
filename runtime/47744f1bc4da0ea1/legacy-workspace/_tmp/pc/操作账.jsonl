@@ -1,0 +1,3 @@
+{"ts":"2026-12-19T10:21:08.289Z","hwnd":2099278,"动作":"设值","index":2,"elAction":"设值","textLen":13,"title":"*PC后验测试-端到端-42 - Notepad","ok":true,"verified":true,"afterLen":13}
+{"ts":"2026-12-19T10:21:09.297Z","hwnd":2099278,"动作":"按键","keysLen":5,"allowDanger":false,"title":"","ok":false,"error":"危险按键需显式 allowDanger=1（Alt+F4/Ctrl+W/Ctrl+S/Alt+Tab/Alt+Esc/Ctrl+Alt+Del）"}
+{"ts":"2026-12-19T10:21:09.587Z","hwnd":2099278,"动作":"设值","index":2,"elAction":"设值","textLen":1,"title":"","ok":false,"error":"树变了：name 不匹配"}

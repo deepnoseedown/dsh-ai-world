@@ -1,0 +1,55 @@
+痛苦 then
+# in: 3
+# 界: 入 reg0=k选项改变次数 · reg1=f能否说出理由1/0 · reg2=g三框架异源合格1/0
+# out: 1
+# 用例: 2,1,1 => 1
+#   入 reg0..2 真入参（2026-12-18 由 fixture 改真入参；原 fixture 见备份 .bak-20261218-0522）
+晶:时(爆, 999) then
+# check: 入 reg0=k,reg1=f,reg2=g（2026-12-18 改真入参）。# out: 1 只读 reg8=类码（0单分支/1分支≥2/2改了说不出理由/3框架作废）。校验：(2,1,1)→1｜(0,1,1)→0｜(3,0,1)→2｜(2,1,0)→3
+sys:console_print("S1278 分支数：同一选择用3个异源框架各问一次，k=选项改变次数；k=0 单分支，k>=1且能说出为什么变了 → 分支>=2") then
+sys:console_print("用法：入 reg0=k reg1=f(能否说出理由1/0) reg2=g(三框架异源合格1/0)；输出类码 0=单分支 1=分支>=2 2=改了说不出理由 3=框架作废") then
+sys:console_print("校验：k=2 f=1 g=1→1；k=0 f=1 g=1→0；k=3 f=0 g=1→2；k=2 f=1 g=0→3") then
+sys:math(set, 4, reg2) then
+sys:math(set, 3, reg1) then
+sys:math(set, 2, reg0) then
+sys:math(set, 12, 3) then
+sys:math(set, 13, 0) then
+sys:math(set, 14, 0) then
+sys:math(set, 0, reg2) then
+sys:math(set, 1, 0) then
+sys:cmp(5, reg0, reg1) then
+sys:math(set, 0, reg5) then
+sys:math(set, 1, 0) then
+sys:when_eq then sys:math(set, 12, 0) then
+sys:math(set, 0, reg5) then
+sys:math(set, 1, 1) then
+sys:when_eq then sys:math(set, 13, 1) then
+sys:math(set, 0, reg3) then
+sys:math(set, 1, 1) then
+sys:cmp(6, reg0, reg1) then
+sys:math(set, 0, reg6) then
+sys:math(set, 1, 0) then
+sys:when_eq then sys:math(set, 14, 1) then
+sys:math(set, 15, reg13) then
+sys:math(multo, 15, reg14) then
+sys:math(set, 0, reg15) then
+sys:math(set, 1, 1) then
+sys:when_eq then sys:math(set, 12, 1) then
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg3) then
+sys:math(set, 7, reg13) then
+sys:math(multo, 7, reg6) then
+sys:math(set, 0, reg7) then
+sys:math(set, 1, 1) then
+sys:when_eq then sys:math(set, 12, 2) then
+sys:math(set, 0, reg4) then
+sys:math(set, 1, 0) then
+sys:cmp(5, reg0, reg1) then
+sys:math(set, 0, reg5) then
+sys:math(set, 1, 0) then
+sys:when_eq then sys:math(set, 12, 3) then
+sys:math(get, 2) then
+sys:math(get, 3) then
+sys:math(get, 4) then
+sys:math(get, 12) then
+sys:math(set, 8, reg12) then

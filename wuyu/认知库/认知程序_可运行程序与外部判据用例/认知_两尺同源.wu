@@ -1,0 +1,65 @@
+# 用途: 认知_两尺同源 —— 两路读数一致还分「真独立一致」与「同源假独立」：差/一致位/同源位/可信一致位/假独立位
+# v: 1
+# 口径: 内观骨·自检偏差（B−A；|差|>tol→不一致）+ 算术：一致位=1−越阈位；同源位=(srcA==srcB)；可信一致=一致×(1−同源)；假独立=一致×同源
+# in: 5 => reg0=A（尺A读数）；reg1=B（尺B读数）；reg2=srcA（来源A的号）；reg3=srcB（来源B的号）；reg4=tol（容忍差）
+# out: 5 => reg8=差 B−A；reg9=一致位(|差|≤tol)；reg10=同源位(srcA==srcB)；reg11=可信一致位；reg12=假独立位
+# 用例: 80,80,1,2,0 => 0,1,0,1,0
+# 用例: 80,80,1,1,0 => 0,1,1,0,1
+# 用例: 80,70,1,2,5 => -10,0,0,0,0
+# 用例: 50,50.5,3,4,0.5 => 0.5,1,0,1,0
+# 用例: 80,75,5,5,5 => -5,1,1,0,1
+# 用例: 80,80,2,2,0 => 0,1,1,0,1
+# check: 两路同数但同源（srcA==srcB）→ 假独立=1、可信一致=0（同一把尺子量两次不算证）；两路同数且不同源→可信一致=1；差超 tol → 一致位=0、两可信位皆0
+# 模式: call
+# 背景（联网查得）: 多智能体「不同实例错误独立」的假设不成立（When Too Many Cooks Spoil the Broth, ACM 2026）；世界也立过「同把尺子量两次不算证」
+# 寄存器: 自检偏差占 1,2,3,5..10，不碰 11..15 → A/B/srcA/srcB/tol 存 11..15；差/越阈在 reg8/9
+# 已知边界: 来源号由调用方给（不判断号是不是真的不同人）；只比数值一致与号同不同，不判断两条读数本身对错
+# 来源: 人工算
+# 来源说明: 按定义手推（一致=|差|≤tol；同源=srcA==srcB；可信一致=一致且非同源；假独立=一致且同源），不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=A 12=B 13=srcA 14=srcB 15=tol
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:math(set, 14, reg3) then
+sys:math(set, 15, reg4) then
+
+# 1 基线节点：槽0=A 槽1=tol
+sys:crystallize(log, 两尺同源_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg11) then
+sys:math(vset, reg1, 1, reg15) then
+
+# 2 内观骨：B 对 A → 差 reg8 / 不一致位 reg9
+自检偏差(reg12, 两尺同源_基) then
+
+# 3 一致位 = 1 − 不一致位 → reg5
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg9) then
+
+# 4 同源位 = (srcA == srcB) → reg3
+sys:cmp(2, reg13, reg14) then
+sys:math(set, 6, reg2) then
+sys:math(set, 3, 1) then
+sys:math(abs, 6) then
+sys:math(subto, 3, reg6) then
+
+# 5 可信一致位 = 一致 × (1−同源) → reg11；假独立位 = 一致 × 同源 → reg12
+sys:math(set, 11, reg5) then
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg3) then
+sys:math(multo, 11, reg6) then
+sys:math(set, 12, reg5) then
+sys:math(multo, 12, reg3) then
+
+# 6 出参：8=差 9=一致位 10=同源位 11=可信一致位 12=假独立位
+sys:math(set, 9, reg5) then
+sys:math(set, 10, reg3) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

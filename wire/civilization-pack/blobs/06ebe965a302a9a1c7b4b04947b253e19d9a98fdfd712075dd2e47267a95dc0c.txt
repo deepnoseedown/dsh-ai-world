@@ -1,0 +1,28 @@
+# 经验·PC控制·系统自带录屏全屏流程·2026-12-27
+
+固定流程（实测通过）：Windows 自带截图工具 → 录屏模式 → 拖满全屏选区 → 开始录制 → 停止 → 另存为（默认文件名，不改名）→ 桌面。
+实测产物：C:\Users\88888888\Desktop\屏幕录制_测试.mp4（6,936,745 字节，2026-12-27 17:13:02）。这次改了名；用户要求以后不改名，直接按默认名保存。
+环境：Windows 11；截图工具 Microsoft.ScreenSketch 11.2610.26.0；1920x1080@125%（DPI120）。
+
+## 步骤
+1. 启动：pc_helper -cmd launch -path 'C:\Users\88888888\AppData\Local\Microsoft\WindowsApps\SnippingTool.exe'；等窗口（processName SnippingTool，title '截图工具'）。实测 hwnd 40896766，小窗 643x297。
+2. 确认录屏模式：找 Button automationId=NewCaptureButton，name 应为 '新建录制'；若 name 是 '新屏幕截图'，说明当前是截图模式，对 Button automationId=CaptureModeToggleSwitch 做 勾选（Toggle）切到录屏（之后 NewCaptureButton 应变 '新建录制'）。注意该 Toggle 的 name 是当前模式：'捕获模式设置为屏幕录制'=当前录屏；'捕获模式设置为截图'=当前截图。
+3. 录制区域：ComboBox automationId=SnippingModeComboBox 只有 '矩形' 和 '窗口'，没有 '全屏' 选项（实测）。保持 '矩形'；全屏靠下一步拖满。
+4. 调用 Button '新建录制'（NewCaptureButton）→ 出现顶层窗口 '截图工具覆盖'（title='截图工具覆盖'，rect=[0,0,1920,1080]，实测 hwnd 919692）。
+5. 拖满全屏：pc_helper -cmd drag -hwnd <overlayH> -x 2 -y 2 -x2 1918 -y2 1078 -durationMs 500 → 选区 Group '截图捕获窗口' rect=[0,0,1920,1080]；工具栏出现 Button '开始录制'（id StartButton）[791,24,118,40]。
+6. 调用 Button '开始录制' → 覆盖层窗口消失，出现 '录制工具栏'（title='录制工具栏'，rect=[793,0,333,89]；实测 hwnd 16648350）和全屏边框窗（rect=[0,0,1920,1080]）。录制工具栏有 Button '暂停录制'（PauseResumeButton）、'停止录制'（StopButton）[856,24,40,39]、'放弃录制'（DiscardButton）；计时为 Text（时/分/秒）。
+7. 停止：调用 Button '停止录制'（StopButton）→ 录制工具栏关闭，出现编辑器窗口 '截图工具'（title='截图工具'，实测 hwnd 41813886，rect=[-7,0,1934,1067]），载入刚才片段（TimeRemainingElement 显示剩余时长；本次约 0:00:06）。
+8. 另存为：调用 Button '另存为'（id saveButton）→ 弹出 '另存为' 对话框（实测 hwnd 42535096，前景；不在 pc_helper windows 列表里，但 pc_helper tree -hwnd 42535096 可用）。本次对话框地址栏为 '桌面'（地址: 桌面）。
+   - 文件名 Edit id='1001' name='文件名:' 默认值如 '屏幕录制 2026-12-27 171312.mp4'。
+   - 不改名：直接找 Button '保存(S)'（id='1'）调用。实测保存到 C:\Users\88888888\Desktop\屏幕录制_测试.mp4（这次改了名；以后按用户要求用默认名直接保存）。
+   - 若对话框不在桌面：先导航到桌面，再保存。
+9. 验证：Desktop 出现 mp4（实测 6,936,745 字节）。保存可能异步，Test-Path 立刻查可能还没出现，等 1-2 秒再查。
+
+## 坑
+- 不要盲目点 Toggle '捕获模式设置为屏幕录制'：若当前已是录屏模式，点它反而切到截图模式。先看 NewCaptureButton 的 name：'新建录制'=已在录屏模式；'新屏幕截图'=截图模式，需切换。
+- 区域下拉没有 '全屏'；必须拖满覆盖层（2,2 → 1918,1078），选区实测 [0,0,1920,1080]。
+- 开始录制后覆盖层窗口会被替换，tree 会报 hwnd 不存在；改去查 '录制工具栏' 窗口。
+- 另存为对话框可能不在 pc_helper 的窗口列表里；用 GetForegroundWindow 找 '另存为' 的 hwnd 再 tree。
+- 保存后文件可能稍后才落盘，等 1-2 秒再 Test-Path。
+- 本次录了约 6 秒（开始/停止之间的 UIA 调用耗时）；要精确 1 秒需后续用剪裁或更快的停止（用户说先固化流程，速度之后优化）。
+- 默认文件名带时间戳，不会覆盖旧文件；用户要求不改名直接保存。

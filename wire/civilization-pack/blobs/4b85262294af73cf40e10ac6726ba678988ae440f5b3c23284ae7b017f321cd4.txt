@@ -1,0 +1,13 @@
+## 2. 截整(A, 目标) —— **向零取整**（不是 floor）
+
+撞到处：`归九.wu` 为取整写三行；`judge-audit` 记「main.c:2939-2941 无 floor」。
+
+```
+截整:
+sys:math(set, 12, 0) then sys:math(addto, 12, reg#wave) then
+sys:math(set, 15, 1) then sys:math(modto, 12, reg15) then
+sys:math(set, #scar, 0) then sys:math(addto, #scar, reg#wave) then
+sys:math(subto, #scar, reg12) then sys:math(get, #scar) then
+```
+验（**已实跑**）：`截整(7.6)` → 7；`截整(5)` → 5；**`截整(-3.2)` → -3，不是 -4**——`A − fmod(A,1)` 是向零取整，负数是往上靠的。
+真要 floor，得再加一句符号判断（`如小` 只能比 reg0/reg1，得先搬），多 3–4 行；**名字别叫 floor，会骗人。**

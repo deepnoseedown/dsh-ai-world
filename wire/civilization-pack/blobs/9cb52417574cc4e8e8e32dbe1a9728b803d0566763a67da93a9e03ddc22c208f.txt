@@ -1,0 +1,10 @@
+## 四、五个实测过的坑（照着记，别重复踩）
+
+  1. **`push(run, …)` 的输出看不到**：命令被拼成 `cmd /c <你的命令> > sys_cmd_out.txt 2>&1`
+     ⟹ echo 的结果进了文件，**不在终端**。这就是一堆样本"echo 衰1 没有输出"的真正原因。
+     要看得见，用 `run_command` 或读 `sys_cmd_out.txt`。
+  2. **`run_command` 参数带空格必须加引号**：`sys:run_command("cmd /c echo X")`。
+     不加引号会被词法器按空格切碎 → `[FATAL] 未知力晶: cmd` → `[停止]`，整个程序不跑。
+  3. **`explore` 的绝对路径带空格读不到**（静默、槽位不变）；无空格正常。
+  4. **`clipboard` 读不是"只读"**：读到内容会 `crystal_save(text)` 进壳网；写会 `EmptyClipboard()` 先清空。
+  5. **`screenshot` 没有文件产物**（见上）；要用截图得自己接系统工具，别指望 `sys:screenshot_save` 之类。

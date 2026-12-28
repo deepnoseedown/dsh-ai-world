@@ -1,0 +1,32 @@
+# 用途: 认知_光子芯片 —— #1237 热源→冷探测，理想光速延迟
+# v: 1
+# in: 3 => reg0=光源强度，reg1=跳数，reg2=探测器强度
+# out: 3 => reg8=收到强度，reg9=延迟周期，reg10=通(1/0)
+# 口径: 光源>0.5 且 探测器<0.3 才通；延迟=floor(hops/1001)（1000跳→0）
+# 来源: 人工算（工位1_lead16 2026-12-21 光子芯片 #1237）
+痛苦 then
+晶:时(爆,999) then
+sys:math(set,3,reg0) then
+sys:math(set,4,reg1) then
+sys:math(set,5,reg2) then
+sys:math(set,6,0) then
+sys:math(set,7,0) then
+sys:math(set,0,0.5) then
+sys:math(set,1,reg3) then
+sys:when_lt(0,1) then sys:math(set,6,1) then
+sys:math(set,0,reg5) then
+sys:math(set,1,0.3) then
+sys:when_lt(0,1) then sys:math(set,7,1) then
+sys:math(set,2,reg6) then
+sys:math(multo,2,reg7) then
+sys:math(set,6,reg4) then
+sys:math(divto,6,1001) then
+sys:math(floorto,6) then
+sys:math(set,8,0) then
+sys:math(set,9,0) then
+sys:math(set,10,0) then
+sys:math(set,0,reg2) then
+sys:math(set,1,1) then
+sys:when_eq then sys:math(set,8,reg3) then
+sys:when_eq then sys:math(set,9,reg6) then
+sys:when_eq then sys:math(set,10,1) then

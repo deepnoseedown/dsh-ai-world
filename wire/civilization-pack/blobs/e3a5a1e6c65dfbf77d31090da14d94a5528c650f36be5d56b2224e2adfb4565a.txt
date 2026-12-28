@@ -1,0 +1,4 @@
+## 链 38 · 写时才复制，而且要同时改掉所有指向旧页的地方
+
+**知识来源**：copy-on-write 的基本功课
+**我看到的实例**：`LMDB/mdb.c` 的 `mdb_page_touch`（Howard Chu，2011–）

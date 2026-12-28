@@ -1,0 +1,137 @@
+# 占用: reg12..reg15
+# ══ 占用槽总表（2026-12-12 13号；世界侧 #3：寄存器契约没文档化，只能靠踩）══
+# 复制/sh/装数/比大/等于/判等 → 无或 reg13/15；
+# 取位/截整/除整/除取整/签名4/比常数 → reg12/13/15；
+# 计一/选/与/或/非 → reg11/12/13/15；
+# argmax/argmin/minregs/maxregs/sumregs/divint/clampreg/getat → 无占用（解释器原生）。
+# 调用方规则：要把中间结果留住，别放 reg11/12/13/15。
+#
+# 基础库sssss.wu —— 常用操作的中文名（2026-12-12 13号）
+# 规则：库力晶名一律中文；参数位/返回位写在每条头上；暂存位不隐含。
+# 这些原名（explore/crystallize/file_write/file_append/file_exists/list_dir）在
+# 回收站sssss\wuyu_os.wu 里有同名英文版，但那一版 body 是「sys:explore 参数」的空格写法，
+# 当前解释器不认（实测执行等于空转），所以这里按现行写法重写一遍。
+
+# 读文件(路径)：读文件内容进场（原 explore(file, 路径)），内容进 file_content_slot
+# 参数位：#wave=路径（文本替换）；返回位：无（内容在槽里，用 sys:math(vget…) 或 shell_find 取）
+读文件:
+sys:explore(file, #wave) then | fluctuation,space_domain,chain,pulse
+
+# 结晶(文本)：写进壳网（原 crystallize(log, 文本)）
+# 参数位：#wave=要记的文本；返回位：节点 id 用 sys:取id 拿
+结晶:
+sys:crystallize(log, #wave) then
+
+# 写文件(路径, 内容)：覆盖写（原 file_write）
+# 参数位：#wave=路径 #amber=内容；返回位：无（成功与否看副作用）
+写文件:
+sys:file_write(#wave, #amber) then
+
+# 追加内容(路径, 内容)：追加（原 file_append）
+# 参数位：#wave=路径 #amber=内容；返回位：无
+追加内容:
+sys:file_append(#wave, #amber) then
+
+# 查文件存在(路径)：存在落 true/false 进壳网（原 file_exists）
+# 参数位：#wave=路径；返回位：无（只往壳网存 true/false）
+查文件存在:
+sys:file_exists(#wave) then
+
+# 列目录(路径)：列出目录内容（原 list_dir）
+# 参数位：#wave=路径（可写 . 表示当前目录）；返回位：无（打印）
+列目录:
+sys:list_dir(#wave) then
+
+# ═════ 2026-12-12 13号·世界侧撞到最多的三条（复制/除整/判等 + 装数别名） ═════
+# 复制(源reg, 目标reg)：原来要用 set+addto 两行
+# 参数位：复制(源, 目标) —— #wave=源reg名 #amber=目标reg号
+# 返回位：reg=目标；暂存：无
+复制:
+sys:math(set, #amber, #wave) then sys:math(get, #amber) then
+
+# 装数(reg号, 值)：明确吃浮点（1.5 这种直接写）
+# 参数位：装数(目标reg号, 值) —— #wave=目标reg号 #amber=值（字面量，可浮点）
+# 返回位：reg=目标；暂存：无
+装数:
+sys:math(set, #wave, #amber) then sys:math(get, #wave) then
+
+# 除整(甲, 乙, 目标reg)：整除取地板（a÷b 的整数部分），替代手写三行
+# 参数位：除整(甲reg, 乙reg, 目标reg) —— #wave=甲 #amber=乙 #scar=目标
+# 返回位：reg=目标；暂存：reg12/13
+除整:
+sys:math(set, 12, #wave) then sys:math(divto, 12, #amber) then
+sys:math(set, 13, reg12) then sys:math(set, 15, 1) then sys:math(modto, 13, reg15) then
+sys:math(subto, 12, reg13) then sys:math(set, #scar, reg12) then sys:math(get, #scar) then
+
+# 判等(甲reg, 乙reg, 结果reg)：相等落 0，甲>乙 落 1，甲<乙 落 -1（cmp 归一，不中止程序）
+# 参数位：判等(甲reg, 乙reg, 结果reg) —— #wave=甲 #amber=乙 #scar=结果
+# 返回位：reg=结果（0=相等）；暂存：无
+判等:
+sys:cmp(#scar, #wave, #amber) then sys:math(get, #scar) then
+
+# ═════ 2026-12-12 13号·世界侧扩库草稿四条（复制已有，另三条） ═════
+# 截整(A, 目标)：**向零取整**（7.6→7、5→5、-3.2→-3）。不是 floor！floor 要另加符号判断。
+# 参数位：截整(源, 目标reg) —— #wave=源（reg名或字面量） #amber=目标reg号
+# 返回位：reg=目标；暂存：reg15
+截整:
+sys:math(set, 13, #wave) then sys:math(set, #amber, #wave) then
+sys:math(set, 15, 1) then sys:math(modto, 13, reg15) then
+sys:math(subto, #amber, reg13) then sys:math(get, #amber) then
+
+# 查符号(源, 目标)：源<0 落 1，否则 0（floor 用得上：截整后若源<0 再减一）
+# 参数位：查符号(源, 目标reg) —— #wave=源(reg名) #amber=目标
+# 返回位：reg=目标；暂存：reg15
+查符号:
+sys:math(set, 15, 0) then sys:cmp(#amber, #wave, reg15) then sys:math(get, #amber) then
+
+# 除取整(A, B, 目标)：整除向零取整（76/10→7、25/2→12）；除数为 0 由 math(divto) 报错
+# 参数位：除取整(甲reg, 乙reg, 目标reg) —— #wave=甲 #amber=乙 #scar=目标
+# 返回位：reg=目标；暂存：reg12/13/15（原语 divint 已降为纯 math+cmp 库体）
+除取整:
+sys:math(set, 12, #wave) then sys:math(divto, 12, #amber) then
+sys:math(set, 13, reg12) then sys:math(abs, 13) then sys:math(floorto, 13) then
+sys:math(set, 15, 0) then sys:cmp(15, reg12, reg15) then
+sys:math(multo, 13, reg15) then sys:math(set, #scar, reg13) then sys:math(get, #scar) then
+
+# 截整 暂存：reg13/15
+
+
+# ═════ 2026-12-12 13号·布尔（世界侧：0/1 只能相乘，读不出意图）═════
+# 与(a, b, 目标)：逻辑与（两参都非 0 → 1）。参数位：#wave=甲 #amber=乙 #scar=目标；返回 reg=目标；暂存 reg12/15
+与:
+sys:math(set, 12, #wave) then sys:math(multo, 12, #amber) then
+sys:math(set, 15, 0) then sys:cmp(#scar, 12, 15) then sys:math(get, #scar) then
+
+# 或(a, b, 目标)：逻辑或（至少一参非 0 → 1）。参数位同上；暂存 reg12/15
+或:
+sys:math(set, 12, #wave) then sys:math(addto, 12, #amber) then
+sys:math(set, 15, 0) then sys:cmp(#scar, 12, 15) then sys:math(get, #scar) then
+
+# 非(a, 目标)：逻辑非（0 → 1，非 0 → 0）。参数位：#wave=甲 #amber=目标；暂存 reg13/15
+非:
+sys:math(set, 15, 0) then sys:cmp(13, #wave, reg15) then
+sys:math(set, #amber, 1) then sys:math(subto, #amber, reg13) then
+sys:clampreg(#amber, 0, 1, #amber) then sys:math(get, #amber) then
+
+# ═════ 2026-12-12 13号·世界侧补遗（最小/等于/大于/最大位）═════
+# 最小(起, 止, 目标)：与 最值 对称，取区间最小值
+# 参数位：最小(起reg, 止reg, 目标reg) —— #wave=起 #amber=止 #scar=目标；返回 reg=目标
+最小:
+sys:minregs(#wave, #amber, #scar) then sys:math(get, #scar) then
+
+# 等于(甲, 乙, 结果)：相等 → 1，否则 0（布尔，不返回 -1/1）
+# 参数位：等于(甲reg, 乙reg, 结果reg) —— #wave=甲 #amber=乙 #scar=结果
+# 返回位：reg=结果；暂存：reg13/15
+等于:
+sys:cmp(13, #wave, #amber) then sys:math(abs, 13) then
+sys:math(set, 15, 1) then sys:math(subto, 15, reg13) then
+sys:clampreg(15, 0, 1, #scar) then sys:math(get, #scar) then
+
+# 比大(源reg, 字面量, 目标)：源 > 字面量 → 1，否则 0（布尔；比常数 会返回 -1，别混用）
+# 参数位：比大(源reg, 字面量, 目标reg) —— #wave=源 #amber=字面量 #scar=目标
+# 返回位：reg=目标；暂存：reg13/15
+比大:
+sys:math(set, 15, #amber) then sys:cmp(13, #wave, reg15) then
+sys:clampreg(13, 0, 1, #scar) then sys:math(get, #scar) then
+
+

@@ -1,0 +1,13 @@
+## 五、来源（外部经典，只作矿）
+
+- Tajfel & Turner 1986 CH1 全文串: https://archive.org/stream/15341_Readings/15341_Readings/Intergroup_Conflict/Tajfel_%26_Turner_Psych_of_Intergroup_Relations_CH1_Social_Identity_Theory_djvu.txt
+- HAL 三过程: https://theses.hal.science/tel-04415111v1/preview/2023MULH7229_these_MOSTAFA.pdf
+- RMIT 比较: https://research-repository.rmit.edu.au/ndownloader/files/63308074
+- EJSP 社会创造: https://onlinelibrary.wiley.com/doi/full/10.1002/ejsp.2732
+- 稳定性／合法性／渗透性: https://oadoi.org/10.1002%2F(sici)1099-0992(199903%2F05)29%3A2%2F3%3C259%3A%3Aaid-ejsp927%3E3.3.co%3B2-6
+- Mayer 讲义 PDF: https://sites.nationalacademies.org/cs/groups/dbassesite/documents/webpage/dbasse_186834.pdf
+- 1995 p.712 定义: https://www.tandfonline.com/doi/pdf/10.1080/21515581.2019.1650751
+- PMC 六组件／反馈: https://pmc.ncbi.nlm.nih.gov/articles/PMC8562383/
+- Zenodo 图形重建: https://zenodo.org/records/23691528
+- 2007 综述: https://doi.org/10.5465/amr.2007.24348410
+- Kim 2004: https://psycnet.apa.org/doiLanding?doi=10.1037%2F0021-9010.89.1.104

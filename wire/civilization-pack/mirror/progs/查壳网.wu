@@ -1,0 +1,10 @@
+# 用途: 跨进程验壳网是否记得世界（不 save，纯读）
+# 用法: wu_world {act:"call", prog:"查壳网"}
+# check: 导入后应命中世界里的段；导入前应报 [无记录]
+# v: 1
+# in: 0
+# out: 0
+pain then
+晶:时(爆,999) then
+sys:recall(判据) then
+sys:recall(偏离场) then

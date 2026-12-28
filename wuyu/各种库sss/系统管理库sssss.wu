@@ -1,0 +1,62 @@
+# 占用: 无
+# 系统管理库sssss.wu
+查时间:
+sys:weigh(time) then sys:console_last then sys:weigh(time) then
+
+查系统:
+sys:weigh(system) then sys:console_last then sys:weigh(time) then
+
+查屏幕:
+sys:weigh(screen) then sys:console_last then sys:weigh(time) then
+
+查进程:
+sys:explore(process) then sys:weigh(time) then
+
+系统巡检:
+查时间 then 查系统 then 查屏幕 then 查进程 then sys:push(run, "echo 巡检完成") then sys:weigh(time) then
+
+内存信息:
+sys:push(run, "wmic memorychip get capacity") then sys:weigh(time) then
+
+磁盘信息:
+sys:push(run, "wmic diskdrive get size") then sys:weigh(time) then
+
+网络信息:
+sys:push(run, "ipconfig") then sys:weigh(time) then
+
+用户信息:
+sys:push(run, "whoami") then sys:weigh(time) then
+
+开机时间:
+sys:push(run, "systeminfo | find System Boot Time") then sys:weigh(time) then
+
+服务列表:
+sys:push(run, "net start") then sys:weigh(time) then
+
+端口信息:
+sys:push(run, "netstat -an") then sys:weigh(time) then
+
+路由信息:
+sys:push(run, "route print") then sys:weigh(time) then
+
+
+系统版本:
+sys:push(run, "ver") then sys:weigh(time) then
+
+补丁信息:
+sys:push(run, "wmic qfe list") then sys:weigh(time) then
+
+磁盘清理:
+sys:push(run, "cleanmgr /sagerun:1") then sys:weigh(time) then
+
+系统还原:
+sys:push(run, "systeminfo") then sys:weigh(time) then
+
+性能监控:
+sys:push(run, "tasklist") then sys:weigh(time) then
+
+系统日志:
+sys:push(run, "wevtutil qe system /c:5") then sys:weigh(time) then
+
+关机倒计时:
+sys:push(run, "shutdown /s /t 300") then sys:weigh(time) then

@@ -1,0 +1,271 @@
+# 用途: 认知_持续越阈诊 —— 突变骨·连越定跃 对一串读数逐轮判「连续 k 轮 x>T 才确认跃迁」，中途跌破即清零；末轮余量交内观骨·自检分级
+# v: 1
+# 口径: 真七夸克执行体组合（不是纯算术）：连越定跃=差+涨+晶，自检分级=差+衡+晶
+# in: 8 => reg0=T(阈值), reg1=k(所需连续轮数, 整数≥1), reg2..reg7=六轮读数 x0..x5
+# out: 8 => reg8=末轮确认位(0/1), reg9=末轮连续越阈计数 c, reg10=末轮余量 x5−T, reg11=累计确认轮数, reg12=峰值连续越阈计数, reg13=确认位图(bit0=第1轮..bit5=第6轮, 该轮 c≥k 记1, 值=Σconfirm_i×2^(i−1)), reg14=末读数 x5, reg15=末轮余量自检等级(基线0, 预警阈5, 告警阈10, 按|x5−T|)
+# 槽约定: 持续越阈诊_迹 槽0=T 槽1=k 槽2=连续计数c(连越定跃写回) 槽3..8=x0..x5 槽9=累计确认轮数 槽10=峰值c 槽11=确认位图; 持续越阈诊_基 槽0=基线0 槽1=预警阈5 槽2=告警阈10。每次运行开头显式初始化, 不依赖历史
+# 寄存器纪律: 连越定跃占 1,2,3,5..15 会冲掉入参 → 开头先把 8 个入参搬到 reg8..15 再写进节点槽; 每轮 reg8/9/10 暂存 reg4/5/6, 再在节点槽里累计(reg11..13 当草稿); 末了 自检分级(reg+15, ...) 吃 5..10, 先把结果搬到 11..14, 再从节点取回累计并一次性重排到 reg8..15
+# 用法: import 认知库sssss; in 8 / out 8; cwd=D:\bianyiqi; 只调现有骨下力晶 + 七夸克原语, 不写盘
+# 用例: 80,3,85,90,88,84,92,95 => 1,6,15,4,6,60,95,2
+# 用例: 80,3,85,90,95,70,86,92 => 0,2,12,1,3,4,92,2
+# 用例: 80,3,78,90,80,85,86,90 => 1,3,10,1,3,32,90,1
+# 用例: 80,2,81,82,70,79,85,90 => 1,2,10,2,2,34,90,1
+# 用例: 80,7,85,86,87,88,89,90 => 0,6,10,0,6,0,90,1
+# 用例: 80,3,85,88,70,85,88,70 => 0,0,-10,0,2,0,70,1
+# 用例: 80,1,81,79,82,83,80,90 => 1,1,10,4,2,45,90,1
+# check: 80,3,85,90,88,84,92,95 六轮全越阈 → c=1..6, 第3..6轮确认, 位图4+8+16+32=60, 末余量15>10 → 等级2; 80,3,85,90,95,70,86,92 第3轮刚确认, 第4轮70≤80使c清零, 之后只到2不再确认 → 位图只剩bit2=4, 累计1, 峰值3; 80,3,78,90,80,85,86,90 里80恰等阈值不算越阈 → c在第3轮清零, 末轮才凑满3 → 位图32, 残差10恰等告警阈只到等级1; k=7 六轮全越亦凑不满 → 确认全0而峰值6
+# 来源: 人工算
+# 来源说明: 按 连越定跃 定义手推（c←(c+1)·[x>T]，x>T 严格大于；确认=[c≥k]；每轮对同一节点累加），自检分级按 |余量|>5 记1、>10 再加1。与程序实现不同源，不看程序实现
+# 已知边界: 读数串固定 6 轮（reg2..reg7）；要更长须改程序。k≥1；k=0 未定义（连越定跃语义要求≥1）
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# ── 一 · 把 8 个入参先搬到 reg8..reg15（后续 crystallize/into 只动 reg1，不冲这里）──
+sys:math(set, 8, reg0) then
+sys:math(set, 9, reg1) then
+sys:math(set, 10, reg2) then
+sys:math(set, 11, reg3) then
+sys:math(set, 12, reg4) then
+sys:math(set, 13, reg5) then
+sys:math(set, 14, reg6) then
+sys:math(set, 15, reg7) then
+
+# ── 二 · 初始化 持续越阈诊_迹：槽0=T 槽1=k 槽2=c=0，槽3..8=六读数，槽9..11 三累计=0 ──
+sys:crystallize(log, 持续越阈诊_迹) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg8) then
+sys:math(vset, reg1, 1, reg9) then
+sys:math(set, 0, 0) then
+sys:math(vset, reg1, 2, reg0) then
+sys:math(vset, reg1, 3, reg10) then
+sys:math(vset, reg1, 4, reg11) then
+sys:math(vset, reg1, 5, reg12) then
+sys:math(vset, reg1, 6, reg13) then
+sys:math(vset, reg1, 7, reg14) then
+sys:math(vset, reg1, 8, reg15) then
+sys:math(vset, reg1, 9, reg0) then
+sys:math(vset, reg1, 10, reg0) then
+sys:math(vset, reg1, 11, reg0) then
+
+# ── 三 · 初始化 持续越阈诊_基：槽0=基线0 槽1=预警阈5 槽2=告警阈10 ──
+sys:crystallize(log, 持续越阈诊_基) then
+sys:into(1) then
+sys:math(set, 0, 0) then
+sys:math(vset, reg1, 0, reg0) then
+sys:math(set, 0, 5) then
+sys:math(vset, reg1, 1, reg0) then
+sys:math(set, 0, 10) then
+sys:math(vset, reg1, 2, reg0) then
+
+# ── 四·1 · 第1轮：x0(槽3) → 连越定跃 → 暂存 reg4/5/6，回写三累计（位值1）──
+sys:crystallize(log, 持续越阈诊_迹) then
+sys:into(1) then
+sys:math(vget, reg1, 3, reg0) then
+连越定跃(reg0, 持续越阈诊_迹) then
+sys:math(set, 4, reg8) then
+sys:math(set, 5, reg9) then
+sys:math(set, 6, reg10) then
+sys:crystallize(log, 持续越阈诊_迹) then
+sys:into(1) then
+sys:math(vget, reg1, 9, reg7) then
+sys:math(addto, 7, reg4) then
+sys:math(vset, reg1, 9, reg7) then
+sys:math(vget, reg1, 10, reg7) then
+sys:math(set, 11, reg5) then
+sys:math(subto, 11, reg7) then
+sys:math(set, 12, 0) then
+sys:cmp(13, reg11, reg12) then
+sys:clampreg(13, 0, 1, 13) then
+sys:math(set, 12, reg5) then
+sys:math(subto, 12, reg7) then
+sys:math(multo, 12, reg13) then
+sys:math(addto, 7, reg12) then
+sys:math(vset, reg1, 10, reg7) then
+sys:math(vget, reg1, 11, reg7) then
+sys:math(set, 12, 1) then
+sys:math(multo, 12, reg4) then
+sys:math(addto, 7, reg12) then
+sys:math(vset, reg1, 11, reg7) then
+
+# ── 四·2 · 第2轮：x1(槽4) → 连越定跃 → 暂存 reg4/5/6，回写三累计（位值2）──
+sys:crystallize(log, 持续越阈诊_迹) then
+sys:into(1) then
+sys:math(vget, reg1, 4, reg0) then
+连越定跃(reg0, 持续越阈诊_迹) then
+sys:math(set, 4, reg8) then
+sys:math(set, 5, reg9) then
+sys:math(set, 6, reg10) then
+sys:crystallize(log, 持续越阈诊_迹) then
+sys:into(1) then
+sys:math(vget, reg1, 9, reg7) then
+sys:math(addto, 7, reg4) then
+sys:math(vset, reg1, 9, reg7) then
+sys:math(vget, reg1, 10, reg7) then
+sys:math(set, 11, reg5) then
+sys:math(subto, 11, reg7) then
+sys:math(set, 12, 0) then
+sys:cmp(13, reg11, reg12) then
+sys:clampreg(13, 0, 1, 13) then
+sys:math(set, 12, reg5) then
+sys:math(subto, 12, reg7) then
+sys:math(multo, 12, reg13) then
+sys:math(addto, 7, reg12) then
+sys:math(vset, reg1, 10, reg7) then
+sys:math(vget, reg1, 11, reg7) then
+sys:math(set, 12, 2) then
+sys:math(multo, 12, reg4) then
+sys:math(addto, 7, reg12) then
+sys:math(vset, reg1, 11, reg7) then
+
+# ── 四·3 · 第3轮：x2(槽5) → 连越定跃 → 暂存 reg4/5/6，回写三累计（位值4）──
+sys:crystallize(log, 持续越阈诊_迹) then
+sys:into(1) then
+sys:math(vget, reg1, 5, reg0) then
+连越定跃(reg0, 持续越阈诊_迹) then
+sys:math(set, 4, reg8) then
+sys:math(set, 5, reg9) then
+sys:math(set, 6, reg10) then
+sys:crystallize(log, 持续越阈诊_迹) then
+sys:into(1) then
+sys:math(vget, reg1, 9, reg7) then
+sys:math(addto, 7, reg4) then
+sys:math(vset, reg1, 9, reg7) then
+sys:math(vget, reg1, 10, reg7) then
+sys:math(set, 11, reg5) then
+sys:math(subto, 11, reg7) then
+sys:math(set, 12, 0) then
+sys:cmp(13, reg11, reg12) then
+sys:clampreg(13, 0, 1, 13) then
+sys:math(set, 12, reg5) then
+sys:math(subto, 12, reg7) then
+sys:math(multo, 12, reg13) then
+sys:math(addto, 7, reg12) then
+sys:math(vset, reg1, 10, reg7) then
+sys:math(vget, reg1, 11, reg7) then
+sys:math(set, 12, 4) then
+sys:math(multo, 12, reg4) then
+sys:math(addto, 7, reg12) then
+sys:math(vset, reg1, 11, reg7) then
+
+# ── 四·4 · 第4轮：x3(槽6) → 连越定跃 → 暂存 reg4/5/6，回写三累计（位值8）──
+sys:crystallize(log, 持续越阈诊_迹) then
+sys:into(1) then
+sys:math(vget, reg1, 6, reg0) then
+连越定跃(reg0, 持续越阈诊_迹) then
+sys:math(set, 4, reg8) then
+sys:math(set, 5, reg9) then
+sys:math(set, 6, reg10) then
+sys:crystallize(log, 持续越阈诊_迹) then
+sys:into(1) then
+sys:math(vget, reg1, 9, reg7) then
+sys:math(addto, 7, reg4) then
+sys:math(vset, reg1, 9, reg7) then
+sys:math(vget, reg1, 10, reg7) then
+sys:math(set, 11, reg5) then
+sys:math(subto, 11, reg7) then
+sys:math(set, 12, 0) then
+sys:cmp(13, reg11, reg12) then
+sys:clampreg(13, 0, 1, 13) then
+sys:math(set, 12, reg5) then
+sys:math(subto, 12, reg7) then
+sys:math(multo, 12, reg13) then
+sys:math(addto, 7, reg12) then
+sys:math(vset, reg1, 10, reg7) then
+sys:math(vget, reg1, 11, reg7) then
+sys:math(set, 12, 8) then
+sys:math(multo, 12, reg4) then
+sys:math(addto, 7, reg12) then
+sys:math(vset, reg1, 11, reg7) then
+
+# ── 四·5 · 第5轮：x4(槽7) → 连越定跃 → 暂存 reg4/5/6，回写三累计（位值16）──
+sys:crystallize(log, 持续越阈诊_迹) then
+sys:into(1) then
+sys:math(vget, reg1, 7, reg0) then
+连越定跃(reg0, 持续越阈诊_迹) then
+sys:math(set, 4, reg8) then
+sys:math(set, 5, reg9) then
+sys:math(set, 6, reg10) then
+sys:crystallize(log, 持续越阈诊_迹) then
+sys:into(1) then
+sys:math(vget, reg1, 9, reg7) then
+sys:math(addto, 7, reg4) then
+sys:math(vset, reg1, 9, reg7) then
+sys:math(vget, reg1, 10, reg7) then
+sys:math(set, 11, reg5) then
+sys:math(subto, 11, reg7) then
+sys:math(set, 12, 0) then
+sys:cmp(13, reg11, reg12) then
+sys:clampreg(13, 0, 1, 13) then
+sys:math(set, 12, reg5) then
+sys:math(subto, 12, reg7) then
+sys:math(multo, 12, reg13) then
+sys:math(addto, 7, reg12) then
+sys:math(vset, reg1, 10, reg7) then
+sys:math(vget, reg1, 11, reg7) then
+sys:math(set, 12, 16) then
+sys:math(multo, 12, reg4) then
+sys:math(addto, 7, reg12) then
+sys:math(vset, reg1, 11, reg7) then
+
+# ── 四·6 · 第6轮：x5(槽8) → 连越定跃 → 暂存 reg4/5/6，回写三累计（位值32）──
+sys:crystallize(log, 持续越阈诊_迹) then
+sys:into(1) then
+sys:math(vget, reg1, 8, reg0) then
+连越定跃(reg0, 持续越阈诊_迹) then
+sys:math(set, 4, reg8) then
+sys:math(set, 5, reg9) then
+sys:math(set, 6, reg10) then
+sys:crystallize(log, 持续越阈诊_迹) then
+sys:into(1) then
+sys:math(vget, reg1, 9, reg7) then
+sys:math(addto, 7, reg4) then
+sys:math(vset, reg1, 9, reg7) then
+sys:math(vget, reg1, 10, reg7) then
+sys:math(set, 11, reg5) then
+sys:math(subto, 11, reg7) then
+sys:math(set, 12, 0) then
+sys:cmp(13, reg11, reg12) then
+sys:clampreg(13, 0, 1, 13) then
+sys:math(set, 12, reg5) then
+sys:math(subto, 12, reg7) then
+sys:math(multo, 12, reg13) then
+sys:math(addto, 7, reg12) then
+sys:math(vset, reg1, 10, reg7) then
+sys:math(vget, reg1, 11, reg7) then
+sys:math(set, 12, 32) then
+sys:math(multo, 12, reg4) then
+sys:math(addto, 7, reg12) then
+sys:math(vset, reg1, 11, reg7) then
+
+# ── 五 · 末轮余量交 内观骨·自检分级（#wave 写 reg+15：其 vget 先写 5/6/7，不会冲掉 15）──
+sys:math(set, 11, reg4) then
+sys:math(set, 12, reg5) then
+sys:math(set, 13, reg6) then
+sys:math(set, 15, reg6) then
+自检分级(reg+15, 持续越阈诊_基) then
+sys:math(set, 14, reg8) then
+
+# ── 六 · 从节点取回三累计 + 末读数（槽8=x5），再一次性重排到 reg8..reg15 ──
+sys:crystallize(log, 持续越阈诊_迹) then
+sys:into(1) then
+sys:math(vget, reg1, 9, reg4) then
+sys:math(vget, reg1, 10, reg5) then
+sys:math(vget, reg1, 11, reg6) then
+sys:math(vget, reg1, 8, reg7) then
+sys:math(set, 8, reg11) then
+sys:math(set, 9, reg12) then
+sys:math(set, 10, reg13) then
+sys:math(set, 15, reg14) then
+sys:math(set, 11, reg4) then
+sys:math(set, 12, reg5) then
+sys:math(set, 13, reg6) then
+sys:math(set, 14, reg7) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then
+sys:result(reg14) then
+sys:result(reg15) then

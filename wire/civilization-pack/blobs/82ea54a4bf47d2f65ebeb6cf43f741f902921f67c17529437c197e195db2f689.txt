@@ -1,0 +1,10 @@
+### 14.1 五层封装
+
+```
+① 七夸克   quark_explore/crystallize/contrast/link/push/weigh/context
+             ★ 唯一真正动场的地方
+② 原语     sys:xxx（150 多个，还在加）。走夸克的会动场，sys:math 这类不走（正确）
+③ 力晶     名字 + 定义体 = 七夸克序列 + 可选五维参数
+④ 库力晶   多个力晶放一个 .wu
+⑤ 程序     pain then …
+```

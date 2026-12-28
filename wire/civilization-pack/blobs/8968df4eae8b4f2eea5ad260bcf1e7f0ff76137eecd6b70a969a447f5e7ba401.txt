@@ -1,0 +1,5 @@
+### F5 待运行｜认知_非门.wu:9–13｜删了不变即无影响
+- 锚：`sys:math(set, 2, reg0)`／`sys:math(set, 3, reg1)`／`sys:math(set, 8, 0)`／`sys:math(set, 0, reg2)`／`sys:math(set, 1, reg3)`
+- 读法：L9–10 存 reg2=reg0、reg3=reg1；L11 只写 reg8；L12–13 reg0=reg2、reg1=reg3 → 恒等往返，net 0。
+  L14 `sys:when_lt(0, 1)` 只读 reg0/reg1（坐标体检.wu:39–41 实测注释）→ 删 L9/10/12/13 后比较的两个值不变。
+- 判据：删了不变即无影响；判据原文要求「删了跑一遍」→ 记待运行，不写成已证。

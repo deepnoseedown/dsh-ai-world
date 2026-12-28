@@ -1,0 +1,148 @@
+# 用途: 认知_假设撤回诊 —— 回溯/八皇后背后的认知链（不是写算法）：敢假设试探→遇冲突即识别→不陷沉没成本→撤回并换候选→步数预算耗尽就停
+# v: 1
+# 口径: 入 c=当前候选是否冲突(0/1，越界夹0..1)、s=已试探步数(≥0)、B=步数预算(≥0)、r=同层剩余候选数(≥0)、k=撤回上一级成本(步,≥0)、h=可回退层级数(≥0)；M=max(B−s,0)；stepOK=[M≥1]；hasSib=[r≥1]；canUp=[h≥1]；retAfford=[M≥k]；优先级：stepOK=0→停(R3)；stepOK=1且c=0→继续试探(A0,R0)；c=1且hasSib=1→换候选(A1,R1)；c=1且hasSib=0且canUp=0→停(R4穷尽)；c=1且hasSib=0且canUp=1且retAfford=1→撤回上一级(A2,R2,D1)；c=1且hasSib=0且canUp=1且retAfford=0→停(R5回退成本超余量)；F=stepOK×canUp×retAfford
+# in: 6 => reg0=c(当前候选冲突位0/1)；reg1=s(已试探步数)；reg2=B(步数预算)；reg3=r(同层剩余候选数)；reg4=k(撤回上一级成本)；reg5=h(可回退层级数)
+# out: 5 => reg8=A(行动码0继续试探/1换候选/2撤回上一级/3停)；reg9=R(原因码0无冲突继续/1冲突换候选/2冲突无同层撤回上一级/3预算耗尽或不足停/4冲突无同层且无上级停/5回退成本超余量停)；reg10=D(本次撤回深度，撤回=1否则0)；reg11=M(预算余量=max(B−s,0))；reg12=F(回退可行位=stepOK且canUp且retAfford)
+# 认知链卡: ①认知动作=假设试探与可撤回承诺：在不确定搜索中敢选一个候选先走，冲突不是失败而是撤回信号，撤回到上层换候选而不是为已走的路辩护。不是写八皇后/回溯算法，不生成棋盘、不枚举排列；只裁「当前这一步该继续、换候选、撤回还是停」。
+# 认知链卡·成立条件: 冲突读数可信(c∈{0,1})、步数/预算/剩余候选/回退成本/可回退层级由外部计数给出；只要预算余量≥1就能继续试探或换候选；撤回上一级还要有上级(canUp=1)且余量足以支付回退成本(M≥k)；等号 M=k 与 r=1、h=1 算够。
+# 认知链卡·失效边界: 预算耗尽/不足(M<1，含 s≥B)→必停R3，哪怕回退成本为0或还有候选也不借步；冲突且同层无候选且无上级(h=0)→停R4穷尽；有上级但回退成本>余量(M<k)→停R5，不借钱回退；冲突但同层仍有候选时永远先换候选(R1)，不因已耗步数多而留任冲突候选(沉没成本不参与决策，只余量M进判断)；只裁行动，不验冲突读数真伪、不产生候选、不搜索问题空间。
+# 认知链卡·可迁移场景: 约束满足/排列类回溯(八皇后、数独、图着色)的下一步裁断；方案受挫时的换方案与回滚；多级缓存/事务/流水线的失败回退；预算受限的试错与探索(材料实验、调参、排障假设检验)；任何「候选+冲突+预算+回退代价」的可撤回试探过程。
+# 认知链卡·外部用例与反例: 人工手推20例见下与.cases。反例1(沉没成本)：1,100,1000,1,500,1→1,1,0,900,1，已耗100步遇冲突仍立即换同层候选；反例2：1,500,1000,0,400,3→2,2,1,500,1，已耗500步仍按余量够而撤回；反例3(预算优先)：1,10,10,0,0,2→3,3,0,0,0，余量0时即使回退成本0也停；反例4(穷尽优先于成本)：1,2,10,0,9,0→3,4,0,8,0，无上级报R4不是R5；反例5(成本边界)：1,4,10,0,6,1→2,2,1,6,1等号可退，1,4,10,0,8,1→3,5,0,6,0超余量停。
+# 用例: 0,3,10,2,2,1 => 0,0,0,7,1
+# 用例: 1,3,10,3,2,1 => 1,1,0,7,1
+# 用例: 1,3,10,0,2,2 => 2,2,1,7,1
+# 用例: 0,10,10,5,1,3 => 3,3,0,0,0
+# 用例: 1,12,10,5,1,3 => 3,3,0,0,0
+# 用例: 1,0,5,0,2,0 => 3,4,0,5,0
+# 用例: 1,4,10,0,8,1 => 3,5,0,6,0
+# 用例: 1,4,10,0,6,1 => 2,2,1,6,1
+# 用例: 1,10,10,0,0,2 => 3,3,0,0,0
+# 用例: 1,9,10,0,1,2 => 2,2,1,1,1
+# 用例: 1,9,10,1,5,0 => 1,1,0,1,0
+# 用例: 1,2,10,0,9,0 => 3,4,0,8,0
+# 用例: 0,0,1,0,0,0 => 0,0,0,1,0
+# 用例: 1,0,1,0,2,1 => 3,5,0,1,0
+# 用例: 1,100,1000,1,500,1 => 1,1,0,900,1
+# 用例: 1,500,1000,0,400,3 => 2,2,1,500,1
+# 用例: 2,-5,10,2,3,1 => 1,1,0,10,1
+# 用例: 1,1,10,-2,3,1 => 2,2,1,9,1
+# 用例: 1,2,10,0,0,1 => 2,2,1,8,1
+# 用例: -1,4,4,0,0,5 => 3,3,0,0,0
+# check: A/R 由 stepOK、c、hasSib、canUp、retAfford 五个0/1指示量互斥合成；continue=(1−c)×stepOK；switch=stepOK×c×[r≥1]；retreat=stepOK×c×(1−hasSib)×canUp×[M≥k]；stopBudget=1−stepOK；stopExhaust=stepOK×c×(1−hasSib)×(1−canUp)；stopCost=stepOK×c×(1−hasSib)×canUp×(1−retAfford)；A=switch+2×retreat+3×stop；R=switch+2×retreat+3×stopBudget+4×stopExhaust+5×stopCost；M=max(B−s,0)；F=stepOK×canUp×retAfford。预算耗尽压过一切；冲突换候选优先于撤回；无上级(穷尽)优先于回退成本不足；等号算够(r=1/h=1/M=k/M=1)。沉没成本反例15/16：已耗100或500步仍按冲突和余量行动，不因已耗多而赖在冲突候选上；负值/越界输入先归一化(c夹0..1，其余夹≥0)。
+# 模式: call
+# 背景: 查重(wire_ask「假设试探 遇冲突识别 沉没成本 撤回换候选 步数预算停 回溯 八皇后 认知程序」只命中子榜·工位7用法、认知库README、chronicle-world回溯词条，无同义程序；wire_find 假设撤回=0、沉没成本=0、八皇后=0、回溯仅1条审账无关实体；程序名全表grep 回溯/八皇后/沉没成本/试探=0命中)；现有 认知_边界收缩诊 管有序区间减半不变量，认知_可靠承诺诊 管固化承诺/前提破撤回，认知_弃权闸 管是否输出，均不做「试探候选遇冲突→换候选/逐级撤回/预算停」的回溯裁断；故补此纯正认知程序
+# 寄存器: 入参 reg0..5 原地归一化；M→reg6；指示量 stepOK→reg9、hasSib→reg10、canUp→reg11、retAfford→reg12；conflict→reg13、noSibConflict→reg14、retreat→reg15；临时 reg1..5,7,8；结果暂存 A→reg11、R→reg13、D→reg14、M→reg15、F→reg12；内观骨·自检偏差只占1,2,3,5..10，不碰0,4,11..15；调用后重排到 reg8..12
+# 边界: 只裁当前行动，不验冲突读数真伪、不生成/排序候选、不搜问题空间、不改写已耗步数；步数/预算/候选/成本按给定数，建议非负整数；c越界夹取；原因码只给首个命中类别；R1换候选不扣候选成本(只判余量≥1)；回退成本k=0时仍需余量≥1(预算耗尽优先R3)；F只是回退可行性，不等于已撤回
+# 来源: 人工算
+# 来源说明: 按上述口径逐例手推20例(c/s/B/r/k/h→A/R/D/M/F)，不跑程序抄数
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参归一化：c夹0..1；s,B,r,k,h夹至≥0
+sys:clampreg(0, 0, 1, 0) then
+sys:clampreg(1, 0, 1000000000000000, 1) then
+sys:clampreg(2, 0, 1000000000000000, 2) then
+sys:clampreg(3, 0, 1000000000000000, 3) then
+sys:clampreg(4, 0, 1000000000000000, 4) then
+sys:clampreg(5, 0, 1000000000000000, 5) then
+
+# 1 预算余量 M=max(B−s,0)→reg6
+sys:math(set, 6, reg2) then
+sys:math(subto, 6, reg1) then
+sys:clampreg(6, 0, 1000000000000000, 6) then
+
+# 2 指示量：stepOK=[M≥1]→reg9；hasSib=[r≥1]→reg10；canUp=[h≥1]→reg11；retAfford=[M≥k]→reg12
+sys:math(set, 8, 1) then
+sys:cmp(7, reg6, reg8) then
+sys:math(addto, 7, 1) then
+sys:clampreg(7, 0, 1, 9) then
+sys:cmp(7, reg3, reg8) then
+sys:math(addto, 7, 1) then
+sys:clampreg(7, 0, 1, 10) then
+sys:cmp(7, reg5, reg8) then
+sys:math(addto, 7, 1) then
+sys:clampreg(7, 0, 1, 11) then
+sys:cmp(7, reg6, reg4) then
+sys:math(addto, 7, 1) then
+sys:clampreg(7, 0, 1, 12) then
+
+# 3 分类指示量：conflict=stepOK×c→reg13；noSibConflict=conflict×(1−hasSib)→reg14；retreat=noSibConflict×canUp×retAfford→reg15
+sys:math(set, 13, reg9) then
+sys:math(multo, 13, reg0) then
+sys:math(set, 14, 1) then
+sys:math(subto, 14, reg10) then
+sys:math(multo, 14, reg13) then
+sys:math(set, 15, reg14) then
+sys:math(multo, 15, reg11) then
+sys:math(multo, 15, reg12) then
+
+# 4 continue→reg7；switchCand→reg8；stopBudget→reg1；stopExhaust→reg2；stopCost→reg3；stopTotal→reg4
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg0) then
+sys:math(multo, 7, reg9) then
+sys:math(set, 8, reg13) then
+sys:math(multo, 8, reg10) then
+sys:math(set, 1, 1) then
+sys:math(subto, 1, reg9) then
+sys:math(set, 2, 1) then
+sys:math(subto, 2, reg11) then
+sys:math(multo, 2, reg14) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg12) then
+sys:math(multo, 3, reg14) then
+sys:math(multo, 3, reg11) then
+sys:math(set, 4, reg1) then
+sys:math(addto, 4, reg2) then
+sys:math(addto, 4, reg3) then
+
+# 5 F=stepOK×canUp×retAfford→reg12；A=switchCand+2×retreat+3×stopTotal→reg11
+sys:math(set, 5, reg9) then
+sys:math(multo, 5, reg11) then
+sys:math(multo, 5, reg12) then
+sys:math(set, 12, reg5) then
+sys:math(set, 11, reg8) then
+sys:math(set, 5, reg15) then
+sys:math(multo, 5, 2) then
+sys:math(addto, 11, reg5) then
+sys:math(set, 5, reg4) then
+sys:math(multo, 5, 3) then
+sys:math(addto, 11, reg5) then
+
+# 6 R=switchCand+2×retreat+3×stopBudget+4×stopExhaust+5×stopCost→reg13；D=retreat→reg14；M→reg15
+sys:math(set, 13, reg8) then
+sys:math(set, 5, reg15) then
+sys:math(multo, 5, 2) then
+sys:math(addto, 13, reg5) then
+sys:math(set, 5, reg1) then
+sys:math(multo, 5, 3) then
+sys:math(addto, 13, reg5) then
+sys:math(set, 5, reg2) then
+sys:math(multo, 5, 4) then
+sys:math(addto, 13, reg5) then
+sys:math(set, 5, reg3) then
+sys:math(multo, 5, 5) then
+sys:math(addto, 13, reg5) then
+sys:math(set, 14, reg15) then
+sys:math(set, 15, reg6) then
+
+# 7 真实轨迹：内观骨·自检偏差，预算余量M对基线1(还能走一步的阈值)/容差0自检
+sys:crystallize(log, 假设撤回_基) then
+sys:into(1) then
+sys:math(set, 0, 1) then
+sys:math(vset, reg1, 0, reg0) then
+sys:math(set, 0, 0) then
+sys:math(vset, reg1, 1, reg0) then
+自检偏差(reg15, 假设撤回_基) then
+
+# 8 出参重排：8=A 9=R 10=D 11=M 12=F
+sys:math(set, 8, reg11) then
+sys:math(set, 9, reg13) then
+sys:math(set, 10, reg14) then
+sys:math(set, 11, reg15) then
+sys:math(set, 12, reg12) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

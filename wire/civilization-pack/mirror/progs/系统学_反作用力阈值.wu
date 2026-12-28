@@ -1,0 +1,26 @@
+# 用途: 系统学_反作用力阈值 —— 𝒢D1 阈值反作用律＋𝒢16 替代成本律（母系统何时从容忍转向压制替换）
+# v: 1
+# in: 5
+# out: 4
+# 界: 入 reg0=内部熵增 reg1=外部共振 reg2=定义权损耗 reg3=压制成本 reg4=替代成本（均0..1）；出 reg8=反作用力×100 reg9=高阈值位(≥0.5·L0) reg10=(压制−替代)×100 reg11=替换位(1=替代<压制)
+# check: reg8=100*r0*r1*r2；reg9=1 iff reg8≥50；reg10=100*(r3−r4)；reg11=1 iff r4<r3
+# 来源: 人工算——核心主库 𝒢D1 L1328-1336（反作用力=内部熵增×外部共振×定义权损耗；阈值由反作用力定）＋𝒢16 L1316-1322（替代成本低于压制成本→替换发生）
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 8, reg0) then
+sys:math(multo, 8, reg1) then
+sys:math(multo, 8, reg2) then
+sys:math(multo, 8, 100) then
+sys:math(set, 9, 0) then
+sys:math(set, 6, 50) then
+sys:when_ge(8, 6) then sys:math(set, 9, 1) then
+sys:math(set, 10, reg3) then
+sys:math(subto, 10, reg4) then
+sys:math(multo, 10, 100) then
+sys:math(set, 11, 0) then
+sys:when_lt(4, 3) then sys:math(set, 11, 1) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then

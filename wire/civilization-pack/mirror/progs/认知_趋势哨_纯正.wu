@@ -1,0 +1,68 @@
+# 用途: 认知_趋势哨_纯正 —— 只 import 认知库sssss 的趋势哨：对 本轮读数(reg0) 与 上次读数(reg1) 用骨下力晶 较昔量 求本轮增量/趋势，再用 自检偏差 以 0 为基线称增量是否越过阈值 10
+# v: 1
+# 模式: run
+# in: 2 => reg0=本轮读数 current；reg1=上次读数 previous
+# out: 8 => reg8=本轮值；reg9=上次值；reg10=本轮增量(current-previous)；reg11=趋势码(+1涨/0平/-1跌)；reg12=固定阈值10；reg13=阈值位(|增量|>10则1否则0)；reg14=显著趋势码(趋势码×阈值位)；reg15=记忆回读值(较昔量写回槽0后读回，应等于本轮值)
+# 用例: 120,100 => 120,100,20,1,10,1,1,120
+# 用例: 90,100 => 90,100,-10,-1,10,0,0,90
+# 用例: 100,100 => 100,100,0,0,10,0,0,100
+# 用例: 95,100 => 95,100,-5,-1,10,0,0,95
+# 用例: 100,80 => 100,80,20,1,10,1,1,100
+# 用例: 80,100 => 80,100,-20,-1,10,1,-1,80
+# 用例: 111,100 => 111,100,11,1,10,1,1,111
+# 用例: 109,100 => 109,100,9,1,10,0,0,109
+# 来源: 人工算
+# 来源说明: 按定义手推，不看程序：增量=current-previous；趋势码=sign(增量)；阈值位=(|增量|>10)严格大于；显著趋势码=趋势码×阈值位；记忆回读值应等于本轮值。逐条覆盖涨/跌/平、阈值内外、正负边界10与11、9。
+# 认知层: 度量骨·较昔量（crystallize+contrast，读槽0旧值→算增量 reg8/趋势 reg9→写回槽0）；内观骨·自检偏差（crystallize+contrast，把增量与容忍阈值10比较，出 reg8=增量 reg9=超阈位）；两者均是认知库sssss 骨下力晶，体内走 sys:crystallize 等七夸克原语。
+# 纯正口径: 只 import 认知库sssss；不 import 世界库/基础库/任何其他库；不读世界文件，不依赖世界侧旧 趋势哨 的跨运行壳网记忆；输入由调用方给，记忆槽每次显式播种，QIYUAN_NOSAVE=1 下可稳定复算。
+# 槽约定: 记忆节点 认知_趋势哨_纯正_记忆 槽0=读数（每次运行先写 reg1，较昔量 读后写回 reg0，末尾回读）；阈节点 认知_趋势哨_纯正_阈 槽0=基线0、槽1=容忍阈值10（每次运行显式写）。
+# 寄存器纪律: 较昔量 占 1,2,3,5,6,8,9；自检偏差 占 2,3,5,6,7,8,9,10；本轮/上次 暂存 13/14，增量/趋势 暂存 11/12，阈值位暂存 4，显著趋势码暂存 10；最后重排到 reg8..15（证明机只读 reg8 起连续 8 个）。reg10 原存显著趋势码，故先搬到 reg14 再写增量出参。
+# 边界: 固定阈值10；|增量|=10 不算越阈（自检偏差严格大于）；趋势为0时显著趋势码必为0；阈值位只标显著不标好坏。
+# 回滚: 新建本文件与同名 .cases；删去两文件即回滚；未改库、main.c、其他程序，未做备份。
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+# ── 一 · 先搬走入参（后续 into(1)/认知力晶会占低寄存器）──
+sys:math(set, 13, reg0) then
+sys:math(set, 14, reg1) then
+# ── 二 · 度量骨·较昔量：显式播种槽0=上次值，读回后写本轮值；出 增量(reg8)/趋势(reg9) ──
+sys:crystallize(log, 认知_趋势哨_纯正_记忆) then
+sys:into(1) then
+sys:math(set, 5, reg14) then
+sys:math(vset, reg1, 0, reg5) then
+较昔量(reg13, 认知_趋势哨_纯正_记忆) then
+sys:math(set, 11, reg8) then
+sys:math(set, 12, reg9) then
+# ── 三 · 内观骨·自检偏差：基线0、容忍阈值10；对增量称 |增量|>10 的阈值位 ──
+sys:crystallize(log, 认知_趋势哨_纯正_阈) then
+sys:into(1) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 0, reg5) then
+sys:math(set, 5, 10) then
+sys:math(vset, reg1, 1, reg5) then
+自检偏差(reg11, 认知_趋势哨_纯正_阈) then
+sys:math(set, 4, reg9) then
+# ── 四 · 显著趋势码 = 趋势码 × 阈值位（无分支算术）──
+sys:math(set, 10, reg12) then
+sys:math(multo, 10, reg4) then
+# ── 五 · 回读记忆槽0（较昔量 已写回本轮值）──
+sys:crystallize(log, 认知_趋势哨_纯正_记忆) then
+sys:into(1) then
+sys:math(vget, reg1, 0, reg15) then
+# ── 六 · 出参重排到 reg8..reg15 ──
+sys:math(set, 8, reg13) then
+sys:math(set, 9, reg14) then
+sys:math(set, 14, reg10) then
+sys:math(set, 10, reg11) then
+sys:math(set, 11, reg12) then
+sys:math(set, 12, 10) then
+sys:math(set, 13, reg4) then
+# reg15 已是回读值
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then
+sys:result(reg14) then
+sys:result(reg15)

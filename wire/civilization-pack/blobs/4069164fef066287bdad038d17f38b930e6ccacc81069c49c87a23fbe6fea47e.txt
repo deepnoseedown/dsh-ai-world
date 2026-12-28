@@ -1,0 +1,8 @@
+## 四、来源（领域证据，只作矿）
+
+- Saffran 等统计学习／切词综述: https://zenodo.org/records/15761073/files/TheoreticalCrossroads.pdf?download=1
+- 行为主义模仿／练习／反馈与先天论对照: https://www.eltereader.hu/media/2020/07/Vakula_WEB.pdf
+- 语言习得与关键期讲义: https://compneurolinglab.github.io/Lecture_Slides/LT5903/lecture8.pdf
+- 共同注意与词汇发展: https://theses.hal.science/tel-01271358v1/file/These_DA_SILVA_Christine_2014.pdf
+- 词汇爆炸（17–24 个月）: https://morethesis.unimore.it/theses/available/etd-03112024-201127/unrestricted/Boselli_Anna_TESI_SFP.pdf
+- 语言习得框架综述: https://www.cell.com/trends/cognitive-science/fulltext/s1364-6613(25)00142-1

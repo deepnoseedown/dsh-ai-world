@@ -1,0 +1,13 @@
+## Ω-胚种-解构-例外-建构
+
+髓：核：解构问题叙事→寻找例外时刻→以例外为基础建构行动步骤
+链：#[Ω-胚种-解构-例外-建构] 代码投影 ｜ 核：解构问题叙事→寻找例外时刻→以例外为基础建构行动步骤 ｜ 变异口：解构深度、例外搜索范围、建构步长 ｜ 未竟故事：建构的方案是否必然优于原问题叙事？ ｜ """ ｜ from typing import List, Dict, Optional ｜ from dataclasses import dataclass ｜ @dataclass ｜ class ProblemNarrative: ｜ description: str ｜ 固化标签: List[str] ｜ 发生频率: str  # "总是"/"经常"/"有时" ｜ 影响范围: List[str] ｜ @dataclass ｜ class ExceptionMoment: ｜ description: str ｜ context: Dict[str, str] ｜ outcome: str ｜ frequency: int ｜ @dataclass ｜ class ActionStep: ｜ description: str ｜ based_on: str  # 基于哪个例外 ｜ difficulty: int  # 1-5 ｜ timeframe: str   # "今天"/"本周"/"本月" ｜ class DeconstructExceptionConstruct: ｜ def __init__(self): ｜ self.problem_history: List[ProblemNarrative] = [] ｜ self.exception_library: List[ExceptionMoment] = [] ｜ self.action_plans: List[List[ActionStep]] = [] ｜ def deconstruct(self, narrative: ProblemNarrative) -> Dict: ｜ """解构问题叙事，从固化标签转为可应对课题"""
+判据：查 Ω-胚种-解构-例外-建构 是否给出原文所给字段：核、变异口。
+钥：Ω-胚种-解构-例外-建构 核 变异口
+界：只适用 Ω-胚种-解构-例外-建构 条目；超出该条目所述则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：11胚种网络/《胚种代码投影层》.txt:647-679
+抓时：2026-12-26T06:19:19.409Z
+骨谱：3735579d2a8ba0f7
+层：L3
+批：11胚种网络-20261226-04

@@ -1,0 +1,25 @@
+# 占用: reg0..reg0（数几行/数字/数出现几次 写 reg0；2026-12-15 库岗 补结果位）
+# 2026-12-15 库岗（任务箱第2/3条）：文本库原来全是 sys 副作用型、无结果位，
+#   读 reg0 恒得 -1（explore 越界时的报警值）。返回位取「体内最后写寄存器的动作」，
+#   所以每条末尾补 sys:math(set, 0, reg0) 把结果固定落到 reg0；另补「数出现几次」。
+数几行:
+sys:explore(file, #wave) then sys:weigh(time) then sys:lines then sys:math(set, 0, reg0) then
+
+数字:
+sys:countfile(#wave, #amber) then sys:math(set, 0, reg8) then
+# 界：证明过的只有「路径」这一参。调用时第二个实参必须写成字面量（形如 reg9 会被解释器当寄存器取值：
+#   实测 countfile(...,reg3) 数的是 "0" 而不是 reg3 里存的字）；且「数字」走 explore 槽，>4095 字节文件给 -1。
+#   要数确切次数用 数出现几次（它与 数几行 同样只吃单参 #wave）。
+
+# 数出现几次(路径, 词)：全文流式数，不吃 4096 槽（explore+count 对 >4095 字节文件只给 -1）
+数出现几次:
+sys:countfile(#wave, #amber) then sys:math(set, 0, reg8) then
+
+有字吗:
+sys:explore(file, #wave) then sys:weigh(time) then sys:shell_find(#amber) then
+
+看开头:
+sys:explore(file, #wave) then sys:weigh(time) then sys:slice(0, #amber) then
+
+看全文:
+sys:explore(file, #wave) then sys:weigh(time) then sys:console_last then

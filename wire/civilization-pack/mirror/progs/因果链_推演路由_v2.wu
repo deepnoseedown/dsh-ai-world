@@ -1,0 +1,203 @@
+# 用途: 因果链_推演路由_v2 —— 推演模型 v1 落地：2 入(S,D)＋条件位缺省；现23壳库同域真壳数与旧47源池纯命中数分列；下一步码
+# v: 3
+# 口径: 入 reg0=起点码S（1差 2连 3空 4衡 5压 6晶 7涨） reg1=域码D（0审计 1商业 2法律 3其他）
+#   条件位缺省：差→候选{1,4}；晶→候选{7,8}；连→2；空→3；衡→5；压→6；涨→无模板；越界→状态3
+#   出 reg8=元链A reg9=元链B（仅 差/晶 有B，否则0） reg10=现库同域真壳A reg11=真壳B reg12=旧47源池纯命中A reg13=源池B
+#   reg14=状态码：0单候选·有域壳｜1单候选·域壳缺[未]｜2双候选·缺[未]｜3缺[未]（无模板/入越界）
+#   reg15=下一步码：0抄髓（单候选+真壳A≥1）｜1骨架兜底（单候选+真壳0+A∈{1..7}）｜2留候选·缺[未]（单候选+真壳0+无骨架，链8）｜3换镜/无模板｜4先补条件位或锚（双候选）
+#   现23壳库：审计 链1..7→1（W3-ROOT-40..46）；法律 链1→2（LAW-ROOT-01,08）链2..7→1（LAW-ROOT-09..14）；商业0；元层骨架 链1..7 各1 只作兜底位、不入同域数；壳·审计失败链簇（缺衡→盲→跃）不属元链1-8；共 4+14+5=23
+#   旧47源池：审计 1..7→1；商业 1→10 2→6 3→4 4..7→3；法律 1→2 2..7→1；链8/其他→0
+# in: 2
+# out: 8
+# check: S=1→A1 B4；2→A2；3→A3；4→A5；5→A6；6→A7 B8；7→无。真壳=wRange×[1≤x≤7]+[D=2]×[x=1]，wRange=D∈{0,2}。源池=wR·inRange+w1·[x=1]+w2·[x=2]+w3·[x=3]（审计1,0,0,0｜商业3,7,3,1｜法律1,1,0,0）；B 同式。状态/下一步码见口径
+# 来源: 卷·因果链·推演模型·2026·12·27（§一 L7、§二 L10-22）；壳库=知识大陆/因果链·壳库扩卷·2026·12·27.md L1-3,L177-180＋因果链·壳例卷·2026·12·27.md L5-51＋因果链·壳库扩卷二·2026·12·27.md L1-3,L59-70,L94-98（23壳：+元链3/4/5/6骨架+LAW-ROOT-01）；源池=_tmp/学科发展-因果链/dev-gui/归链统计.json 元链.ids；_tmp/学科发展-因果链/round3-model/基线实验与V1提案.md
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+# 1) 出默认
+sys:math(set, 8, 0) then
+sys:math(set, 9, 0) then
+sys:math(set, 10, 0) then
+sys:math(set, 11, 0) then
+sys:math(set, 12, 0) then
+sys:math(set, 13, 0) then
+sys:math(set, 14, 3) then
+sys:math(set, 15, 3) then
+# 2) 按 S 路由（条件缺省：差→{1,4}，晶→{7,8}）
+sys:math(set, 4, 1) then
+sys:when_eq(0, 4) then sys:math(set, 8, 1) then
+sys:when_eq(0, 4) then sys:math(set, 9, 4) then
+sys:math(set, 4, 2) then
+sys:when_eq(0, 4) then sys:math(set, 8, 2) then
+sys:math(set, 4, 3) then
+sys:when_eq(0, 4) then sys:math(set, 8, 3) then
+sys:math(set, 4, 4) then
+sys:when_eq(0, 4) then sys:math(set, 8, 5) then
+sys:math(set, 4, 5) then
+sys:when_eq(0, 4) then sys:math(set, 8, 6) then
+sys:math(set, 4, 6) then
+sys:when_eq(0, 4) then sys:math(set, 8, 7) then
+sys:when_eq(0, 4) then sys:math(set, 9, 8) then
+# 3) wRange：D=0审计 或 D=2法律 → 1，否则 0（reg5）
+sys:math(set, 5, 0) then
+sys:math(set, 4, 0) then
+sys:when_eq(1, 4) then sys:math(set, 5, 1) then
+sys:math(set, 4, 2) then
+sys:when_eq(1, 4) then sys:math(set, 5, 1) then
+# 4) 真壳A=wRange×[1≤A≤7] → reg10
+sys:math(set, 2, reg8) then
+sys:math(set, 3, 0) then
+sys:math(set, 4, 0) then
+sys:when_lt(4, 2) then sys:math(set, 3, 1) then
+sys:math(set, 4, 8) then
+sys:math(set, 6, 0) then
+sys:when_lt(2, 4) then sys:math(set, 6, 1) then
+sys:math(multo, 3, reg6) then
+sys:math(multo, 3, reg5) then
+sys:math(set, 6, 0) then
+sys:math(set, 4, 2) then
+sys:when_eq(1, 4) then sys:math(set, 6, 1) then
+sys:math(set, 7, 0) then
+sys:math(set, 4, 1) then
+sys:when_eq(2, 4) then sys:math(set, 7, 1) then
+sys:math(multo, 7, reg6) then
+sys:math(addto, 3, reg7) then
+sys:math(set, 10, reg3) then
+# 5) 真壳B → reg11
+sys:math(set, 2, reg9) then
+sys:math(set, 3, 0) then
+sys:math(set, 4, 0) then
+sys:when_lt(4, 2) then sys:math(set, 3, 1) then
+sys:math(set, 4, 8) then
+sys:math(set, 6, 0) then
+sys:when_lt(2, 4) then sys:math(set, 6, 1) then
+sys:math(multo, 3, reg6) then
+sys:math(multo, 3, reg5) then
+sys:math(set, 6, 0) then
+sys:math(set, 4, 2) then
+sys:when_eq(1, 4) then sys:math(set, 6, 1) then
+sys:math(set, 7, 0) then
+sys:math(set, 4, 1) then
+sys:when_eq(2, 4) then sys:math(set, 7, 1) then
+sys:math(multo, 7, reg6) then
+sys:math(addto, 3, reg7) then
+sys:math(set, 11, reg3) then
+# 6) 源池域权：reg14=wR reg15=w1 reg6=w2 reg7=w3
+sys:math(set, 14, 0) then
+sys:math(set, 15, 0) then
+sys:math(set, 6, 0) then
+sys:math(set, 7, 0) then
+sys:math(set, 4, 0) then
+sys:when_eq(1, 4) then sys:math(set, 14, 1) then
+sys:math(set, 4, 1) then
+sys:when_eq(1, 4) then sys:math(set, 14, 3) then
+sys:when_eq(1, 4) then sys:math(set, 15, 7) then
+sys:when_eq(1, 4) then sys:math(set, 6, 3) then
+sys:when_eq(1, 4) then sys:math(set, 7, 1) then
+sys:math(set, 4, 2) then
+sys:when_eq(1, 4) then sys:math(set, 14, 1) then
+sys:when_eq(1, 4) then sys:math(set, 15, 1) then
+# 7) 源池A → reg12
+sys:math(set, 2, reg8) then
+sys:math(set, 3, 0) then
+sys:math(set, 4, 0) then
+sys:when_lt(4, 2) then sys:math(set, 3, 1) then
+sys:math(set, 4, 8) then
+sys:math(set, 5, 0) then
+sys:when_lt(2, 4) then sys:math(set, 5, 1) then
+sys:math(multo, 3, reg5) then
+sys:math(set, 5, reg14) then
+sys:math(multo, 5, reg3) then
+sys:math(set, 3, 0) then
+sys:math(set, 4, 1) then
+sys:when_eq(2, 4) then sys:math(set, 3, 1) then
+sys:math(multo, 3, reg15) then
+sys:math(addto, 5, reg3) then
+sys:math(set, 3, 0) then
+sys:math(set, 4, 2) then
+sys:when_eq(2, 4) then sys:math(set, 3, 1) then
+sys:math(multo, 3, reg6) then
+sys:math(addto, 5, reg3) then
+sys:math(set, 3, 0) then
+sys:math(set, 4, 3) then
+sys:when_eq(2, 4) then sys:math(set, 3, 1) then
+sys:math(multo, 3, reg7) then
+sys:math(addto, 5, reg3) then
+sys:math(set, 12, reg5) then
+# 8) 源池B → reg13
+sys:math(set, 2, reg9) then
+sys:math(set, 3, 0) then
+sys:math(set, 4, 0) then
+sys:when_lt(4, 2) then sys:math(set, 3, 1) then
+sys:math(set, 4, 8) then
+sys:math(set, 5, 0) then
+sys:when_lt(2, 4) then sys:math(set, 5, 1) then
+sys:math(multo, 3, reg5) then
+sys:math(set, 5, reg14) then
+sys:math(multo, 5, reg3) then
+sys:math(set, 3, 0) then
+sys:math(set, 4, 1) then
+sys:when_eq(2, 4) then sys:math(set, 3, 1) then
+sys:math(multo, 3, reg15) then
+sys:math(addto, 5, reg3) then
+sys:math(set, 3, 0) then
+sys:math(set, 4, 2) then
+sys:when_eq(2, 4) then sys:math(set, 3, 1) then
+sys:math(multo, 3, reg6) then
+sys:math(addto, 5, reg3) then
+sys:math(set, 3, 0) then
+sys:math(set, 4, 3) then
+sys:when_eq(2, 4) then sys:math(set, 3, 1) then
+sys:math(multo, 3, reg7) then
+sys:math(addto, 5, reg3) then
+sys:math(set, 13, reg5) then
+# 9) 状态码 → reg14（覆盖 wR）：默认3；真壳A≥1→0；真壳A=0→1；A=0→3；B>0→2
+sys:math(set, 14, 3) then
+sys:math(set, 4, 1) then
+sys:when_ge(10, 4) then sys:math(set, 14, 0) then
+sys:math(set, 4, 0) then
+sys:when_eq(10, 4) then sys:math(set, 14, 1) then
+sys:when_eq(8, 4) then sys:math(set, 14, 3) then
+sys:when_lt(4, 9) then sys:math(set, 14, 2) then
+# 10) 下一步码 → reg15（覆盖 w1）：默认3；状态0→0；状态2→4；状态1→(A∈{1..7}?1:2)
+sys:math(set, 5, 0) then
+sys:math(set, 4, 0) then
+sys:when_lt(4, 8) then sys:math(set, 5, 1) then
+sys:math(set, 6, 0) then
+sys:math(set, 4, 8) then
+sys:when_lt(8, 4) then sys:math(set, 6, 1) then
+sys:math(multo, 5, reg6) then
+sys:math(set, 4, 2) then
+sys:math(subto, 4, reg5) then
+sys:math(set, 5, reg4) then
+sys:math(set, 15, 3) then
+sys:math(set, 4, 0) then
+sys:when_eq(14, 4) then sys:math(set, 15, 0) then
+sys:math(set, 4, 2) then
+sys:when_eq(14, 4) then sys:math(set, 15, 4) then
+sys:math(set, 4, 1) then
+sys:when_eq(14, 4) then sys:math(set, 15, reg5) then
+# 11) D∉[0,3] → 清空出、状态3、下一步3
+sys:math(set, 3, 1) then
+sys:math(set, 4, 0) then
+sys:when_lt(1, 4) then sys:math(set, 3, 0) then
+sys:math(set, 4, 3) then
+sys:when_lt(4, 1) then sys:math(set, 3, 0) then
+sys:math(set, 4, 0) then
+sys:when_eq(3, 4) then sys:math(set, 8, 0) then
+sys:when_eq(3, 4) then sys:math(set, 9, 0) then
+sys:when_eq(3, 4) then sys:math(set, 10, 0) then
+sys:when_eq(3, 4) then sys:math(set, 11, 0) then
+sys:when_eq(3, 4) then sys:math(set, 12, 0) then
+sys:when_eq(3, 4) then sys:math(set, 13, 0) then
+sys:when_eq(3, 4) then sys:math(set, 14, 3) then
+sys:when_eq(3, 4) then sys:math(set, 15, 3) then
+# 12) 出八数：A,B,真壳A,真壳B,源池A,源池B,状态,下一步码
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then
+sys:math(get, 12) then
+sys:math(get, 13) then
+sys:math(get, 14) then
+sys:math(get, 15) then

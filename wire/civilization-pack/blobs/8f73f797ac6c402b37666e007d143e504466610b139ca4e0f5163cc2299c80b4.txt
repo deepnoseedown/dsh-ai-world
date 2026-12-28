@@ -1,0 +1,14 @@
+## 待收录
+
+看到的但还没想透的：
+
+| 来源 | 什么东西 | 卡在哪 |
+| - | - | - |
+| cubes `storage.js` | `Cell` + `Persister` + `PersistencePool`：值变更 → 标脏 → 批量刷盘 | 链条怎么设计的还没理清 |
+| cubes `world.js` | 光照传播（26 条射线、队列、反射率、反向 AO） | 没看透「间接光」怎么近似 |
+| cubes `world-render.js` | `RenderBundle`：「什么时候重算」和「重算什么」分开 | 模式还没抽象出来 |
+| noa `world.js` | 三条队列 + `done1/2/3` + 删除跑两遍 | 已写进手册 3.1b，**但没实际跑过** |
+| noa `terrainMesher` | 反向 AO（面被挡但背面也空 → 算 0） | 为什么这样做是对的，还没想通 |
+| noa `terrainMesher` | 为什么 `maskCache` 是模块级 `Int16Array(16)` 还要按需扩容 | 复用的边界在哪没想清 |
+
+---

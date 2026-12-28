@@ -1,0 +1,9 @@
+## 宿主定时器 · 世界自己的钟（DSH_AUTO_TICK_MIN）
+
+髓：世界宿主里早就有一个定时器：index.js 的 TICK 段，环境变量 DSH_AUTO_TICK_MIN 默认 30 分钟；每轮只做过期租约回榜。
+
+链：setInterval 每 30 分钟 → 扫过期租约 → 有回榜才写 _自动tick.log（{ts,扫,改}）→ sf_clock 读状态（起没起 分钟 打了几次 最近）。
+
+判据：sf_clock 起没起=true、分钟=30、打了几次>0；_自动tick.log 有 {ts,扫,改} 凭证；实测 3 秒租约一分钟内自己回榜。
+
+界：它只做过期租约；不跑场程序（wu_world run）。要场 tick 得另接钩子（意见箱 缺：场tick 钩子）。原文在 _交接·工位制.md L146-148。

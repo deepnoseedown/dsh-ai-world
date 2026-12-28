@@ -1,0 +1,37 @@
+## 6. 当前状态与回滚点（采样 2026-12-17 23:50–23:52）
+
+髓：当前状态是某一刻的采样快照，回滚点与哈希必须在动手前重新核对再使用。
+机制：读文件哈希、字节数与 mtime → 对比最近备份哈希不同且为改前版本 → 需要时还原备份并 remove/install 或交 lead 重载 → 实调验回滚。
+判据：看当前文件 sha256 是否等于表内值、看备份是否与当前不同，判断回滚点是否还对得上。
+边界：表内哈希只适用采样时刻（2026-12-17 23:50–23:52）；世界在动或代码再改后不套用，反之会回滚错版本，否则先重算哈希。
+钥：回滚前核哈希，回滚后实调；候选待做按 lead 派单，不抢跑。
+
+**已完成交接（别回归）**
+- `features/insight.mjs`：`wire_ask` 问世界升级已落——A 主题 + B 全标签子串 + C 正文全文（含外源 file:line）+ D 壳网 recall 零候选兜底；默认 top3 短卡；0 命中标 `缺[未]` 并记意见箱；Q13 数据卡；瘦身两刀。终测 Top3 20/20、Top1 14/20。**别回归它。**
+- `features/box.mjs` / `letter.mjs` / `letteraudit.mjs`：信箱修复已落——`解帖` 唯一正本在 box；收件人判定共用 `建名表 + 找宿主`；读/删逐号；夹具 16/16。
+- `index.js` + `wu-runtime.mjs`：`wu_run`/`wu_call`/`wu_world` 三入口共享内核「跑吾语核心」已收敛；默认 `save:true` + 注 reg14；危险闸共享（wu_world 源码口也过）；`wu_world call` 出参读回修好（`# out` 尾注只取首整数）。
+
+**当前文件与回滚点**（回滚点都在 `E:\DeepSeek 工作区\_tmp\plugbase\backup\`；`_tmp\plugbase2\backup\` 为空）
+
+| 文件 | 当前字节 | 当前 sha256（前 16） | 最近备份（= 改前版本） | 备份字节 / sha256 前 16 |
+|---|---|---|---|---|
+| `index.js` | 861,123 | `420ADC9FD34F6332` | `index.js.bak-20261217154848` | 861,071 / `3E0E72F422A3A074` |
+| `wu-runtime.mjs` | 16,710 | `3255F0E321480B03` | `wu-runtime.mjs.bak-20261217153951` | 16,866 / `E937DF40A62D484F` |
+| `features/insight.mjs` | 73,403 | `31EBB308903E9477` | `insight.mjs.bak-20261217151031` | 73,315 / `14CFCFB89874ADB5` |
+| `features/box.mjs` | 8,191 | `85E7EF04EC893A0E` | `box.mjs.bak-20261217153313` | 8,438 / `AAF77D019F6D0C72` |
+| `features/letter.mjs` | 13,872 | `F86C14D76889B981` | `letter.mjs.bak-20261217153313` | 13,702 / `2B50F7FE92193C7F` |
+| `features/letteraudit.mjs` | 6,397 | `5A24633C7A7F5372` | `letteraudit.mjs.bak-20261217153313` | 6,371 / `DC2AC54D9A086957` |
+
+- 说明：上表「最近备份」是各文件最新一份 `.bak-*`（时间戳 154848/153951/151031/153313），哈希均与当前不同，即改前版本；lead 交接里提的 `index.js.bak-20261217154719` 是更早的回滚点，仍在那目录里。
+- 其它采样：`features/` 43 个 `.mjs`；账本 `~/.dsh/wire-features.json` 42 键全 ok / 48 工具名（mtime 23:49）；世界日志 `wire/worlds/64b61005.log` 约 5.96 MB（mtime 23:52，世界在动）；`D:/bianyiqi/shell_net.db` 548,031 B（mtime 23:51）。
+- 更早的备份（含 `wu-runtime.mjs.bak-20261217154001`、`insight.mjs.bak-20261217150632` 等）都留在 `_tmp\plugbase\backup\`，不要删。
+
+**候选待做（lead 会派，不抢跑）**
+- 问世界冷启动 12 题里的 how-to 意图路由；`answer` 取做法；外源降噪。
+- `plugin-audit` 巨型实体拆权。
+- 采纳回写 hit/like、E 结构化计数。
+- 信箱缺骨新功能：待写回执 / 未读提醒 / 体检入主命令。
+- 壳网被动联动（触发器写口收口、自动钟与派生的关系）。
+- 旧地图遗留缺口：触发器调用面不闭合（wire_add/link 等不跑）、壳网残留 27 条 + `@错` 1 条（壳网侧旧节点，非 derive 产物，重导清不掉）、静态/动态双轨、subfeature 半挂恢复、写被拒内存领先磁盘、根目录 `_触发器.json` 死配置。
+
+---

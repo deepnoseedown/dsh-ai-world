@@ -1,0 +1,24 @@
+痛苦 then
+# L1候选判据 section-19b2b6d6a6ad 回滚三缺
+# in: 3
+# out: 1
+# 输入: reg0=内容同1/0 · reg1=关系同1/0 · reg2=版本同1/0
+# 观察量: 内容同 × 关系同 × 版本同（域三者∈{0,1}）
+# 阈值: 三者全1 → 输出1(回滚完整) · 否则0(伪装)
+# 例+: 1,1,1 → 1
+# 例−: 1,0,1 → 0
+# 用例: 1,1,1 => 1
+# 用例: 1,0,1 => 0
+# 用例: 0,1,1 => 0
+# 用例: 1,1,0 => 0
+# 用例: 0,0,0 => 0
+# 用法: sf_prove 在 晶:时 行后注入 reg0/reg1/reg2；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 3, reg0) then
+sys:math(multo, 3, reg1) then
+sys:math(multo, 3, reg2) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg3) then
+sys:when_lt(0, 1) then sys:math(set, 8, 1) then
+sys:math(get, 8) then

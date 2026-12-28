@@ -1,0 +1,25 @@
+# 文本效价库sssss —— 情感骨细分：把一句话按关键词命中变成净分与极性
+# 2026-12-17 从 认知库sssss.wu 分出。正统库保留 效价标定 作情感骨正名。
+# 引入：import 认知库/各骨细分专题力晶库/文本效价库sssss then
+# 词表写在力晶体里（三/四词位各一版）；改词=改库，别在调用方另写第二份。
+# 注意（原注释写错，实测更正）：净分在 reg15；reg11..14 是四个词的命中数（暂存，会被下次调用覆盖）。
+
+# ═══════ 情感骨 · 文本效价（感2，连+衡）· 2026-12-17 工位7·lead 补 E718215 ═══════
+# 为什么：效价标定只收一个数，程序里没有把"一句话"变成数的入口，情感骨一直是数值版。
+# 做法：用 sys:strcount 数关键词命中（中文实测可用），正负相抵得净分，再交给 sys:cmp 判极性。
+# 词表外置在程序/调用处（#wave=待判文本）：本力晶只给"命中→加权→极性"这一段可复算的骨架，
+#   **不内置任何词表**——词表是数据不是代码，写进库里就成了第二处真源（规矩：世界只存指针）。
+# 这条是**参数化范例**：三个词位由本库三条实例承载，换成自己的词照样能用同一段逻辑。
+# 输出：reg8=极性码（-1 负 / 0 中性 / 1 正）；reg15=净分（正命中数−负命中数）。
+#   实测：净分在 reg15；reg11/12/13/14 是 开心/高兴/生气/失望 的命中数（下次调用会覆盖）。
+# 择二 失败时的类比：命中全 0 → 净分 0 → 极性 0（中性），不是错。
+# 用法示例：文本效价_三(我好开心，但也很生气) → reg8=0、reg13=0（一正一负相抵）
+文本效价_三:
+sys:strcount(#wave, 开心) then sys:math(set, reg11, reg8) then sys:strcount(#wave, 高兴) then sys:math(set, reg12, reg8) then sys:strcount(#wave, 生气) then sys:math(set, reg13, reg8) then sys:strcount(#wave, 失望) then sys:math(set, reg14, reg8) then sys:math(set, 15, reg11) then sys:math(addto, 15, reg12) then sys:math(subto, 15, reg13) then sys:math(subto, 15, reg14) then sys:math(set, 6, 0) then sys:contrast(reg15, reg6) then sys:cmp(2, reg15, reg6) then
+sys:math(set, 8, reg2) then sys:crystallize(log, #wave) then sys:into(1) then
+
+# 文本效价_四：四词位版（两正两负），词位自定。示例：文本效价_四(我很高兴) → reg8=1。
+文本效价_四:
+sys:strcount(#wave, 高兴) then sys:math(set, reg11, reg8) then sys:strcount(#wave, 满足) then sys:math(set, reg12, reg8) then sys:strcount(#wave, 生气) then sys:math(set, reg13, reg8) then sys:strcount(#wave, 失望) then sys:math(set, reg14, reg8) then sys:math(set, 15, reg11) then sys:math(addto, 15, reg12) then sys:math(subto, 15, reg13) then sys:math(subto, 15, reg14) then sys:math(set, 6, 0) then sys:contrast(reg15, reg6) then sys:cmp(2, reg15, reg6) then
+sys:math(set, 8, reg2) then sys:crystallize(log, #wave) then sys:into(1) then
+

@@ -1,0 +1,87 @@
+# 用途: 感官_判文件 —— 喂一个文件路径，直接判它"读起来痛不痛、要不要压缩"
+# v: 3
+# 模式: call
+# in: 0
+# out: 4
+# 用例: 0 => 43,317,1,317.091
+# 来源: 机器生成——本程序吃的是文件路径，输出随文件内容变，没有固定应得值。
+#   所以这里只声明它测什么，不声明应得什么；真正验证它的是 探 与外部用例目录里的另一写法。
+# check: 出=[每行字节, 每句字节, 痛位, 疏位]。
+#   痛位：每句 > 100 记 1（读起来卡，该拆句）或 每行 > 120 记 1（该拆行）
+#   疏位：每行 < 8 记 1（几乎是空行）
+#
+# ── 这是什么 ──
+#   前面四个感官都吃数字入参，宿主得先算好再喂。
+#   这一条**直接吃文件路径**：自己拿 sys:size / sys:linecount / sys:countfile 三个原语取数，
+#   一次调用就给出"这份文件读起来痛不痛"。
+#   判据：痛位为 1 就该压缩或拆句；两位都为 0 说明质地正常，不用动。
+#
+# ── 三个原语都落 reg8（2026-12-16 实测定死）──
+#   sys:size(路径)            → reg8 = 字节数
+#   sys:linecount(路径)       → reg8 = 行数
+#   sys:countfile(路径, 词)   → reg8 = 该词次数
+#   三者都会把「文件 M 字节」打在回执里，但只有数字本身落寄存器。
+#
+# ── 深色坑（实测，省后来人）──
+#   ① sys:math(set, 12, 9) 搬的是字面量 9，不是 reg9 的值；搬值必须写 reg9。
+#   ② when_* 只读 reg0/reg1，比较前必须把两个数搬进 reg0/reg1。
+#   ③ 判 >= 用 when_le，判 > 用 when_lt，别混。
+#   ④ 除数可能为 0 时先 cmp 判零再除，NaN 比 0 更骗人。
+#
+# ── 阈值（判断不是测量）──
+#   每句 100 字节：中文一句约 30 字，人的短时记忆开始掉前半句。
+#   每行 120 字节：超了人眼要换行，屏幕上看是「一片字墙」。
+#   每行 8 字节：少于它已不算内容，是标题或空壳。
+#
+# ── 寄存器分区 ──
+#   reg0/reg1 比较位   reg8 原语返回位
+#   reg5=字节 reg6=行 reg7=句 reg9=每行字节 reg10=每句字节 reg11=痛位 reg12=疏位 reg13=零 reg14=暂存
+import 世界库
+import 基础库sssss
+import 认知库sssss
+痛苦
+# ── 认知层（2026-12-17 改造）：看→判→衡→固，四个七夸克动作 ──
+看一眼(E:/DeepSeek 工作区/知识大陆/progs/感官_全.wu) then
+看判(E:/DeepSeek 工作区/知识大陆/progs/感官_全.wu, E:/DeepSeek 工作区/知识大陆/progs/感官_痛感.wu) then
+衡量(E:/DeepSeek 工作区/知识大陆/progs/感官_全.wu, E:/DeepSeek 工作区/知识大陆/progs/感官_痛感.wu) then
+固一枚(感官判读完成) then
+sys:math(set, 11, 0)
+sys:math(set, 12, 0)
+sys:math(set, 13, 0)
+sys:size(E:/DeepSeek 工作区/知识大陆/progs/感官_全.wu)
+sys:math(set, 5, reg8)
+sys:linecount(E:/DeepSeek 工作区/知识大陆/progs/感官_全.wu)
+sys:math(set, 6, reg8)
+sys:countfile(E:/DeepSeek 工作区/知识大陆/progs/感官_全.wu, 。)
+sys:math(set, 7, reg8)
+# 每行字节。判零不除：把两个数摆进 reg0/reg1，when_ne 只读这两位，不读 cmp 的落点。
+# ⚠ 首版写 cmp(14,reg6,reg13)+when_ne —— 条件看的是 reg0/reg1（当时是入参残留），不是 reg14。
+#   实测出 [0,0,1,1]：行句都是 0 却判了痛与疏。
+sys:math(set, 9, 0)
+sys:math(set, 0, reg6)
+sys:math(set, 1, reg13)
+when_ne then 除取整(reg5, reg6, 9)
+# 每句字节
+sys:math(set, 10, 0)
+sys:math(set, 0, reg7)
+sys:math(set, 1, reg13)
+when_ne then 除取整(reg5, reg7, 10)
+# 痛位：每行 > 120 或 每句 > 100
+sys:math(set, 0, 9)
+sys:math(set, 1, 120)
+when_lt then 系统:math(set, 11, 1)
+sys:math(set, 0, 10)
+sys:math(set, 1, 100)
+when_lt then 系统:math(set, 11, 1)
+# 疏位：每行 < 8
+sys:math(set, 0, reg9)
+sys:math(set, 1, 8)
+when_lt then 系统:math(set, 12, 1)
+sys:math(set, 0, reg9)
+sys:math(set, 1, reg10)
+sys:math(set, 2, reg11)
+sys:math(set, 3, reg12)
+sys:result(reg0)
+sys:result(reg1)
+sys:result(reg2)
+sys:result(reg3)

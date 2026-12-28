@@ -1,0 +1,13 @@
+## 4. 比常数归一(reg, 字面量, 目标) —— 1 当 reg > 字面量
+
+撞到处：`装常数`+`比较归零一` 两行，`装常数` 全批用了 12 次 / 7 文件；现有的 `比常数` 返回 -1/0/1 不能直接当布尔。
+
+```
+比常数归一:
+sys:math(set, 15, #amber) then
+sys:cmp(12, reg#wave, reg15) then
+sys:math(set, 13, 0) then sys:math(addto, 13, reg12) then
+sys:math(set, #scar, 0) then sys:math(addto, #scar, reg13) then
+sys:math(set, 15, 2) then sys:math(divto, #scar, reg15) then sys:math(get, #scar) then
+```
+验：`比常数归一(3, 2)` → 1；`(2,2)` → 0；`(1,2)` → 0；`(0,0)` → 0。**注意实现是严格大于**，凡判据写 `>=` 的，阈值要减一。

@@ -1,0 +1,6 @@
+## 4 工具与入口
+
+- 机器：features/intake.mjs 的 sf_intake_scan/check/cover/grade/pool/ledger；_摄取管道.mjs 的 评/稿/账/报；wire_tag_many（写侧 index.js）、wire_ask_batch（读侧套娃 功能·intake_batch）。
+- 账：_摄取账.jsonl｜_世界摘要.json｜_世界身份.json｜_坐标轴.json（70格）｜_准入清单.json（哈希）。
+- 认知程序：认知_摄取六率仪表、认知_漏斗最漏、认知_骨谱同骨裁决、认知_摄取预算闸、认知_摄取游标诊、认知_文矿段优先、认知_文矿页顶。
+- 旧卷已并入本卷并墓碑；怎么合的见 节·信息摄取·理解路径·2026-12-26。

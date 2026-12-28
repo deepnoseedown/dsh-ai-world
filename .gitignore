@@ -1,0 +1,24 @@
+# 依赖
+node_modules/
+.pnpm-store/
+
+# 本地备份
+*.bak-*
+*.bak
+
+# 世界运行时数据（绝不进仓库：一行=一库，动辄 10MB+）
+wire/worlds/
+wire/_*
+
+# 回收站 / 临时
+回收站/
+archive/
+.plugin-manager/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.log

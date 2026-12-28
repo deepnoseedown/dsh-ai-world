@@ -1,0 +1,9 @@
+## 一、v0.1 改动（对 v0）
+
+| 项 | v0 | v0.1 |
+|---|---|---|
+| 转正 | 无 | `like(lib,id)` 点赞 +1；`promote(lib)`：hits≥2 且 likes≥1 → strength=max(现值,0.6)、promoted=true |
+| 衰减 | 只当 rounds%100==0 时乘 ×0.99（跨期漏） | `decayPeriods` 按 `floor((rounds−lastRound)/100)` 逐期 ×0.99；命中清零；predict 后自动调 |
+| 分裂 | 无 | `splitReady(lib)` 只列 strength>2.0（规则原文没给细则→只标不做） |
+| stats | 热/冷/冻/休眠/预判/正确/错误/未记/precision | 加 可分裂、已转正 |
+| 测试 | 无 | `--test` 9 项通过 |

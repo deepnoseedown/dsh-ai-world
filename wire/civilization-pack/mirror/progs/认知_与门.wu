@@ -1,0 +1,21 @@
+# 用途: 认知与门 #1135：双痛齐发才挖，单痛不挖
+# v: 1
+# 口径: out=1 iff ∇P_A>θ 且 ∇P_B>θ（等号不算）
+# in: 3 => reg0=A，reg1=B，reg2=θ
+# out: 1 => reg8=与位
+# 来源: 人工算（工位1_lead16 2026-12-20 依 #1135-#1139 同构表手推）
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 3, reg0) then
+sys:math(set, 4, reg1) then
+sys:math(set, 5, reg2) then
+ sys:math(set, 6, 0) then
+sys:math(set, 0, reg5) then
+sys:math(set, 1, reg3) then
+sys:when_lt(0, 1) then sys:math(set, 6, 1) then
+sys:math(set, 7, 0) then
+sys:math(set, 0, reg5) then
+sys:math(set, 1, reg4) then
+sys:when_lt(0, 1) then sys:math(set, 7, 1) then
+sys:math(set, 8, reg6) then
+sys:math(multo, 8, reg7) then

@@ -1,0 +1,13 @@
+## 074 Get-CimInstance Win32_Processor｜获取CPU、内存、磁盘信息
+
+髓：Get-CimInstance Win32_Processor：获取CPU、内存、磁盘信息（模块 subprocess(调用)，对应 Windows API 获取系统硬件信息）；参数：原文未给；返回：系统信息JSON；示例：原文未给；用途：读取电脑配置。
+链：# 074 Get-CimInstance Win32_Processor → 函数名 Get-CimInstance → 所在模块 subprocess(调用) → 对应Windows API 获取系统硬件信息 → 功能 获取CPU、内存、磁盘信息 → 参数 原文未给 → 返回值 系统信息JSON → 示例代码 原文未给 → 来源文件 desktop_ctrl.py → 用途 读取电脑配置
+判据：查 #074 条目是否给全原文所给字段：函数名 Get-CimInstance；所在模块 subprocess(调用)；对应 Windows API 获取系统硬件信息；功能 获取CPU、内存、磁盘信息；原文未给 参数、示例代码；来源文件 desktop_ctrl.py；用途 读取电脑配置。
+钥：Get-CimInstance Win32_Processor subprocess(调用) 获取CPU、内存、磁盘信息 获取系统硬件信息
+界：只适用 #074 条目所记 Get-CimInstance Win32_Processor 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:1299-1307
+抓时：2026-12-26T05:42:05.738Z
+骨谱：4e8f0a720d8a9621
+层：L3
+批：代码程序-20261226-01

@@ -1,0 +1,23 @@
+痛苦 then
+# L1候选判据 section-8bd013603bbb 对账越紧假账越纯
+# in: 2
+# out: 1
+# 输入: reg0=e内 界内不符率% · reg1=e外 界外不符率%
+# 观察量: e外 − e内（百分点差）
+# 阈值: e外−e内 ≥ 5 → 输出1(假账搬到面外) · 否则0
+# 例+: 0,60 → 差60 → 1
+# 例−: 10,13 → 差3 → 0；60,60 → 差0 → 0
+# 用例: 0,60 => 1
+# 用例: 10,13 => 0
+# 用例: 60,60 => 0
+# 用例: 10,15 => 1
+# 用例: 10,14.9 => 0
+# 用法: sf_prove 在 晶:时 行后注入 reg0/reg1；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 2, reg1) then
+sys:math(subto, 2, reg0) then
+sys:math(set, 0, reg2) then
+sys:math(set, 1, 5) then
+sys:when_ge(0, 1) then sys:math(set, 8, 1) then
+sys:math(get, 8) then

@@ -1,0 +1,14 @@
+## 3. 除取整(A, B, 目标) —— floor(A/B)
+
+撞到处：`归九.wu` 三行；`main.c` 的 `divto` 是浮点除。
+
+```
+除取整:
+sys:math(set, 15, reg#amber) then
+sys:math(set, 12, 0) then sys:math(addto, 12, reg#wave) then
+sys:math(divto, 12, reg15) then
+sys:math(set, #scar, 0) then sys:math(addto, #scar, reg12) then
+sys:math(set, 15, 1) then sys:math(modto, 12, reg15) then
+sys:math(subto, #scar, reg12) then sys:math(get, #scar) then
+```
+验：`除取整(76,10)` → **7**（不是 7.6）；`除取整(25,2)` → 12；`除取整(9,3)` → 3（整除别丢）；`除取整(1,0)` → 必须报错或返回 0，**不许静默**。

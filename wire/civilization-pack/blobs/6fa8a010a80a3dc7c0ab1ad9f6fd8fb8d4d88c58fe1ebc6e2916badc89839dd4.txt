@@ -1,0 +1,13 @@
+## 019 Path（整体类相关调用）｜文件/路径抽象
+
+髓：Path（整体类相关调用）：文件/路径抽象（模块 pathlib，对应 Windows API GetFileAttributesW、CreateFileW等）；参数：原文未给；返回：原文未给；示例：原文未给；用途：截图保存、文件路径管理。
+链：# 019 Path（整体类相关调用） → 函数名 Path（构造、目录、文件） → 所在模块 pathlib → 对应Windows API GetFileAttributesW、CreateFileW等 → 功能 文件/路径抽象 → 参数 原文未给 → 返回值 原文未给 → 示例代码 原文未给 → 来源文件 ai_desktop_agent.py → 用途 截图保存、文件路径管理
+判据：查 #019 条目是否给全原文所给字段：函数名 Path（构造、目录、文件）；所在模块 pathlib；对应 Windows API GetFileAttributesW、CreateFileW等；功能 文件/路径抽象；原文未给 参数、返回值、示例代码；来源文件 ai_desktop_agent.py；用途 截图保存、文件路径管理。
+钥：Path（整体类相关调用） pathlib 文件/路径抽象 GetFileAttributesW、CreateFileW等
+界：只适用 #019 条目所记 Path（整体类相关调用） 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:357-371
+抓时：2026-12-26T05:42:05.738Z
+骨谱：2f3328849cf10cd9
+层：L3
+批：代码程序-20261226-01

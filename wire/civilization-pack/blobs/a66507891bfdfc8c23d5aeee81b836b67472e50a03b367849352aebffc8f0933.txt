@@ -1,0 +1,5 @@
+## 已结算闸：wire_tag
+髓：wire_tag 改已结算实体必须与 wire_update 同闸：无入向 overturn 链就拒。
+机制：在算出实际加／删后、world.update 前判 旧.includes('晶:已结算') 且 world.all() 无指向它的 overturn → 返回拒绝、链方向与提示。
+判据：对已结算实体直接加 验证者: 标签被拒；先 wire_attest{结论:"推翻",依据:<反例实体>} 挂链才放行。
+边界：只拦 tags 改动；合法 attest／settle 路径不套用；无实际加删走 未变:true。

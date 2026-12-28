@@ -1,0 +1,11 @@
+## 6 回执与落盘（看这些就知道壳网在干什么）
+
+```
+[Memory] 组织完成 N｜转正(type2→0,0.60): id…｜休眠回收: id…
+[Recycle] 回收 k 个节点：id…
+[recall] 命中 N 条，已强化：id(+0.05)
+[链] 700001 → 700002:内容十字
+_shell_obs.jsonl   每次运行一行：nodes/promoted/sleep_recycled/recycled/age_mean/age_max/strength_mean/liked
+_hint_last.txt / _hint_streak.txt / _hint_cool.txt   递话状态
+shell_net.db       节点与显式链（15 列，第 15 列＝链）
+```

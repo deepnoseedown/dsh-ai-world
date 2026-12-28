@@ -1,0 +1,30 @@
+### 他怎么切分世界
+
+**一页变空了，有三种处置，不是一个决定：**
+
+```
+① 和邻居合并（最贵：所有游标失效）
+② 从邻居借几个键（中等：两个页都要改）
+③ 什么都不做（最便宜）
+```
+
+**而且判断顺序是先看「能不能不做」：**
+
+```c
+if (PAGEFILL(...) >= thresh && NUMKEYS(...) >= minkeys) {
+    return MDB_SUCCESS;    // ① 先判「不需要动」
+}
+```
+
+**然后才去找邻居：**
+
+```c
+if (mc->mc_ki[ptop] == 0) {
+    /* We're the leftmost leaf in our parent */
+    ... reading right neighbor ...    // 没有左邻居，只能向右借
+} else {
+    ... reading left neighbor ...     // 有左邻居
+}
+```
+
+**并且先借后并**（`mdb_page_merge` 是在尝试移动失败后才调用）。

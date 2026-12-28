@@ -1,0 +1,7 @@
+### 1.1 总览
+
+dsh-ai-world 是一个 DSH（Cordis）插件：profile 里以 `link:` 安装、在 `dsh.profile.bundles` 里启用；
+`package.json` 的 `main` 指向 `index.js`，宿主调 `apply(ctx, rawConfig)`，所有工具都是 `ctx.tools.register(...)`。
+注册总闸包了一层：回执截断/大数组句柄化到 `<cwd>/_回执`，以及**工具名只许 ASCII**（中文名会让整份 tools[] 被网关 400，历史上真炸过）。
+
+它同时是「知识世界服务器 + 工具集 + 运行时桥 + 浏览器面板」四合一，层如下：

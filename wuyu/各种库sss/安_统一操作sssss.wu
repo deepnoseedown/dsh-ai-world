@@ -1,0 +1,75 @@
+# 占用: 无
+安探:
+sys:explore(file, #wave) then sys:weigh(time) then
+
+安探十连:
+安探(#wave) then 安探(#wave) then 安探(#wave) then 安探(#wave) then 安探(#wave) then 安探(#wave) then 安探(#wave) then 安探(#wave) then 安探(#wave) then 安探(#wave) then
+
+安执:
+sys:push(run, #wave) then sys:weigh(time) then
+
+安印:
+sys:console_print(#wave) then sys:weigh(time) then
+
+安复:
+sys:link(copy, #wave, #amber) then sys:weigh(time) then
+
+安移:
+sys:link(move, #wave, #amber) then sys:weigh(time) then
+
+安列:
+sys:explore(dir, #wave) then sys:weigh(time) then
+
+安追:
+sys:link(append, #wave, #amber) then sys:weigh(time) then
+
+安档:
+sys:crystallize(log, #wave) then sys:weigh(time) then
+
+安检:
+安探(#wave) then sys:console_last then sys:weigh(time) then 安档(#wave) then
+
+安写:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then
+
+安建:
+sys:context(dir, #wave) then sys:weigh(time) then
+
+安息:
+sys:context(sleep, #wave) then sys:weigh(time) then
+
+安时:
+sys:weigh(time) then sys:console_last then sys:weigh(time) then
+
+安系:
+sys:weigh(system) then sys:console_last then sys:weigh(time) then
+
+安屏:
+sys:weigh(screen) then sys:console_last then sys:weigh(time) then
+
+安键:
+sys:push(key, #wave) then sys:weigh(time) then
+
+安鼠:
+sys:push(click) then sys:weigh(time) then
+
+安查进程:
+sys:explore(process) then sys:console_last then sys:weigh(time) then
+
+安查系统:
+sys:weigh(system) then sys:console_last then sys:weigh(time) then
+
+安分类:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:weigh(time) then
+
+安执三连:
+安执(#wave) then sys:weigh(time) then 安执(#wave) then sys:weigh(time) then 安执(#wave) then sys:weigh(time) then
+
+安在:
+sys:contrast(#wave) then sys:weigh(time) then
+
+安删:
+sys:push(command, "del #wave") then sys:weigh(time) then
+
+搜壳网:
+sys:shell_find(#wave) then

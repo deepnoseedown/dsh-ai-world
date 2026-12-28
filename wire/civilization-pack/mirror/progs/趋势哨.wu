@@ -1,0 +1,42 @@
+# 用途: 趋势哨 —— 用壳网记忆节点记最近两次读数，回「本轮增量 + 趋势(涨/平/跌)」
+# v: 4
+# 模式: call
+# in: 0
+# out: 2
+# check: 出=[本轮增量, 趋势] 落 reg8/reg9；趋势 = cmp(当前, 上次) → 1 涨 0 平 -1 跌
+# 用例: => 0,0
+# 槽约定: 槽0=上次读数 槽1=上上次读数（每次运行把 0 挪到 1，再写新值）
+# 为什么是新的: reg14 记忆注入扩到 act=call 之后，程序才能「记得上两次」；
+#   有了两次就能算趋势，而不是只报当前值。这是状态型程序第二例（第一例 增量哨）。
+# 读什么: 实体数（_派生/节点_导入.tsv 的行数）——这是去重后的世界规模，不会因日志重写而虚涨。
+#   v3（2026-12-15）：v2 数的是世界日志里 意· 的出现次数，那是文本次数不是条目数
+#   （实测同一标签在 3MB/80 行日志里出现 798 次，世界实际 28 条）。用错尺算趋势 = 假涨。
+# v4（2026-12-15 工位7）：reg14 注入的节点被回收后 vget/vset 全报找不到，改自建节点。
+#   必须 wu_world act=call 且 save:true —— 不带 save 时壳网不落盘，跨运行读回恒 0（实测）。
+# 回滚点：同目录 趋势哨.wu.bak-20261215-修壳网节点前
+痛苦 then
+晶:时(爆, 999) then
+sys:crystallize(log, 趋势哨_记忆) then
+sys:into(1) then
+sys:linecount("E:/DeepSeek 工作区/_tmp/派生/节点_导入.tsv") then
+系统:math(set, 3, reg8) then
+系统:math(vget, reg1, 0, reg5) then
+系统:math(vget, reg1, 1, reg6) then
+系统:math(set, 7, reg3) then
+系统:math(subto, 7, reg5) then
+# v2: 趋势按 cmp(当前, 上次)——v1 用 (上次−上上次)+1 夹 0..2，与判据的 -1/0/1 不一致，已改
+系统:cmp(2, reg3, reg5) then
+系统:math(set, 9, reg2) then
+系统:math(set, 8, reg5) then
+系统:math(vset, reg1, 1, reg8) then
+系统:math(set, 8, reg3) then
+系统:math(vset, reg1, 0, reg8) then
+系统:math(set, 8, reg7) then
+系统:math(get, 8) then
+系统:math(set, 9, reg9) then
+系统:math(get, 9) then
+# 【2026-12-15 lead·EXXX 出参收口】runner 从 reg8 起读，而上面给 vset 用的中间寄存器也占了 reg8，
+#   跑完 reg8 里剩的是「趋势」⟹ 出参读到 [1,1] 而回显是 [1396,1]（同一份结果两个数）。
+#   末尾必须把两个真出参摆回 reg8/reg9：reg8=本轮增量，reg9=趋势。
+系统:math(set, 8, reg7) then
+系统:math(set, 9, reg2) then

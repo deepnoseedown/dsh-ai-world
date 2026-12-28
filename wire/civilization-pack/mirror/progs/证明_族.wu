@@ -1,0 +1,560 @@
+# 已并入: 证明_族2（2026-12-14）—— 族2 用 reg10/reg11 安全区接力累加，30 行跑完五模式，出 [0,245] 可核
+#   本文件留档（557 行逐点直线展开），不再维护；看写法读它，跑数读 族2
+# 用途: 证明_族 —— 一条程序用入参模式切五条判据（判至少/判至多/取绝对/取整/统计_阈判），域 5 点含半点
+# v: 4
+# 口径: 守恒 —— 反例数+一致数=5；不等于 5 说明有对没跑到
+# in: 1
+# out: 2
+# check: 入=[模式]（0判至少 1判至多 2取绝对 3取整 4统计_阈判）；出=[反例数,总数]，落 reg8/reg9
+# 用例: 0 => 0,5
+# 用例: 1 => 0,5
+# 用例: 2 => 0,5
+# 用例: 3 => 0,5
+# 用例: 4 => 0,5
+# 用例: 5 => 0,5
+# 判据: 同域(x∈{-2.5,-1,0,1,1.5}, b=1)；期望各自异源：
+#   至少 floor((cmp+2)/2) 至多 floor((2−cmp)/2) 取绝对 x·sign(x) 取整 t−floor((1−cmp(x,t))/2)
+#   阈判 floor((cmp+1)/2)（库注释口径 a>b 得 1 否则 0）
+# 坑·v1: 力晶内部覆盖 reg2/reg3，期望必须在所有调用之后算；x 存 reg7，mode 存 reg9
+import 配方库sssss
+import 统计力晶库sssss
+痛苦 then
+晶:时(爆, 5) then
+系统:math(set, 9, reg0) then
+系统:math(set, 10, 0) then
+系统:math(set, 7, -2.5) then
+系统:math(set, 1, 1) then
+系统:math(set, 0, reg7) then
+判至少(reg0, reg1) then
+系统:math(set, 5, reg8) then
+系统:math(set, 0, reg7) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 6, 2) then
+系统:math(addto, 6, reg2) then
+系统:math(divto, 6, 2) then
+系统:math(floorto, 6) then
+系统:math(set, 15, reg5) then
+系统:math(subto, 15, reg6) then
+系统:math(abs, 15) then
+系统:math(set, 11, reg15) then
+系统:math(set, 0, reg7) then
+判至多(reg0, reg1) then
+系统:math(set, 5, reg8) then
+系统:math(set, 0, reg7) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 6, 2) then
+系统:math(subto, 6, reg2) then
+系统:math(divto, 6, 2) then
+系统:math(floorto, 6) then
+系统:math(set, 15, reg5) then
+系统:math(subto, 15, reg6) then
+系统:math(abs, 15) then
+系统:math(set, 12, reg15) then
+系统:math(set, 0, reg7) then
+取绝对(reg0) then
+系统:math(set, 5, reg8) then
+系统:math(set, 6, 0) then
+系统:cmp(2, reg7, reg6) then
+系统:math(set, 6, reg7) then
+系统:math(multo, 6, reg2) then
+系统:math(set, 15, reg5) then
+系统:math(subto, 15, reg6) then
+系统:math(abs, 15) then
+系统:math(set, 13, reg15) then
+系统:math(set, 0, reg7) then
+取整(reg0) then
+系统:math(set, 5, reg8) then
+系统:math(set, 0, reg7) then
+系统:math(set, 2, reg7) then
+系统:math(modto, 2, 1) then
+系统:math(subto, 0, reg2) then
+系统:cmp(2, reg7, reg0) then
+系统:math(set, 6, 1) then
+系统:math(subto, 6, reg2) then
+系统:math(divto, 6, 2) then
+系统:math(floorto, 6) then
+系统:math(set, 2, reg0) then
+系统:math(subto, 2, reg6) then
+系统:math(set, 6, reg2) then
+系统:math(set, 15, reg5) then
+系统:math(subto, 15, reg6) then
+系统:math(abs, 15) then
+系统:math(set, 14, reg15) then
+系统:math(set, 0, reg7) then
+统计_阈判(reg0, reg1) then
+系统:math(set, 5, reg0) then
+系统:math(set, 0, reg7) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 6, 1) then
+系统:math(addto, 6, reg2) then
+系统:math(divto, 6, 2) then
+系统:math(floorto, 6) then
+系统:math(set, 15, reg5) then
+系统:math(subto, 15, reg6) then
+系统:math(abs, 15) then
+系统:math(set, 5, reg9) then
+系统:math(subto, 5, 0) then
+系统:clampreg(5, 0, 1, 5) then
+系统:math(set, 6, 1) then
+系统:math(subto, 6, reg9) then
+系统:clampreg(6, 0, 1, 6) then
+系统:math(multo, 5, reg6) then
+系统:math(set, 6, reg11) then
+系统:math(multo, 6, reg5) then
+系统:math(addto, 10, reg6) then
+系统:math(set, 5, reg9) then
+系统:math(subto, 5, 1) then
+系统:clampreg(5, 0, 1, 5) then
+系统:math(set, 6, 2) then
+系统:math(subto, 6, reg9) then
+系统:clampreg(6, 0, 1, 6) then
+系统:math(multo, 5, reg6) then
+系统:math(set, 6, reg12) then
+系统:math(multo, 6, reg5) then
+系统:math(addto, 10, reg6) then
+系统:math(set, 5, reg9) then
+系统:math(subto, 5, 2) then
+系统:clampreg(5, 0, 1, 5) then
+系统:math(set, 6, 3) then
+系统:math(subto, 6, reg9) then
+系统:clampreg(6, 0, 1, 6) then
+系统:math(multo, 5, reg6) then
+系统:math(set, 6, reg13) then
+系统:math(multo, 6, reg5) then
+系统:math(addto, 10, reg6) then
+系统:math(set, 5, reg9) then
+系统:math(subto, 5, 3) then
+系统:clampreg(5, 0, 1, 5) then
+系统:math(set, 6, 4) then
+系统:math(subto, 6, reg9) then
+系统:clampreg(6, 0, 1, 6) then
+系统:math(multo, 5, reg6) then
+系统:math(set, 6, reg14) then
+系统:math(multo, 6, reg5) then
+系统:math(addto, 10, reg6) then
+系统:math(set, 5, reg9) then
+系统:math(subto, 5, 4) then
+系统:clampreg(5, 0, 1, 5) then
+系统:math(set, 6, 5) then
+系统:math(subto, 6, reg9) then
+系统:clampreg(6, 0, 1, 6) then
+系统:math(multo, 5, reg6) then
+系统:math(set, 6, reg15) then
+系统:math(multo, 6, reg5) then
+系统:math(addto, 10, reg6) then
+系统:math(set, 7, -1) then
+系统:math(set, 1, 1) then
+系统:math(set, 0, reg7) then
+判至少(reg0, reg1) then
+系统:math(set, 5, reg8) then
+系统:math(set, 0, reg7) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 6, 2) then
+系统:math(addto, 6, reg2) then
+系统:math(divto, 6, 2) then
+系统:math(floorto, 6) then
+系统:math(set, 15, reg5) then
+系统:math(subto, 15, reg6) then
+系统:math(abs, 15) then
+系统:math(set, 11, reg15) then
+系统:math(set, 0, reg7) then
+判至多(reg0, reg1) then
+系统:math(set, 5, reg8) then
+系统:math(set, 0, reg7) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 6, 2) then
+系统:math(subto, 6, reg2) then
+系统:math(divto, 6, 2) then
+系统:math(floorto, 6) then
+系统:math(set, 15, reg5) then
+系统:math(subto, 15, reg6) then
+系统:math(abs, 15) then
+系统:math(set, 12, reg15) then
+系统:math(set, 0, reg7) then
+取绝对(reg0) then
+系统:math(set, 5, reg8) then
+系统:math(set, 6, 0) then
+系统:cmp(2, reg7, reg6) then
+系统:math(set, 6, reg7) then
+系统:math(multo, 6, reg2) then
+系统:math(set, 15, reg5) then
+系统:math(subto, 15, reg6) then
+系统:math(abs, 15) then
+系统:math(set, 13, reg15) then
+系统:math(set, 0, reg7) then
+取整(reg0) then
+系统:math(set, 5, reg8) then
+系统:math(set, 0, reg7) then
+系统:math(set, 2, reg7) then
+系统:math(modto, 2, 1) then
+系统:math(subto, 0, reg2) then
+系统:cmp(2, reg7, reg0) then
+系统:math(set, 6, 1) then
+系统:math(subto, 6, reg2) then
+系统:math(divto, 6, 2) then
+系统:math(floorto, 6) then
+系统:math(set, 2, reg0) then
+系统:math(subto, 2, reg6) then
+系统:math(set, 6, reg2) then
+系统:math(set, 15, reg5) then
+系统:math(subto, 15, reg6) then
+系统:math(abs, 15) then
+系统:math(set, 14, reg15) then
+系统:math(set, 0, reg7) then
+统计_阈判(reg0, reg1) then
+系统:math(set, 5, reg0) then
+系统:math(set, 0, reg7) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 6, 1) then
+系统:math(addto, 6, reg2) then
+系统:math(divto, 6, 2) then
+系统:math(floorto, 6) then
+系统:math(set, 15, reg5) then
+系统:math(subto, 15, reg6) then
+系统:math(abs, 15) then
+系统:math(set, 0, reg9) then
+系统:clampreg(0, 0, 1, 0) then
+系统:math(set, 1, reg9) then
+系统:math(subto, 1, 1) then
+系统:clampreg(1, 0, 1, 1) then
+系统:math(set, 2, reg9) then
+系统:math(subto, 2, 2) then
+系统:clampreg(2, 0, 1, 2) then
+系统:math(set, 3, reg9) then
+系统:math(subto, 3, 3) then
+系统:clampreg(3, 0, 1, 3) then
+系统:math(set, 4, reg9) then
+系统:math(subto, 4, 4) then
+系统:clampreg(4, 0, 1, 4) then
+系统:math(subto, 0, reg1) then
+系统:math(subto, 1, reg2) then
+系统:math(subto, 2, reg3) then
+系统:math(subto, 3, reg4) then
+系统:math(set, 5, reg11) then
+系统:math(multo, 5, reg0) then
+系统:math(addto, 10, reg5) then
+系统:math(set, 5, reg12) then
+系统:math(multo, 5, reg1) then
+系统:math(addto, 10, reg5) then
+系统:math(set, 5, reg13) then
+系统:math(multo, 5, reg2) then
+系统:math(addto, 10, reg5) then
+系统:math(set, 5, reg14) then
+系统:math(multo, 5, reg3) then
+系统:math(addto, 10, reg5) then
+系统:math(set, 5, reg15) then
+系统:math(multo, 5, reg4) then
+系统:math(addto, 10, reg5) then
+系统:math(set, 7, 0) then
+系统:math(set, 1, 1) then
+系统:math(set, 0, reg7) then
+判至少(reg0, reg1) then
+系统:math(set, 5, reg8) then
+系统:math(set, 0, reg7) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 6, 2) then
+系统:math(addto, 6, reg2) then
+系统:math(divto, 6, 2) then
+系统:math(floorto, 6) then
+系统:math(set, 15, reg5) then
+系统:math(subto, 15, reg6) then
+系统:math(abs, 15) then
+系统:math(set, 11, reg15) then
+系统:math(set, 0, reg7) then
+判至多(reg0, reg1) then
+系统:math(set, 5, reg8) then
+系统:math(set, 0, reg7) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 6, 2) then
+系统:math(subto, 6, reg2) then
+系统:math(divto, 6, 2) then
+系统:math(floorto, 6) then
+系统:math(set, 15, reg5) then
+系统:math(subto, 15, reg6) then
+系统:math(abs, 15) then
+系统:math(set, 12, reg15) then
+系统:math(set, 0, reg7) then
+取绝对(reg0) then
+系统:math(set, 5, reg8) then
+系统:math(set, 6, 0) then
+系统:cmp(2, reg7, reg6) then
+系统:math(set, 6, reg7) then
+系统:math(multo, 6, reg2) then
+系统:math(set, 15, reg5) then
+系统:math(subto, 15, reg6) then
+系统:math(abs, 15) then
+系统:math(set, 13, reg15) then
+系统:math(set, 0, reg7) then
+取整(reg0) then
+系统:math(set, 5, reg8) then
+系统:math(set, 0, reg7) then
+系统:math(set, 2, reg7) then
+系统:math(modto, 2, 1) then
+系统:math(subto, 0, reg2) then
+系统:cmp(2, reg7, reg0) then
+系统:math(set, 6, 1) then
+系统:math(subto, 6, reg2) then
+系统:math(divto, 6, 2) then
+系统:math(floorto, 6) then
+系统:math(set, 2, reg0) then
+系统:math(subto, 2, reg6) then
+系统:math(set, 6, reg2) then
+系统:math(set, 15, reg5) then
+系统:math(subto, 15, reg6) then
+系统:math(abs, 15) then
+系统:math(set, 14, reg15) then
+系统:math(set, 0, reg7) then
+统计_阈判(reg0, reg1) then
+系统:math(set, 5, reg0) then
+系统:math(set, 0, reg7) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 6, 1) then
+系统:math(addto, 6, reg2) then
+系统:math(divto, 6, 2) then
+系统:math(floorto, 6) then
+系统:math(set, 15, reg5) then
+系统:math(subto, 15, reg6) then
+系统:math(abs, 15) then
+系统:math(set, 0, reg9) then
+系统:clampreg(0, 0, 1, 0) then
+系统:math(set, 1, reg9) then
+系统:math(subto, 1, 1) then
+系统:clampreg(1, 0, 1, 1) then
+系统:math(set, 2, reg9) then
+系统:math(subto, 2, 2) then
+系统:clampreg(2, 0, 1, 2) then
+系统:math(set, 3, reg9) then
+系统:math(subto, 3, 3) then
+系统:clampreg(3, 0, 1, 3) then
+系统:math(set, 4, reg9) then
+系统:math(subto, 4, 4) then
+系统:clampreg(4, 0, 1, 4) then
+系统:math(subto, 0, reg1) then
+系统:math(subto, 1, reg2) then
+系统:math(subto, 2, reg3) then
+系统:math(subto, 3, reg4) then
+系统:math(set, 5, reg11) then
+系统:math(multo, 5, reg0) then
+系统:math(addto, 10, reg5) then
+系统:math(set, 5, reg12) then
+系统:math(multo, 5, reg1) then
+系统:math(addto, 10, reg5) then
+系统:math(set, 5, reg13) then
+系统:math(multo, 5, reg2) then
+系统:math(addto, 10, reg5) then
+系统:math(set, 5, reg14) then
+系统:math(multo, 5, reg3) then
+系统:math(addto, 10, reg5) then
+系统:math(set, 5, reg15) then
+系统:math(multo, 5, reg4) then
+系统:math(addto, 10, reg5) then
+系统:math(set, 7, 1) then
+系统:math(set, 1, 1) then
+系统:math(set, 0, reg7) then
+判至少(reg0, reg1) then
+系统:math(set, 5, reg8) then
+系统:math(set, 0, reg7) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 6, 2) then
+系统:math(addto, 6, reg2) then
+系统:math(divto, 6, 2) then
+系统:math(floorto, 6) then
+系统:math(set, 15, reg5) then
+系统:math(subto, 15, reg6) then
+系统:math(abs, 15) then
+系统:math(set, 11, reg15) then
+系统:math(set, 0, reg7) then
+判至多(reg0, reg1) then
+系统:math(set, 5, reg8) then
+系统:math(set, 0, reg7) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 6, 2) then
+系统:math(subto, 6, reg2) then
+系统:math(divto, 6, 2) then
+系统:math(floorto, 6) then
+系统:math(set, 15, reg5) then
+系统:math(subto, 15, reg6) then
+系统:math(abs, 15) then
+系统:math(set, 12, reg15) then
+系统:math(set, 0, reg7) then
+取绝对(reg0) then
+系统:math(set, 5, reg8) then
+系统:math(set, 6, 0) then
+系统:cmp(2, reg7, reg6) then
+系统:math(set, 6, reg7) then
+系统:math(multo, 6, reg2) then
+系统:math(set, 15, reg5) then
+系统:math(subto, 15, reg6) then
+系统:math(abs, 15) then
+系统:math(set, 13, reg15) then
+系统:math(set, 0, reg7) then
+取整(reg0) then
+系统:math(set, 5, reg8) then
+系统:math(set, 0, reg7) then
+系统:math(set, 2, reg7) then
+系统:math(modto, 2, 1) then
+系统:math(subto, 0, reg2) then
+系统:cmp(2, reg7, reg0) then
+系统:math(set, 6, 1) then
+系统:math(subto, 6, reg2) then
+系统:math(divto, 6, 2) then
+系统:math(floorto, 6) then
+系统:math(set, 2, reg0) then
+系统:math(subto, 2, reg6) then
+系统:math(set, 6, reg2) then
+系统:math(set, 15, reg5) then
+系统:math(subto, 15, reg6) then
+系统:math(abs, 15) then
+系统:math(set, 14, reg15) then
+系统:math(set, 0, reg7) then
+统计_阈判(reg0, reg1) then
+系统:math(set, 5, reg0) then
+系统:math(set, 0, reg7) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 6, 1) then
+系统:math(addto, 6, reg2) then
+系统:math(divto, 6, 2) then
+系统:math(floorto, 6) then
+系统:math(set, 15, reg5) then
+系统:math(subto, 15, reg6) then
+系统:math(abs, 15) then
+系统:math(set, 0, reg9) then
+系统:clampreg(0, 0, 1, 0) then
+系统:math(set, 1, reg9) then
+系统:math(subto, 1, 1) then
+系统:clampreg(1, 0, 1, 1) then
+系统:math(set, 2, reg9) then
+系统:math(subto, 2, 2) then
+系统:clampreg(2, 0, 1, 2) then
+系统:math(set, 3, reg9) then
+系统:math(subto, 3, 3) then
+系统:clampreg(3, 0, 1, 3) then
+系统:math(set, 4, reg9) then
+系统:math(subto, 4, 4) then
+系统:clampreg(4, 0, 1, 4) then
+系统:math(subto, 0, reg1) then
+系统:math(subto, 1, reg2) then
+系统:math(subto, 2, reg3) then
+系统:math(subto, 3, reg4) then
+系统:math(set, 5, reg11) then
+系统:math(multo, 5, reg0) then
+系统:math(addto, 10, reg5) then
+系统:math(set, 5, reg12) then
+系统:math(multo, 5, reg1) then
+系统:math(addto, 10, reg5) then
+系统:math(set, 5, reg13) then
+系统:math(multo, 5, reg2) then
+系统:math(addto, 10, reg5) then
+系统:math(set, 5, reg14) then
+系统:math(multo, 5, reg3) then
+系统:math(addto, 10, reg5) then
+系统:math(set, 5, reg15) then
+系统:math(multo, 5, reg4) then
+系统:math(addto, 10, reg5) then
+系统:math(set, 7, 1.5) then
+系统:math(set, 1, 1) then
+系统:math(set, 0, reg7) then
+判至少(reg0, reg1) then
+系统:math(set, 5, reg8) then
+系统:math(set, 0, reg7) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 6, 2) then
+系统:math(addto, 6, reg2) then
+系统:math(divto, 6, 2) then
+系统:math(floorto, 6) then
+系统:math(set, 15, reg5) then
+系统:math(subto, 15, reg6) then
+系统:math(abs, 15) then
+系统:math(set, 11, reg15) then
+系统:math(set, 0, reg7) then
+判至多(reg0, reg1) then
+系统:math(set, 5, reg8) then
+系统:math(set, 0, reg7) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 6, 2) then
+系统:math(subto, 6, reg2) then
+系统:math(divto, 6, 2) then
+系统:math(floorto, 6) then
+系统:math(set, 15, reg5) then
+系统:math(subto, 15, reg6) then
+系统:math(abs, 15) then
+系统:math(set, 12, reg15) then
+系统:math(set, 0, reg7) then
+取绝对(reg0) then
+系统:math(set, 5, reg8) then
+系统:math(set, 6, 0) then
+系统:cmp(2, reg7, reg6) then
+系统:math(set, 6, reg7) then
+系统:math(multo, 6, reg2) then
+系统:math(set, 15, reg5) then
+系统:math(subto, 15, reg6) then
+系统:math(abs, 15) then
+系统:math(set, 13, reg15) then
+系统:math(set, 0, reg7) then
+取整(reg0) then
+系统:math(set, 5, reg8) then
+系统:math(set, 0, reg7) then
+系统:math(set, 2, reg7) then
+系统:math(modto, 2, 1) then
+系统:math(subto, 0, reg2) then
+系统:cmp(2, reg7, reg0) then
+系统:math(set, 6, 1) then
+系统:math(subto, 6, reg2) then
+系统:math(divto, 6, 2) then
+系统:math(floorto, 6) then
+系统:math(set, 2, reg0) then
+系统:math(subto, 2, reg6) then
+系统:math(set, 6, reg2) then
+系统:math(set, 15, reg5) then
+系统:math(subto, 15, reg6) then
+系统:math(abs, 15) then
+系统:math(set, 14, reg15) then
+系统:math(set, 0, reg7) then
+统计_阈判(reg0, reg1) then
+系统:math(set, 5, reg0) then
+系统:math(set, 0, reg7) then
+系统:cmp(2, reg0, reg1) then
+系统:math(set, 6, 1) then
+系统:math(addto, 6, reg2) then
+系统:math(divto, 6, 2) then
+系统:math(floorto, 6) then
+系统:math(set, 15, reg5) then
+系统:math(subto, 15, reg6) then
+系统:math(abs, 15) then
+系统:math(set, 0, reg9) then
+系统:clampreg(0, 0, 1, 0) then
+系统:math(set, 1, reg9) then
+系统:math(subto, 1, 1) then
+系统:clampreg(1, 0, 1, 1) then
+系统:math(set, 2, reg9) then
+系统:math(subto, 2, 2) then
+系统:clampreg(2, 0, 1, 2) then
+系统:math(set, 3, reg9) then
+系统:math(subto, 3, 3) then
+系统:clampreg(3, 0, 1, 3) then
+系统:math(set, 4, reg9) then
+系统:math(subto, 4, 4) then
+系统:clampreg(4, 0, 1, 4) then
+系统:math(subto, 0, reg1) then
+系统:math(subto, 1, reg2) then
+系统:math(subto, 2, reg3) then
+系统:math(subto, 3, reg4) then
+系统:math(set, 5, reg11) then
+系统:math(multo, 5, reg0) then
+系统:math(addto, 10, reg5) then
+系统:math(set, 5, reg12) then
+系统:math(multo, 5, reg1) then
+系统:math(addto, 10, reg5) then
+系统:math(set, 5, reg13) then
+系统:math(multo, 5, reg2) then
+系统:math(addto, 10, reg5) then
+系统:math(set, 5, reg14) then
+系统:math(multo, 5, reg3) then
+系统:math(addto, 10, reg5) then
+系统:math(set, 5, reg15) then
+系统:math(multo, 5, reg4) then
+系统:math(addto, 10, reg5) then
+系统:math(set, 8, reg10) then
+系统:math(set, 9, 5) then
+系统:math(get, 8) then
+系统:math(get, 9) then

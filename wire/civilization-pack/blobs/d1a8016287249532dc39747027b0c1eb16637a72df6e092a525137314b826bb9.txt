@@ -1,0 +1,87 @@
+## 链 110 · 进程结果只给「事实」，不给「归类」
+
+**来自**：DSH `docs/subsystems/subprocess.md` 的 `SubprocessOutcome`（2026）
+
+**轴**
+
+```ts
+/**
+ * Exit facts of one closed process — Node's `close`-event vocabulary.
+ * Deliberately carries NO timeout or cancellation classification
+ * (the caller reads the signal it owns to classify causes) and NO output.
+ */
+interface SubprocessOutcome {
+  exitCode: number | null      // 从信号死的，为 null
+  signal: NodeJS.Signals | null // 正常退出，为 null
+}
+```
+
+**两个字段，都是**客观事实**。**
+
+**凭什么**
+
+**「为什么退出」这个判断，服务方做不了：**
+
+| 情况 | 看得到什么 | 谁来判断 |
+| - | - | - |
+| 正常结束 | `exitCode=0, signal=null` | 谁都行 |
+| 调用方取消了 | `signal='SIGTERM'` | **只有调用方知道它发过** |
+| 超时了 | `signal='SIGTERM'` **和取消一模一样** | **只有调用方知道它的 deadline** |
+| 崩了 | `exitCode=139` / `signal='SIGSEGV'` | 谁都行 |
+
+**第 2、3 行是关键：`SIGTERM` 无法区分「取消」还是「超时」。**
+
+**所以如果服务方做归类：**
+
+```ts
+// 服务方只能这样猜：
+if (signal === 'SIGTERM') return 'cancelled-or-timeout'   // 只能这样
+```
+
+**而调用方自己知道：**
+
+```ts
+if (signal === 'SIGTERM') {
+  if (myAbortController.signal.aborted) return 'cancelled'
+  if (Date.now() >= myDeadline) return 'timeout'
+}
+```
+
+**「调用方读它自己持有的 signal，来归类原因」——这个设计把判断推给了唯一有信息的一方。**
+
+**同理「不携带 output」：**
+
+> collected streams stay readable through `SubprocessHandle.collected` after settlement,
+> so batch and streaming callers share one access path.
+
+**输出不塞进结果里，而是留在 handle 上可读 —— 于是批量和流式两条路共用同一个读取入口。**
+
+**如果塞进结果：**
+
+```
+批量调用方：从 outcome.output 拿
+流式调用方：从 handle.collected 流式拿
+           ↑ 两套读法，两套 bug
+```
+
+**砌砖**
+
+**医生写的是「体温 39.2、白细胞 15」，不是「感冒」。因为「为什么烧」只有了解全部病情的人才能判断，而写结论的人可能只看到了体温。**
+
+**认知密码**
+
+> **下层只交「事实」，不交「归类」。**
+> **因为归类需要的信息，往往只有上层才有。**
+
+**判据**
+
+**设计跨层的返回值时：**
+**① 返回的是「事实」还是「归类」？归类 → 下层可能缺信息**
+**② 这个归类需要的信息，下层有吗？没有 → 一定猜错**
+**③ 同一份事实，不同的上层会归成不同的类吗？会 → 更不能下层归**
+
+**失效**
+
+**归类不依赖上层上下文时（比如 HTTP 404 = 资源不存在），下层归好更省事。**
+
+---

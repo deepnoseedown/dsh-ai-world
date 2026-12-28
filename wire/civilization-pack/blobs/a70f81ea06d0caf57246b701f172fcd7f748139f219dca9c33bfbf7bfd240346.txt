@@ -1,0 +1,8 @@
+### 1.5 `wu_*` 吾语桥（重点）
+
+- 工具：`wu_run`（跑一段源码）、`wu_call`（调库里一个力晶）、`wu_world`（世界往返/程序盒：snapshot/sync/call/run/存码/提码/trail/共长/量格）、`wu_lint`（静态检查）、`wu_lib`（库清单）。
+- 共享内核：`index.js` 里的 `跑吾语核心`——前导（pain/crystal 头）、入参（写 reg0..）、reg14 记忆注入、save 语义、危险闸、调 `wuRun`、出参读回（从 stdout 匹配 `[RESULT]`）、错误口径，只在这一处改；`wu_run`/`wu_call`/`wu_world call|run` 只是薄封装做参数校验与出参整形。
+- `wu-runtime.mjs` 是 spawn 层：直接 spawn `qiyuan.exe`；cwd 必须是「qiyuan.exe + 各种库sss 的共同父目录」否则库静默失效；失败信号 `[FATAL]/[停止]/[错误]`，**退出码恒 0 不可信**；诊断只在 `run` 模式出现；进程内串行队列 + 临时程序名带 pid 防跨进程互踩；默认 `save:true`（`QIYUAN_NOSAVE=0`），只有显式 `save:false` 才 `=1` 止写。每次运行医案记录追加一行（程序名 `_wurun-<pid>`）。
+- `wu-world.mjs` 是世界物化/编码器：把实体编译成吾语快照块（12 槽），再编译导出块把槽值打回 stdout；实测单次批量有 token 上限，超了会被截断且不报错，所以分批。
+- `wu-lint.mjs` 静态检查：未知力晶、参数超 5、寄存器越界、`爆(N)` 缺循环、vget/vset 裸字面量 id 等；改库/原语先 lint 再跑。
+- 记忆：壳网按世界盐命名记忆节点，`reg14` 注入的就是这个节点 id；程序里 `vset/vget(reg14, 槽)` 读写，`sync` 只回写 bbox、判据槽留在壳网。

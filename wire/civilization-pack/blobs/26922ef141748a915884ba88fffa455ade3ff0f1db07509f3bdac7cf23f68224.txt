@@ -1,0 +1,13 @@
+## 016 dc.drag｜鼠标按住拖拽
+
+髓：dc.drag：鼠标按住拖拽（模块 desktop_control.DesktopController，对应 Windows API SendInput(mouse_move)）；参数：起点x,y、终点x,y、时长；返回：无；示例：self.dc.drag(x1,y1, x2,y2, 0.1)；用途：画图、画线、画圆、方形、星形。
+链：# 016 dc.drag → 函数名 drag → 所在模块 desktop_control.DesktopController → 对应Windows API SendInput(mouse_move) → 功能 鼠标按住拖拽 → 参数 起点x,y、终点x,y、时长 → 返回值 无 → 示例代码 self.dc.drag(x1,y1, x2,y2, 0.1) → 来源文件 ai_desktop_agent.py → 用途 画图、画线、画圆、方形、星形
+判据：查 #016 条目是否给全原文所给字段：函数名 drag；所在模块 desktop_control.DesktopController；对应 Windows API SendInput(mouse_move)；功能 鼠标按住拖拽；参数、返回值、示例代码；来源文件 ai_desktop_agent.py；用途 画图、画线、画圆、方形、星形。
+钥：dc.drag desktop_control.DesktopController 鼠标按住拖拽 SendInput(mouse_move)
+界：只适用 #016 条目所记 dc.drag 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:285-305
+抓时：2026-12-26T05:42:05.738Z
+骨谱：544ee47c05c56653
+层：L3
+批：代码程序-20261226-01

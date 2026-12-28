@@ -1,0 +1,65 @@
+## 链 59 · 病程：一个 C 项目的内存 bug 什么时候开始出现
+
+**来自**：`jqlang/jq` 的 commit 历史（100 条，2026-03 至 2026-10）
+
+**轴**
+
+**按「提交类型」看一个项目的健康状态：**
+
+| 类型 | 条数 | 占比 |
+| - | - | - |
+| 其他 | 36 | 36% |
+| **修 bug** | **25** | **25%** |
+| 构建 | 13 | 13% |
+| 文档 | 13 | 13% |
+| 新功能 | 7 | 7% |
+| 性能 | 4 | 4% |
+| 测试 | 1 | 1% |
+| 重构 | 1 | 1% |
+
+**而 25 条修 bug 里，至少 12 条是内存安全：**
+
+```
+2026-03-12  heap buffer overflow in jvp_string_append
+2026-03-15  crashes and resource leaks in jq_testsuite
+2026-04-13  out-of-bounds read in jv_parse_sized()
+2026-04-13  NUL truncation in the JSON parser
+2026-04-24  signed-int overflow in stack_reallocate
+2026-04-24  NUL truncation in program files loaded with -f
+2026-04-26  signed-int overflow in tokenadd
+2026-05-23  one-byte over-read in BASE64_DECODE_TABLE
+2026-05-23  undefined pointer arithmetic in UTF-8 helpers
+2026-06-08  heap-buffer-overflow in raw file loading
+```
+
+**凭什么**
+
+**病程分三段：**
+
+```
+① 功能期     新功能多，bug 少
+② 规模期     代码长大，手写边界检查的路径变多
+③ 清算期     fuzz / sanitizer / 用户报告开始成批挖出同类 bug
+```
+
+**jq 现在在第三段**：新功能只占 7%，修 bug 占 25%，而且**同类问题成批出现**（10 条内存 bug，全在 5 个月内）。
+
+**砌砖**
+
+**水管用十年没事，换了更高水压之后，同一个月内七个接头一起漏。不是接头变差了，是压力到了。**
+
+**认知密码**
+
+> **修 bug 的占比，比 bug 的数量更能说明项目处在哪一段。**
+> **25% 修 bug + 成批同类 = 清算期。7% 修 bug + 大量新功能 = 功能期。**
+
+**判据**
+
+**看一个项目最近 100 条 commit：**
+**① 修 bug 占比 > 20%？→ 在清算期，代码在还债**
+**② 修 bug 里同类问题成批？→ 某类边界检查有系统性缺陷**
+**③ 新功能占比 < 10%？→ 功能已冻结，改动都在修**
+
+**失效**：项目代码量小、没有长期演化时，病程无从谈起
+
+---

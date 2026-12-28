@@ -1,0 +1,35 @@
+痛苦 then
+# 认知参照系切换器_孵合并 —— 阈值审卷 候选读法 v1 的可复算程序（合并优先）
+# v: 1
+# 模式: call
+# in: 2
+# out: 1
+# 输入: reg0=似(0..1) · reg1=呼吸相位∈{能？,牛}(0/1)
+# 输出: reg8=判(0合并 1孵新 2不孵)
+# 判据: 似>0.9→合并；否则 相位∈{能？,牛}→孵新；否则不孵（d>0.3 在似≤0.9 时恒真＝被吞）
+# 域: 似∈[0,1]；相位位∈{0,1}
+# 来源: 卷·认知参照系切换器·阈值审卷·2026·12·28 候选读法 v1
+# 用例: 0.95,1 => 0
+# 用例: 0.95,0 => 0
+# 用例: 0.9,1 => 1
+# 用例: 0.9,0 => 2
+# 用例: 0.5,1 => 1
+# 用例: 0.5,0 => 2
+# 用例: 0.905,1 => 0
+# 用例: 0.895,1 => 1
+# 用例: 0.99,1 => 0
+# 用例: 0,1 => 1
+晶:时(爆, 999) then
+sys:math(set, 8, 2) then
+sys:math(set, 4, 0.5) then
+# 合并：似 > 0.9
+sys:math(set, 5, 0.9) then
+sys:math(set, 2, 0) then
+sys:when_lt(reg5, reg0) then sys:math(set, 2, 1) then
+sys:when_lt(reg4, reg2) then sys:math(set, 8, 0) then
+# 孵新：相位=1 且 未合并
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg2) then
+sys:math(multo, 3, reg1) then
+sys:when_lt(reg4, reg3) then sys:math(set, 8, 1) then
+sys:math(get, 8) then

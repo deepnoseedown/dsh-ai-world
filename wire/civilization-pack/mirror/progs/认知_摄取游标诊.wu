@@ -1,0 +1,80 @@
+# 用途: 认知_摄取游标诊 —— 摄取吞吐环的游标裁决：给 总段数 T / 已扫段数 S / 本批窗口 W / 最大窗口 Wmax → 下一游标、剩余段、完成位、窗口超限位
+# v: 1
+# 口径: 内观骨·自检偏差（本批窗口 W vs 最大窗口 Wmax，触发轨迹）+ 算术：next=min(T,S+W)；剩余=max(0,T−S−W)；完成位=(S+W≥T)；窗口超限位=(W>Wmax)
+# in: 4 => reg0=T（总段数）；reg1=S（已扫段数/当前游标）；reg2=W（本批窗口段数）；reg3=Wmax（每批最大窗口段数）
+# out: 4 => reg8=下一游标 next；reg9=剩余段数；reg10=完成位(1=全部扫完)；reg11=窗口超限位(1=本批窗口超过上限)
+# 用例: 100,20,10,20 => 30,70,0,0
+# 用例: 100,95,10,20 => 100,0,1,0
+# 用例: 100,20,25,20 => 45,55,0,1
+# 用例: 0,0,0,10 => 0,0,1,0
+# 用例: 10,0,5,10 => 5,5,0,0
+# 用例: 10,8,5,4 => 10,0,1,1
+# check: next=min(T,S+W)（S+W≥T 时取T）；剩余=max(0,T−S−W)；完成位=(S+W≥T，等号算完成)；超限位=(W>Wmax，严格大于)。例 100,95,10 → next100 剩余0 完成1
+# 模式: call
+# 背景: 信息摄取助手工单③「吞吐环与预算闸」的游标半：批游标推进、每批窗口上限；本程序只裁游标/完成/超限，扫描/切段仍在外骨骼（JS）
+# 寄存器: 自检偏差占 1,2,3,5..10，不碰 11..15 → T=11 S=12 W=13 Wmax=14；基线槽0=Wmax
+# 已知边界: 纯数字；不读文件不算段内容；W≤0 时 next=S 不前进；S 可> T 时 next=T、剩余0、完成1；窗口超限不阻止 next 计算，只置位（由预算闸决定退不退）
+# 来源: 人工算
+# 来源说明: 按工单③口径手推（next=min(T,S+W)；完成=S+W≥T；超限=W>Wmax），不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=T 12=S 13=W 14=Wmax
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:math(set, 14, reg3) then
+
+# 1 基线节点：槽0=Wmax 槽1=0
+sys:crystallize(log, 摄取游标_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg14) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 1, reg5) then
+
+# 2 内观骨：W vs Wmax（触发轨迹）；dev=W−Wmax
+自检偏差(reg13, 摄取游标_基) then
+
+# 3 窗口超限位 = (W>Wmax) = (dev>0) → reg14（Wmax 已不再需要）
+sys:math(set, 7, 0) then
+sys:cmp(2, reg8, reg7) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 14, reg2) then
+
+# 4 sum = S+W → reg15；r=cmp(sum,T)
+sys:math(set, 15, reg12) then
+sys:math(addto, 15, reg13) then
+sys:cmp(2, reg15, reg11) then
+sys:math(set, 3, reg2) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 4, reg2) then
+sys:math(abs, 4) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg4) then
+sys:math(set, 6, reg3) then
+sys:math(addto, 6, reg5) then
+
+# 5 next=min(T,sum) → reg10
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg3) then
+sys:math(set, 10, reg15) then
+sys:math(multo, 10, reg7) then
+sys:math(set, 5, reg11) then
+sys:math(multo, 5, reg3) then
+sys:math(addto, 10, reg5) then
+
+# 6 剩余=max(0,T−sum) → reg5
+sys:math(set, 5, reg11) then
+sys:math(subto, 5, reg15) then
+sys:clampreg(5, 0, 9999, 5) then
+
+# 7 出参：8=next 9=剩余 10=完成位 11=窗口超限位
+sys:math(set, 8, reg10) then
+sys:math(set, 9, reg5) then
+sys:math(set, 10, reg6) then
+sys:math(set, 11, reg14) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then

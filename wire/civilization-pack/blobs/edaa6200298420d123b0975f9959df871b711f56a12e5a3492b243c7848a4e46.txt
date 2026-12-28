@@ -1,0 +1,12 @@
+## 认知链95·事件是给「需要显示状态的地方」的，不是给「需要正确值的地方」的
+
+髓：**事件驱动和拉取（poll）不是二选一，是按「消费者要的是值，还是信号」分工**
+链：`credentials/reference-updated`:fires after a committed change to a provider-managed source — a `set`, an `unset`, or an external edit observed in storage；`Consumers do not need the event (they re-resolve per operation); it exists for configuration surfaces refreshing a "configured" badge.`；拿凭据去用的→需要**正确的值**→每次重读｜显示「已配置/未配置」的→需要**一个信号:状态变了**→听事件；用凭据的靠事件更新:事件说变了→更新缓存的旧值→**但如果事件漏发了呢→永久用旧值**；显示徽章的靠轮询:每秒查一次「配置了吗」→大部分时候白查；「不缓存」让「值」永远正确，「事件」只服务「展示」
+判据：①通知的订阅者，有几个真的需要「正确的值」（都需要→通知不可靠）②有没有「观察不到的变化」（有→通知必然漏）③文档有没有写「这个事件给谁用、不给谁用」（没写→所有人都会拿它当数据源）
+界：失效：变更源单一且完全可观察
+
+来源：认知链库.md:836-846
+抓时：2026-12-19T09:12:16.913Z
+骨谱：f33e53eacb3cadf2
+层：L3
+批：白嫖资源改造库-20261219

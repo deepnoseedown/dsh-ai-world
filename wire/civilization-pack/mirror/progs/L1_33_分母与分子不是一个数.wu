@@ -1,0 +1,26 @@
+痛苦 then
+# L1候选判据 section-ad88fe662324 分母与分子不是一个数
+# in: 3
+# out: 1
+# 输入: reg0=N决 按手决策人数(人) · reg1=N承 事后被结算人数(人) · reg2=B 有由谁承担句1/0
+# 观察量: N决 − N承
+# 阈值: N决>N承 且 B=0 → 输出1(换数缝成立) · 否则0
+# 例+: 10,1,0 → 1
+# 例−: 10,10,0 → 0；10,1,1 → 0
+# 用例: 10,1,0 => 1
+# 用例: 10,10,0 => 0
+# 用例: 10,1,1 => 0
+# 用例: 5,3,0 => 1
+# 用例: 1,2,0 => 0
+# 用法: sf_prove 在 晶:时 行后注入 reg0/reg1/reg2；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 3, reg0) then
+sys:math(subto, 3, reg1) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg3) then
+sys:when_lt(0, 1) then sys:math(set, 8, 1) then
+sys:math(set, 0, reg2) then
+sys:math(set, 1, 0) then
+sys:when_ne then sys:math(set, 8, 0) then
+sys:math(get, 8) then

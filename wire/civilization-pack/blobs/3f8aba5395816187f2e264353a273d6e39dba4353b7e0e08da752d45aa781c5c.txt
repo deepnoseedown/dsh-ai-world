@@ -1,0 +1,6 @@
+## 三、B · 闭环反馈（7 字段）
+
+`success · error_code · message · affected_entities · violated_constraints · version_before · suggested_fix`
+
+一句话：**这次操作谁失败、失败在哪条约束、能被谁重试。**
+`suggested_fix` 排序 = 画违反依赖图后按拓扑序给（逆序解锁是它的特例，锁 m25）。

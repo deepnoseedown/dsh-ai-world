@@ -1,0 +1,35 @@
+# 用途: 系统学_治疗成本比 —— 补14转译＋补15治疗空缺：成本比/转译率/可行指数/系统治疗位
+# v: 1
+# in: 4
+# out: 4
+# 界: 入 reg0=治个体成本Ci>0 reg1=治系统成本Cs>=0 reg2=转译率Tr(0..1) reg3=合法性L(0..1)；出 reg8=成本比×100=100*Cs/Ci reg9=转译率×100=100*Tr reg10=可行指数×100=100*L*Tr*f（f=1若Cs≤Ci否则Ci/Cs）reg11=系统治疗位(2可行≥50,1≥25,0否则·L0)
+# check: reg8=100*r1/r0；reg9=100*r2；reg10=100*r3*r2*f；reg11 按 reg10≥50→2,≥25→1,否则0
+# 来源: 人工算——补14 L462-464（转译装置）＋补15 L472-474（治疗空缺成本）；L0 操作化
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 8, reg1) then
+sys:math(multo, 8, 100) then
+sys:math(divto, 8, reg0) then
+sys:math(set, 9, reg2) then
+sys:math(multo, 9, 100) then
+sys:math(set, 12, 1) then
+sys:math(set, 13, 0) then
+sys:when_lt(13, 1) then sys:math(set, 12, reg1) then
+sys:math(set, 6, reg0) then
+sys:math(divto, 6, reg12) then
+sys:math(set, 14, 1) then
+sys:when_le(1, 0) then sys:math(set, 6, reg14) then
+sys:math(set, 10, reg3) then
+sys:math(multo, 10, reg2) then
+sys:math(multo, 10, reg6) then
+sys:math(multo, 10, 100) then
+sys:math(set, 11, 0) then
+sys:math(set, 7, 25) then
+sys:when_ge(10, 7) then sys:math(set, 11, 1) then
+sys:math(set, 7, 50) then
+sys:when_ge(10, 7) then sys:math(set, 11, 2) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then

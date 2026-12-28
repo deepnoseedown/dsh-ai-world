@@ -1,0 +1,26 @@
+# 用途: 盘账 —— 数世界账本（真读文件，不抄常量）
+# v: 2
+# 模式: call
+# in: 0
+# out: 3
+# 用例: 0 => 2754,808,18
+# check: 出=[节点数, 知识链数, 名册意·计数]。
+#   数据源 = 宿主导出到 _tmp\派生\ 的三份 tsv（不是此刻世界）：节点_导入.tsv 行数 / 链_导入.tsv 行数 / 名册标签.tsv 里「意·」出现次数。
+#   链口径：链_导入.tsv 只导知识链 derives/constrains/ref（当前 803）≠ 世界总链（含 succeeds/contains/部件/赞 等结构链；全量看 wire_query 的 链 或 sf_shellnet_check 的 世界.链数）——两数天然不等，不可直接比。
+#   stale：本程序读最近一次导出的 TSV，不携带世界现版本；导出是否过期看 sf_shellnet_check 的 版本比对/需要重导，或 导出记录.世界版本 vs 当前世界版本；导出记录.json 现有 链口径/stale/stale口径 三栏。
+#   用例是 2026-12-20T13:4x 导出时点快照（2754/808/18）：账变即需重证/更新用例（sf_prove 变反例即 stale 信号）；2026-12-15 旧快照 1411,316,90 已废弃。
+# 回滚: 删本文件即回滚（新建，无调用方）
+import 世界库
+痛苦 then
+sys:linecount(E:/DeepSeek 工作区/_tmp/派生/节点_导入.tsv) then
+sys:math(set, 2, reg8) then
+sys:linecount(E:/DeepSeek 工作区/_tmp/派生/链_导入.tsv) then
+sys:math(set, 3, reg8) then
+sys:countfile(E:/DeepSeek 工作区/_tmp/派生/名册标签.tsv, 意·) then
+sys:math(set, 4, reg8) then
+sys:math(set, 8, reg2) then
+sys:math(set, 9, reg3) then
+sys:math(set, 10, reg4) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then

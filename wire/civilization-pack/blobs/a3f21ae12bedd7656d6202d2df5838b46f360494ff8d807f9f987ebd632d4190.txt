@@ -1,0 +1,13 @@
+## 009 time.sleep｜程序挂起、延时
+
+髓：time.sleep：程序挂起、延时（模块 time，对应 Windows API Sleep）；参数：秒数（浮点数也可）；返回：无；示例：time.sleep(0.5)；用途：步骤间延时、等待窗口加载。
+链：# 009 time.sleep → 函数名 sleep → 所在模块 time → 对应Windows API Sleep → 功能 程序挂起、延时 → 参数 秒数（浮点数也可） → 返回值 无 → 示例代码 time.sleep(0.5) → 来源文件 ai_desktop_agent.py → 用途 步骤间延时、等待窗口加载
+判据：查 #009 条目是否给全原文所给字段：函数名 sleep；所在模块 time；对应 Windows API Sleep；功能 程序挂起、延时；参数、返回值、示例代码；来源文件 ai_desktop_agent.py；用途 步骤间延时、等待窗口加载。
+钥：time.sleep time 程序挂起、延时 Sleep
+界：只适用 #009 条目所记 time.sleep 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:117-137
+抓时：2026-12-26T05:42:05.738Z
+骨谱：bbb0724a8cd686a2
+层：L3
+批：代码程序-20261226-01

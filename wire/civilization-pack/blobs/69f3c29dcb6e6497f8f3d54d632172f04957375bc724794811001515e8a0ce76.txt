@@ -1,0 +1,13 @@
+## 064 win32clipboard.OpenClipboard｜打开剪贴板
+
+髓：win32clipboard.OpenClipboard：打开剪贴板（模块 win32clipboard，对应 Windows API OpenClipboard）；参数：无；返回：无；示例：原文未给；用途：读取/设置剪贴板前加锁。
+链：# 064 win32clipboard.OpenClipboard → 函数名 OpenClipboard → 所在模块 win32clipboard → 对应Windows API OpenClipboard → 功能 打开剪贴板 → 参数 无 → 返回值 无 → 示例代码 原文未给 → 来源文件 desktop_ctrl.py → 用途 读取/设置剪贴板前加锁
+判据：查 #064 条目是否给全原文所给字段：函数名 OpenClipboard；所在模块 win32clipboard；对应 Windows API OpenClipboard；功能 打开剪贴板；原文未给 示例代码；来源文件 desktop_ctrl.py；用途 读取/设置剪贴板前加锁。
+钥：win32clipboard.OpenClipboard win32clipboard 打开剪贴板 OpenClipboard
+界：只适用 #064 条目所记 win32clipboard.OpenClipboard 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:1171-1180
+抓时：2026-12-26T05:42:05.738Z
+骨谱：f52a63fc394f61e3
+层：L3
+批：代码程序-20261226-01

@@ -1,0 +1,4 @@
+ask:
+sys:console_print(问旧知探针) then
+量校准:
+sys:console_print(校准探针) then

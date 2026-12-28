@@ -1,0 +1,5 @@
+### 1.7 触发器
+
+- `runTriggers` 读 `<世界目录>/_触发器.json`（**根目录那份同名文件是死配置，不读**）；项只认三类：内置动作（重算摘要、导出壳网）、规则库规则、任意源码（需 `允许任意源码:true`）。每次运行追加 `_触发记录.jsonl`。
+- 只在部分写口跑：HTTP tick 路由、`wire_place`、`wire_tag`、`wire_update`、`wu_world sync`。**`wire_add` 不跑、`wire_link` 不跑、`wire_attest` 只 touch `_派生脏`**；自动钟只扫过期租约，不跑 runTriggers。
+- 递归保护：触发器内部调 `wu_world` 带 `__fromTrigger:true`，sync 分支看到它就不再触发。

@@ -1,0 +1,9 @@
+## 一、库层接口（`tools/refswitch_lib.mjs`）
+
+- `newLib()`：16 条入册，strength 0.5，rounds 0。
+- `retrieve(lib, vec, k)`：过滤 strength<0.1（休眠）→ Pearson 排序 top-k → 命中 +0.05、hits+1、lastRound=当前轮，rounds+1。
+- `predict(lib, sceneVec)`：top-1 → history 追加 {round, scene, predict, result:'未记', time}。
+- `feedback(lib, index, '正确'|'错误')`：正确→predict 条 strength+0.1、cites+1；错误→生成补偿试探壳（strength 0.3、probe:true）。
+- `decay(lib)`：每 100 轮（rounds%100==0 且 round−lastRound≥100）对未访问条目 ×0.99。
+- `saveLib/loadLib`：JSON 文件（entries + history）→ 可传给下一周期/下一任。
+- `stats(lib)`：rounds/entries/热/冷/冻/休眠/预判/正确/错误/未记/precision。

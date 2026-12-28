@@ -1,0 +1,19 @@
+## 一、它量什么
+
+每次运行结束，六个数 + 两个计数：
+
+| 字段 | 含义 | 怎么用 |
+|---|---|---|
+| `peak_pressure` (P) | 峰值压力 | 越高越"紧"。普通程序通常接近 0 |
+| `conflict` (C) | 冲突强度 | 多通道互相打 |
+| `conflict_rigid` | 冲突刚性 | 越硬越难自愈 |
+| `breath_phase` (B) | 呼吸相位 | 节律位置 |
+| `residual` (R) | 残差 | 修完还剩多少没消化 |
+| `unique_channels` (D) | **不同力通道的种类数** | 注意：**不是步数**，是"有几种" |
+| `trajectory.steps` | 轨迹步数 | 由 token 流重建 |
+| `trajectory.kinds` | 通道种类名 | 同上 |
+
+**轨迹是扫 token 流重建的**，只认 `explore / push / weigh / crystallize / link` 这几类词。
+⟹ 程序里写了但没执行到的，同样算"有证据"（这点要清楚，否则会误判）。
+
+---

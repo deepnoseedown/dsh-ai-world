@@ -1,0 +1,109 @@
+# 用途: 认知_加权置信闸 —— 新旧联动：先由 度量骨·加权评 把 8 特征加权归一化成置信分，再套老程序「认知_弃权闸」的前两道闸（低置信→弃权；覆盖不足→弃权；两关都过→回答）
+# v: 2
+# 口径: 入 f0..f7=8个特征(0..100)、cov=证据覆盖%、minScore=绝对分阈、minCov=覆盖阈；权重固定 [30,20,15,10,10,5,5,5] 和=100。s1=归一化分=总分÷100；ps=[s1≥minScore]；pc=[cov≥minCov]；Sgap=clamp(minScore−s1,0,100)；Cgap=clamp(minCov−cov,0,100)。D：ps=pc=1→2回答；ps=0→0弃权/R1低置信；ps=1且pc=0→0弃权/R2覆盖不足
+# in: 11 => reg0..reg7=f0..f7特征；reg8=cov证据覆盖%；reg9=minScore绝对分阈；reg10=minCov覆盖阈
+# out: 5 => reg8=裁决D(0弃权/2回答)；reg9=置信缺口Sgap=max(minScore−s1,0)；reg10=覆盖缺口Cgap=max(minCov−cov,0)；reg11=原因码R(0通过/1低置信/2覆盖不足)；reg12=归一化置信分s1
+# 认知链卡: ①认知动作=加权置信后的元认知放行（先按多特征算出置信分，再问自己够不够格回答：分不够→知道自己答不准→弃权；覆盖不够→证据没看够→弃权；两项都过才回答）②成立条件=8特征与权重固定槽；权重和=100；cov与阈值同尺；ps=[s1≥minScore]、pc=[cov≥minCov] 等号算过；原因码优先级 低置信>覆盖不足 ③失效边界=调用方须给 top2 分才能走老弃权闸的第三态「追问」，本闸只做两态弃权/回答，无追问；特征超0..100未钳位不保证；权重写死；不验证据真伪 ④可迁移场景=加权评分后的回答前自检、AI 生成前置信闸、多指标体检后的放行、方案采纳前证据覆盖检查 ⑤手推用例与反例：见 .cases 12例（人工算）
+# 认知链卡·主路径: 度量骨·加权评 产 s1（主路径）；再按老程序 认知_弃权闸 的分阈/覆盖阈/缺口/优先级规则判 D/R；删加权评则置信分没了
+# 认知链卡·联动: 新=认知_多特征加权裁决诊 的加权评主路径；老=认知_弃权闸 的 ps/pc/原因码规则（只取前两闸，无 top2 不做追问态）
+# 用例: 100,100,100,100,100,100,100,100,90,50,70 => 2,0,0,0,100
+# 用例: 60,60,60,60,60,60,60,60,90,50,70 => 2,0,0,0,60
+# 用例: 60,60,60,60,60,60,60,60,60,50,70 => 0,0,10,2,60
+# 用例: 80,70,60,50,40,30,20,10,90,60,70 => 0,1,0,1,59
+# 用例: 0,0,0,0,0,0,0,0,100,50,70 => 0,50,0,1,0
+# 用例: 50,50,50,50,50,50,50,50,70,50,70 => 2,0,0,0,50
+# 用例: 50,50,50,50,50,50,50,50,69,50,70 => 0,0,1,2,50
+# 用例: 50,50,50,50,50,50,50,50,70,51,70 => 0,1,0,1,50
+# 用例: 100,0,0,0,0,0,0,0,100,30,100 => 2,0,0,0,30
+# 用例: 100,0,0,0,0,0,0,0,100,31,100 => 0,1,0,1,30
+# 用例: 100,0,0,0,0,0,0,0,0,30,1 => 0,0,1,2,30
+# 用例: 100,100,100,100,100,100,100,100,150,100,100 => 2,0,0,0,100
+# check: s1=加权评归一化分=Σfi·wi/100；ps=[s1≥minScore]；pc=[cov≥minCov]；Sgap=clamp(minScore−s1,0,100)；Cgap=clamp(minCov−cov,0,100)；D=2·ps·pc；R=(1−ps)+2·ps·(1−pc)（优先级：低置信>覆盖不足）
+# 模式: call
+# 背景: 联动老程序 认知_弃权闸（prog-base 2026-12-19）与新程序 认知_多特征加权裁决诊（工位7_lead 2026-12-20）：加权评出置信分→弃权闸前两关；缺 top2 不做追问态，三态仍用 认知_弃权闸
+# 寄存器: 入 f0..f7=0..7 cov=8→13 minScore=9→14 minCov=10→15；特征节点 id 放 reg10；权重常量→reg11；加权评写8,9,10；s1=reg9→0；比较/缺口 scratch 0..7；出参 8=D 9=Sgap 10=Cgap 11=R 12=s1
+# 来源: 人工算
+# 来源说明: 按加权评归一化分与弃权闸前两闸口径逐例手推12例，不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+import 认知库/各骨细分专题力晶库/度量细库sssss then
+
+# 0 参数备份：cov→13 minScore→14 minCov→15
+sys:math(set, 13, reg8) then
+sys:math(set, 14, reg9) then
+sys:math(set, 15, reg10) then
+
+# 1 写特征节点 槽0..7 = reg0..reg7
+sys:crystallize(log, 加权闸_征) then
+sys:into(10) then
+sys:math(vset, reg10, 0, reg0) then
+sys:math(vset, reg10, 1, reg1) then
+sys:math(vset, reg10, 2, reg2) then
+sys:math(vset, reg10, 3, reg3) then
+sys:math(vset, reg10, 4, reg4) then
+sys:math(vset, reg10, 5, reg5) then
+sys:math(vset, reg10, 6, reg6) then
+sys:math(vset, reg10, 7, reg7) then
+
+# 2 写权重节点 槽0..7 = [30,20,15,10,10,5,5,5]
+sys:crystallize(log, 加权闸_权) then
+sys:into(10) then
+sys:math(set, 11, 30) then
+sys:math(vset, reg10, 0, reg11) then
+sys:math(set, 11, 20) then
+sys:math(vset, reg10, 1, reg11) then
+sys:math(set, 11, 15) then
+sys:math(vset, reg10, 2, reg11) then
+sys:math(set, 11, 10) then
+sys:math(vset, reg10, 3, reg11) then
+sys:math(vset, reg10, 4, reg11) then
+sys:math(set, 11, 5) then
+sys:math(vset, reg10, 5, reg11) then
+sys:math(vset, reg10, 6, reg11) then
+sys:math(vset, reg10, 7, reg11) then
+
+# 3 度量骨·加权评：主路径 → reg8=总分 reg9=归一化分s1 reg10=权重和
+加权评(加权闸_征, 加权闸_权) then
+
+# 4 弃权闸前两关：s1=reg9；minScore=14；cov=13；minCov=15
+sys:math(set, 0, reg9) then
+sys:math(set, 1, reg14) then
+sys:math(set, 2, reg13) then
+sys:math(set, 3, reg15) then
+sys:math(set, 4, reg1) then
+sys:math(subto, 4, reg0) then
+sys:clampreg(4, 0, 100, 4) then
+sys:math(set, 5, reg3) then
+sys:math(subto, 5, reg2) then
+sys:clampreg(5, 0, 100, 5) then
+sys:cmp(6, reg1, reg0) then
+sys:clampreg(6, 0, 1, 6) then
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg6) then
+sys:cmp(6, reg3, reg2) then
+sys:clampreg(6, 0, 1, 6) then
+sys:math(set, 1, 1) then
+sys:math(subto, 1, reg6) then
+sys:math(set, 2, reg7) then
+sys:math(multo, 2, reg1) then
+sys:math(multo, 2, 2) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg7) then
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg1) then
+sys:math(multo, 6, reg7) then
+sys:math(multo, 6, 2) then
+sys:math(addto, 3, reg6) then
+
+# 5 出参：8=D 9=Sgap 10=Cgap 11=R 12=s1
+sys:math(set, 8, reg2) then
+sys:math(set, 9, reg4) then
+sys:math(set, 10, reg5) then
+sys:math(set, 11, reg3) then
+sys:math(set, 12, reg0) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

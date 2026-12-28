@@ -1,0 +1,28 @@
+# 用途: 认知2位加法器（#1140 ALU 的加法）+ 进位输出——两位二进制 a+b+cin
+# v: 1
+# 口径: 入 [a0,a1,b0,b1,cin] 均为位0/1；a=a0+2a1,b=b0+2b1；sum=a+b+cin；出 [s0,s1,cout]=sum 的二进制三位
+# in: 5 => reg0=a0，reg1=a1，reg2=b0，reg3=b1，reg4=cin
+# out: 3 => reg8=s0，reg9=s1，reg10=cout
+# 来源: 人工算（工位1_lead16 2026-12-20 两位加法真值表全 32 行程序生成）
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 11, reg1) then
+sys:math(set, 12, reg3) then
+sys:math(set, 5, reg0) then
+sys:math(addto, 5, reg2) then
+sys:math(addto, 5, reg4) then
+sys:math(set, 8, reg5) then
+sys:math(modto, 8, 2) then
+sys:math(set, 6, 0) then
+sys:math(set, 0, reg5) then
+sys:math(set, 1, 2) then
+sys:when_ge(0, 1) then sys:math(set, 6, 1) then
+sys:math(set, 7, reg11) then
+sys:math(addto, 7, reg12) then
+sys:math(addto, 7, reg6) then
+sys:math(set, 9, reg7) then
+sys:math(modto, 9, 2) then
+sys:math(set, 10, 0) then
+sys:math(set, 0, reg7) then
+sys:math(set, 1, 2) then
+sys:when_ge(0, 1) then sys:math(set, 10, 1) then

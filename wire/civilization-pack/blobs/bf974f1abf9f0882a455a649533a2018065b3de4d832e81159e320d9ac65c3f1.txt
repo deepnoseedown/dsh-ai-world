@@ -1,0 +1,12 @@
+## 认知链115·系统提示词是「一条消息」，不是「一个请求字段」
+
+髓：凡是「模型会看到」的东西，都应该在历史里，而不是在「请求的旁路字段」里——**因为历史有 seq、能被压缩、能被投影；旁路字段什么都没有**
+链：`agent-loop renders the assembled sections with renderPrompt and commits the text as a system/message surface node — appended as surface node 0 on the first step, then replaced in place when the rendered text changes, or, when the prepared call declares systemPromptUpdate: 'in-history', appended after the cached history ... — so the prompt reaches the model as a message of derived history rather than as a request field.`；请求＝`{system:"...", messages:[...]}`→压缩重写 messages，但 `system` 字段不受影响→「提示词」和「历史」是两套东西→**提示词没法被引用（没有 seq）、没法被压缩（不在历史里）、没法被投影（不是事件）**；提示词＝surface node 0（一条消息）→有 seq 能被引用｜能被压缩处理（它也在历史里）｜能被投影（它是一个事件）｜**「模型说过什么」和「系统说了什么」在同一个时间轴上**；默认:文本变了→原地替换（节点 0 被改）｜`'in-history'`:文本变了→追加到历史后面（**保留旧版本**）——前者需求是「就是现在的样子」，后者是「随时间变，每版都要留」
+判据：①它是历史里的一条，还是请求的一个旁路字段（旁路→无法引用、压缩、投影）②它会随时间变吗（会→要决定原地替换还是追加留档）③两种策略都支持吗（只支持一种→总有一类需求满足不了）
+界：失效：上下文只有一份、永远不变
+
+来源：认知链库.md:1044-1053
+抓时：2026-12-19T09:12:16.913Z
+骨谱：4e7be71671539750
+层：L3
+批：白嫖资源改造库-20261219

@@ -1,0 +1,11 @@
+﻿# 全链：一路走完整序列
+全链:
+sys:explore(file, #wave) then sys:contrast(#wave, #amber) then sys:crystallize(log, #wave) then
+
+# 全盾：一路只收不收（weigh 占满）
+全盾:
+sys:weigh(time) then sys:weigh(time) then sys:weigh(time) then
+
+# 全位：一路只推不立（push 占满）
+全位:
+sys:push(print, #wave) then sys:push(print, #amber) then sys:push(print, 丙) then

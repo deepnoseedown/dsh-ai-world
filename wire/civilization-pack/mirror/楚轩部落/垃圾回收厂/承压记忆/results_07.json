@@ -1,0 +1,154 @@
+{
+  "generatedAt": "2026-12-20T20:14:33.911Z",
+  "config": {
+    "T": 1000,
+    "warmup": 150,
+    "B": 36,
+    "seeds": 12,
+    "poisonRate": 0.35,
+    "validP": 0.5,
+    "specP": 0.65,
+    "groupP": 0.03,
+    "critMass": 0.1
+  },
+  "expressions": [
+    "typeof null",
+    "typeof []",
+    "typeof NaN",
+    "typeof function(){}",
+    "[] + []",
+    "[] + {}",
+    "({}) + []",
+    "[1,2,3] + [4]",
+    "0.1 + 0.2 === 0.3",
+    "NaN === NaN",
+    "Object.is(NaN, NaN)",
+    "Number('')",
+    "Number(' ')",
+    "Number(null)",
+    "Number(undefined)",
+    "Boolean('0')",
+    "Boolean(' ')",
+    "[10,9,1].sort().join(\",\")",
+    "[10,9,1].sort((a,b)=>a-b).join(',')",
+    "JSON.stringify(undefined)",
+    "JSON.stringify(NaN)",
+    "JSON.stringify([undefined])",
+    "JSON.stringify({a:undefined})",
+    "parseInt('08')",
+    "parseInt('0x10')",
+    "Math.max()",
+    "Math.min()",
+    "[1,2,3].indexOf('2')",
+    "[] == false",
+    "null == undefined",
+    "null === undefined",
+    "'5' - 2",
+    "'5' + 2",
+    "isNaN('abc')",
+    "Number.isNaN('abc')",
+    "[1,2,3].includes('2')"
+  ],
+  "actualValues": [
+    "\"object\"",
+    "\"object\"",
+    "\"number\"",
+    "\"function\"",
+    "\"\"",
+    "\"[object Object]\"",
+    "\"[object Object]\"",
+    "\"1,2,34\"",
+    "false",
+    "false",
+    "true",
+    "0",
+    "0",
+    "0",
+    "NaN",
+    "true",
+    "true",
+    "\"1,10,9\"",
+    "\"1,9,10\"",
+    "undefined",
+    "\"null\"",
+    "\"[null]\"",
+    "\"{}\"",
+    "8",
+    "16",
+    "-Infinity",
+    "Infinity",
+    "-1",
+    "true",
+    "true",
+    "false",
+    "3",
+    "\"52\"",
+    "true",
+    "false",
+    "false"
+  ],
+  "multiValueGroups": [
+    [
+      "typeof null",
+      "typeof []"
+    ],
+    [
+      "[] + {}",
+      "({}) + []"
+    ],
+    [
+      "0.1 + 0.2 === 0.3",
+      "NaN === NaN",
+      "null === undefined",
+      "Number.isNaN('abc')",
+      "[1,2,3].includes('2')"
+    ],
+    [
+      "Object.is(NaN, NaN)",
+      "Boolean('0')",
+      "Boolean(' ')",
+      "[] == false",
+      "null == undefined",
+      "isNaN('abc')"
+    ],
+    [
+      "Number('')",
+      "Number(' ')",
+      "Number(null)"
+    ]
+  ],
+  "results": {
+    "bayesAcc": {
+      "mean": 0.9218,
+      "ci95": 0.0148
+    },
+    "bayesCrit": {
+      "mean": 0.9165,
+      "ci95": 0.0311
+    },
+    "plainAcc": {
+      "mean": 0.4202,
+      "ci95": 0.0261
+    },
+    "plainCrit": {
+      "mean": 0.3397,
+      "ci95": 0.0634
+    },
+    "bayesFinalAll": {
+      "mean": 0.9583,
+      "ci95": 0.0106
+    },
+    "plainFinalAll": {
+      "mean": 0.4144,
+      "ci95": 0.0376
+    },
+    "bayesPoison": {
+      "mean": 0.2917,
+      "ci95": 0.0106
+    },
+    "plainPoison": {
+      "mean": 0.4074,
+      "ci95": 0.0193
+    }
+  }
+}

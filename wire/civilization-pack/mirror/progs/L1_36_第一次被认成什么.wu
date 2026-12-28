@@ -1,0 +1,22 @@
+痛苦 then
+# L1候选判据 section-b18904b21f24 第一次被认成什么
+# in: 3
+# out: 1
+# 输入: reg0=N 此后同类动作数(次) · reg1=R 重新取证数(次) · reg2=W 身份词被改写1/0
+# 阈值: R=0 且 W=0 → 输出1(旧词免新证) · 否则0（N 为观察字段，阈值不看 N）
+# 例+: 20,0,0 → 1
+# 例−: 20,1,1 → 0；20,0,1 → 0
+# 用例: 20,0,0 => 1
+# 用例: 20,1,1 => 0
+# 用例: 20,0,1 => 0
+# 用例: 20,1,0 => 0
+# 用例: 0,0,0 => 1
+# 用法: sf_prove 在 晶:时 行后注入 reg0/reg1/reg2；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 1) then
+sys:math(set, 0, reg1) then
+sys:math(set, 1, 0) then
+sys:when_ne then sys:math(set, 8, 0) then
+sys:math(set, 0, reg2) then
+sys:when_ne then sys:math(set, 8, 0) then
+sys:math(get, 8) then

@@ -1,0 +1,12 @@
+## Glow·知识结构：单父树 + 多类型图
+
+髓：知识点要两根骨架：单父树管上下级归属，多类型边管横向关系；不要用一套边同时承担归属和联想。
+链：KnowledgeNode.parentId 单亲→ children 树；NodeRelation(fromId,toId,type) 另表→ 5型 RELATED_TO/PREREQUISITE_OF/SIMILAR_TO/SAME_TYPE/VARIANT_OF；唯一键(fromId,toId,type)。
+判据：读 prisma/schema.prisma：每个 KnowledgeNode 只一个 parentId；NodeRelation 同一对节点可按 type 多条；@@unique([fromId,toId,type])。
+界：此结构来自 Glow 的知识学习模型；只借结构，不照搬其账号/前端。树只有一个父亲≠只有一条关系。
+
+来源：原始/Glow/prisma/schema.prisma:22-28
+抓时：2026-12-19T08:54:45.856Z
+骨谱：f517f3b573e617b5
+层：L3
+批：Glow知识模型-20261219

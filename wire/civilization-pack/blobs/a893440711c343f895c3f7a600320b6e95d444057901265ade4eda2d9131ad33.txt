@@ -1,0 +1,37 @@
+## 链 4 · 引用来源，标注扩展
+
+**知识来源**：行业共识 —— 「复杂代码注释要写清出处和扩展」
+**我看到的实例**：`cubes/world.js` `raycast` 注释（2012）
+
+**问题**
+用了一个别人发表的算法，怎么说明「哪部分是我的」？
+
+**想法**
+**三层：出处 / 我的扩展 / 核心思想。**
+
+```
+// From "A Fast Voxel Traversal Algorithm for Ray Tracing"
+// by John Amanatides and Andrew Woo, 1987
+// <paper url>
+//
+// Extensions to the described algorithm:
+//   • Imposed a distance limit.
+//   • The face passed through to reach the current cube is provided to
+//     the callback.
+//
+// The foundation of this algorithm is a parameterized representation of
+// the provided ray, origin + t * direction, except that t is not actually
+// stored; rather ... we keep track of the *greater* t values ...
+```
+
+**凭什么这样想是对的**
+- **有出处**：想深入的人能找到论文
+- **有边界**：哪些是我加的，一目了然
+- **有思想**：不看代码也能理解这个算法为什么这样设计
+
+**反例**
+只写 `// raycast algorithm`。三年后有人想改它，**得先从零读懂 100 行**，因为不知道原理是什么。
+
+**可迁移的**
+> **复杂的代码注释要回答三个问题：谁发明的、我改了什么、它为什么这样设计。**
+> **第三条最重要** —— 它决定了改代码的人会不会一脚踩空。

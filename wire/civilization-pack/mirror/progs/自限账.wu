@@ -1,0 +1,26 @@
+# 用途: 自限账 —— 把一次失败写进 _自限账.jsonl，让 _自限.mjs 的熔断看得见
+# v: 3
+# in: 0
+# out: 1  reg8=1 表示本次成立（写入后行数 = 写入前行数 + 1）
+# check: 出=1
+# 判据: 写入前后各数一次行数，差必须为 1；差 0 = 没写进去，差 2 = 重复写
+# 数据源: E:/DeepSeek 工作区/Dsh AI world知识大陆/tools/workspace-ops/_自限账.jsonl
+# 说明: _自限.mjs 读这个账本算「当前任连败」。账本不存在时它熔断恒 false，
+#       那是假绿不是安全。这个程序就是那个缺失的「记账口」。
+# v1→v2: 文件不存在时第一次 linecount 报错 → 判 human；改成先 append 种行再数
+# v2→v3: append 的内容末尾不带 \n 会粘成同一行（实测 9B→13B 行数恒 1）；
+#        每次 append 必须自带换行。实测 2 行→3 行、RESULT 2、err_class=ok
+# 记账行格式（JSON）: {"t":<秒>,"任":"<任名>","kind":"<类别>","ok":false}
+痛苦 then
+晶:时(爆, 999) then
+sys:link(append, "E:/DeepSeek 工作区/Dsh AI world知识大陆/tools/workspace-ops/_自限账.jsonl", "
+") then
+sys:linecount("E:/DeepSeek 工作区/Dsh AI world知识大陆/tools/workspace-ops/_自限账.jsonl") then
+系统:math(set, 5, reg8) then
+sys:link(append, "E:/DeepSeek 工作区/Dsh AI world知识大陆/tools/workspace-ops/_自限账.jsonl", "fail
+") then
+sys:linecount("E:/DeepSeek 工作区/Dsh AI world知识大陆/tools/workspace-ops/_自限账.jsonl") then
+系统:math(set, 6, reg8) then
+系统:cmp(2, reg6, reg5) then
+系统:clampreg(2, 0, 1, 2) then
+系统:result(2) then

@@ -1,0 +1,13 @@
+## 077 mouse.click_point｜点击坐标（地址栏）
+
+髓：mouse.click_point：点击坐标（地址栏）（模块 MouseController，对应 Windows API SendInput）；参数：x,y坐标；返回：无；示例：原文未给；用途：点击浏览器地址栏。
+链：# 077 mouse.click_point → 函数名 click_point → 所在模块 MouseController → 对应Windows API SendInput → 功能 点击坐标（地址栏） → 参数 x,y坐标 → 返回值 无 → 示例代码 原文未给 → 来源文件 browser_backend.py → 用途 点击浏览器地址栏
+判据：查 #077 条目是否给全原文所给字段：函数名 click_point；所在模块 MouseController；对应 Windows API SendInput；功能 点击坐标（地址栏）；原文未给 示例代码；来源文件 browser_backend.py；用途 点击浏览器地址栏。
+钥：mouse.click_point MouseController 点击坐标（地址栏） SendInput
+界：只适用 #077 条目所记 mouse.click_point 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:1342-1351
+抓时：2026-12-26T05:42:05.738Z
+骨谱：f069965f310da062
+层：L3
+批：代码程序-20261226-01

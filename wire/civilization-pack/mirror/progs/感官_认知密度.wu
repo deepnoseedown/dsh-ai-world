@@ -1,0 +1,782 @@
+﻿# 用途: 数 D:/bianyiqi/_bd.txt 里七元语词表的命中总次数，算每万字命中，判是不是水货
+# v: 1
+# 模式: call
+# in: 0
+# out: 3
+# 来源: 七元语本典词表 372 词（原 379，去掉 7 个被词法吞掉的词）｜字典 _bd.txt 38562 字节
+# check: 出=[命中总数, 每万字命中, 水货位]。水货位：每万字 < 2 记 1。
+#
+# 【被词法吞掉的 7 个词，不参与计数】
+#   吾语解释器有中文→英文覆写表（main.c:7342），整词覆写，参数里也照翻：
+#   循环→cycle 冲突→conflict 封装→encapsulate 组合→combine 叠加/律/跃迁（实测同样被吞）
+#   前三个与叠加/律/跃迁会让 sys:countfile 报「用法」；组合不报错但把后续参数全抹掉，更阴。
+#   实测方法：375 词分 8 批跑，3 批各报 1 错，再逐词单跑定位到这 3 个。
+#
+# 【注意】平铺 372 次 countfile 会打 372 行回执，这是 countfile 的原生行为。
+import 世界库
+import 基础库sssss
+痛苦
+sys:math(set, 5, 0) then
+sys:countfile(D:/bianyiqi/_bd.txt, 绑定) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 被动防) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 被动默) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 被动取) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 逼迫) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 边界效应) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 编织) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 并接) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 剥离) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 补救) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 捕获) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 不可逆固) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 不连续性) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 布局) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 部分释) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 采集) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 参数词) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 测定) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 测算) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 策动) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 策略默) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 查库) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 察) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 沉淀) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 称量) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 触动) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 触发) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 传火) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 串接) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 创生) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 粗量) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 催促) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 存档) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 答问) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 打动) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 打造) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 大修) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 代谢) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 弹性束) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 弹性撞) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 等) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 等级评定) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 调) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 调试) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 迭代) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 定型) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 动态量) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 动态向) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 冻结) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 洞察) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 断离) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 锻星) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 堆叠) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 对比) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 对位) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 夺取) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 发明) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 发现) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 反察) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 反循) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 反映) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 范式生成) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 方式词) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 防) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 仿造) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 放空) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 放手) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 非局域性) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 分) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 分层) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 分化) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 分解) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 分类) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 封存) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 孵化) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 负驱) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 附着) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 复现) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 复原) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 改造) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 感染) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 干涉) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 刚) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 隔离) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 共鸣) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 共情) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 共享) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 共振) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 钩) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 估值) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 鼓动) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 固) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 挂钩) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 关联) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 观测干扰) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 观测共振) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 观测互逆) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 观测记忆) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 观测坍缩) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 观测预期) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 管制) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 惯性) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 归并) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 规范) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 规范冗余) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 焊接) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 合成) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 核算) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 互构) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 互验) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 化合) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 回滚) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 回望) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 回望共性) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 回望盲区) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 回应) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 混造) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 激化) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 汲取) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 级联) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 即时应) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 计量) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 记录) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 记忆性) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 继承) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 寄) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 架构) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 监测) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 建构) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 渐变) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 鉴权) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 交锋) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 交接) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 接) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 接纳) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 接收) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 结晶) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 解绑) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 解史) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 进化) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 精量) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 警戒) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 静默) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 静态量) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 静态向) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 纠偏) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 聚变) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 聚类) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 捐赠) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 开源) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 勘探) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 康复) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 可逆固) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 刻录) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 框定) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 馈赠) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 溃) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 捞取) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 烙印) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 立即释) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 链接) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 量) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 量化) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 疗愈) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 裂变) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 临界性) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 临时接) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 零) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 留白) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 螺旋) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 略察) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 密) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 免) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 明确向) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 铭刻) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 模糊向) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 默) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 目的) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 纳) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 内驱) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 能？) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 逆境收缩) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 匿名赠) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 黏连) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 凝结) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 牛) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 扭曲映) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 耦合) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 排布) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 排空) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 排列) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 排泄) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 排序) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 判题) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 配对) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 碰撞) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 批量取) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 平移) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 评估) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 屏蔽) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 迫近) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 迁移) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 牵引) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 签) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 嵌套) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 嵌套循) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 强) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 强接) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 桥) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 桥接) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 窃取) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 倾泻) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 清理) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 情放) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 情构) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 情降) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 情凝) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 情破) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 情升) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 情收) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 情执) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 驱) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 趋向) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 取) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 权衡) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 全释) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 认知融合) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 熔断) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 入库) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 软固) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 软束) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 软撞) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 弱接) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 扫) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 扫描) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 删减) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 煽动) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 舍弃) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 设防) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 设计) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 摄取) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 生成) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 生长) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 施压) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 时机行动) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 识别) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 是？) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 适应) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 释) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 释放) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 释疑) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 收集) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 收敛) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 收束) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 守界) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 寿) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 束) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 衰减性) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 塑性撞) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 塑造) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 溯回) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 缩放映) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 索引) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 锁定) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 拓) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 探安) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 探暴) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 套取) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 提取) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 条件应) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 条件赠) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 跳) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 跳出循) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 同构映射) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 同化) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 统摄) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 投射) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 投影) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 突变) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 推动) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 退后) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 退化) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 脱钩) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 外驱) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 微修) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 伪) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 温) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 问) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 无条件应) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 无条件赠) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 物化) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 吸收) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 细察) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 闲) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 显影) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 限定) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 限流) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 相变) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 镶嵌) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 响应防) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 向) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 校正) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 校准) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 协) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 卸载) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 修) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 修补) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 叙) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 选择性) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 循) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 延迟释) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 延迟应) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 延迟赠) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 演化崩溃) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 演化分工) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 演化合作) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 演化集权) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 演化僵化) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 演化竞争) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 演化重启) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 遗留) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 异化) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 意图) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 因果刃缩) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 隐变量) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 应) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 应急默) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 应急修) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 映) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 映射) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 映照) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 硬固) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 硬束) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 硬撞) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 永久接) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 诱导) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 预) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 预测防) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 预防修) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 愈合) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 原创造) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 约) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 约束) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 约束创造) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 孕育) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 载) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 造) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 造表) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 增量取) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 赠) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 长) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 震撼) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 正驱) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 正循) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 正映) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 指向) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 制造) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 重演) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 主动防) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 主动默) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 主动取) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 筑墙) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 转译) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 撞) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 追) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 姿) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 自断) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 自改) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 自记) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 自生) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 自适应束) then
+sys:math(addto, 5, reg8) then
+sys:countfile(D:/bianyiqi/_bd.txt, 自相似性) then
+sys:math(addto, 5, reg8) then
+sys:size(D:/bianyiqi/_bd.txt) then
+sys:math(set, 6, reg8) then
+sys:math(set, 7, 0) then
+sys:math(set, 8, 10000) then
+sys:math(set, 9, reg5) then
+sys:math(multo, 9, reg8) then
+sys:math(set, 0, reg6) then
+sys:math(set, 1, reg7) then
+when_ne then 除取整(reg9, reg6, 9)
+sys:math(set, 10, 0) then
+sys:math(set, 0, reg9) then
+sys:math(set, 1, 2) then
+when_lt then 系统:math(set, 10, 1)
+sys:math(set, 0, reg5) then
+sys:math(set, 1, reg9) then
+sys:math(set, 2, reg10) then
+sys:result(reg0) then
+sys:result(reg1) then
+sys:result(reg2) then

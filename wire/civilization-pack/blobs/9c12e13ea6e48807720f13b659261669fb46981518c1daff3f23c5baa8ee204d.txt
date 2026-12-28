@@ -1,0 +1,9 @@
+## 计划谬误：自估时偏乐观，接外部实际用时后消除
+Buehler, Griffin & Ross 1994, JPSP 67(3):366-381, DOI 10.1037/0022-3514.67.3.366
+- Ss' predictions of their completion times were too optimistic for a variety of academic and nonacademic tasks.
+- In Study 4, the optimistic bias was eliminated for Ss instructed to connect relevant past experiences with their predictions.
+- (a) People underestimate their own but not others' completion times.
+髓：人估自己完成时偏乐观；接上过去实际用时后才校得准。
+链：只按未来计划想 → 忽略过去同类实际用时 → 预测过乐观 → 强制接入过去实际用时 → 偏差消除。
+判据：同一任务：自估完成时 vs 实际用时 δ>0；给过去实际用时后偏差显著降或消失。
+界：只适用自估自事；估他人时不一定偏乐观。

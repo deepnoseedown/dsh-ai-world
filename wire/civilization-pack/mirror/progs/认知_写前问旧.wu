@@ -1,0 +1,98 @@
+# 用途: 认知_写前问旧 —— 世界写入前先问壳网：对固定词槽做旧知检索，判重复候选位与无命中标记；无命中必打印 [写入前哨·无命中]；再用认知动作固化结论
+# v: 1
+# 模式: run
+# in: 0
+# out: 6
+# 用例: 主词槽 index.js / 反例词槽 阿巴阿巴绝无此词汇zzz / 阈值3 => 8,1,0,0,0,1（2026-12-17 实测；命中数随壳网增长会变，以当次最后 6 条 [RESULT] 为准）
+# 来源: 新领域普查 new_domains_survey.md D5「世界写入的认知闸：写前问旧·写后验生效」（P0）；依据实体/文件 progs/前哨_改码前.wu、前哨_派活前.wu、前哨_写纪前.wu、查壳网.wu、热回写.wu 与 D5 提案表「认知_写前问旧」。本程序按 D5 提案落地：用既有 59 力晶中的 问旧知、固一枚 等 + 直接原语 sys:recall/sys:shell_count + 直接七夸克原语，输出命中数、重复候选位、无命中标记；反例词用于验证无命中必报。
+# check: 出=[主词命中数, 主词重复候选位, 主词无命中标记, 反例词命中数, 反例词重复候选位, 反例词无命中标记]。重复候选位=1 当命中数≥阈值3（即 2<命中）；无命中标记=1 当命中数==0，且此时 stdout 必出现一行 [写入前哨·无命中]。正例 index.js 实测命中≥3→重复候选位=1、无命中标记=0；反例 阿巴阿巴绝无此词汇zzz 命中0→重复候选位=0、无命中标记=1 且必打印 [写入前哨·无命中]。注：问旧知 自身会先回显 2 条 [RESULT]（主词命中数、反例命中数），本程序最终出参是最后 6 条 [RESULT]。
+#
+# ── 这是什么认知程序（D5 写入认知闸·写前）──
+#   不是把壳网内容搬出来，是回答「写这条旧知之前，壳网里是否已有同义/重复候选？没有旧知就必须报出来」。
+#   检索层（新力晶，中文名）：问旧知(词, 3) 体内调 sys:recall(词,3) 取前 3 条 + sys:shell_count(词) 取字面命中数落 reg8；
+#   另直调 sys:shell_count(index.js) 作基线复核、sys:recall(反例词,3) 作无用例回显。
+#   认知层（认知库sssss 力晶，中文名）：看一眼、双读对照、夹称比对、称记、固一枚 —— 对前哨_改码前.wu 与 认知_交接体检.wu 做看、双读、夹称、称、固；
+#   原语层（直接七夸克）：sys:explore / sys:contrast / sys:weigh / sys:crystallize；
+#   语法符（全中文写法）：然后；交替（oscillate，检索前重置呼吸相位）；升（up，加压聚焦）；降（down，固化后降压收束）；
+#   五维参数：看一眼 自带 fluctuation,space_domain,chain,pulse 预设（库内定义，不改库），实跑只读前 511 字节（节流生效）。
+#
+# ⚠ 解释器边界（写进头注释，不藏）：词槽只能字面量 —— sys:recall/sys:shell_count 以及 问旧知 的关键词参数都必须是字面量；
+#   吾语字符串进不了寄存器（实测 sys:recall(reg5) 把 "reg5" 当字面词）。本程序固定两个词槽：主词槽 index.js、反例词槽 阿巴阿巴绝无此词汇zzz；
+#   换词必须同步改 问旧知 两处调用 + sys:shell_count 一处 + sys:recall 一处 + [写入前哨·无命中] 文案里的词，共 5 处，否则各说各话。
+#   另：本程序只读壳网检索、不写世界实体、不回写标签；阈值 3 与 D5 提案「命中≥3 为重复候选」一致（可改，改要同步改判定行）。
+#
+# 回滚: 新建文件，删 progs/认知_写前问旧.wu 即回滚；未改任何已有文件、未改认知库、未写世界实体。
+导入 认知库sssss 然后
+痛苦 然后
+# ═══════ 一 · 认知层：看 / 双读 / 夹称 / 称 / 固（现有力晶，中文名） ═══════
+看一眼(E:/DeepSeek 工作区/知识大陆/progs/前哨_改码前.wu) 然后
+交替 然后
+升 然后
+双读对照(E:/DeepSeek 工作区/知识大陆/progs/前哨_改码前.wu, E:/DeepSeek 工作区/知识大陆/progs/认知_交接体检.wu) 然后
+夹称比对(E:/DeepSeek 工作区/知识大陆/progs/前哨_改码前.wu, E:/DeepSeek 工作区/知识大陆/progs/认知_交接体检.wu) 然后
+称记(E:/DeepSeek 工作区/知识大陆/progs/前哨_改码前.wu, E:/DeepSeek 工作区/知识大陆/progs/认知_交接体检.wu) 然后
+# ═══════ 二 · 直接七夸克原语：同址复看、复较、量时、另凝审计记录 ═══════
+sys:explore(E:/DeepSeek 工作区/知识大陆/progs/前哨_改码前.wu) 然后
+sys:contrast(E:/DeepSeek 工作区/知识大陆/progs/前哨_改码前.wu, E:/DeepSeek 工作区/知识大陆/progs/认知_交接体检.wu) 然后
+sys:weigh(time) 然后
+sys:crystallize(log, 认知_写前问旧_结论已凝) 然后
+固一枚(认知_写前问旧_完成) 然后
+降 然后
+# ═══════ 三 · 写前问旧：固定词槽（只能字面量） ═══════
+# 主词槽 index.js（正例）；问旧知 落命中数到 reg8，存 reg5
+问旧知(index.js, 3) 然后
+sys:math(set, 5, reg8) 然后
+# 反例词槽 阿巴阿巴绝无此词汇zzz（无命中）；命中数存 reg6
+问旧知(阿巴阿巴绝无此词汇zzz, 3) 然后
+sys:math(set, 6, reg8) 然后
+# 直接原语基线复核：sys:shell_count(index.js) 落 reg8 存 reg3；sys:recall(反例词,3) 作无命中回显
+sys:shell_count(index.js) 然后
+sys:math(set, 3, reg8) 然后
+sys:recall(阿巴阿巴绝无此词汇zzz, 3) 然后
+# ═══════ 四 · 判定：重复候选位（命中≥3）与无命中标记（命中==0） ═══════
+# 主词重复候选位 reg9 = 1 当 2 < 命中
+sys:math(set, 9, 0) 然后
+sys:math(set, 0, 2) 然后
+sys:math(set, 1, reg5) 然后
+sys:when_lt 然后 sys:math(set, 9, 1) 然后
+# 主词无命中标记 reg10 = 1 当 命中==0
+sys:math(set, 10, 0) 然后
+sys:math(set, 0, reg5) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:math(set, 10, 1) 然后
+# 反例重复候选位 reg12 = 1 当 2 < 命中
+sys:math(set, 12, 0) 然后
+sys:math(set, 0, 2) 然后
+sys:math(set, 1, reg6) 然后
+sys:when_lt 然后 sys:math(set, 12, 1) 然后
+# 反例无命中标记 reg13 = 1 当 命中==0
+sys:math(set, 13, 0) 然后
+sys:math(set, 0, reg6) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:math(set, 13, 1) 然后
+# 无命中必报：主词槽（正常命中时静默；若壳网被清空则有命中为0时也报）
+sys:math(set, 0, reg5) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:console_print([写入前哨·无命中] 词槽=index.js 壳网未查到，先建旧知再写) 然后
+# 无命中必报：反例词槽（命中0，必打此行）
+sys:math(set, 0, reg6) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:console_print([写入前哨·无命中] 词槽=阿巴阿巴绝无此词汇zzz 壳网未查到，先建旧知再写) 然后
+# ═══════ 五 · 出参 reg8..reg13 与回执 ═══════
+sys:math(set, 8, reg5) 然后
+sys:math(set, 11, reg6) 然后
+sys:console_print(== 认知_写前问旧 ==) 然后
+sys:console_print(主词命中/主词重复候选位/主词无命中标记/反例命中/反例重复候选位/反例无命中标记) 然后
+sys:printnum(reg8) 然后
+sys:printnum(reg9) 然后
+sys:printnum(reg10) 然后
+sys:printnum(reg11) 然后
+sys:printnum(reg12) 然后
+sys:printnum(reg13) 然后
+sys:console_print(主词=index.js 反例=阿巴阿巴绝无此词汇zzz 阈值3; 直接shell_count索引基线另存未入出参) 然后
+sys:result(reg8) 然后
+sys:result(reg9) 然后
+sys:result(reg10) 然后
+sys:result(reg11) 然后
+sys:result(reg12) 然后
+sys:result(reg13)

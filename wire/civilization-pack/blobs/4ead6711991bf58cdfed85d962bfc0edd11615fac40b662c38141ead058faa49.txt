@@ -1,0 +1,5 @@
+## E116409-A：sf_os_tick 宿主入口
+髓：世界 OS 八步先收成一个宿主工具 sf_os_tick。
+机制：features/os_tick.mjs 从 _tmp\lead 原样复制（sha 7F3A65A9…）→ index.js import → 写工具守卫名单加 sf_os_tick → 注册 {请求键?,dir?} → tools 代理 wire／wire_tag／wire_revert／wu_world／schedule_list（缺 schedule_list 回 {items:[]}）→ 卸载 dispose。
+判据：同请求键第二次回 {ok:true,跳过:true}；返回含 轮／tick／预算／最高优先／调度／结果／版本／请求键／耗时ms／下次；失败仍走 wire_revert。
+边界：只适用宿主版调度；吾语版 os_tick.wu 是 E116409-B 另一路；不改 main.c、不新增原语。

@@ -1,0 +1,3 @@
+# 创建预设·最短路径
+
+> 2026-12-26 实测。最短路径＝抄现有预设的插件单 → 改 id/name/persona → install_bundle → 见 active → 新会话选。

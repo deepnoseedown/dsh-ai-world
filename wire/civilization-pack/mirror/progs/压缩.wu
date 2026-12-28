@@ -1,0 +1,36 @@
+# 用途: 格面显示压缩——floor(自己/基准) 截到上限；基准<=0 出 0，不许除零
+# v: 2
+# 模式: call
+# in: 3
+# out: 1
+# 参与轴: reg0,reg1,reg2
+# 用例: 10,3,5 => 3
+# 用例: 7,2,9 => 3
+# check: 入=[自己,基准,上限]（自己>=0，上限>=0）；出=min(floor(自己/基准), 上限)；基准<=0 出 0；边界 自己=0、基准=0、基准<0、商=上限、商=上限+1
+# 分母改写：分母 = 基准*flag - flag + 1（flag=基准>0）→ 基准>0 时分母=基准，否则=1，避免除零；商再乘 flag → 基准<=0 出 0
+# v2（2026-12-12 G1）：min 别拿 clampreg 当布尔——差∈(0,1) 时它返回小数本身，公式退化成 q−(q−上限)²
+#   （[1.5,0.5,2.5] 原出 2.75，按判据应为 2.5）。改 sys:cmp(10,reg12,reg4)+clampreg(10,0,1,15)。
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 4, 0) then
+sys:cmp(10, reg1, reg4) then
+sys:clampreg(10, 0, 1, 3) then
+sys:math(set, 5, reg1) then
+sys:math(multo, 5, reg3) then
+sys:math(subto, 5, reg3) then
+sys:math(addto, 5, 1) then
+sys:math(set, 6, reg0) then
+sys:math(modto, 6, reg5) then
+sys:math(set, 7, reg0) then
+sys:math(subto, 7, reg6) then
+sys:math(divto, 7, reg5) then
+sys:math(set, 8, reg7) then
+sys:math(multo, 8, reg3) then
+sys:math(set, 12, reg8) then
+sys:math(subto, 12, reg2) then
+sys:cmp(10, reg12, reg4) then
+sys:clampreg(10, 0, 1, 15) then
+sys:math(set, 7, reg2) then
+sys:math(subto, 7, reg8) then
+sys:math(multo, 7, reg15) then
+sys:math(addto, 8, reg7) then

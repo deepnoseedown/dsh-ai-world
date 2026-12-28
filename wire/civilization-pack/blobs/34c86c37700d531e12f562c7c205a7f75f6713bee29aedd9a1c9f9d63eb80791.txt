@@ -1,0 +1,9 @@
+## 二、操控层的四种入口（别当成"一层 API"）
+
+  ① `sys:<动词>`        原语直调 → 最后都汇到 `syscall_exec(verb, param)`
+  ② `sys:push(<域>, …)` 多态别名：print / run / command / file / log / clipboard / key / screen / screenshot…
+  ③ `quark_explore(<域>, …)`：file / dir / clipboard / screen / info…
+  ④ 库力晶               只是 ①②③ 的**包装**（安_统一操作 / 助手日常工具箱 / CT 系列…）
+
+  ★ 第三条最容易搞错：**库力晶不是能力层，原语才是。** 一个库力晶能做的事，拆开都是原语。
+    实测口径：库力晶约 600 条定义，被程序引用约 180 条，真当能力用 57 条（见 `库状态sssss.txt`）。

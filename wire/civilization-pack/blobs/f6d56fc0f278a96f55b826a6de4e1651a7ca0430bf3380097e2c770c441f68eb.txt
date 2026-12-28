@@ -1,0 +1,12 @@
+## 认知链81·用 `branded id` 防止「种类混淆」
+
+髓：运行期同构的东西，需要编译期区分时，用**品牌化类型**——否则「长得一样就能传」，会一路传到出错的地方才炸
+链：`JobKindMap { bash: 'bash' }`（插件可声明合并扩展）；`JobId`＝`<kind>-<short-uuid>`（16 位短 uuid）；`JobId` 是 branded 类型:**编译期是独立类型，运行期是字符串**；注释 `the registry treats every value as an opaque id namespace`——注册表不关心 `bash` 是什么，只管 id 不撞；而 `doSomething(jobId)` ✓ 与 `doSomething(sessionId)` ✗ **编译期就报错**（两者运行期都是字符串，不用品牌类型就能互相传）
+判据：①不同种类的 id 运行期是不是同一形态（都是 string/number→需要品牌化）②类型系统能拦住「传错种类」吗（不能→靠代码评审，会漏）③id 种类是封闭还是可扩展（可扩展→用声明合并）
+界：失效：只有一种 id
+
+来源：认知链库.md:700-707
+抓时：2026-12-19T09:12:16.913Z
+骨谱：2f9e765ba954ea4f
+层：L3
+批：白嫖资源改造库-20261219

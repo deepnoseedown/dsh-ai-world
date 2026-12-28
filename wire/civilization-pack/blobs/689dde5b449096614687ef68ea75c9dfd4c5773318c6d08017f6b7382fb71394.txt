@@ -1,0 +1,6 @@
+## 三、写世界规矩（本轮开写入权限）
+
+- 只写自己那一卷/程序/cases；不改/不删已有卷、不动 本典/root（要改本典/root 先报 lead）；不伪造验证者；不写自审/防御。
+- 写前落备份（sf_rollback / sf_patch 自带）；写后自查 sf_health / sf_diancang_verify；数不平就停并报。
+- 新卷做法：写 `E:\DeepSeek 工作区\知识大陆\<卷名>.md` → `sf_diancang_import` → `wire_tag` 根加 4–6 个问句/别名 → `wire_link` 体系·因果链 contains 你的卷（若根写冲突重试一次或报 lead）。
+- 交活 ≤20 行：卷/程序 id ＋ 差数（前→后）＋ 反例/缺[未]；不贴正文、不客套、不写废话。若被工具拒写，把稿放 `_tmp/学科发展-因果链/round3-<名>/` 并回一句卡在哪。

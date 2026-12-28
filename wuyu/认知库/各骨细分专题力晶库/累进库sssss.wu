@@ -1,0 +1,17 @@
+# 累进库sssss —— 演化骨·累进封顶（2026-12-17 世界侧工位7·lib-assist4 补）
+# 为什么另立：演化骨现有 演变/蜕变追踪/趋势拐点 都是单轮比较或主动推；缺「跨轮带边界累积、越界饱和」的做法。
+# 归骨/组合：演化骨 · 差+晶（contrast+crystallize）；状态跨轮持久在记忆节点槽0，不插 weigh。
+# 输入：#wave=本轮增量 d（数值/reg）；#amber=记忆节点名（字面量，调用方先 vset 写好槽）。
+# 槽约定：槽0=累计值 a；槽1=上界 hi；槽2=下界 lo（要求 lo<=hi）。
+# 输出：reg8=新累计 a'=clamp(a+d,lo,hi)；reg9=实际变化 Δ=a'−a；reg10=饱和位（候选越界为1，否则0）。
+# 语义：认回状态 → 候选 a+d → contrast 候选取上下界作差 → 无分支夹界（越上界取hi、越下界取lo）→ 写回槽0 → 固化本轮痕。
+# 用途：持续增量在资源上限处饱和（如精力/库存/进度），使「已满后继续推」不再虚增，实际变化与饱和位可读。
+# 示例：槽(3,10,0) 入 d=4 → reg8=7 reg9=4 reg10=0；再入 d=10 → reg8=10 reg9=3 reg10=1；槽(2,10,0) 入 d=-5 → reg8=0 reg9=-2 reg10=1。
+
+累进封顶:
+sys:crystallize(log, #amber) then sys:into(1) then sys:math(set, 11, #wave) then sys:math(vget, reg1, 0, reg5) then sys:math(vget, reg1, 1, reg6) then sys:math(vget, reg1, 2, reg7) then sys:math(addto, 11, reg5) then
+sys:contrast(reg11, reg6) then sys:contrast(reg7, reg11) then sys:cmp(2, reg11, reg6) then sys:clampreg(2, 0, 1, 2) then sys:cmp(3, reg7, reg11) then sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 8, reg11) then sys:math(set, 12, 1) then sys:math(subto, 12, reg2) then sys:math(multo, 8, reg12) then sys:math(set, 13, reg6) then sys:math(multo, 13, reg2) then sys:math(addto, 8, reg13) then
+sys:math(set, 13, 1) then sys:math(subto, 13, reg3) then sys:math(multo, 8, reg13) then sys:math(set, 14, reg7) then sys:math(multo, 14, reg3) then sys:math(addto, 8, reg14) then
+sys:math(set, 10, reg11) then sys:math(subto, 10, reg8) then sys:math(abs, 10) then sys:clampreg(10, 0, 1, 10) then sys:math(set, 9, reg8) then sys:math(subto, 9, reg5) then sys:math(vset, reg1, 0, reg8) then sys:math(set, 13, reg8) then sys:math(set, 14, reg9) then sys:math(set, 15, reg10) then
+sys:crystallize(log, #amber) then sys:math(set, 8, reg13) then sys:math(set, 9, reg14) then sys:math(set, 10, reg15) then sys:result(reg8) then sys:result(reg9) then sys:result(reg10) then

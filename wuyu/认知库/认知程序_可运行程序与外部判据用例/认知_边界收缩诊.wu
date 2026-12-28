@@ -1,0 +1,218 @@
+# 用途: 认知_边界收缩诊 —— 有序前提下的认知排除与区间不变量维护（二分背后的认知，不是写二分查找）：先确认有序前提与比较可信→守住候选区间[L,R]→一次有效比较只保留可能的一半并把另一边界排除→前提破/比较污染/探测越界/区间耗尽时停下报因
+# v: 1
+# 口径: 入 ord=有序前提位(0/1)、L=当前左边界、R=当前右边界（含端点）、M=本次探测位置、cmp=比较结果(-1=目标在探针左侧/值更小，0=命中，+1=目标在探针右侧/值更大)、trust=比较可信位(0/1)；失效优先序：ord≠1→前提破(R3)，trust≠1或cmp∉{-1,0,1}→比较污染(R4)，L>R→区间耗尽(R2，正常停)，M<L或M>R→探测越界(R5)；有效比较：cmp=0→命中锁定[M,M](K3,G0,R1)；cmp<0→保留左半新[L,M−1](K1)，cmp>0→保留右半新[M+1,R](K2)；保留下来的新区间非空→G1,R0可继续，为空→G0,R2耗尽；失效→G−1，边界不动、K0；保留半码K：0停/无、1左半、2右半、3命中；失效位=[G=−1]
+# in: 6 => reg0=ord有序前提位；reg1=L左边界；reg2=R右边界；reg3=M探测位置；reg4=cmp比较结果(-1/0/+1)；reg5=trust比较可信位(0/1)
+# out: 5 => reg8=保留半码K(0停1左半2右半3命中)；reg9=新左边界L'；reg10=新右边界R'；reg11=迭代资格G(1可继续迭代/0正常终止/−1失效终止，失效位=[G=−1])；reg12=原因码(0继续收缩/1命中/2区间耗尽/3有序前提破/4比较污染/5探测越界)
+# 认知链卡: ①认知动作=有序前提下的排除与不变量维护（一次比较排除不可能的一半，把不确定区间缩小但始终保留目标若存在必在区间内的不变量）；不是写二分查找算法，不取中点、不存数组、不返回值，只裁「这一比较能否合法排除一半、下一步还能不能继续」。
+# 认知链卡·成立条件: 有序/单调前提ord=1成立（区间外不可能藏着更优答案或目标在区间内有序）；比较可信trust=1且cmp∈{-1,0,1}；探测点M落在当前不变量区间[L,R]内；区间非空L≤R；四者同时成立才发生排除或命中。
+# 认知链卡·失效边界: 无序前提破(ord=0)→失效R3，绝不能用比较排除任何一半；比较污染(trust=0或cmp出{-1,0,1})→失效R4；探测越界(M∉[L,R])或越界循环→失效R5；失效时边界保持原样、K0、G−1，交回上层重证前提或重采比较；区间耗尽(L>R或排除后新区间为空)→正常终止R2/G0不伪装失效；前提/污染优先于越界与耗尽。
+# 认知链卡·可迁移场景: 有序检索裁半、定位问题首次出现区间（提交/版本/时间线二分排查）、文档段落定位、有序日志故障窗口收缩、任何「序成立下排除半区并守区间不变量」的认知任务。
+# 认知链卡·反例: 无序ord=0虽探测结果完美仍判失效不改边界(0,0,9,4,-1,1→0,0,9,-1,3)；比较污染cmp=2或trust=0→失效不改边界(R4)；探测点越界M=12→失效R5；前提破优先于比较污染(ord0,trust0→R3)；length1探测不命中后新区间为空→耗尽R2/G0而非失效；L>R初始空区间→R2正常耗尽。
+# 用例: 1,0,9,4,-1,1 => 1,0,3,1,0
+# 用例: 1,0,9,4,1,1 => 2,5,9,1,0
+# 用例: 1,0,9,4,0,1 => 3,4,4,0,1
+# 用例: 1,0,9,0,-1,1 => 1,0,-1,0,2
+# 用例: 1,0,9,9,1,1 => 2,10,9,0,2
+# 用例: 1,5,4,4,0,1 => 0,5,4,0,2
+# 用例: 0,0,9,4,-1,1 => 0,0,9,-1,3
+# 用例: 1,0,9,4,1,0 => 0,0,9,-1,4
+# 用例: 1,0,9,4,2,1 => 0,0,9,-1,4
+# 用例: 1,0,9,12,-1,1 => 0,0,9,-1,5
+# 用例: 1,3,9,2,1,1 => 0,3,9,-1,5
+# 用例: 0,0,9,4,0,0 => 0,0,9,-1,3
+# 用例: 1,0,9,12,-1,0 => 0,0,9,-1,4
+# 用例: 1,7,7,7,-1,1 => 1,7,6,0,2
+# 用例: 1,7,7,7,0,1 => 3,7,7,0,1
+# 用例: 1,0,9,4,0,0 => 0,0,9,-1,4
+# check: 不变量与失效：ord=1∧trust=1∧cmp∈{-1,0,1}∧L≤R∧L≤M≤R才允许排除/命中；cmp<0保留[L,M−1]（1,0,9,4,-1,1→1,0,3,1,0继续；1,0,9,0,-1,1→1,0,-1,0,2排除后为空耗尽）；cmp>0保留[M+1,R]（→2,5,9,1,0；M=R=9→2,10,9,0,2耗尽）；cmp=0锁定[M,M]（→3,4,4,0,1命中）；失效不改边界且G−1：ord0→R3（12行ord0/trust0优先R3）、trust0或cmp=2→R4、M越界→R5；失效优先序ord>trust/cmp>empty>M越界（1,0,9,12,-1,0→R4不是R5）；L>R→R2正常耗尽（1,5,4,4,0,1→0,5,4,0,2）；空区间不误报越界；测试长度1命中→3,7,7,0,1
+# 模式: call
+# 背景: wire_ask「边界收缩诊/有序前提/区间不变量/一次比较排除一半/二分认知」无同名程序；wire find 承诺命中承诺类认知文本非此件，现有阈值类（阈值漏检诊/持续越阈诊/迟滞联诊）只判越阈报警、校准曲线账/把握校准只统计偏差、可靠承诺诊裁固化承诺、弃权闸裁输出，均不维护候选区间不变量也不做一次比较排除一半；缺有序前提下的排除与不变量维护基础件
+# 寄存器: 入参 reg0..5；cmp夹检→reg6；badCmp→reg8，empty→reg9，inset→reg11，outRange→reg12，v合法位→reg13；F3→reg14 F4→reg15 F2pre→reg11(用完转存) F5→reg8；方向/命中/左右→reg13=hit reg0=left reg9=right；continue→reg10，exhausted→reg6，failAny→reg7；nL→reg12 nR→reg5；旧宽R−L→reg4；新宽nR−nL→reg5；输出暂存安全位11=K 12=nL 13=nR 14=G 15=原因；内观骨·自检偏差(新宽对基线旧宽/容差0)触发轨迹，不碰0,4,11..15；最后重排reg8..12
+# 边界: 不取中点、不实现二分查找循环，M与cmp由上层按真实探测给；L,R,M视为整数索引（程序不取整）；cmp只认-1/0/+1，其余算污染；有序前提ord与可信位trust只信外部给（程序不验证真实数组是否有序或比较器是否被篡改）；区间含端点、cmp<0排除探针本身(M−1)、cmp>0排除探针本身(M+1)、cmp=0锁定探针；失效时边界不动便于上层回滚重评；不写世界不改数组
+# 来源: 人工算
+# 来源说明: 按区间不变量与优先序逐例手推16例（K/nL/nR/G/R），不跑程序抄数
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 前提/可信位取正位；cmp夹到[-1,1]并检测出界污染
+sys:clampreg(0, 0, 1, 0) then
+sys:clampreg(5, 0, 1, 5) then
+sys:math(set, 6, reg4) then
+sys:clampreg(6, -1, 1, 6) then
+sys:math(set, 7, reg4) then
+sys:math(subto, 7, reg6) then
+sys:math(abs, 7) then
+sys:math(set, 8, 0) then
+sys:cmp(10, reg7, reg8) then
+sys:clampreg(10, 0, 1, 8) then
+
+# 1 empty=[L>R]→reg9；inset=([M≥L]∧[R≥M])→reg11；outRange=1−inset→reg12
+sys:math(set, 9, 0) then
+sys:cmp(10, reg1, reg2) then
+sys:clampreg(10, 0, 1, 9) then
+sys:cmp(10, reg3, reg1) then
+sys:clampreg(10, 0, 1, 11) then
+sys:math(set, 12, 1) then
+sys:math(abs, 10) then
+sys:math(subto, 12, reg10) then
+sys:math(addto, 11, reg12) then
+sys:cmp(10, reg2, reg3) then
+sys:clampreg(10, 0, 1, 12) then
+sys:math(set, 13, 1) then
+sys:math(abs, 10) then
+sys:math(subto, 13, reg10) then
+sys:math(addto, 12, reg13) then
+sys:math(multo, 11, reg12) then
+sys:math(set, 12, 1) then
+sys:math(subto, 12, reg11) then
+
+# 2 v=ord×trust×(1−badCmp)×(1−empty)×(1−outRange)→reg13
+sys:math(set, 13, reg0) then
+sys:math(multo, 13, reg5) then
+sys:math(set, 14, 1) then
+sys:math(subto, 14, reg8) then
+sys:math(multo, 13, reg14) then
+sys:math(set, 14, 1) then
+sys:math(subto, 14, reg9) then
+sys:math(multo, 13, reg14) then
+sys:math(set, 14, 1) then
+sys:math(subto, 14, reg12) then
+sys:math(multo, 13, reg14) then
+
+# 3 F3=1−ord→reg14；failTrust=clamp(1−trust+badCmp)→reg15；F4=ord×failTrust→reg15
+sys:math(set, 14, 1) then
+sys:math(subto, 14, reg0) then
+sys:math(set, 15, 1) then
+sys:math(subto, 15, reg5) then
+sys:math(addto, 15, reg8) then
+sys:clampreg(15, 0, 1, 15) then
+sys:math(multo, 15, reg0) then
+
+# 4 F2pre=ord×(1−F4)×empty→reg11(暂存)；F5=ord×(1−F4)×(1−empty)×outRange→reg8
+sys:math(set, 10, 1) then
+sys:math(subto, 10, reg15) then
+sys:math(multo, 10, reg0) then
+sys:math(multo, 10, reg9) then
+sys:math(set, 11, reg10) then
+sys:math(set, 10, 1) then
+sys:math(subto, 10, reg15) then
+sys:math(multo, 10, reg0) then
+sys:math(set, 8, 1) then
+sys:math(subto, 8, reg9) then
+sys:math(multo, 8, reg10) then
+sys:math(multo, 8, reg12) then
+
+# 5 failAny=F3+F4+F5→reg7；方向 ltb/eq/gt→reg9/reg0/reg12
+sys:math(set, 7, reg14) then
+sys:math(addto, 7, reg15) then
+sys:math(addto, 7, reg8) then
+sys:clampreg(7, 0, 1, 7) then
+sys:math(set, 9, 0) then
+sys:cmp(10, reg6, reg9) then
+sys:clampreg(10, 0, 1, 12) then
+sys:math(set, 0, 1) then
+sys:math(abs, 10) then
+sys:math(subto, 0, reg10) then
+sys:math(set, 9, 1) then
+sys:math(subto, 9, reg12) then
+sys:math(subto, 9, reg0) then
+
+# 6 hit=v×eq→reg13? 先算hit reg5再转；left=v×lt→reg0；right=v×gt→reg9
+sys:math(set, 5, reg13) then
+sys:math(multo, 5, reg0) then
+sys:math(set, 0, reg13) then
+sys:math(multo, 0, reg9) then
+sys:math(set, 9, reg13) then
+sys:math(multo, 9, reg12) then
+sys:math(set, 13, reg5) then
+
+# 7 nonemptyL=[M>L]→reg12；nonemptyR=[R>M]→reg5；continue=left×neL+right×neR→reg10；exhausted=left+right−continue→reg6
+sys:cmp(10, reg3, reg1) then
+sys:clampreg(10, 0, 1, 12) then
+sys:cmp(10, reg2, reg3) then
+sys:clampreg(10, 0, 1, 5) then
+sys:math(set, 10, reg0) then
+sys:math(multo, 10, reg12) then
+sys:math(set, 6, reg9) then
+sys:math(multo, 6, reg5) then
+sys:math(addto, 10, reg6) then
+sys:math(set, 6, reg0) then
+sys:math(addto, 6, reg9) then
+sys:math(subto, 6, reg10) then
+
+# 8 nL=L+hit×(M−L)+right×(M+1−L)→reg12；旧宽R−L→reg4
+sys:math(set, 12, reg3) then
+sys:math(subto, 12, reg1) then
+sys:math(multo, 12, reg13) then
+sys:math(set, 5, reg3) then
+sys:math(addto, 5, 1) then
+sys:math(subto, 5, reg1) then
+sys:math(multo, 5, reg9) then
+sys:math(addto, 12, reg5) then
+sys:math(addto, 12, reg1) then
+sys:math(set, 4, reg2) then
+sys:math(subto, 4, reg1) then
+
+# 9 nR=R+hit×(M−R)+left×(M−1−R)→reg5
+sys:math(set, 5, reg3) then
+sys:math(subto, 5, reg2) then
+sys:math(multo, 5, reg13) then
+sys:math(set, 1, reg3) then
+sys:math(subto, 1, 1) then
+sys:math(subto, 1, reg2) then
+sys:math(multo, 1, reg0) then
+sys:math(addto, 5, reg1) then
+sys:math(addto, 5, reg2) then
+
+# 10 K=left+2×right+3×hit→reg0；G=continue−failAny→reg1；R原因→reg7
+sys:math(set, 1, reg9) then
+sys:math(multo, 1, 2) then
+sys:math(addto, 0, reg1) then
+sys:math(set, 1, reg13) then
+sys:math(multo, 1, 3) then
+sys:math(addto, 0, reg1) then
+sys:math(set, 1, reg10) then
+sys:math(subto, 1, reg7) then
+sys:math(set, 7, reg14) then
+sys:math(multo, 7, 3) then
+sys:math(set, 2, reg15) then
+sys:math(multo, 2, 4) then
+sys:math(addto, 7, reg2) then
+sys:math(set, 2, reg8) then
+sys:math(multo, 2, 5) then
+sys:math(addto, 7, reg2) then
+sys:math(set, 2, reg11) then
+sys:math(addto, 2, reg6) then
+sys:math(multo, 2, 2) then
+sys:math(addto, 7, reg2) then
+sys:math(set, 2, reg13) then
+sys:math(addto, 7, reg2) then
+
+# 11 输出暂存安全位：11=K 12=nL 13=nR 14=G 15=原因
+sys:math(set, 11, reg0) then
+sys:math(set, 13, reg5) then
+sys:math(set, 14, reg1) then
+sys:math(set, 15, reg7) then
+
+# 12 真实轨迹：新宽nR−nL→reg5，内观骨·自检偏差(新宽对基线旧宽reg4/容差0)
+sys:math(set, 5, reg13) then
+sys:math(subto, 5, reg12) then
+sys:crystallize(log, 边界收缩_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg4) then
+sys:math(set, 0, 0) then
+sys:math(vset, reg1, 1, reg0) then
+自检偏差(reg5, 边界收缩_基) then
+
+# 13 出参重排：8=K 9=nL 10=nR 11=G 12=原因
+sys:math(set, 8, reg11) then
+sys:math(set, 9, reg12) then
+sys:math(set, 10, reg13) then
+sys:math(set, 11, reg14) then
+sys:math(set, 12, reg15) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

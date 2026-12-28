@@ -1,0 +1,10 @@
+痛苦 then
+晶:时(爆,999) then
+# 用途: 光脑_复振幅_移相90 —— (re,im) → (-im,re)（乘 i）
+# v: 1
+# in: 2 => reg0=re，reg1=im
+# out: 2 => reg8=-im，reg9=re
+# 来源: 人工算（工位1_lead16 2026-12-20 复振幅基建）
+sys:math(set,8,0) then
+sys:math(subto,8,reg1) then
+sys:math(set,9,reg0) then

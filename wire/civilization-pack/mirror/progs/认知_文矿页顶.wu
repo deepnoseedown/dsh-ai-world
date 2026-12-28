@@ -1,0 +1,177 @@
+# 用途: 认知_文矿页顶 —— 文矿段优先级页顶：收 8 个候选排序键 K → 回最小 K、对应槽位、段号（K mod 10000）
+# v: 1
+# 口径: K=档*1000000+(5−distinct)*10000+段号（外骨骼算）；本程序只比大小取最小；K 相同时取先出现的（槽位小者）
+# in: 8 => reg0..reg7 = 8 个候选的 K（组内候选不必排序）
+# out: 3 => reg8=最小K；reg9=对应槽位(1..8)；reg10=段号（最小K mod 10000，只对标准K公式有效）
+# 用例: 105,5,10002,30001,20001,10001,30000,10003 => 5,2,5
+# 用例: 10005,10003,10001,10004,10002,10006,10007,10008 => 10001,3,1
+# 用例: 10001,10001,20000,30000,40000,50000,60000,70000 => 10001,1,1
+# 用例: 50000005,1000001,10040002,20000003,10020004,10030005,40000006,50000007 => 1000001,2,1
+# 用例: 8,7,6,5,4,3,2,1 => 1,8,1
+# 用例: 10000,10000,10000,10000,10000,10000,10000,10000 => 10000,1,0
+# check: 取 8 个 K 的最小值；相等取先出现（较早槽位）；段号=minK−floor(minK/10000)*10000。例 105,5,10002→min5 槽2 段5
+# 模式: call
+# 背景: 信息摄取助手 2026-12-18 需求：把 JS 页内排序挪到吾语；16 条时外骨骼分两组各 8 条调本程序（各得 minK），再对两个 minK 调一次决赛（也可把两 minK 补6个大数一次），胜者即页顶
+# 寄存器: 先把 reg0..7 搬到 8..15；用 0..6 做 min/idx/cmp/flag；出参先 sys:result；末尾 contrast+置信折算+择高 触发轨迹（不打印 RESULT）
+# 已知边界: 纯数字；不读段内容；段号解码用 K mod 10000（要求每页段号<10000）；K 相等取先出现；16 槽决赛由外骨骼做
+# 来源: 人工算
+# 来源说明: 按 K 公式与取小规则手推（min、槽位、mod 10000），不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+import 认知库/各骨细分专题力晶库/内观细库sssss then
+import 认知库/各骨细分专题力晶库/度量细库sssss then
+
+# 0 入参搬到 8..15
+sys:math(set, 8, reg0) then
+sys:math(set, 9, reg1) then
+sys:math(set, 10, reg2) then
+sys:math(set, 11, reg3) then
+sys:math(set, 12, reg4) then
+sys:math(set, 13, reg5) then
+sys:math(set, 14, reg6) then
+sys:math(set, 15, reg7) then
+
+# 1 初始化 min=K0(reg8)→reg0；idx=1→reg1；循环 i=1..7
+sys:math(set, 0, reg8) then
+sys:math(set, 1, 1) then
+
+# i=1  val=reg9 idx候选=2
+sys:math(set, 4, reg9) then
+sys:cmp(2, reg4, reg0) then
+sys:math(set, 3, 0) then
+sys:math(subto, 3, reg2) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg3) then
+sys:math(multo, 0, reg5) then
+sys:math(set, 6, reg4) then
+sys:math(multo, 6, reg3) then
+sys:math(addto, 0, reg6) then
+sys:math(set, 6, 2) then
+sys:math(multo, 6, reg3) then
+sys:math(multo, 1, reg5) then
+sys:math(addto, 1, reg6) then
+
+# i=2 val=reg10 idx候选=3
+sys:math(set, 4, reg10) then
+sys:cmp(2, reg4, reg0) then
+sys:math(set, 3, 0) then
+sys:math(subto, 3, reg2) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg3) then
+sys:math(multo, 0, reg5) then
+sys:math(set, 6, reg4) then
+sys:math(multo, 6, reg3) then
+sys:math(addto, 0, reg6) then
+sys:math(set, 6, 3) then
+sys:math(multo, 6, reg3) then
+sys:math(multo, 1, reg5) then
+sys:math(addto, 1, reg6) then
+
+# i=3 val=reg11 idx候选=4
+sys:math(set, 4, reg11) then
+sys:cmp(2, reg4, reg0) then
+sys:math(set, 3, 0) then
+sys:math(subto, 3, reg2) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg3) then
+sys:math(multo, 0, reg5) then
+sys:math(set, 6, reg4) then
+sys:math(multo, 6, reg3) then
+sys:math(addto, 0, reg6) then
+sys:math(set, 6, 4) then
+sys:math(multo, 6, reg3) then
+sys:math(multo, 1, reg5) then
+sys:math(addto, 1, reg6) then
+
+# i=4 val=reg12 idx候选=5
+sys:math(set, 4, reg12) then
+sys:cmp(2, reg4, reg0) then
+sys:math(set, 3, 0) then
+sys:math(subto, 3, reg2) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg3) then
+sys:math(multo, 0, reg5) then
+sys:math(set, 6, reg4) then
+sys:math(multo, 6, reg3) then
+sys:math(addto, 0, reg6) then
+sys:math(set, 6, 5) then
+sys:math(multo, 6, reg3) then
+sys:math(multo, 1, reg5) then
+sys:math(addto, 1, reg6) then
+
+# i=5 val=reg13 idx候选=6
+sys:math(set, 4, reg13) then
+sys:cmp(2, reg4, reg0) then
+sys:math(set, 3, 0) then
+sys:math(subto, 3, reg2) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg3) then
+sys:math(multo, 0, reg5) then
+sys:math(set, 6, reg4) then
+sys:math(multo, 6, reg3) then
+sys:math(addto, 0, reg6) then
+sys:math(set, 6, 6) then
+sys:math(multo, 6, reg3) then
+sys:math(multo, 1, reg5) then
+sys:math(addto, 1, reg6) then
+
+# i=6 val=reg14 idx候选=7
+sys:math(set, 4, reg14) then
+sys:cmp(2, reg4, reg0) then
+sys:math(set, 3, 0) then
+sys:math(subto, 3, reg2) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg3) then
+sys:math(multo, 0, reg5) then
+sys:math(set, 6, reg4) then
+sys:math(multo, 6, reg3) then
+sys:math(addto, 0, reg6) then
+sys:math(set, 6, 7) then
+sys:math(multo, 6, reg3) then
+sys:math(multo, 1, reg5) then
+sys:math(addto, 1, reg6) then
+
+# i=7 val=reg15 idx候选=8
+sys:math(set, 4, reg15) then
+sys:cmp(2, reg4, reg0) then
+sys:math(set, 3, 0) then
+sys:math(subto, 3, reg2) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg3) then
+sys:math(multo, 0, reg5) then
+sys:math(set, 6, reg4) then
+sys:math(multo, 6, reg3) then
+sys:math(addto, 0, reg6) then
+sys:math(set, 6, 8) then
+sys:math(multo, 6, reg3) then
+sys:math(multo, 1, reg5) then
+sys:math(addto, 1, reg6) then
+
+# 2 段号 = minK mod 10000 → reg5
+sys:math(set, 4, reg0) then
+sys:math(divto, 4, 10000) then
+sys:math(floorto, 4) then
+sys:math(multo, 4, 10000) then
+sys:math(set, 5, reg0) then
+sys:math(subto, 5, reg4) then
+
+# 3 出参：8=minK 9=槽位 10=段号
+sys:math(set, 8, reg0) then
+sys:math(set, 9, reg1) then
+sys:math(set, 10, reg5) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+
+# 4 认知层轨迹（不打印 RESULT；输出已在前）
+sys:contrast(reg8, reg9) then
+置信折算(reg8, reg9) then
+择高(reg8, reg9) then

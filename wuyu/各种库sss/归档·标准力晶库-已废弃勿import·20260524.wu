@@ -1,0 +1,2346 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║  【历史归档 · 已废弃 · 不要 import 这个库】                  ║
+# ╚══════════════════════════════════════════════════════════════╝
+#
+# 2026-12-17 · 解释器0 从 备份sssss\标准力晶库sssss.wu 移入此处归档
+#
+# 【为什么不建议用】
+#   这是 2026.05.24 按「七夸克 × 五力 × 十五语法符」穷举出来的 525 种力晶。
+#   穷举必然产生大量同义重复——实测：
+#       judge / query / monitor / identify / notice / gaze /
+#       insight / isomorph / ask / inquire / anticipate / anchor
+#   这 12 个力晶的**定义体完全一样**，只差 crystallize 里那句字符串标签。
+#   调用它们得到的诊断读数、场变化、壳网记录全都一样，分不出任何区别。
+#
+#   所以它在 2026.06 之后就被废弃，不参与任何正式程序。
+#
+# 【那为什么还留着】
+#   它是**唯一一份把 19 骨架完整写出来的原始文献**。
+#   2026-12-17 建「各种库sss\认知库sssss.wu」时，19 骨架的定义
+#   （一 观察 explore+contrast 到 十九 捐赠 link+crystallize）
+#   就是从这里反推出来的。没有它，那套分类学就断了出处。
+#
+#   另外它证明了力晶的正确构造法：
+#       力晶定义体 = 七夸克序列 + `|` 力通道,域晶,络晶,时晶（五维参数）
+#   这也是今天认知库采用的写法。
+#
+# 【要写认知力晶该看什么】
+#   各种库sss\认知库sssss.wu           —— 34 个力晶，19 骨架全覆盖，直接用
+#   各种库sss\00·库力晶制作指引.txt     —— 怎么写
+#   王国实验室sssss\吾语总架构·五层封装与三元素·20261217.txt —— 为什么这么分层
+#
+# 【如果非要 import 它来看】
+#   可以，只要你**自己写测试程序**：import 归档·标准力晶库-已废弃勿import·20260524
+#   但不要把它放进任何正式程序或库的依赖链里。
+#   注意：文件名里有 · 和 -，import 时可能被词法分析拆开，实测未验。
+#
+# ↓↓↓ 以下为 2026.05.24 封库时的原始内容，一字未改 ↓↓↓
+#
+# 标准力晶库sssss.wu
+# 标准力晶库sssss.wu
+# 525种认知原语 — 七夸克 × 五力 × 十五语法符
+# 19骨架 × 525力晶 × 五维参数预设
+# 封库日期：2026.05.24
+# 激活日期：2026.06.08
+# 五维参数格式：力通道,域晶,络晶,时晶
+# 力通道：balance/pressure/fluctuation/connect/crystal
+# 域晶：space_domain/time_domain/value_domain/quantity_domain
+# 络晶：chain/ring/net/tunnel
+# 时晶：pulse/burst/lag/harmonic
+
+# ============================================================
+# 力晶速查目录（按19骨架分类）
+# ============================================================
+
+# 一、观察类 (75个) — 怎么看
+# scan:稳态扫描，读文件并输出内容
+# judge:压力判断，读文件对比后写诊断日志
+# query:平衡查询，读文件对比后写查询日志
+# monitor:高压监控，读文件对比后写监控日志
+# explore:涨落探索，列目录对比后输出内容
+# identify:高压识别，读文件对比后写识别日志
+# discover:涨落发现，列目录对比后写发现日志
+# see:稳态观察，读文件对比后输出内容
+# notice:高压注意，读文件对比后写注意日志
+# gaze:平衡凝视，读文件对比后写凝视日志
+# inspect:高压检查，读文件对比后输出内容
+# insight:涨落洞察，读文件对比后写洞察日志
+# isomorph:平衡同构，读文件对比后写同构日志
+# ask:高压提问，读文件对比后写提问日志
+# sweep:高压扫荡，列目录对比后写扫荡日志
+# inquire:平衡询问，读文件对比后写询问日志
+# anticipate:涨落预判，读文件对比后写预判日志
+# anchor:平衡锚定，读文件对比后写锚定日志
+# (新力晶57个略，详见定义区)
+
+# 二、结构类 (24个) — 怎么组织
+# classify:连接分类，复制文件并归档
+# layer:连接分层，复制文件并分层
+# index:连接索引，复制文件并建索引
+# map:连接映射，复制文件并映射
+# pair:连接配对，复制文件并配对
+# combine:平衡组合，复制文件并组合
+# decompose:平衡分解，复制文件并分解
+# arrange:平衡排列，复制文件并排列
+# nest:平衡嵌套，复制文件并嵌套
+# stack:平衡堆叠，复制文件并堆叠
+# weave:高压编织，复制文件并编织
+# architect:高压架构，复制文件并架构
+# layout:高压布局，复制文件并布局
+# distribute:涨落分发，复制文件并分发
+# merge:涨落归并，复制文件并归并
+# cluster:涨落聚类，复制文件并聚类
+# divide:涨落划分，复制文件并划分
+# govern:高压统摄，复制文件并统摄
+# rank:高压评定，复制文件并评定
+# paradigm:高压范式，复制文件并范式化
+# coordinate:高压协同，复制文件并协同
+# load:平衡承载，复制文件并承载
+# expand:平衡扩展，复制文件并扩展
+# narrate:平衡叙事，复制文件并叙事
+# shrink:平衡收缩，复制文件并收缩
+
+# 三、演化类 (22个) — 怎么变化
+# gradual:平稳渐进，对比后执行命令
+# mutate:高压突变，对比后执行命令
+# transition:高压过渡，对比后执行命令
+# phase_shift:高压相变，对比后执行命令
+# metabolize:平稳代谢，对比后执行命令
+# adapt:平稳适应，对比后执行命令
+# evolve:平稳进化，对比后执行命令
+# devolve:涨落退化，对比后执行命令
+# differentiate:涨落分化，对比后执行命令
+# assimilate:涨落同化，对比后执行命令
+# dissimilate:涨落异化，对比后执行命令
+# fission:高压裂变，对比后执行命令
+# fusion:高压聚变，对比后执行命令
+# grow:平稳生长，对比后执行命令
+# compete_evolve:高压竞争演化，对比后执行命令
+# cooperate_evolve:高压合作演化，对比后执行命令
+# divide_evolve:高压分裂演化，对比后执行命令
+# centralize_evolve:高压集中演化，对比后执行命令
+# rigidify_evolve:高压僵化演化，对比后执行命令
+# collapse_evolve:高压崩溃演化，对比后执行命令
+# restart_evolve:高压重启演化，对比后执行命令
+# longevity:平稳长寿，对比后执行命令
+
+# 四、度量类 (72个) — 怎么评估
+# evaluate:高压评估，对比后评估时间
+# contrast:平稳对比，对比后评估时间
+# sort:平稳排序，对比后评估时间
+# quantify:平稳量化，对比后评估时间
+# weigh:高压权衡，对比后评估时间
+# calculate:平稳计算，对比后评估时间
+# meter:平稳测量，对比后评估时间
+# estimate:高压估算，对比后评估时间
+# calibrate:平稳校准，对比后评估时间
+# determine:平稳测定，对比后评估时间
+# audit:高压审计，对比后评估时间
+# rank_measure:高压等级评定，对比后评估时间
+# discontinuity:平稳断点检测，对比后评估时间
+# detect_symmetry:平稳对称检测，对比后评估时间
+# (新力晶58个略，详见定义区)
+
+# 五、连接类 (22个) — 怎么连接
+# hook:柔性挂接，复制文件并记录
+# couple:柔性耦合，复制文件并记录
+# handover:柔性移交，复制文件并记录
+# associate:柔性关联，复制文件并记录
+# bind:柔性绑定，复制文件并记录
+# attach:刚性附着，复制文件并记录
+# adhere:刚性粘附，复制文件并记录
+# weld:刚性焊接，复制文件并记录
+# link_chain:刚性链式连接，复制文件并记录
+# bridge:刚性桥接，复制文件并记录
+# serial:平衡串行，复制文件并记录
+# parallel_connect:平衡并行连接，复制文件并记录
+# cascade:平衡级联，复制文件并记录
+# nest_connect:平衡嵌套连接，复制文件并记录
+# inlay:深度镶嵌，复制文件并记录
+# knit:深度编织连接，复制文件并记录
+# causal_blade:深度因果刃，复制文件并记录
+# cognitive_fuse:深度认知融合，复制文件并记录
+# latch:特殊锁定，复制文件并记录
+# parasite:特殊寄生，复制文件并记录
+# span:特殊跨越，复制文件并记录
+# timing_action:特殊时序动作，复制文件并记录
+
+# 六、固化类 (73个) — 怎么记录
+# record:深度记录，写文件并评估时间
+# encapsulate:平稳封装，写文件并评估时间
+# archive:深度归档，写文件并评估时间
+# seal:平稳密封，写文件并评估时间
+# store:深度存储，写文件并评估时间
+# precipitate:平稳沉淀，写文件并评估时间
+# condense:平稳凝结，写文件并评估时间
+# freeze:平稳冻结，写文件并评估时间
+# stereotype:平稳定型，写文件并评估时间
+# inscribe:高压刻录，写文件并评估时间
+# engrave:高压铭刻，写文件并评估时间
+# brand:高压烙印，写文件并评估时间
+# crystallize:平稳结晶，写文件并评估时间
+# materialize:平稳物化，写文件并评估时间
+# memorize:深度记忆，写文件并评估时间
+# self_similarity:连接自相似，写文件并评估时间
+# admit:连接收纳，写文件并评估时间
+# sign:高压签章，写文件并评估时间
+# (新力晶55个略，详见定义区)
+
+# 七、驱动类 (73个) — 怎么推动
+# press_drive:高压驱动，执行命令后对比
+# impend:高压迫近，执行命令后对比
+# coerce:高压强制，执行命令后对比
+# intensify:高压强化，执行命令后对比
+# trigger:平稳触发，执行命令后对比
+# urge:平稳催促，执行命令后对比
+# propel:高压推进，执行命令后对比
+# tract:高压牵引，执行命令后对比
+# induce:平稳诱导，执行命令后对比
+# incite:涨落煽动，执行命令后对比
+# agitate:涨落搅动，执行命令后对比
+# instigate:涨落怂恿，执行命令后对比
+# timing_drive:高压时序驱动，执行命令后对比
+# inertia:高压惯性，执行命令后对比
+# force_strong:高压强力，执行命令后对比
+# (新力晶58个略，详见定义区)
+
+# 八、修复类 (12个) — 怎么修复
+# heal:平稳修复，评估时间后执行命令
+# debug:高压调试，评估时间后执行命令
+# correct:高压纠错，评估时间后执行命令
+# rectify:高压矫正，评估时间后执行命令
+# rollback:平稳回滚，评估时间后执行命令
+# remedy:平稳补救，评估时间后执行命令
+# patch:高压补丁，评估时间后执行命令
+# restore:平稳恢复，评估时间后执行命令
+# rehabilitate:平稳康复，评估时间后执行命令
+# therapy:平稳疗愈，评估时间后执行命令
+# trace_back:平稳追溯，评估时间后执行命令
+# forge_star:高压锻星，评估时间后执行命令
+
+# 九、防护类 (14个) — 怎么防护
+# fuse_guard:平稳熔断守护，创建目录后评估时间
+# isolate:高压隔离，创建目录后评估时间
+# throttle:平稳节流，创建目录后评估时间
+# authenticate:平稳认证，创建目录后评估时间
+# decouple:高压脱钩，创建目录后评估时间
+# shield:高压屏蔽，创建目录后评估时间
+# fortify:平稳加固，创建目录后评估时间
+# wall:高压筑墙，创建目录后评估时间
+# guard_boundary:平稳守界，创建目录后评估时间
+# alert:平稳警戒，创建目录后评估时间
+# boundary_effect:平稳边界效应，创建目录后评估时间
+# shrink_guard:涨落收缩防护，创建目录后评估时间
+# exempt:涨落豁免，创建目录后评估时间
+# mask:涨落遮蔽，创建目录后评估时间
+
+# 十、获取类 (17个) — 怎么获取
+# collect_acquire:平稳采集，读文件并写入
+# extract:高压提取，读文件并写入
+# capture:高压捕获，读文件并写入
+# absorb:高压吸收，读文件并写入
+# gather:平稳收集，列目录并写入
+# draw:平稳汲取，读文件并写入
+# uptake:平稳摄取，读文件并写入
+# dredge:平稳挖取，读文件并写入
+# swindle:高压套取，读文件并写入
+# steal:高压窃取，读文件并写入
+# seize:高压夺取，读文件并写入
+# inherit:连接继承，读文件并写入
+# adopt:连接接纳，读文件并写入
+# receive:连接接收，读文件并写入
+# selectivity:平稳选择性，读文件并写入
+# attenuation:平稳衰减，读文件并写入
+# read:高压读取，读文件并写入
+
+# 十一、释放类 (18个) — 怎么释放
+# write:平稳写入，执行命令后创建目录
+# excrete:涨落排出，执行命令后创建目录
+# cleanse:平稳清洗，执行命令后创建目录
+# trim:平稳修剪，执行命令后创建目录
+# uninstall:高压卸载，执行命令后创建目录
+# strip:高压剥离，执行命令后创建目录
+# empty:平稳放空，执行命令后创建目录
+# abandon:高压抛弃，执行命令后创建目录
+# sever:高压切断，执行命令后创建目录
+# evacuate:平稳排空，执行命令后创建目录
+# pour:平稳倾泻，执行命令后创建目录
+# release:平稳释放，执行命令后创建目录
+# unbind:平稳解绑，执行命令后创建目录
+# nonlocality:涨落非局域，执行命令后创建目录
+# hidden_variable:涨落隐变量，执行命令后创建目录
+# dense:涨落致密，执行命令后创建目录
+# zero:涨落归零，执行命令后创建目录
+# collapse:涨落坍缩，执行命令后创建目录
+
+# 十二、创造类 (73个) — 怎么创造
+# invent:高压发明，创建目录并写入文件
+# design:高压设计，创建目录并写入文件
+# construct:高压构建，创建目录并写入文件
+# synthesize:高压合成，创建目录并写入文件
+# create_table:平稳创表，创建目录并写入文件
+# procreate:平稳生育，创建目录并写入文件
+# gestate:平稳孕育，创建目录并写入文件
+# incubate:平稳孵化，创建目录并写入文件
+# forge:高压打造，创建目录并写入文件
+# sculpt:高压雕塑，创建目录并写入文件
+# manufacture:高压制造，创建目录并写入文件
+# generate:高压生成，创建目录并写入文件
+# constrain_create:涨落约束创造，创建目录并写入文件
+# observe_collapse:涨落观测坍缩，创建目录并写入文件
+# observe_memory:涨落观测记忆，创建目录并写入文件
+# observe_disturb:涨落观测扰动，创建目录并写入文件
+# (新力晶57个略，详见定义区)
+
+# 十三、递归类 (10个) — 怎么自指
+# self_modify:高压自修改，写文件后读回
+# self_generate:高压自生成，写文件后读回
+# self_terminate:高压自终止，写文件后读回
+# self_record:高压自记录，写文件后读回
+# look_back:平稳回望，写文件后读回
+# loop_recurse:平稳循环递归，写文件后读回
+# iterate:平稳迭代，写文件后读回
+# recur:平稳递归，写文件后读回
+# replay:平稳重放，写文件后读回
+# spiral:涨落螺旋，写文件后读回
+
+# 十四、约束类 (12个) — 怎么限制
+# limit:高压限定，创建目录后评估时间
+# frame:平稳框定，创建目录后评估时间
+# lock:高压锁定，创建目录后评估时间
+# regulate:平稳调节，创建目录后评估时间
+# converge:平稳收束，创建目录后评估时间
+# constrain:平稳约束，创建目录后评估时间
+# norm:平稳规范，创建目录后评估时间
+# criticality:平稳临界，创建目录后评估时间
+# norm_redundancy:平稳冗余规范，创建目录后评估时间
+# tune:平稳调谐，创建目录后评估时间
+# rigid:高压刚化，创建目录后评估时间
+# restrict:高压限制，创建目录后评估时间
+
+# 十五、投影类 (73个) — 怎么映射
+# project_cast:连接投射，读文件并复制
+# reflect:连接映照，读文件并复制
+# develop:连接显影，读文件并复制
+# translate:平稳翻译，读文件并复制
+# migrate:高压迁移，读文件并移动
+# shift:高压平移，读文件并移动
+# map_project:连接映射投影，读文件并复制
+# project:连接投影，读文件并复制
+# trace_project:涨落溯回投影，读文件并复制
+# observe_resonance:涨落共振观测，读文件并复制
+# skip:涨落跳过，读文件并复制
+# (新力晶62个略，详见定义区)
+
+# 十六、对撞类 (10个) — 怎么碰撞
+# collide:高压碰撞，对比后执行命令
+# interfere:涨落干涉，对比后执行命令
+# superpose:涨落叠加，对比后执行命令
+# resonate:涨落共振，对比后执行命令
+# compound:平稳化合，对比后执行命令
+# clash:高压冲突，对比后执行命令
+# confront:高压对质，对比后执行命令
+# align:平稳对齐，对比后执行命令
+# observe_inverse:平稳观测互逆，对比后执行命令
+# observe_expect:平稳观测预期，对比后执行命令
+
+# 十七、沉默类 (6个) — 怎么静默
+# silence:平稳静默，创建目录并打印
+# blank:平稳留白，创建目录并打印
+# step_back:平稳退步，创建目录并打印
+# let_go:平稳放手，创建目录并打印
+# look_common:涨落回望共性，创建目录并打印
+# look_blind:涨落回望盲区，创建目录并打印
+
+# 十八、回响类 (6个) — 怎么回应
+# respond:高压回应，读文件后执行命令
+# answer:高压回答，读文件后执行命令
+# clarify:高压澄清，读文件后执行命令
+# explain_history:平稳解释历史，读文件后执行命令
+# echo_resonance:涨落回响共振，读文件后执行命令
+# echo_expect:涨落回响预期，读文件后执行命令
+
+# 十九、捐赠类 (8个) — 怎么传承
+# gift:连接馈赠，复制文件并记录
+# bequeath:深度遗留，复制文件并记录
+# open_source:连接开源，复制文件并记录
+# share:连接共享，复制文件并记录
+# pass_torch:深度传火，复制文件并记录
+# donate:深度捐赠，复制文件并记录
+# forge_donate:高压锻星捐赠，复制文件并记录
+# cognitive_merge:高压认知融合，复制文件并记录
+
+# ============================================================
+# 一、观察类 (75个) — explore + contrast
+# ============================================================
+
+# --- 旧力晶 (18个) ---
+scan:
+sys:explore(file, #wave) then sys:console_last | balance,space_domain,chain,pulse
+
+judge:
+sys:explore(file, #wave) then sys:contrast(file, #wave) then sys:crystallize(log, judge_done) | pressure,value_domain,ring,burst
+
+query:
+sys:explore(file, #wave) then sys:contrast(file, #wave) then sys:crystallize(log, query_done) | balance,value_domain,chain,pulse
+
+monitor:
+sys:explore(file, #wave) then sys:contrast(file, #wave) then sys:crystallize(log, monitor_done) | pressure,space_domain,ring,pulse
+
+explore:
+sys:explore(dir, #wave) then sys:contrast(file, #wave) then sys:console_last | fluctuation,space_domain,net,burst
+
+identify:
+sys:explore(file, #wave) then sys:contrast(file, #wave) then sys:crystallize(log, identify_done) | pressure,space_domain,chain,burst
+
+discover:
+sys:explore(dir, #wave) then sys:contrast(file, #wave) then sys:crystallize(log, discover_done) | fluctuation,space_domain,net,pulse
+
+see:
+sys:explore(file, #wave) then sys:contrast(file, #wave) then sys:console_last | balance,space_domain,chain,pulse
+
+notice:
+sys:explore(file, #wave) then sys:contrast(file, #wave) then sys:crystallize(log, notice_done) | pressure,value_domain,chain,pulse
+
+gaze:
+sys:explore(file, #wave) then sys:contrast(file, #wave) then sys:crystallize(log, gaze_done) | balance,space_domain,chain,lag
+
+inspect:
+sys:explore(file, #wave) then sys:contrast(file, #wave) then sys:console_last | pressure,space_domain,ring,burst
+
+insight:
+sys:explore(file, #wave) then sys:contrast(file, #wave) then sys:crystallize(log, insight_done) | fluctuation,value_domain,net,burst
+
+isomorph:
+sys:explore(file, #wave) then sys:contrast(file, #wave) then sys:crystallize(log, isomorph_done) | balance,space_domain,chain,pulse
+
+ask:
+sys:explore(file, #wave) then sys:contrast(file, #wave) then sys:crystallize(log, ask_done) | pressure,value_domain,chain,burst
+
+sweep:
+sys:explore(dir, #wave) then sys:contrast(file, #wave) then sys:crystallize(log, sweep_done) | pressure,space_domain,net,burst
+
+inquire:
+sys:explore(file, #wave) then sys:contrast(file, #wave) then sys:crystallize(log, inquire_done) | balance,value_domain,ring,pulse
+
+anticipate:
+sys:explore(file, #wave) then sys:contrast(file, #wave) then sys:crystallize(log, anticipate_done) | fluctuation,time_domain,chain,harmonic
+
+anchor:
+sys:explore(file, #wave) then sys:contrast(file, #wave) then sys:crystallize(log, anchor_done) | balance,space_domain,chain,lag
+
+parallel_scan:
+sys:explore(file, #wave) then sys:console_last | balance,space_domain,chain,pulse
+
+fuse_scan:
+sys:explore(file, #wave) then sys:console_last | balance,space_domain,chain,pulse
+
+skip_scan:
+sys:explore(file, #wave) then sys:console_last | balance,space_domain,chain,pulse
+
+causal_scan:
+sys:explore(file, #wave) then sys:console_last | balance,space_domain,chain,pulse
+
+dedup_scan:
+sys:explore(file, #wave) then sys:console_last | balance,space_domain,chain,pulse
+
+oscillate_scan:
+sys:explore(file, #wave) then sys:console_last | balance,space_domain,chain,pulse
+
+overlay_scan:
+sys:explore(file, #wave) then sys:console_last | balance,space_domain,chain,pulse
+
+cross_scan:
+sys:explore(file, #wave) then sys:console_last | balance,space_domain,chain,pulse
+
+random_peek:
+sys:explore(file, #wave) then sys:console_last | balance,space_domain,chain,pulse
+
+confound_scan:
+sys:explore(file, #wave) then sys:console_last | balance,space_domain,chain,pulse
+
+intensify_scan:
+sys:explore(file, #wave) then sys:console_last | balance,space_domain,chain,pulse
+
+reduce_scan:
+sys:explore(file, #wave) then sys:console_last | balance,space_domain,chain,pulse
+
+parallel_deep_scan:
+sys:explore(file, #wave) then sys:console_last | pressure,space_domain,chain,burst
+
+fuse_deep_scan:
+sys:explore(file, #wave) then sys:console_last | pressure,space_domain,chain,burst
+
+skip_deep_scan:
+sys:explore(file, #wave) then sys:console_last | pressure,space_domain,chain,burst
+
+causal_deep_scan:
+sys:explore(file, #wave) then sys:console_last | pressure,space_domain,chain,burst
+
+unique_deep_scan:
+sys:explore(file, #wave) then sys:console_last | pressure,space_domain,chain,burst
+
+oscillate_deep_scan:
+sys:explore(file, #wave) then sys:console_last | pressure,space_domain,chain,burst
+
+overlay_deep_scan:
+sys:explore(file, #wave) then sys:console_last | pressure,space_domain,chain,burst
+
+cross_deep_scan:
+sys:explore(file, #wave) then sys:console_last | pressure,space_domain,chain,burst
+
+random_deep_scan:
+sys:explore(file, #wave) then sys:console_last | pressure,space_domain,chain,burst
+
+confound_deep_scan:
+sys:explore(file, #wave) then sys:console_last | pressure,space_domain,chain,burst
+
+intensify_deep_scan:
+sys:explore(file, #wave) then sys:console_last | pressure,space_domain,chain,burst
+
+reduce_deep_scan:
+sys:explore(file, #wave) then sys:console_last | pressure,space_domain,chain,burst
+
+parallel_random_scan:
+sys:explore(file, #wave) then sys:console_last | fluctuation,space_domain,net,pulse
+
+fuse_random_scan:
+sys:explore(file, #wave) then sys:console_last | fluctuation,space_domain,net,pulse
+
+skip_random_scan:
+sys:explore(file, #wave) then sys:console_last | fluctuation,space_domain,net,pulse
+
+causal_random_scan:
+sys:explore(file, #wave) then sys:console_last | fluctuation,space_domain,net,pulse
+
+unique_random_scan:
+sys:explore(file, #wave) then sys:console_last | fluctuation,space_domain,net,pulse
+
+oscillate_random_scan:
+sys:explore(file, #wave) then sys:console_last | fluctuation,space_domain,net,pulse
+
+overlay_random_scan:
+sys:explore(file, #wave) then sys:console_last | fluctuation,space_domain,net,pulse
+
+cross_random_scan:
+sys:explore(file, #wave) then sys:console_last | fluctuation,space_domain,net,pulse
+
+random_random_scan:
+sys:explore(file, #wave) then sys:console_last | fluctuation,space_domain,net,pulse
+
+confound_random_scan:
+sys:explore(file, #wave) then sys:console_last | fluctuation,space_domain,net,pulse
+
+intensify_random_scan:
+sys:explore(file, #wave) then sys:console_last | fluctuation,space_domain,net,pulse
+
+reduce_random_scan:
+sys:explore(file, #wave) then sys:console_last | fluctuation,space_domain,net,pulse
+
+parallel_linked_scan:
+sys:explore(file, #wave) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+fuse_linked_scan:
+sys:explore(file, #wave) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+skip_linked_scan:
+sys:explore(file, #wave) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+causal_linked_scan:
+sys:explore(file, #wave) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+unique_linked_scan:
+sys:explore(file, #wave) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+oscillate_linked_scan:
+sys:explore(file, #wave) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+overlay_linked_scan:
+sys:explore(file, #wave) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+cross_linked_scan:
+sys:explore(file, #wave) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+random_linked_scan:
+sys:explore(file, #wave) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+confound_linked_scan:
+sys:explore(file, #wave) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+intensify_linked_scan:
+sys:explore(file, #wave) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+reduce_linked_scan:
+sys:explore(file, #wave) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+parallel_recorded_scan:
+sys:explore(file, #wave) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+fuse_recorded_scan:
+sys:explore(file, #wave) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+skip_recorded_scan:
+sys:explore(file, #wave) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+causal_recorded_scan:
+sys:explore(file, #wave) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+unique_recorded_scan:
+sys:explore(file, #wave) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+oscillate_recorded_scan:
+sys:explore(file, #wave) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+overlay_recorded_scan:
+sys:explore(file, #wave) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+cross_recorded_scan:
+sys:explore(file, #wave) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+intensify_recorded_scan:
+sys:explore(file, #wave) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+reduce_recorded_scan:
+sys:explore(file, #wave) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+# ============================================================
+# 二、结构类 (24个) — link + crystallize
+# ============================================================
+classify:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(分类完成) | connect,space_domain,chain,pulse
+
+layer:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(分层完成) | connect,space_domain,chain,pulse
+
+index:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(索引完成) | connect,space_domain,chain,pulse
+
+map:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(映射完成) | connect,space_domain,chain,pulse
+
+pair:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(配对完成) | connect,space_domain,chain,pulse
+
+combine:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(组合完成) | balance,space_domain,chain,pulse
+
+decompose:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(分解完成) | balance,space_domain,chain,pulse
+
+arrange:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(排列完成) | balance,space_domain,chain,pulse
+
+nest:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(嵌套完成) | balance,space_domain,chain,pulse
+
+stack:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(堆叠完成) | balance,space_domain,chain,pulse
+
+weave:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(编织完成) | pressure,space_domain,net,burst
+
+architect:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(架构完成) | pressure,space_domain,net,burst
+
+layout:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(布局完成) | pressure,space_domain,net,burst
+
+distribute:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(分发完成) | fluctuation,space_domain,net,pulse
+
+merge:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(归并完成) | fluctuation,space_domain,net,pulse
+
+cluster:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(聚类完成) | fluctuation,space_domain,net,pulse
+
+divide:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(划分完成) | fluctuation,space_domain,net,pulse
+
+govern:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(统摄完成) | pressure,value_domain,ring,burst
+
+rank:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(评定完成) | pressure,value_domain,ring,burst
+
+paradigm:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(范式完成) | pressure,value_domain,ring,burst
+
+coordinate:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(协同完成) | pressure,value_domain,ring,burst
+
+load:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(承载完成) | balance,value_domain,chain,pulse
+
+expand:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(扩展完成) | balance,value_domain,chain,pulse
+
+narrate:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(叙事完成) | balance,value_domain,chain,pulse
+
+shrink:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(收缩完成) | balance,value_domain,chain,pulse
+
+# ============================================================
+# 三、演化类 (22个) — contrast + push
+# ============================================================
+gradual:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(渐进完成) | balance,time_domain,chain,pulse
+
+mutate:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(突变完成) | pressure,space_domain,net,burst
+
+transition:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(过渡完成) | pressure,space_domain,net,burst
+
+phase_shift:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(相变完成) | pressure,space_domain,net,burst
+
+metabolize:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(代谢完成) | balance,space_domain,chain,pulse
+
+adapt:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(适应完成) | balance,time_domain,chain,pulse
+
+evolve:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(进化完成) | balance,time_domain,chain,pulse
+
+devolve:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(退化完成) | fluctuation,value_domain,net,pulse
+
+differentiate:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(分化完成) | fluctuation,value_domain,net,pulse
+
+assimilate:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(同化完成) | fluctuation,value_domain,net,pulse
+
+dissimilate:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(异化完成) | fluctuation,value_domain,net,pulse
+
+fission:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(裂变完成) | pressure,space_domain,net,burst
+
+fusion:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(聚变完成) | pressure,space_domain,net,burst
+
+grow:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(生长完成) | balance,time_domain,chain,pulse
+
+compete_evolve:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(竞争演化完成) | pressure,value_domain,ring,burst
+
+cooperate_evolve:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(合作演化完成) | pressure,value_domain,ring,burst
+
+divide_evolve:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(分裂演化完成) | pressure,value_domain,ring,burst
+
+centralize_evolve:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(集中演化完成) | pressure,space_domain,ring,burst
+
+rigidify_evolve:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(僵化演化完成) | pressure,space_domain,ring,burst
+
+collapse_evolve:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(崩溃演化完成) | pressure,space_domain,ring,burst
+
+restart_evolve:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(重启演化完成) | pressure,space_domain,ring,burst
+
+longevity:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(长寿完成) | balance,time_domain,chain,pulse
+
+# ============================================================
+# 四、度量类 (72个) — contrast + weigh
+# ============================================================
+
+evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:console_print(评估完成) | pressure,value_domain,ring,burst
+
+contrast:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:console_print(对比完成) | balance,space_domain,chain,pulse
+
+sort:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:console_print(排序完成) | balance,space_domain,chain,pulse
+
+quantify:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:console_print(量化完成) | balance,quantity_domain,chain,pulse
+
+weigh:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:console_print(权衡完成) | pressure,value_domain,ring,burst
+
+calculate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:console_print(计算完成) | balance,quantity_domain,chain,pulse
+
+meter:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:console_print(测量完成) | balance,quantity_domain,chain,pulse
+
+estimate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:console_print(估算完成) | pressure,value_domain,ring,burst
+
+calibrate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:console_print(校准完成) | balance,quantity_domain,chain,pulse
+
+determine:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:console_print(测定完成) | balance,quantity_domain,chain,pulse
+
+audit:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:console_print(审计完成) | pressure,value_domain,ring,burst
+
+rank_measure:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:console_print(等级评定完成) | pressure,value_domain,ring,burst
+
+discontinuity:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:console_print(断点检测完成) | balance,space_domain,chain,pulse
+
+detect_symmetry:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:console_print(对称检测完成) | balance,space_domain,chain,pulse
+
+parallel_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | balance,quantity_domain,chain,pulse
+
+fuse_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | balance,quantity_domain,chain,pulse
+
+skip_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | balance,quantity_domain,chain,pulse
+
+causal_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | balance,quantity_domain,chain,pulse
+
+dedup_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | balance,quantity_domain,chain,pulse
+
+oscillate_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | balance,quantity_domain,chain,pulse
+
+overlay_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | balance,quantity_domain,chain,pulse
+
+cross_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | balance,quantity_domain,chain,pulse
+
+random_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | balance,quantity_domain,chain,pulse
+
+confound_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | balance,quantity_domain,chain,pulse
+
+intensify_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | balance,quantity_domain,chain,pulse
+
+reduce_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | balance,quantity_domain,chain,pulse
+
+parallel_forced_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | pressure,value_domain,chain,burst
+
+fuse_forced_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | pressure,value_domain,chain,burst
+
+skip_forced_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | pressure,value_domain,chain,burst
+
+causal_forced_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | pressure,value_domain,chain,burst
+
+unique_forced_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | pressure,value_domain,chain,burst
+
+oscillate_forced_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | pressure,value_domain,chain,burst
+
+overlay_forced_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | pressure,value_domain,chain,burst
+
+cross_forced_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | pressure,value_domain,chain,burst
+
+random_forced_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | pressure,value_domain,chain,burst
+
+confound_forced_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | pressure,value_domain,chain,burst
+
+intensify_forced_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | pressure,value_domain,chain,burst
+
+reduce_forced_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | pressure,value_domain,chain,burst
+
+parallel_random_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | fluctuation,quantity_domain,net,pulse
+
+fuse_random_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | fluctuation,quantity_domain,net,pulse
+
+skip_random_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | fluctuation,quantity_domain,net,pulse
+
+causal_random_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | fluctuation,quantity_domain,net,pulse
+
+unique_random_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | fluctuation,quantity_domain,net,pulse
+
+oscillate_random_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | fluctuation,quantity_domain,net,pulse
+
+overlay_random_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | fluctuation,quantity_domain,net,pulse
+
+cross_random_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | fluctuation,quantity_domain,net,pulse
+
+random_random_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | fluctuation,quantity_domain,net,pulse
+
+confound_random_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | fluctuation,quantity_domain,net,pulse
+
+intensify_random_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | fluctuation,quantity_domain,net,pulse
+
+reduce_random_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) | fluctuation,quantity_domain,net,pulse
+
+parallel_linked_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:crystallize(file, #wave) | connect,value_domain,chain,pulse
+
+fuse_linked_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:crystallize(file, #wave) | connect,value_domain,chain,pulse
+
+skip_linked_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:crystallize(file, #wave) | connect,value_domain,chain,pulse
+
+causal_linked_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:crystallize(file, #wave) | connect,value_domain,chain,pulse
+
+unique_linked_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:crystallize(file, #wave) | connect,value_domain,chain,pulse
+
+oscillate_linked_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:crystallize(file, #wave) | connect,value_domain,chain,pulse
+
+overlay_linked_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:crystallize(file, #wave) | connect,value_domain,chain,pulse
+
+cross_linked_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:crystallize(file, #wave) | connect,value_domain,chain,pulse
+
+random_linked_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:crystallize(file, #wave) | connect,value_domain,chain,pulse
+
+confound_linked_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:crystallize(file, #wave) | connect,value_domain,chain,pulse
+
+intensify_linked_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:crystallize(file, #wave) | connect,value_domain,chain,pulse
+
+reduce_linked_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:crystallize(file, #wave) | connect,value_domain,chain,pulse
+
+parallel_recorded_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:crystallize(file, #wave) | crystal,value_domain,chain,pulse
+
+fuse_recorded_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:crystallize(file, #wave) | crystal,value_domain,chain,pulse
+
+skip_recorded_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:crystallize(file, #wave) | crystal,value_domain,chain,pulse
+
+causal_recorded_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:crystallize(file, #wave) | crystal,value_domain,chain,pulse
+
+unique_recorded_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:crystallize(file, #wave) | crystal,value_domain,chain,pulse
+
+oscillate_recorded_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:crystallize(file, #wave) | crystal,value_domain,chain,pulse
+
+overlay_recorded_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:crystallize(file, #wave) | crystal,value_domain,chain,pulse
+
+cross_recorded_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:crystallize(file, #wave) | crystal,value_domain,chain,pulse
+
+random_recorded_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:crystallize(file, #wave) | crystal,value_domain,chain,pulse
+
+confound_recorded_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:crystallize(file, #wave) | crystal,value_domain,chain,pulse
+
+intensify_recorded_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:crystallize(file, #wave) | crystal,value_domain,chain,pulse
+
+reduce_recorded_evaluate:
+sys:contrast(file, #wave) then sys:weigh(time) then sys:crystallize(file, #wave) | crystal,value_domain,chain,pulse
+
+# ============================================================
+# 五、连接类 (22个) — link + crystallize
+# ============================================================
+hook:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(挂接完成) | connect,space_domain,chain,pulse
+
+couple:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(耦合完成) | connect,space_domain,chain,pulse
+
+handover:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(移交完成) | connect,space_domain,chain,pulse
+
+associate:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(关联完成) | connect,space_domain,chain,pulse
+
+bind:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(绑定完成) | connect,space_domain,chain,pulse
+
+attach:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(附着完成) | pressure,space_domain,chain,burst
+
+adhere:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(粘附完成) | pressure,space_domain,chain,burst
+
+weld:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(焊接完成) | pressure,space_domain,chain,burst
+
+link_chain:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(链式连接完成) | pressure,space_domain,chain,burst
+
+bridge:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(桥接完成) | pressure,space_domain,chain,burst
+
+serial:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(串行完成) | balance,space_domain,net,pulse
+
+parallel_connect:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(并行连接完成) | balance,space_domain,net,pulse
+
+cascade:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(级联完成) | balance,space_domain,net,pulse
+
+nest_connect:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(嵌套连接完成) | balance,space_domain,net,pulse
+
+inlay:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(镶嵌完成) | pressure,value_domain,ring,burst
+
+knit:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(编织连接完成) | pressure,value_domain,ring,burst
+
+causal_blade:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(因果刃完成) | pressure,value_domain,ring,burst
+
+cognitive_fuse:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(认知融合完成) | pressure,value_domain,ring,burst
+
+latch:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(锁定完成) | fluctuation,time_domain,net,pulse
+
+parasite:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(寄生完成) | fluctuation,time_domain,net,pulse
+
+span:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(跨越完成) | fluctuation,time_domain,net,pulse
+
+timing_action:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(时序动作完成) | fluctuation,time_domain,net,pulse
+
+# ============================================================
+# 六、固化类 (73个) — crystallize + weigh
+# ============================================================
+
+record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(记录完成) | crystal,space_domain,chain,pulse
+
+encapsulate:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(封装完成) | balance,space_domain,chain,pulse
+
+archive:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(归档完成) | crystal,space_domain,chain,pulse
+
+seal:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(密封完成) | balance,space_domain,chain,pulse
+
+store:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(存储完成) | crystal,space_domain,chain,pulse
+
+precipitate:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(沉淀完成) | balance,time_domain,chain,pulse
+
+condense:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(凝结完成) | balance,time_domain,chain,pulse
+
+freeze:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(冻结完成) | balance,space_domain,chain,pulse
+
+stereotype:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(定型完成) | balance,time_domain,chain,pulse
+
+inscribe:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(刻录完成) | pressure,value_domain,chain,burst
+
+engrave:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(铭刻完成) | pressure,value_domain,chain,burst
+
+brand:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(烙印完成) | pressure,value_domain,chain,burst
+
+crystallize:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(结晶完成) | balance,space_domain,chain,pulse
+
+materialize:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(物化完成) | balance,time_domain,chain,pulse
+
+memorize:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(记忆完成) | crystal,space_domain,chain,pulse
+
+self_similarity:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(自相似完成) | connect,space_domain,chain,pulse
+
+admit:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(收纳完成) | connect,space_domain,chain,pulse
+
+sign:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(签章完成) | pressure,value_domain,chain,burst
+
+parallel_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | balance,space_domain,chain,pulse
+
+fuse_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | balance,space_domain,chain,pulse
+
+skip_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | balance,space_domain,chain,pulse
+
+causal_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | balance,space_domain,chain,pulse
+
+dedup_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | balance,space_domain,chain,pulse
+
+oscillate_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | balance,space_domain,chain,pulse
+
+overlay_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | balance,space_domain,chain,pulse
+
+cross_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | balance,space_domain,chain,pulse
+
+random_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | balance,space_domain,chain,pulse
+
+confound_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | balance,space_domain,chain,pulse
+
+intensify_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | balance,space_domain,chain,pulse
+
+reduce_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | balance,space_domain,chain,pulse
+
+parallel_forced_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | pressure,space_domain,chain,burst
+
+fuse_forced_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | pressure,space_domain,chain,burst
+
+skip_forced_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | pressure,space_domain,chain,burst
+
+causal_forced_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | pressure,space_domain,chain,burst
+
+unique_forced_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | pressure,space_domain,chain,burst
+
+oscillate_forced_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | pressure,space_domain,chain,burst
+
+overlay_forced_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | pressure,space_domain,chain,burst
+
+cross_forced_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | pressure,space_domain,chain,burst
+
+random_forced_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | pressure,space_domain,chain,burst
+
+confound_forced_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | pressure,space_domain,chain,burst
+
+intensify_forced_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | pressure,space_domain,chain,burst
+
+reduce_forced_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | pressure,space_domain,chain,burst
+
+parallel_random_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | fluctuation,time_domain,net,pulse
+
+fuse_random_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | fluctuation,time_domain,net,pulse
+
+skip_random_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | fluctuation,time_domain,net,pulse
+
+causal_random_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | fluctuation,time_domain,net,pulse
+
+unique_random_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | fluctuation,time_domain,net,pulse
+
+oscillate_random_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | fluctuation,time_domain,net,pulse
+
+overlay_random_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | fluctuation,time_domain,net,pulse
+
+cross_random_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | fluctuation,time_domain,net,pulse
+
+random_random_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | fluctuation,time_domain,net,pulse
+
+confound_random_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | fluctuation,time_domain,net,pulse
+
+intensify_random_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | fluctuation,time_domain,net,pulse
+
+reduce_random_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | fluctuation,time_domain,net,pulse
+
+parallel_linked_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(记录完成) | connect,space_domain,chain,pulse
+
+fuse_linked_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(记录完成) | connect,space_domain,chain,pulse
+
+skip_linked_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(记录完成) | connect,space_domain,chain,pulse
+
+causal_linked_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(记录完成) | connect,space_domain,chain,pulse
+
+unique_linked_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(记录完成) | connect,space_domain,chain,pulse
+
+oscillate_linked_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(记录完成) | connect,space_domain,chain,pulse
+
+overlay_linked_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(记录完成) | connect,space_domain,chain,pulse
+
+cross_linked_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(记录完成) | connect,space_domain,chain,pulse
+
+random_linked_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(记录完成) | connect,space_domain,chain,pulse
+
+confound_linked_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(记录完成) | connect,space_domain,chain,pulse
+
+intensify_linked_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(记录完成) | connect,space_domain,chain,pulse
+
+reduce_linked_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) then sys:console_print(记录完成) | connect,space_domain,chain,pulse
+
+parallel_deep_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | crystal,space_domain,chain,pulse
+
+fuse_deep_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | crystal,space_domain,chain,pulse
+
+skip_deep_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | crystal,space_domain,chain,pulse
+
+causal_deep_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | crystal,space_domain,chain,pulse
+
+unique_deep_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | crystal,space_domain,chain,pulse
+
+oscillate_deep_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | crystal,space_domain,chain,pulse
+
+overlay_deep_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | crystal,space_domain,chain,pulse
+
+cross_deep_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | crystal,space_domain,chain,pulse
+
+random_deep_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | crystal,space_domain,chain,pulse
+
+confound_deep_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | crystal,space_domain,chain,pulse
+
+intensify_deep_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | crystal,space_domain,chain,pulse
+
+reduce_deep_record:
+sys:crystallize(file, #wave, #amber) then sys:weigh(time) | crystal,space_domain,chain,pulse
+
+# ============================================================
+# 七、驱动类 (73个) — push + contrast
+# ============================================================
+
+press_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:console_print(驱动完成) | pressure,space_domain,chain,burst
+
+impend:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:console_print(迫近完成) | pressure,value_domain,ring,burst
+
+coerce:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:console_print(强制完成) | pressure,value_domain,ring,burst
+
+intensify:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:console_print(强化完成) | pressure,space_domain,chain,burst
+
+trigger:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:console_print(触发完成) | balance,space_domain,chain,pulse
+
+urge:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:console_print(催促完成) | balance,space_domain,chain,pulse
+
+propel:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:console_print(推进完成) | pressure,space_domain,chain,burst
+
+tract:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:console_print(牵引完成) | pressure,space_domain,chain,burst
+
+induce:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:console_print(诱导完成) | balance,space_domain,chain,pulse
+
+incite:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:console_print(煽动完成) | fluctuation,value_domain,net,pulse
+
+agitate:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:console_print(搅动完成) | fluctuation,value_domain,net,pulse
+
+instigate:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:console_print(怂恿完成) | fluctuation,value_domain,net,pulse
+
+timing_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:console_print(时序驱动完成) | pressure,space_domain,chain,burst
+
+inertia:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:console_print(惯性完成) | pressure,space_domain,chain,burst
+
+force_strong:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:console_print(强力完成) | pressure,value_domain,ring,burst
+
+parallel_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | balance,space_domain,chain,pulse
+
+fuse_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | balance,space_domain,chain,pulse
+
+skip_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | balance,space_domain,chain,pulse
+
+causal_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | balance,space_domain,chain,pulse
+
+dedup_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | balance,space_domain,chain,pulse
+
+oscillate_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | balance,space_domain,chain,pulse
+
+overlay_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | balance,space_domain,chain,pulse
+
+cross_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | balance,space_domain,chain,pulse
+
+random_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | balance,space_domain,chain,pulse
+
+confound_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | balance,space_domain,chain,pulse
+
+intensify_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | balance,space_domain,chain,pulse
+
+reduce_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | balance,space_domain,chain,pulse
+
+parallel_force_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | pressure,space_domain,chain,burst
+
+fuse_force_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | pressure,space_domain,chain,burst
+
+skip_force_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | pressure,space_domain,chain,burst
+
+causal_force_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | pressure,space_domain,chain,burst
+
+unique_force_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | pressure,space_domain,chain,burst
+
+oscillate_force_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | pressure,space_domain,chain,burst
+
+overlay_force_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | pressure,space_domain,chain,burst
+
+cross_force_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | pressure,space_domain,chain,burst
+
+random_force_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | pressure,space_domain,chain,burst
+
+confound_force_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | pressure,space_domain,chain,burst
+
+intensify_force_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | pressure,space_domain,chain,burst
+
+reduce_force_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | pressure,space_domain,chain,burst
+
+parallel_random_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | fluctuation,space_domain,net,pulse
+
+fuse_random_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | fluctuation,space_domain,net,pulse
+
+skip_random_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | fluctuation,space_domain,net,pulse
+
+causal_random_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | fluctuation,space_domain,net,pulse
+
+unique_random_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | fluctuation,space_domain,net,pulse
+
+oscillate_random_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | fluctuation,space_domain,net,pulse
+
+overlay_random_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | fluctuation,space_domain,net,pulse
+
+cross_random_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | fluctuation,space_domain,net,pulse
+
+random_random_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | fluctuation,space_domain,net,pulse
+
+confound_random_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | fluctuation,space_domain,net,pulse
+
+intensify_random_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | fluctuation,space_domain,net,pulse
+
+reduce_random_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) | fluctuation,space_domain,net,pulse
+
+parallel_linked_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+fuse_linked_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+skip_linked_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+causal_linked_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+unique_linked_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+oscillate_linked_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+overlay_linked_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+cross_linked_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+random_linked_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+confound_linked_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+intensify_linked_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+reduce_linked_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+parallel_recorded_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+fuse_recorded_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+skip_recorded_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+causal_recorded_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+unique_recorded_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+oscillate_recorded_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+overlay_recorded_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+cross_recorded_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+random_recorded_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+confound_recorded_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+intensify_recorded_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+reduce_recorded_drive:
+sys:push(command, #wave) then sys:contrast(file, #wave) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+# ============================================================
+# 八、修复类 (12个) — weigh + push
+# ============================================================
+heal:
+sys:weigh(time) then sys:push(command, #wave) then sys:console_print(修复完成) | balance,time_domain,chain,pulse
+
+debug:
+sys:weigh(time) then sys:push(command, #wave) then sys:console_print(调试完成) | pressure,space_domain,chain,burst
+
+correct:
+sys:weigh(time) then sys:push(command, #wave) then sys:console_print(纠错完成) | pressure,space_domain,chain,burst
+
+rectify:
+sys:weigh(time) then sys:push(command, #wave) then sys:console_print(矫正完成) | pressure,space_domain,chain,burst
+
+rollback:
+sys:weigh(time) then sys:push(command, #wave) then sys:console_print(回滚完成) | balance,time_domain,ring,pulse
+
+remedy:
+sys:weigh(time) then sys:push(command, #wave) then sys:console_print(补救完成) | balance,time_domain,chain,pulse
+
+patch:
+sys:weigh(time) then sys:push(command, #wave) then sys:console_print(补丁完成) | pressure,space_domain,chain,burst
+
+restore:
+sys:weigh(time) then sys:push(command, #wave) then sys:console_print(恢复完成) | balance,time_domain,ring,pulse
+
+rehabilitate:
+sys:weigh(time) then sys:push(command, #wave) then sys:console_print(康复完成) | balance,time_domain,chain,pulse
+
+therapy:
+sys:weigh(time) then sys:push(command, #wave) then sys:console_print(疗愈完成) | balance,time_domain,chain,pulse
+
+trace_back:
+sys:weigh(time) then sys:push(command, #wave) then sys:console_print(追溯完成) | balance,time_domain,ring,pulse
+
+forge_star:
+sys:weigh(time) then sys:push(command, #wave) then sys:console_print(锻星完成) | pressure,value_domain,net,burst
+
+# ============================================================
+# 九、防护类 (14个) — context + weigh
+# ============================================================
+fuse_guard:
+sys:context(dir, #wave) then sys:weigh(time) then sys:console_print(熔断守护完成) | balance,space_domain,ring,pulse
+
+isolate:
+sys:context(dir, #wave) then sys:weigh(time) then sys:console_print(隔离完成) | pressure,space_domain,chain,burst
+
+throttle:
+sys:context(dir, #wave) then sys:weigh(time) then sys:console_print(节流完成) | balance,value_domain,chain,pulse
+
+authenticate:
+sys:context(dir, #wave) then sys:weigh(time) then sys:console_print(认证完成) | balance,value_domain,chain,pulse
+
+decouple:
+sys:context(dir, #wave) then sys:weigh(time) then sys:console_print(脱钩完成) | pressure,space_domain,chain,burst
+
+shield:
+sys:context(dir, #wave) then sys:weigh(time) then sys:console_print(屏蔽完成) | pressure,space_domain,chain,burst
+
+fortify:
+sys:context(dir, #wave) then sys:weigh(time) then sys:console_print(加固完成) | balance,space_domain,ring,pulse
+
+wall:
+sys:context(dir, #wave) then sys:weigh(time) then sys:console_print(筑墙完成) | pressure,space_domain,chain,burst
+
+guard_boundary:
+sys:context(dir, #wave) then sys:weigh(time) then sys:console_print(守界完成) | balance,space_domain,ring,pulse
+
+alert:
+sys:context(dir, #wave) then sys:weigh(time) then sys:console_print(警戒完成) | balance,space_domain,ring,pulse
+
+boundary_effect:
+sys:context(dir, #wave) then sys:weigh(time) then sys:console_print(边界效应完成) | balance,value_domain,chain,pulse
+
+shrink_guard:
+sys:context(dir, #wave) then sys:weigh(time) then sys:console_print(收缩防护完成) | fluctuation,space_domain,net,pulse
+
+exempt:
+sys:context(dir, #wave) then sys:weigh(time) then sys:console_print(豁免完成) | fluctuation,space_domain,net,pulse
+
+mask:
+sys:context(dir, #wave) then sys:weigh(time) then sys:console_print(遮蔽完成) | fluctuation,space_domain,net,pulse
+
+# ============================================================
+# 十、获取类 (17个) — explore + crystallize
+# ============================================================
+collect_acquire:
+sys:explore(file, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(采集完成) | balance,space_domain,chain,pulse
+
+extract:
+sys:explore(file, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(提取完成) | pressure,space_domain,chain,burst
+
+capture:
+sys:explore(file, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(捕获完成) | pressure,space_domain,chain,burst
+
+absorb:
+sys:explore(file, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(吸收完成) | pressure,space_domain,chain,burst
+
+gather:
+sys:explore(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(收集完成) | balance,space_domain,chain,pulse
+
+draw:
+sys:explore(file, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(汲取完成) | balance,space_domain,chain,pulse
+
+uptake:
+sys:explore(file, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(摄取完成) | balance,space_domain,chain,pulse
+
+dredge:
+sys:explore(file, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(挖取完成) | balance,space_domain,chain,pulse
+
+swindle:
+sys:explore(file, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(套取完成) | pressure,value_domain,net,burst
+
+steal:
+sys:explore(file, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(窃取完成) | pressure,value_domain,net,burst
+
+seize:
+sys:explore(file, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(夺取完成) | pressure,value_domain,net,burst
+
+inherit:
+sys:explore(file, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(继承完成) | connect,space_domain,chain,pulse
+
+adopt:
+sys:explore(file, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(接纳完成) | connect,space_domain,chain,pulse
+
+receive:
+sys:explore(file, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(接收完成) | connect,space_domain,chain,pulse
+
+selectivity:
+sys:explore(file, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(选择性完成) | balance,value_domain,chain,pulse
+
+attenuation:
+sys:explore(file, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(衰减完成) | balance,value_domain,chain,pulse
+
+read:
+sys:explore(file, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(读取完成) | pressure,space_domain,chain,burst
+
+# ============================================================
+# 十一、释放类 (18个) — push + context
+# ============================================================
+write:
+sys:push(command, #wave) then sys:context(dir, #amber) then sys:console_print(写入完成) | balance,value_domain,chain,pulse
+
+excrete:
+sys:push(command, #wave) then sys:context(dir, #amber) then sys:console_print(排出完成) | fluctuation,space_domain,net,pulse
+
+cleanse:
+sys:push(command, #wave) then sys:context(dir, #amber) then sys:console_print(清洗完成) | balance,space_domain,chain,pulse
+
+trim:
+sys:push(command, #wave) then sys:context(dir, #amber) then sys:console_print(修剪完成) | balance,space_domain,chain,pulse
+
+uninstall:
+sys:push(command, #wave) then sys:context(dir, #amber) then sys:console_print(卸载完成) | pressure,space_domain,chain,burst
+
+strip:
+sys:push(command, #wave) then sys:context(dir, #amber) then sys:console_print(剥离完成) | pressure,space_domain,chain,burst
+
+empty:
+sys:push(command, #wave) then sys:context(dir, #amber) then sys:console_print(放空完成) | balance,space_domain,chain,pulse
+
+abandon:
+sys:push(command, #wave) then sys:context(dir, #amber) then sys:console_print(抛弃完成) | pressure,space_domain,chain,burst
+
+sever:
+sys:push(command, #wave) then sys:context(dir, #amber) then sys:console_print(切断完成) | pressure,space_domain,chain,burst
+
+evacuate:
+sys:push(command, #wave) then sys:context(dir, #amber) then sys:console_print(排空完成) | balance,space_domain,chain,pulse
+
+pour:
+sys:push(command, #wave) then sys:context(dir, #amber) then sys:console_print(倾泻完成) | balance,value_domain,chain,pulse
+
+release:
+sys:push(command, #wave) then sys:context(dir, #amber) then sys:console_print(释放完成) | balance,value_domain,chain,pulse
+
+unbind:
+sys:push(command, #wave) then sys:context(dir, #amber) then sys:console_print(解绑完成) | balance,value_domain,chain,pulse
+
+nonlocality:
+sys:push(command, #wave) then sys:context(dir, #amber) then sys:console_print(非局域完成) | fluctuation,space_domain,net,pulse
+
+hidden_variable:
+sys:push(command, #wave) then sys:context(dir, #amber) then sys:console_print(隐变量完成) | fluctuation,space_domain,net,pulse
+
+dense:
+sys:push(command, #wave) then sys:context(dir, #amber) then sys:console_print(致密完成) | fluctuation,space_domain,net,pulse
+
+zero:
+sys:push(command, #wave) then sys:context(dir, #amber) then sys:console_print(归零完成) | fluctuation,space_domain,net,pulse
+
+collapse:
+sys:push(command, #wave) then sys:context(dir, #amber) then sys:console_print(坍缩完成) | fluctuation,space_domain,net,pulse
+
+# ============================================================
+# 十二、创造类 (73个) — context + crystallize
+# ============================================================
+
+invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(发明完成) | pressure,space_domain,net,burst
+
+design:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(设计完成) | pressure,space_domain,net,burst
+
+construct:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(构建完成) | pressure,space_domain,net,burst
+
+synthesize:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(合成完成) | pressure,space_domain,net,burst
+
+create_table:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(创表完成) | balance,time_domain,chain,pulse
+
+procreate:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(生育完成) | balance,time_domain,chain,pulse
+
+gestate:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(孕育完成) | balance,time_domain,chain,pulse
+
+incubate:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(孵化完成) | balance,time_domain,chain,pulse
+
+forge:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(打造完成) | pressure,space_domain,net,burst
+
+sculpt:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(雕塑完成) | pressure,space_domain,net,burst
+
+manufacture:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(制造完成) | pressure,space_domain,net,burst
+
+generate:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(生成完成) | pressure,space_domain,net,burst
+
+constrain_create:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(约束创造完成) | fluctuation,value_domain,net,pulse
+
+observe_collapse:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(观测坍缩完成) | fluctuation,value_domain,net,pulse
+
+observe_memory:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(观测记忆完成) | fluctuation,value_domain,net,pulse
+
+observe_disturb:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(观测扰动完成) | fluctuation,value_domain,net,pulse
+
+parallel_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | balance,space_domain,chain,pulse
+
+fuse_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | balance,space_domain,chain,pulse
+
+skip_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | balance,space_domain,chain,pulse
+
+causal_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | balance,space_domain,chain,pulse
+
+dedup_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | balance,space_domain,chain,pulse
+
+oscillate_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | balance,space_domain,chain,pulse
+
+overlay_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | balance,space_domain,chain,pulse
+
+cross_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | balance,space_domain,chain,pulse
+
+random_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | balance,space_domain,chain,pulse
+
+confound_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | balance,space_domain,chain,pulse
+
+intensify_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | balance,space_domain,chain,pulse
+
+reduce_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | balance,space_domain,chain,pulse
+
+parallel_forced_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | pressure,space_domain,chain,burst
+
+fuse_forced_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | pressure,space_domain,chain,burst
+
+skip_forced_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | pressure,space_domain,chain,burst
+
+causal_forced_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | pressure,space_domain,chain,burst
+
+unique_forced_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | pressure,space_domain,chain,burst
+
+oscillate_forced_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | pressure,space_domain,chain,burst
+
+overlay_forced_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | pressure,space_domain,chain,burst
+
+cross_forced_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | pressure,space_domain,chain,burst
+
+random_forced_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | pressure,space_domain,chain,burst
+
+confound_forced_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | pressure,space_domain,chain,burst
+
+intensify_forced_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | pressure,space_domain,chain,burst
+
+reduce_forced_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | pressure,space_domain,chain,burst
+
+parallel_random_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | fluctuation,space_domain,net,pulse
+
+fuse_random_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | fluctuation,space_domain,net,pulse
+
+skip_random_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | fluctuation,space_domain,net,pulse
+
+causal_random_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | fluctuation,space_domain,net,pulse
+
+unique_random_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | fluctuation,space_domain,net,pulse
+
+oscillate_random_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | fluctuation,space_domain,net,pulse
+
+overlay_random_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | fluctuation,space_domain,net,pulse
+
+cross_random_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | fluctuation,space_domain,net,pulse
+
+random_random_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | fluctuation,space_domain,net,pulse
+
+confound_random_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | fluctuation,space_domain,net,pulse
+
+intensify_random_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | fluctuation,space_domain,net,pulse
+
+reduce_random_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | fluctuation,space_domain,net,pulse
+
+parallel_linked_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(创造完成) | connect,space_domain,chain,pulse
+
+fuse_linked_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(创造完成) | connect,space_domain,chain,pulse
+
+skip_linked_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(创造完成) | connect,space_domain,chain,pulse
+
+causal_linked_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(创造完成) | connect,space_domain,chain,pulse
+
+unique_linked_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(创造完成) | connect,space_domain,chain,pulse
+
+oscillate_linked_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(创造完成) | connect,space_domain,chain,pulse
+
+overlay_linked_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(创造完成) | connect,space_domain,chain,pulse
+
+cross_linked_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(创造完成) | connect,space_domain,chain,pulse
+
+random_linked_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(创造完成) | connect,space_domain,chain,pulse
+
+confound_linked_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(创造完成) | connect,space_domain,chain,pulse
+
+intensify_linked_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(创造完成) | connect,space_domain,chain,pulse
+
+reduce_linked_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) then sys:console_print(创造完成) | connect,space_domain,chain,pulse
+
+parallel_deep_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | crystal,space_domain,chain,pulse
+
+fuse_deep_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | crystal,space_domain,chain,pulse
+
+skip_deep_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | crystal,space_domain,chain,pulse
+
+causal_deep_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | crystal,space_domain,chain,pulse
+
+unique_deep_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | crystal,space_domain,chain,pulse
+
+oscillate_deep_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | crystal,space_domain,chain,pulse
+
+overlay_deep_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | crystal,space_domain,chain,pulse
+
+cross_deep_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | crystal,space_domain,chain,pulse
+
+random_deep_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | crystal,space_domain,chain,pulse
+
+confound_deep_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | crystal,space_domain,chain,pulse
+
+intensify_deep_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | crystal,space_domain,chain,pulse
+
+reduce_deep_invent:
+sys:context(dir, #wave) then sys:crystallize(file, #wave, #amber) | crystal,space_domain,chain,pulse
+
+# ============================================================
+# 十三、递归类 (10个) — crystallize + explore
+# ============================================================
+self_modify:
+sys:crystallize(file, #wave, #amber) then sys:explore(file, #wave) then sys:console_print(自修改完成) | pressure,value_domain,ring,burst
+
+self_generate:
+sys:crystallize(file, #wave, #amber) then sys:explore(file, #wave) then sys:console_print(自生成完成) | pressure,value_domain,ring,burst
+
+self_terminate:
+sys:crystallize(file, #wave, #amber) then sys:explore(file, #wave) then sys:console_print(自终止完成) | pressure,value_domain,ring,burst
+
+self_record:
+sys:crystallize(file, #wave, #amber) then sys:explore(file, #wave) then sys:console_print(自记录完成) | pressure,value_domain,ring,burst
+
+look_back:
+sys:crystallize(file, #wave, #amber) then sys:explore(file, #wave) then sys:console_print(回望完成) | balance,time_domain,ring,pulse
+
+loop_recurse:
+sys:crystallize(file, #wave, #amber) then sys:explore(file, #wave) then sys:console_print(循环递归完成) | balance,time_domain,ring,pulse
+
+iterate:
+sys:crystallize(file, #wave, #amber) then sys:explore(file, #wave) then sys:console_print(迭代完成) | balance,time_domain,ring,pulse
+
+recur:
+sys:crystallize(file, #wave, #amber) then sys:explore(file, #wave) then sys:console_print(递归完成) | balance,time_domain,ring,pulse
+
+replay:
+sys:crystallize(file, #wave, #amber) then sys:explore(file, #wave) then sys:console_print(重放完成) | balance,time_domain,ring,pulse
+
+spiral:
+sys:crystallize(file, #wave, #amber) then sys:explore(file, #wave) then sys:console_print(螺旋完成) | fluctuation,space_domain,net,pulse
+
+# ============================================================
+# 十四、约束类 (12个) — context + weigh
+# ============================================================
+limit:
+sys:context(dir, #wave) then sys:weigh(time) then sys:console_print(限定完成) | pressure,space_domain,chain,burst
+
+frame:
+sys:context(dir, #wave) then sys:weigh(time) then sys:console_print(框定完成) | balance,value_domain,chain,pulse
+
+lock:
+sys:context(dir, #wave) then sys:weigh(time) then sys:console_print(锁定完成) | pressure,space_domain,chain,burst
+
+regulate:
+sys:context(dir, #wave) then sys:weigh(time) then sys:console_print(调节完成) | balance,value_domain,chain,pulse
+
+converge:
+sys:context(dir, #wave) then sys:weigh(time) then sys:console_print(收束完成) | balance,space_domain,ring,pulse
+
+constrain:
+sys:context(dir, #wave) then sys:weigh(time) then sys:console_print(约束完成) | balance,space_domain,ring,pulse
+
+norm:
+sys:context(dir, #wave) then sys:weigh(time) then sys:console_print(规范完成) | balance,value_domain,chain,pulse
+
+criticality:
+sys:context(dir, #wave) then sys:weigh(time) then sys:console_print(临界完成) | balance,space_domain,ring,pulse
+
+norm_redundancy:
+sys:context(dir, #wave) then sys:weigh(time) then sys:console_print(冗余规范完成) | balance,space_domain,ring,pulse
+
+tune:
+sys:context(dir, #wave) then sys:weigh(time) then sys:console_print(调谐完成) | balance,value_domain,chain,pulse
+
+rigid:
+sys:context(dir, #wave) then sys:weigh(time) then sys:console_print(刚化完成) | pressure,space_domain,chain,burst
+
+restrict:
+sys:context(dir, #wave) then sys:weigh(time) then sys:console_print(限制完成) | pressure,space_domain,chain,burst
+
+# ============================================================
+# 十五、投影类 (73个) — explore + link
+# ============================================================
+
+project_cast:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_print(投射完成) | connect,space_domain,chain,pulse
+
+reflect:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_print(映照完成) | connect,space_domain,chain,pulse
+
+develop:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_print(显影完成) | connect,space_domain,chain,pulse
+
+translate:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_print(翻译完成) | balance,value_domain,chain,pulse
+
+migrate:
+sys:explore(file, #wave) then sys:link(move, #wave, #amber) then sys:console_print(迁移完成) | pressure,space_domain,chain,burst
+
+shift:
+sys:explore(file, #wave) then sys:link(move, #wave, #amber) then sys:console_print(平移完成) | pressure,space_domain,chain,burst
+
+map_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_print(映射投影完成) | connect,space_domain,chain,pulse
+
+project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_print(投影完成) | connect,space_domain,chain,pulse
+
+trace_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_print(溯回投影完成) | fluctuation,space_domain,net,pulse
+
+observe_resonance:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_print(共振观测完成) | fluctuation,space_domain,net,pulse
+
+skip:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_print(跳过完成) | fluctuation,space_domain,net,pulse
+
+steady_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | balance,space_domain,chain,pulse
+
+parallel_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | balance,space_domain,chain,pulse
+
+fuse_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | balance,space_domain,chain,pulse
+
+skip_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | balance,space_domain,chain,pulse
+
+causal_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | balance,space_domain,chain,pulse
+
+dedup_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | balance,space_domain,chain,pulse
+
+oscillate_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | balance,space_domain,chain,pulse
+
+overlay_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | balance,space_domain,chain,pulse
+
+cross_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | balance,space_domain,chain,pulse
+
+random_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | balance,space_domain,chain,pulse
+
+confound_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | balance,space_domain,chain,pulse
+
+intensify_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | balance,space_domain,chain,pulse
+
+reduce_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | balance,space_domain,chain,pulse
+
+forced_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | pressure,space_domain,chain,burst
+
+parallel_forced_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | pressure,space_domain,chain,burst
+
+fuse_forced_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | pressure,space_domain,chain,burst
+
+skip_forced_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | pressure,space_domain,chain,burst
+
+causal_forced_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | pressure,space_domain,chain,burst
+
+unique_forced_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | pressure,space_domain,chain,burst
+
+oscillate_forced_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | pressure,space_domain,chain,burst
+
+overlay_forced_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | pressure,space_domain,chain,burst
+
+cross_forced_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | pressure,space_domain,chain,burst
+
+random_forced_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | pressure,space_domain,chain,burst
+
+confound_forced_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | pressure,space_domain,chain,burst
+
+intensify_forced_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | pressure,space_domain,chain,burst
+
+reduce_forced_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | pressure,space_domain,chain,burst
+
+random_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | fluctuation,space_domain,net,pulse
+
+parallel_random_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | fluctuation,space_domain,net,pulse
+
+fuse_random_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | fluctuation,space_domain,net,pulse
+
+skip_random_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | fluctuation,space_domain,net,pulse
+
+causal_random_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | fluctuation,space_domain,net,pulse
+
+unique_random_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | fluctuation,space_domain,net,pulse
+
+oscillate_random_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | fluctuation,space_domain,net,pulse
+
+overlay_random_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | fluctuation,space_domain,net,pulse
+
+cross_random_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | fluctuation,space_domain,net,pulse
+
+random_random_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | fluctuation,space_domain,net,pulse
+
+confound_random_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | fluctuation,space_domain,net,pulse
+
+intensify_random_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | fluctuation,space_domain,net,pulse
+
+reduce_random_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:console_last | fluctuation,space_domain,net,pulse
+
+linked_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+parallel_linked_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+fuse_linked_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+skip_linked_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+causal_linked_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+unique_linked_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+oscillate_linked_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+overlay_linked_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+cross_linked_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+random_linked_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+confound_linked_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+intensify_linked_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+reduce_linked_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave) | connect,space_domain,chain,pulse
+
+recorded_project:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+parallel_recorded_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+fuse_recorded_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+skip_recorded_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+causal_recorded_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+unique_recorded_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+oscillate_recorded_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+overlay_recorded_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+cross_recorded_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+random_recorded_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+confound_recorded_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+intensify_recorded_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+reduce_recorded_proj:
+sys:explore(file, #wave) then sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave) | crystal,space_domain,chain,pulse
+
+# ============================================================
+# 十六、对撞类 (10个) — contrast + push（全旧，无新）
+# ============================================================
+collide:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(碰撞完成) | pressure,space_domain,ring,burst
+
+interfere:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(干涉完成) | fluctuation,space_domain,net,pulse
+
+superpose:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(叠加完成) | fluctuation,space_domain,net,pulse
+
+resonate:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(共振完成) | fluctuation,space_domain,net,pulse
+
+compound:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(化合完成) | balance,value_domain,chain,pulse
+
+clash:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(冲突完成) | pressure,space_domain,ring,burst
+
+confront:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(对质完成) | pressure,space_domain,ring,burst
+
+align:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(对齐完成) | balance,value_domain,chain,pulse
+
+observe_inverse:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(观测互逆完成) | balance,space_domain,chain,pulse
+
+observe_expect:
+sys:contrast(file, #wave) then sys:push(command, #wave) then sys:console_print(观测预期完成) | balance,space_domain,chain,pulse
+
+# ============================================================
+# 十七、沉默类 (6个) — context（全旧，无新）
+# ============================================================
+silence:
+sys:context(dir, #wave) then sys:console_print(静默完成) | balance,space_domain,chain,lag
+
+blank:
+sys:context(dir, #wave) then sys:console_print(留白完成) | balance,space_domain,chain,lag
+
+step_back:
+sys:context(dir, #wave) then sys:console_print(退步完成) | balance,time_domain,chain,pulse
+
+let_go:
+sys:context(dir, #wave) then sys:console_print(放手完成) | balance,time_domain,chain,pulse
+
+look_common:
+sys:context(dir, #wave) then sys:console_print(回望共性完成) | fluctuation,space_domain,net,pulse
+
+look_blind:
+sys:context(dir, #wave) then sys:console_print(回望盲区完成) | fluctuation,space_domain,net,pulse
+
+# ============================================================
+# 十八、回响类 (6个) — explore + push（全旧，无新）
+# ============================================================
+respond:
+sys:explore(file, #wave) then sys:push(command, #wave) then sys:console_print(回应完成) | pressure,value_domain,chain,burst
+
+answer:
+sys:explore(file, #wave) then sys:push(command, #wave) then sys:console_print(回答完成) | pressure,value_domain,chain,burst
+
+clarify:
+sys:explore(file, #wave) then sys:push(command, #wave) then sys:console_print(澄清完成) | pressure,value_domain,chain,burst
+
+explain_history:
+sys:explore(file, #wave) then sys:push(command, #wave) then sys:console_print(解释历史完成) | balance,time_domain,chain,pulse
+
+echo_resonance:
+sys:explore(file, #wave) then sys:push(command, #wave) then sys:console_print(回响共振完成) | fluctuation,space_domain,net,pulse
+
+echo_expect:
+sys:explore(file, #wave) then sys:push(command, #wave) then sys:console_print(回响预期完成) | fluctuation,space_domain,net,pulse
+
+# ============================================================
+# 十九、捐赠类 (8个) — link + crystallize（全旧，无新）
+# ============================================================
+gift:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(馈赠完成) | connect,value_domain,chain,pulse
+
+bequeath:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(遗留完成) | crystal,time_domain,chain,pulse
+
+open_source:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(开源完成) | connect,value_domain,chain,pulse
+
+share:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(共享完成) | connect,value_domain,chain,pulse
+
+pass_torch:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(传火完成) | crystal,time_domain,chain,pulse
+
+donate:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(捐赠完成) | crystal,time_domain,chain,pulse
+
+forge_donate:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(锻星捐赠完成) | pressure,value_domain,ring,burst
+
+cognitive_merge:
+sys:link(copy, #wave, #amber) then sys:crystallize(file, #wave, #amber) then sys:console_print(认知融合完成) | pressure,value_domain,ring,burst

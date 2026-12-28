@@ -1,0 +1,27 @@
+﻿# 派活盘 —— 意见箱 / 派活 / 交活 三个数一次出来（读实体标签，不读日志文本）
+# v: 2
+# 用法：wu_world act=call 且 save:true（reg14 注入才能用 vget；本程序只用数，不占记忆槽）
+# 判据：数的是**实体标签**，不是日志文本出现次数。
+#   v2（2026-12-15）：v1 用 sys:countfile(log, "意·") 数的是文本次数——同一标签在日志里被重写几十遍
+#   （实测：一条标签在 3MB/80 行日志里出现 798 次，世界实际 28 条，倍率 28.5），
+#   v1 头注释里「三个数是出现次数不是实体数」等于把错尺写成了规矩，下一任照它比就会得出假趋势。
+# in: 0
+# out: 3
+# 出参: reg8=实体行数｜reg9=链行数｜reg10=程序账本在不在（1=在）
+# ⚠ 为什么不再数 意·/领-/完-：吾语没有「遍历实体标签去重」的原语。
+#   意见箱三个真数只能由宿主 index.js 的 board 接口算（它走 world.list() 去重）。
+#   本程序只报两个稳量（实体数、链数），不冒充「几条意见」。
+# 数据源: _派生/节点_导入.tsv 与 _派生/链_导入.tsv（宿主 derive 生成，一行一实体/一链）
+# 回滚: 恢复 progs/派活盘.wu.bak-20261215-改实体口径前
+痛苦 then
+晶:时(爆, 999) then
+sys:linecount("E:/DeepSeek 工作区/_tmp/派生/节点_导入.tsv") then
+系统:math(set, 5, reg8) then
+sys:linecount("E:/DeepSeek 工作区/_tmp/派生/链_导入.tsv") then
+系统:math(set, 6, reg8) then
+系统:math(set, 8, reg5) then
+系统:math(set, 9, reg6) then
+系统:math(set, 10, 1) then
+系统:math(get, 8) then
+系统:math(get, 9) then
+系统:math(get, 10) then

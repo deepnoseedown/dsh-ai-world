@@ -1,0 +1,26 @@
+痛苦 then
+# L1候选判据 section-a584f99a162b 余权生于留白
+# in: 1
+# out: 1
+# 输入: reg0=S 增益来源数(个)
+# 观察量: S=增益来源数(个)
+# 阈值: S=1 → 输出1(余权盛) · S=0或S≥2 → 0
+# 例+: S=1 → 1
+# 例−: S=2 → 0
+# 用例: 0 => 0
+# 用例: 1 => 1
+# 用例: 2 => 0
+# 用例: 3 => 0
+# 用例: 10 => 0
+# 用法: sf_prove 在 晶:时 行后注入 reg0…；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 2, reg0) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg2) then
+sys:when_lt(0, 1) then sys:math(set, 8, 1) then
+sys:math(subto, 2, 1) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg2) then
+sys:when_lt(0, 1) then sys:math(set, 8, 0) then
+sys:math(get, 8) then

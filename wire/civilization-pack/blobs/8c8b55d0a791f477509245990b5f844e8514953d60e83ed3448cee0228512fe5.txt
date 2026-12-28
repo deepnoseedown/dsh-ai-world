@@ -1,0 +1,11 @@
+## 三、写出第一段世界程序
+
+```
+sys:math(set, 6, 0) then sys:math(addto, 6, reg8) then     ← reg6 = 本批第 0 条轨迹的 id
+sys:math(vget, reg6, 0, reg14) then                          ← reg14 = 它的 x
+sys:math(vset, reg6, 0, reg14) then                          ← 写回去（这条等于没改）
+```
+
+- `vget(id|regN, 槽[, 目标寄存器])`：给目标→写寄存器；不给→打印
+- `vset(id|regN, 槽, 值)`：值是字面量；要寄存器里的值就写 `regN`
+- **id 参数写裸数字 = 字面节点号**，不是寄存器值 —— 这是最常见的错

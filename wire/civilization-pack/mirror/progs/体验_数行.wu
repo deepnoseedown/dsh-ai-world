@@ -1,0 +1,19 @@
+# 用途: 工位7 体验官最小程序 —— 数 节点_导入.tsv 的行数与 ▸ 个数
+# v: 3
+# 口径: reg8=▸ 出现次数(sys:countfile)  reg9=行数(sys:linecount)
+# in: 0
+# out: 2
+# 用例: 无入参 => 见第一行数
+# check: 两数都 >0；靶文件 2026-12-15 实测 ▸=4980
+# 模式: call
+# 写法沿革: v1 用 文本库sssss 的 数几行/数字 → 两者无结果位，读 reg0 恒得 -1，作废。
+#   v2 把路径写得能读，但先 sys:countfile 再 sys:linecount（后者会重置文件视图）——
+#   口诀：**文件视图原语只认最后一次 explore；多文件/多次 countfile 会让后一次报「词不能为空」**。
+#   本文件先 linecount、后 countfile 两文件各读一次即可；单文件取数先 linecount 再 countfile。
+痛苦 then
+晶:时(爆, 999) then
+sys:linecount("E:/DeepSeek 工作区/知识大陆/_派生/节点_导入.tsv") then
+系统:math(set, 9, reg8) then
+sys:countfile("E:/DeepSeek 工作区/知识大陆/_派生/节点_导入.tsv", " ▸ ") then
+系统:math(set, 8, reg8) then
+系统:console_print("#判据:name=体验_数行;v=3;ok=1") then

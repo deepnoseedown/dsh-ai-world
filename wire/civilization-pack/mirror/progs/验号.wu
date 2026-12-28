@@ -1,0 +1,17 @@
+# 验号 —— 吾语自己算 FNV 与 E 短号，不再借 node
+# 用法：wu_run 跑本程序
+# 判据：fnv(abc) 必须 = 440920331；短号(解释器) 必须 = E071840（2026-12-13 实测，与宿主逐位一致）
+痛苦 then
+# in: 1
+# out: 1
+# 用例: 7 => 440920331
+#   reg8 = fnv("abc") 的值（440920331）；短号只打印、不落 reg8
+晶:时(爆, 999) then
+系统:console_print("fnv(abc) =") then
+sys:fnv("abc") then
+系统:math(set, 10, reg8) then
+系统:math(get, 0) then
+系统:console_print("短号(解释器) =") then
+sys:短号("解释器") then
+系统:math(get, 0) then
+系统:math(set, 8, reg10) then

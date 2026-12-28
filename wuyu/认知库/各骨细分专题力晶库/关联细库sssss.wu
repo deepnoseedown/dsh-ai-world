@@ -1,0 +1,20 @@
+# 关联细库sssss —— 关联骨的细分动作（一骨多力晶；正统库正名=挂接称量/共现强化）
+# 2026-12-17 · 认知1 建；写库走 追加力晶.mjs（锁+备份+回读对账）
+# 引入：认知库/各骨细分专题力晶库/关联细库sssss（cwd=D:\bianyiqi）
+
+# 追加·2026-12-17T12:48:42.650Z·认知1
+# 关联比数：两段记忆各读槽0，给"差多少 / 是否同一簇 / 往哪边偏"三个可复算读数。
+# 与 共现强化 的区别：共现强化 按共现标记改强度并写回；本条只读两节点、不改槽。
+# 与 挂接称量 的区别：那条只称一条连接，不比较两端内容。
+# 输入：甲=节点名（字面量，槽0=甲读数）；乙=节点名（字面量，槽0=乙读数）
+# 输出：reg8=差d=乙−甲；reg9=近位(|d|≤10→1)；reg10=方向码(+1/0/−1)
+# 语义：crystallize 认回甲→vget→crystallize 认回乙→vget→先算读数→contrast 差→crystallize 固化。
+# 边界：只读不写槽；节点不存在读 0；不插 weigh、不循环、不调别的库力晶；|d|=10 算近。
+关联比数:
+sys:crystallize(log, #wave) then sys:into(1) then sys:math(vget, reg1, 0, reg11) then
+sys:crystallize(log, #amber) then sys:into(1) then sys:math(vget, reg1, 0, reg12) then
+sys:math(set, 13, reg12) then sys:math(subto, 13, reg11) then
+sys:math(set, 14, reg13) then sys:math(abs, 14) then sys:math(set, 15, 10) then sys:cmp(2, reg14, reg15) then
+sys:clampreg(2, 0, 1, 2) then sys:math(set, 9, 1) then sys:math(subto, 9, reg2) then
+sys:math(set, 3, 0) then sys:cmp(2, reg13, reg3) then sys:math(set, 10, reg2) then
+sys:contrast(reg11, reg12) then sys:crystallize(log, #wave) then sys:math(set, 8, reg13) then sys:result(reg8) then sys:result(reg9) then sys:result(reg10) then

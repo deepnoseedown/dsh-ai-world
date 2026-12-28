@@ -1,0 +1,24 @@
+# 用途: 认知_自检四读 —— 内观骨·自检偏差四读数示例（基线100/阈值5，读数103/92/95/100）
+# v: 2
+# 口径: 无
+# in: 0
+# out: 8
+# 出参: reg8..15 与最后 8 条 [RESULT] 依次为四读数的 [偏差, 超阈位] 对（103→[3,0]；92→[−8,1]；95→[−5,0]；100→[0,0]）
+# 来源: 人工算
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+sys:crystallize(log, 自检四读_基线) then
+sys:into(1) then
+sys:math(set, 5, 100) then
+sys:math(vset, reg1, 0, reg5) then
+sys:math(set, 6, 5) then
+sys:math(vset, reg1, 1, reg6) then
+sys:math(set, 7, 103) then
+自检偏差(reg7, 自检四读_基线) then
+sys:math(set, 7, 92) then
+自检偏差(reg7, 自检四读_基线) then
+sys:math(set, 7, 95) then
+自检偏差(reg7, 自检四读_基线) then
+sys:math(set, 7, 100) then
+自检偏差(reg7, 自检四读_基线) then

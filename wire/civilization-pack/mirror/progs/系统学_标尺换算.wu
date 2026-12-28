@@ -1,0 +1,25 @@
+# 用途: 系统学_标尺换算 —— 坐标标尺律·基准互斥枝＋换算成本枝：折算值 / 换算损耗 / 净可得 / 失真位
+# v: 1
+# in: 4
+# out: 4
+# 界: 入 reg0=原值x>=0 reg1=源标尺每单位物理量bs>0 reg2=目标标尺每单位物理量bt>0 reg3=换算成本率c(0..1)；出 reg8=折算值×100=100*x*bs/bt reg9=换算损耗×100=reg8*c reg10=净可得×100=reg8−reg9 reg11=失真位(1=c≥0.5·L0)
+# check: reg8=100*r0*r1/r2；reg9=reg8*r3；reg10=reg8−reg9；reg11=1 iff r3≥0.5
+# 来源: 人工算——坐标标尺律·基准互斥枝/换算成本枝（系统学·坐标标尺公理卷·2026·12·27）；L0 操作化
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 8, reg0) then
+sys:math(multo, 8, 100) then
+sys:math(multo, 8, reg1) then
+sys:math(divto, 8, reg2) then
+sys:math(set, 9, reg8) then
+sys:math(multo, 9, reg3) then
+sys:math(set, 10, reg8) then
+sys:math(subto, 10, reg9) then
+sys:math(set, 11, 0) then
+sys:math(set, 6, 0.5) then
+sys:when_ge(3, 6) then sys:math(set, 11, 1) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then

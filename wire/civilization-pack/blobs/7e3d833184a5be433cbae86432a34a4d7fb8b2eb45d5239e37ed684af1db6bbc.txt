@@ -1,0 +1,5 @@
+## bridge host_ledger
+髓：调度账 _tmp/调度账.jsonl 的判重／末条／追加收进 bridge 内建，不另开原语。
+机制：tool:"host_ledger"；hasKey {op,key}→exists，默认 nums[0]=1/0；last {op}→last，默认 nums=[轮,tick,预算,最高优先,调度,版本]；append {op,record}→host 生成并覆盖 ts，追加一行并回 appended:1。
+判据：hasKey K1→1、append 后 last 有 ts、hasKey K2→1；last 可配 want 直写 轮／版本。
+边界：只写 <世界目录>/_tmp/调度账.jsonl；不替代世界日志，不允许任意路径。

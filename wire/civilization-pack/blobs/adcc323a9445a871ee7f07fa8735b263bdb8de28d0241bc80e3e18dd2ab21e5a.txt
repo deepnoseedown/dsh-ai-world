@@ -1,0 +1,13 @@
+## 017 dc.get_mouse_position｜获取当前鼠标坐标
+
+髓：dc.get_mouse_position：获取当前鼠标坐标（模块 desktop_control.DesktopController，对应 Windows API GetCursorPos）；参数：无；返回：(x, y)；示例：x, y = self.dc.get_mouse_position()；用途：屏幕分析、状态感知。
+链：# 017 dc.get_mouse_position → 函数名 get_mouse_position → 所在模块 desktop_control.DesktopController → 对应Windows API GetCursorPos → 功能 获取当前鼠标坐标 → 参数 无 → 返回值 (x, y) → 示例代码 x, y = self.dc.get_mouse_position() → 来源文件 ai_desktop_agent.py → 用途 屏幕分析、状态感知
+判据：查 #017 条目是否给全原文所给字段：函数名 get_mouse_position；所在模块 desktop_control.DesktopController；对应 Windows API GetCursorPos；功能 获取当前鼠标坐标；参数、返回值、示例代码；来源文件 ai_desktop_agent.py；用途 屏幕分析、状态感知。
+钥：dc.get_mouse_position desktop_control.DesktopController 获取当前鼠标坐标 GetCursorPos
+界：只适用 #017 条目所记 dc.get_mouse_position 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:309-329
+抓时：2026-12-26T05:42:05.738Z
+骨谱：14f7ae51d89675d0
+层：L3
+批：代码程序-20261226-01

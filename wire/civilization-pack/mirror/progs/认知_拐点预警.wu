@@ -1,0 +1,200 @@
+# 用途: 认知_拐点预警 —— 演化骨·趋势拐点 × 突变骨·迟滞越阈 × 内观骨·自检分级：5点走势判拐点，再按拐点强度过阈确认/分级
+# v: 1
+# 口径: 真七夸克执行体组合（不是纯算术）：趋势拐点=涨+衡，迟滞越阈=差+涨+晶，自检分级=差+衡+晶
+# in: 5 => reg0..reg4 = 相邻五个读数 x0,x1,x2,x3,x4（x1..x4 逐步入 趋势拐点，共4步斜率）
+# out: 8 => reg8=末步方向码 sign(s4)（+1涨/0平/-1跌）, reg9=末步拐点码（+1谷底回升/-1峰顶回落/0未翻面）, reg10=累计拐点数（4步中拐点码非零的步数）, reg11=末读数x4, reg12=迟滞确认位（|斜率|按高阈2开/低阈1保持，0/1）, reg13=自检等级（最近拐点强度 I 对基线0：I>2记1、I>4再加1）, reg14=最近拐点强度 I=|该步斜率|（无拐点=0；自检有符号偏差=I−0）, reg15=预警码（0无拐点/1有拐点未确认/2确认且等级0/3确认且等级1/4确认且等级2）
+# 用例: 10,8,6,5,9 => 1,1,1,9,1,1,4,3
+# 用例: 1,2,3,4,5 => 1,0,0,5,0,0,0,0
+# 用例: 10,8,6,7,7 => 0,0,1,7,0,0,1,1
+# 用例: 1,3,5,7,4 => -1,-1,1,4,1,1,3,3
+# 用例: 5,8,6,4,5 => 1,1,2,5,1,0,1,2
+# 用例: 10,8,6,9,9 => 0,0,1,9,0,1,3,1
+# 用例: 10,10,10,8,6 => -1,0,0,6,1,0,0,0
+# 用例: 10,7,4,6,0 => -1,-1,2,0,1,2,6,4
+# 用例: 10,8,6,7,5 => -1,-1,2,5,1,0,2,2
+# check: 10,8,6,5,9 末步-1→+4严格异号，谷底回升码+1，拐点强度4，迟滞状态1，自检 I=4 只过预警阈2未过告警阈4 → 等级1，预警码2+1=3；1,2,3,4,5 斜率恒+1无翻面 → 各码0，迟滞也停0；10,8,6,7,7 末步斜率0不算拐点，拐点在前一步（-2→+1），最近拐点强度1，迟滞读到0<低阈1故确认位0 → 预警码1；10,7,4,6,0 两次翻面数2，末步强度6>4判告警2，确认位1 → 预警码4；10,8,6,7,5 I=2恰等预警阈2，自检strict>故等级0
+# 来源: 人工算
+# 来源说明: 按三骨定义手推（趋势拐点取严格异号；迟滞高阈2开/低阈1保持/带内沿用上状态；自检分级以0为基线，|I|>预警阈2记1、>告警阈4再加1），不看程序实现
+# 用法: import 认知库sssss；in 5 / out 8；三个记忆节点每次运行开头显式初始化，不依赖跨运行历史
+# 槽约定: 拐点预警_迹 槽0=上轮读数 槽1=上次斜率 槽2=累计拐点数 槽3=最近拐点强度 槽7=末步斜率 槽8..11=x1..x4（4步走完后槽8改写为末步拐点码）
+# 寄存器纪律: 趋势拐点吃 reg1..3,5..13；迟滞越阈吃 reg1..3,5..15；自检分级吃 reg1,2,5..10。每步把持久量写回节点槽；末步后只把 count/s4/turn4/x4/intensity 搬进 reg11..15 与 reg4（自检分级不碰），最后一次性重排到 reg8..reg15
+# 自检分级 的 #wave 同时当节点名，传裸 regN 会被 crystallize 拒；按本目录 修偏闭环 已验证的绕法写 reg+15（math_get_var 认出第15号，crystallize 前缀检查不当它是寄存器名）
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# ── 一 · 保底：crystallize 会写 reg1，先把 x1/x2 挪到 reg14/15 ──
+sys:math(set, 14, reg1) then
+sys:math(set, 15, reg2) then
+
+# ── 二 · 初始化拐点迹节点：槽0=x0，槽1=上次斜率0，槽2=累计拐点0，槽3=最近拐点强度0，槽8..11=x1..x4 ──
+sys:crystallize(log, 拐点预警_迹) then
+sys:into(1) then
+sys:math(vset, reg1, 8, reg14) then
+sys:math(vset, reg1, 9, reg15) then
+sys:math(vset, reg1, 10, reg3) then
+sys:math(vset, reg1, 11, reg4) then
+sys:math(vset, reg1, 0, reg0) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 1, reg5) then
+sys:math(vset, reg1, 2, reg5) then
+sys:math(vset, reg1, 3, reg5) then
+
+# ── 三 · 初始化迟滞阈值节点：槽0=高阈2，槽1=低阈1，槽4=上状态0 ──
+sys:crystallize(log, 拐点预警_阈) then
+sys:into(1) then
+sys:math(set, 5, 2) then
+sys:math(vset, reg1, 0, reg5) then
+sys:math(set, 5, 1) then
+sys:math(vset, reg1, 1, reg5) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 4, reg5) then
+
+# ── 四 · 初始化内观基线节点：槽0=基线0，槽1=预警阈2，槽2=告警阈4 ──
+sys:crystallize(log, 拐点预警_基) then
+sys:into(1) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 0, reg5) then
+sys:math(set, 5, 2) then
+sys:math(vset, reg1, 1, reg5) then
+sys:math(set, 5, 4) then
+sys:math(vset, reg1, 2, reg5) then
+
+# ── 五·1 · 第1步：x0→x1，趋势拐点判斜率/拐点，累加，喂 |s1| 给迟滞越阈 ──
+sys:crystallize(log, 拐点预警_迹) then
+sys:into(1) then
+sys:math(vget, reg1, 8, reg0) then
+趋势拐点(reg0, 拐点预警_迹) then
+sys:math(set, 14, reg9) then
+sys:math(abs, 14) then
+sys:clampreg(14, 0, 1, 14) then
+sys:math(vget, reg1, 2, reg13) then
+sys:math(addto, 13, reg14) then
+sys:math(vset, reg1, 2, reg13) then
+sys:math(set, 15, reg8) then
+sys:math(abs, 15) then
+sys:math(vget, reg1, 3, reg13) then
+sys:math(set, 12, 1) then
+sys:math(subto, 12, reg14) then
+sys:math(multo, 13, reg12) then
+sys:math(set, 11, reg15) then
+sys:math(multo, 11, reg14) then
+sys:math(addto, 13, reg11) then
+sys:math(vset, reg1, 3, reg13) then
+迟滞越阈(拐点预警_阈, reg15) then
+
+# ── 五·2 · 第2步：x1→x2 ──
+sys:crystallize(log, 拐点预警_迹) then
+sys:into(1) then
+sys:math(vget, reg1, 9, reg0) then
+趋势拐点(reg0, 拐点预警_迹) then
+sys:math(set, 14, reg9) then
+sys:math(abs, 14) then
+sys:clampreg(14, 0, 1, 14) then
+sys:math(vget, reg1, 2, reg13) then
+sys:math(addto, 13, reg14) then
+sys:math(vset, reg1, 2, reg13) then
+sys:math(set, 15, reg8) then
+sys:math(abs, 15) then
+sys:math(vget, reg1, 3, reg13) then
+sys:math(set, 12, 1) then
+sys:math(subto, 12, reg14) then
+sys:math(multo, 13, reg12) then
+sys:math(set, 11, reg15) then
+sys:math(multo, 11, reg14) then
+sys:math(addto, 13, reg11) then
+sys:math(vset, reg1, 3, reg13) then
+迟滞越阈(拐点预警_阈, reg15) then
+
+# ── 五·3 · 第3步：x2→x3 ──
+sys:crystallize(log, 拐点预警_迹) then
+sys:into(1) then
+sys:math(vget, reg1, 10, reg0) then
+趋势拐点(reg0, 拐点预警_迹) then
+sys:math(set, 14, reg9) then
+sys:math(abs, 14) then
+sys:clampreg(14, 0, 1, 14) then
+sys:math(vget, reg1, 2, reg13) then
+sys:math(addto, 13, reg14) then
+sys:math(vset, reg1, 2, reg13) then
+sys:math(set, 15, reg8) then
+sys:math(abs, 15) then
+sys:math(vget, reg1, 3, reg13) then
+sys:math(set, 12, 1) then
+sys:math(subto, 12, reg14) then
+sys:math(multo, 13, reg12) then
+sys:math(set, 11, reg15) then
+sys:math(multo, 11, reg14) then
+sys:math(addto, 13, reg11) then
+sys:math(vset, reg1, 3, reg13) then
+迟滞越阈(拐点预警_阈, reg15) then
+
+# ── 五·4 · 第4步：x3→x4；本步的 s4/turn4 先落槽7/8（槽8的x1已用毕），再喂 |s4| 给迟滞 ──
+sys:crystallize(log, 拐点预警_迹) then
+sys:into(1) then
+sys:math(vget, reg1, 11, reg0) then
+趋势拐点(reg0, 拐点预警_迹) then
+sys:math(set, 14, reg9) then
+sys:math(abs, 14) then
+sys:clampreg(14, 0, 1, 14) then
+sys:math(vget, reg1, 2, reg13) then
+sys:math(addto, 13, reg14) then
+sys:math(vset, reg1, 2, reg13) then
+sys:math(set, 15, reg8) then
+sys:math(abs, 15) then
+sys:math(vget, reg1, 3, reg13) then
+sys:math(set, 12, 1) then
+sys:math(subto, 12, reg14) then
+sys:math(multo, 13, reg12) then
+sys:math(set, 11, reg15) then
+sys:math(multo, 11, reg14) then
+sys:math(addto, 13, reg11) then
+sys:math(vset, reg1, 3, reg13) then
+sys:math(vset, reg1, 7, reg8) then
+sys:math(vset, reg1, 8, reg9) then
+迟滞越阈(拐点预警_阈, reg15) then
+
+# ── 六 · 收口：从节点槽取回末态，搬进自检分级不碰的 reg4/11..15 ──
+sys:crystallize(log, 拐点预警_迹) then
+sys:into(1) then
+sys:math(vget, reg1, 11, reg14) then
+sys:math(vget, reg1, 2, reg11) then
+sys:math(vget, reg1, 7, reg12) then
+sys:math(vget, reg1, 8, reg13) then
+sys:math(vget, reg1, 3, reg15) then
+sys:crystallize(log, 拐点预警_阈) then
+sys:into(1) then
+sys:math(vget, reg1, 4, reg4) then
+
+# ── 七 · 内观骨自检分级：把最近拐点强度 I(reg15) 对基线0分0/1/2级，得 reg8=等级、reg9=有符号偏差 ──
+自检分级(reg+15, 拐点预警_基) then
+
+# ── 八 · 方向码=s4的符号；预警码 = 有拐点 ? (确认位 ? 2+等级 : 1) : 0 ──
+sys:math(set, 0, 0) then
+sys:cmp(3, reg12, reg0) then
+sys:math(set, 5, reg11) then
+sys:clampreg(5, 0, 1, 5) then
+sys:math(set, 6, 1) then
+sys:math(addto, 6, reg8) then
+sys:math(multo, 6, reg4) then
+sys:math(addto, 6, 1) then
+sys:math(multo, 6, reg5) then
+
+# ── 九 · 出参重排到 reg8..reg15：8方向 9末拐点 10累计拐点 11末读数 12迟滞确认 13自检等级 14拐点强度 15预警码 ──
+sys:math(set, 7, reg8) then
+sys:math(set, 8, reg3) then
+sys:math(set, 9, reg13) then
+sys:math(set, 10, reg11) then
+sys:math(set, 11, reg14) then
+sys:math(set, 12, reg4) then
+sys:math(set, 13, reg7) then
+sys:math(set, 14, reg15) then
+sys:math(set, 15, reg6) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then
+sys:result(reg14) then
+sys:result(reg15) then

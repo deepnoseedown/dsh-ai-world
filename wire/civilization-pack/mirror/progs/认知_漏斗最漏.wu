@@ -1,0 +1,171 @@
+# 用途: 认知_漏斗最漏 —— 给 候选→可投→新→准入→可问→有验 六个数 → 最漏的一段(1..5)、最大流失数、该段流失率%
+# v: 1
+# 口径: 五段流失=max(0,前−后)；最漏=流失数最大的段（并列取靠前段）；该段流失率=最大流失数*100/该段前值（前值0→0）
+# in: 6 => reg0=候选；reg1=可投；reg2=新；reg3=准入；reg4=可问；reg5=有验
+# out: 3 => reg8=最漏段号(1候选→可投 2可投→新 3新→准入 4准入→可问 5可问→有验；0=无流失)；reg9=最大流失数；reg10=该段流失率%
+# 用例: 100,80,60,40,30,20 => 1,20,20
+# 用例: 100,90,90,50,40,10 => 3,40,44.4444
+# 用例: 10,10,10,10,10,10 => 0,0,0
+# 用例: 0,0,0,0,0,0 => 0,0,0
+# 用例: 100,99,50,50,50,0 => 5,50,100
+# 用例: 50,10,10,10,10,10 => 1,40,80
+# check: loss_i=max(0,前−后)；最大流失数=max(loss1..loss5)，并列取小段号；率=最大流失数*100/该段前值（前值0→0）。例 100,90,90,50,40,10：loss=10,0,40,10,30 → 段3 40 率40/90=44.44%
+# 模式: call
+# 背景: 信息摄取助手 2026-12-18 需求「漏斗最漏」：先让机器指瓶颈；口径按定义手推（按流失数最大，非率最大；要按率排可改）
+# 寄存器: 先把六数搬 6..11；reg12=bestLoss reg13=bestStage reg14=bestFrom；reg0..5/15 做 scratch；输出先 sys:result；末尾 contrast+置信折算+择高 触发轨迹（不打印 RESULT）
+# 已知边界: 纯数字；按绝对流失数选最漏（并列取靠前段），率只是该段读出；不处理 后>前（按0流失计）；六个数非负
+# 来源: 人工算
+# 来源说明: 按 漏斗五段 loss=max(0,前−后)、最大流失段、率=loss/前 手推，不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+import 认知库/各骨细分专题力晶库/内观细库sssss then
+import 认知库/各骨细分专题力晶库/度量细库sssss then
+
+# 0 六数搬 6..11
+sys:math(set, 6, reg0) then
+sys:math(set, 7, reg1) then
+sys:math(set, 8, reg2) then
+sys:math(set, 9, reg3) then
+sys:math(set, 10, reg4) then
+sys:math(set, 11, reg5) then
+
+# 1 初始化 bestLoss=0→12 bestStage=0→13 bestFrom=0→14
+sys:math(set, 12, 0) then
+sys:math(set, 13, 0) then
+sys:math(set, 14, 0) then
+
+# 2 段1: prev=6 next=7
+sys:math(set, 15, reg6) then
+sys:math(subto, 15, reg7) then
+sys:clampreg(15, 0, 9999, 15) then
+sys:cmp(2, reg15, reg12) then
+sys:math(set, 3, reg2) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 4, 1) then
+sys:math(subto, 4, reg3) then
+sys:math(multo, 12, reg4) then
+sys:math(set, 5, reg15) then
+sys:math(multo, 5, reg3) then
+sys:math(addto, 12, reg5) then
+sys:math(multo, 13, reg4) then
+sys:math(set, 5, 1) then
+sys:math(multo, 5, reg3) then
+sys:math(addto, 13, reg5) then
+sys:math(multo, 14, reg4) then
+sys:math(set, 5, reg6) then
+sys:math(multo, 5, reg3) then
+sys:math(addto, 14, reg5) then
+
+# 3 段2: prev=7 next=8
+sys:math(set, 15, reg7) then
+sys:math(subto, 15, reg8) then
+sys:clampreg(15, 0, 9999, 15) then
+sys:cmp(2, reg15, reg12) then
+sys:math(set, 3, reg2) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 4, 1) then
+sys:math(subto, 4, reg3) then
+sys:math(multo, 12, reg4) then
+sys:math(set, 5, reg15) then
+sys:math(multo, 5, reg3) then
+sys:math(addto, 12, reg5) then
+sys:math(multo, 13, reg4) then
+sys:math(set, 5, 2) then
+sys:math(multo, 5, reg3) then
+sys:math(addto, 13, reg5) then
+sys:math(multo, 14, reg4) then
+sys:math(set, 5, reg7) then
+sys:math(multo, 5, reg3) then
+sys:math(addto, 14, reg5) then
+
+# 4 段3: prev=8 next=9
+sys:math(set, 15, reg8) then
+sys:math(subto, 15, reg9) then
+sys:clampreg(15, 0, 9999, 15) then
+sys:cmp(2, reg15, reg12) then
+sys:math(set, 3, reg2) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 4, 1) then
+sys:math(subto, 4, reg3) then
+sys:math(multo, 12, reg4) then
+sys:math(set, 5, reg15) then
+sys:math(multo, 5, reg3) then
+sys:math(addto, 12, reg5) then
+sys:math(multo, 13, reg4) then
+sys:math(set, 5, 3) then
+sys:math(multo, 5, reg3) then
+sys:math(addto, 13, reg5) then
+sys:math(multo, 14, reg4) then
+sys:math(set, 5, reg8) then
+sys:math(multo, 5, reg3) then
+sys:math(addto, 14, reg5) then
+
+# 5 段4: prev=9 next=10
+sys:math(set, 15, reg9) then
+sys:math(subto, 15, reg10) then
+sys:clampreg(15, 0, 9999, 15) then
+sys:cmp(2, reg15, reg12) then
+sys:math(set, 3, reg2) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 4, 1) then
+sys:math(subto, 4, reg3) then
+sys:math(multo, 12, reg4) then
+sys:math(set, 5, reg15) then
+sys:math(multo, 5, reg3) then
+sys:math(addto, 12, reg5) then
+sys:math(multo, 13, reg4) then
+sys:math(set, 5, 4) then
+sys:math(multo, 5, reg3) then
+sys:math(addto, 13, reg5) then
+sys:math(multo, 14, reg4) then
+sys:math(set, 5, reg9) then
+sys:math(multo, 5, reg3) then
+sys:math(addto, 14, reg5) then
+
+# 6 段5: prev=10 next=11
+sys:math(set, 15, reg10) then
+sys:math(subto, 15, reg11) then
+sys:clampreg(15, 0, 9999, 15) then
+sys:cmp(2, reg15, reg12) then
+sys:math(set, 3, reg2) then
+sys:clampreg(3, 0, 1, 3) then
+sys:math(set, 4, 1) then
+sys:math(subto, 4, reg3) then
+sys:math(multo, 12, reg4) then
+sys:math(set, 5, reg15) then
+sys:math(multo, 5, reg3) then
+sys:math(addto, 12, reg5) then
+sys:math(multo, 13, reg4) then
+sys:math(set, 5, 5) then
+sys:math(multo, 5, reg3) then
+sys:math(addto, 13, reg5) then
+sys:math(multo, 14, reg4) then
+sys:math(set, 5, reg10) then
+sys:math(multo, 5, reg3) then
+sys:math(addto, 14, reg5) then
+
+# 7 率% = bestLoss*100/bestFrom（bestFrom=0→0）→ reg5
+sys:math(set, 0, reg14) then
+sys:math(set, 1, 0) then
+sys:cmp(2, reg0, reg1) then
+sys:math(set, 5, reg12) then
+sys:math(multo, 5, 100) then
+sys:math(multo, 5, reg2) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg2) then
+sys:math(addto, 0, reg3) then
+sys:math(divto, 5, reg0) then
+
+# 8 出参：8=段号 9=最大流失数 10=率%
+sys:math(set, 8, reg13) then
+sys:math(set, 9, reg12) then
+sys:math(set, 10, reg5) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+
+# 9 认知层轨迹（不打印 RESULT；输出已在前）
+sys:contrast(reg8, reg9) then
+置信折算(reg8, reg9) then
+择高(reg8, reg9) then

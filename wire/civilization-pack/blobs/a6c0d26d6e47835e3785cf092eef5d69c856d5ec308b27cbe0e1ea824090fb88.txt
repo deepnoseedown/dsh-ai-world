@@ -1,0 +1,8 @@
+## 六、来源（外部经典，只作矿）
+
+- APA 1979: https://psycnet.apa.org/doiLanding?doi=10.1037%2F0022-3514.37.6.822
+- 元分析: https://www.mendeley.com/catalogue/624fccef-96b8-325d-a600-eeffd3e76c8f/
+- Ringelmann 复现 DOI: https://doi.org/10.1016/0022-1031(74)90033-X
+- 社会补偿 DOI: https://doi.org/10.1037/0022-3514.61.4.570
+- 吸盘／社会困境: https://psycnet.apa.org/record/1984-12158-001
+- Ringelmann 原始数值摘: https://zenodo.org/records/23788553/files/scaling-laws-organizational-metabolism_bilingual_v1.0.0.pdf?download=1

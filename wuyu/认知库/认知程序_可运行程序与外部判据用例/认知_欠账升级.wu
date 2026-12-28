@@ -1,0 +1,60 @@
+# 用途: 认知_欠账升级 —— 世界的意见箱积压 vs 阈值：内观骨判偏离，另给净欠账与「全员无人办」位，回答该不该升级
+# v: 1
+# 口径: 内观骨·自检偏差（积压B−阈值T，|偏差|>0→超阈位）+ 算术：净欠账=B−W；无人办位=(W==0)
+# in: 3 => reg0=B（积压条数）；reg1=W（在办数）；reg2=T（升级阈值）
+# out: 4 => reg8=偏差 B−T；reg9=超阈位(|B−T|>0)；reg10=净欠账 B−W；reg11=全员无人办位(W==0)
+# 用例: 51,0,20 => 31,1,51,1
+# 用例: 10,3,20 => -10,1,7,0
+# 用例: 20,0,20 => 0,0,20,1
+# 用例: 5,5,20 => -15,1,0,0
+# 用例: 25,2,20 => 5,1,23,0
+# 用例: 0,0,0 => 0,0,0,1
+# check: 世界实况：解释器箱+世界侧积压 51、在办 0、阈值 20 → 偏差 31 超阈 1 净欠账 51 无人办 1；B==T 超阈为 0（|0|>0 假）
+# 模式: call
+# 背景: 2026-12-17 意见箱 解释器22+世界侧29=51、在办0（sf_inbox）；驱动骨/修复骨缺「会记账不会动」——本程序给升级判断所需的数
+# 寄存器: 自检偏差占 1,2,3,5..10（不碰 11..15）→ 入参存 11=B 12=W 13=T；偏差/超阈存 14/15，最后重排
+# 已知边界: 「超阈位」用 |B−T|>0 含偏低侧（B<T 也置1）；要只判积压过高需另比 B>T；本程序只给数不执行升级
+# 来源: 人工算
+# 来源说明: 按 自检偏差 定义（dev=B−T，|dev|>tol 这里 tol=0）手推，不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存到自检偏差不碰的 11..13
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+
+# 1 基线节点：槽0=阈值 T，槽1=0（容差 0）
+sys:crystallize(log, 欠账升级_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg13) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 1, reg5) then
+
+# 2 内观骨：积压 B vs 阈值 T → 偏差 / 超阈位；搬 14/15
+自检偏差(reg11, 欠账升级_基) then
+sys:math(set, 14, reg8) then
+sys:math(set, 15, reg9) then
+
+# 3 净欠账 = B − W → reg10
+sys:math(set, 10, reg11) then
+sys:math(subto, 10, reg12) then
+
+# 4 全员无人办位：W==0 → 1
+sys:math(set, 3, reg12) then
+sys:math(set, 6, 0) then
+sys:cmp(2, reg3, reg6) then
+sys:math(set, 5, reg2) then
+sys:math(abs, 5) then
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg5) then
+
+# 5 出参：8=偏差 9=超阈位 10=净欠账 11=无人办位
+sys:math(set, 8, reg14) then
+sys:math(set, 9, reg15) then
+sys:math(set, 11, reg6) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then

@@ -1,0 +1,62 @@
+痛苦 then
+# 认知接口学_盲区账 —— 接口盲区定理 U_s=∪Domain(i)、B=W−U_s 的可复算程序（三接口）
+# v: 1
+# 模式: call
+# in: 8
+# out: 4
+# 输入: reg0=W 总维度数 · reg1=|A| · reg2=|B| · reg3=|C| · reg4=|A∩B| · reg5=|A∩C| · reg6=|B∩C| · reg7=|A∩B∩C|
+# 输出: reg8=U_s=|A∪B∪C| · reg9=B盲区数=max(0,W−U_s) · reg10=覆盖‰=floor(U_s·1000/W) · reg11=有盲区(1/0)
+# 判据: U_s=|A|+|B|+|C|−|AB|−|AC|−|BC|+|ABC|；B=W−U_s；覆盖‰=floor(U_s·1000/W)；B>0→1
+# 域: W≥1；交集≤所含单集；U_s≤W（越界时 B 截 0，覆盖按 W 算）
+# 来源: 卷·认知接口学·本典·2026·12·27 §四 接口盲区定理（原文 L3，本程序 L0 算术化）
+# 用例: 12,6,4,3,2,1,1,1 => 10,2,833,1
+# 用例: 10,4,3,2,1,1,1,0 => 6,4,600,1
+# 用例: 10,5,5,0,0,0,0,0 => 10,0,1000,0
+# 用例: 12,12,0,0,0,0,0,0 => 12,0,1000,0
+# 用例: 12,0,0,0,0,0,0,0 => 0,12,0,1
+# 用例: 7,2,2,2,1,1,1,1 => 4,3,571,1
+# 用例: 1,1,0,0,0,0,0,0 => 1,0,1000,0
+# 用例: 5,5,3,3,3,3,3,3 => 5,0,1000,0
+# 用法: sf_prove 注入 reg0..reg7；结果落 reg8..reg11
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 9, 0) then
+sys:math(set, 10, 0) then
+sys:math(set, 11, 0) then
+# U_s = |A|+|B|+|C|-|AB|-|AC|-|BC|+|ABC|
+sys:math(set, 12, reg1) then
+sys:math(addto, 12, reg2) then
+sys:math(addto, 12, reg3) then
+sys:math(subto, 12, reg4) then
+sys:math(subto, 12, reg5) then
+sys:math(subto, 12, reg6) then
+sys:math(addto, 12, reg7) then
+sys:math(set, 8, reg12) then
+# B = W - U_s，负则截 0
+sys:math(set, 13, reg0) then
+sys:math(subto, 13, reg12) then
+sys:math(set, 14, 0) then
+sys:when_lt(reg13, reg14) then sys:math(set, 13, 0) then
+sys:math(set, 9, reg13) then
+# 有盲区 = B>0
+sys:when(reg13, reg14) then sys:math(set, 11, 1) then
+# flagW = (W>=1)
+sys:math(set, 14, 1) then
+sys:math(set, 15, 0) then
+sys:when_ge(reg0, reg14) then sys:math(set, 15, 1) then
+# denom = W*flagW - flagW + 1（W<=0 时退成 1，免除零）
+sys:math(set, 14, reg0) then
+sys:math(multo, 14, reg15) then
+sys:math(subto, 14, reg15) then
+sys:math(addto, 14, 1) then
+# 覆盖‰ = floor(U_s*1000/denom)*flagW
+sys:math(set, 12, reg8) then
+sys:math(multo, 12, 1000) then
+sys:math(divto, 12, reg14) then
+sys:math(floorto, 12) then
+sys:math(multo, 12, reg15) then
+sys:math(set, 10, reg12) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then

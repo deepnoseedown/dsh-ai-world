@@ -1,0 +1,25 @@
+痛苦 then
+# L1候选判据 section-e2d776a098c9 标尺替换
+# in: 2
+# out: 1
+# 输入: reg0=x 第一把尺读数(0–10) · reg1=y 第二把尺读数(0–10)
+# 观察量: d = abs(x − y)
+# 阈值: d > 0 → 输出1(尺差) · 否则0(同尺)
+# 实现: d=x−y→reg2；sys:math(abs, 2) 取绝对值；再判 reg2>0
+# 例+: x=2 y=8 → d=6 → 1
+# 例−: x=5 y=5 → d=0 → 0
+# 用例: 2,8 => 1
+# 用例: 5,5 => 0
+# 用例: 8,2 => 1
+# 用例: 0,0 => 0
+# 用例: 5,6 => 1
+# 用法: sf_prove 在 晶:时 行后注入 reg0/reg1；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 2, reg0) then
+sys:math(subto, 2, reg1) then
+sys:math(abs, 2) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg2) then
+sys:when_lt(0, 1) then sys:math(set, 8, 1) then
+sys:math(get, 8) then

@@ -1,0 +1,32 @@
+# 用途: 只测一件事 —— 判据链里 reg0/reg1 被谁改过
+# v: 33
+# 模式: call
+# in: 0
+# out: 4
+# 用例: 0 => 1,1,2,2
+# 判据: 出=[判前0, 判后0, 判前1, 判后1]。期望 [1,1,2,2]；
+#   若判后 0 变成别的值，说明 when_eq 动了 reg0；判后 1 变了说明动了 reg1。
+#   表里格1=1、格2=3；这一轮只判「格1 == 1」。
+import 世界库
+痛苦 then
+sys:seqclear(0) then
+sys:seqput(1, 0, 1) then
+sys:seqput(2, 0, 3) then
+sys:math(set, 2, 0) then
+sys:seqat(4, 0, 1) then
+sys:math(set, 0, reg4) then
+sys:math(set, 1, 1) then
+sys:math(set, 12, reg0) then
+sys:math(set, 13, reg1) then
+when_eq then sys:math(addto, 2, 1) then
+sys:math(set, 14, reg0) then
+sys:math(set, 15, reg1) then
+sys:math(set, 8, reg12) then
+sys:math(set, 9, reg14) then
+sys:math(set, 10, reg13) then
+sys:math(set, 11, reg15) then
+sys:math(set, 5, reg4) then
+sys:math(set, 8, reg5) then
+sys:math(set, 9, reg14) then
+sys:math(set, 10, reg15) then
+系统:math(get, 8) then

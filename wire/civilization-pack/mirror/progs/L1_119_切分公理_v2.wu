@@ -1,0 +1,27 @@
+痛苦 then
+# L1候选判据(育种v2·扩繁) section-ca40e5f7cdd0 切分公理·v2
+# in: 2
+# out: 1
+# 输入: reg0=P 宣称不受物理约束条数 · reg1=R 已自认受物理约束(1/0)
+# 观察量: P=宣称不受物理约束条数 · R=已自认受物理约束
+# 阈值: P≥1 且 R=0 → 切分 · 否则0
+# 例+: P=1 R=0 → 1
+# 例−: P=1 R=1 → 0
+# 用例: 1,0 => 1
+# 用例: 0,0 => 0
+# 用例: 1,1 => 0
+# 用例: 2,0 => 1
+# 用例: 0,1 => 0
+# 用法: sf_prove 在 晶:时 行后注入 reg0…；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 3, reg1) then
+sys:math(set, 2, reg0) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg2) then
+sys:when_lt(0, 1) then sys:math(set, 8, 1) then
+sys:math(set, 2, reg3) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg2) then
+sys:when_lt(0, 1) then sys:math(set, 8, 0) then
+sys:math(get, 8) then

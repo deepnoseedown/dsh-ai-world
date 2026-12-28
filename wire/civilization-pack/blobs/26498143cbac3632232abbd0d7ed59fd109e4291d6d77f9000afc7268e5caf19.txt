@@ -1,0 +1,6 @@
+## 六、来源（外部经典，只作矿）
+
+- Flow 研究概述·心理科学进展 2009: https://journal.psych.ac.cn/xlkxjz/CN/abstract/abstract799.shtml
+- Taylor & Francis 2023 九维综述: https://www.tandfonline.com/doi/full/10.1080/17432979.2022.2130431
+- UWA 2022 九维定义: https://api.research-repository.uwa.edu.au/ws/portalfiles/portal/187752304/THESIS_DOCTOR_OF_PHILOSOPHY_NORSWORTHY_Cameron_2022.pdf
+- CORE 九成分: https://core.ac.uk/download/217288492.pdf

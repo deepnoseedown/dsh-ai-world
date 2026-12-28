@@ -1,0 +1,31 @@
+### 他怎么切分世界
+
+**`mdb_env_write_meta` 的实际需求是什么？**
+
+```c
+toggle = txn->mt_txnid & 1;    // 只要这一个 bit
+mp = env->me_metas[toggle];
+...
+mp->mm_txnid = txn->mt_txnid;  // 这里要完整的 txid
+```
+
+**看起来需要完整 txid。但回滚时：**
+
+```c
+txn.mt_txnid = txnid & 1;      // 只传了奇偶位
+rc = mdb_env_write_meta(&txn);
+```
+
+**为什么能这样？**
+
+**因为回滚的语义是「让旧的 meta 页重新变成最新」。**
+
+**它写的是**：`mp->mm_txnid = (txnid & 1)` —— 也就是 0 或 1。
+
+**然后：**
+
+```c
+env->me_txns->mti_txnid = metas[previous]->mm_txnid;   // 真正的 txid 在这里恢复
+```
+
+**所以那个被写进去的 0/1 是个**占位符**，真正的 txid 从另一处恢复。**

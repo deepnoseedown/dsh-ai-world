@@ -1,0 +1,38 @@
+# 用途: 认知_自旋电子 —— #1235 方向↑/↓ 1比特非易失存储
+# v: 1
+# in: 2 => reg0=op(0读/1写)，reg1=∇P
+# out: 1 => reg8=方向(1↑挖/0↓休)
+# 口径: 写↑ v>0.7；写↓ v<0.3；0.3≤v≤0.7 保持；初态 seq5[0]=0
+# 来源: 人工算（工位1_lead16 2026-12-21 自旋电子 #1235）
+痛苦 then
+晶:时(爆,999) then
+sys:math(set,3,reg0) then
+sys:math(set,4,reg1) then
+sys:seqlen(5) then
+sys:math(set,0,reg8) then
+sys:math(set,1,0) then
+sys:when_eq then sys:seqput(0,5,0) then
+sys:math(set,5,0) then
+sys:math(set,6,0) then
+sys:math(set,7,0) then
+sys:math(set,0,reg3) then
+sys:math(set,1,1) then
+sys:when_eq then sys:math(set,5,1) then
+sys:math(set,0,0.7) then
+sys:math(set,1,reg4) then
+sys:when_lt(0,1) then sys:math(set,6,1) then
+sys:math(set,0,reg4) then
+sys:math(set,1,0.3) then
+sys:when_lt(0,1) then sys:math(set,7,1) then
+sys:math(set,2,reg5) then
+sys:math(multo,2,reg6) then
+sys:math(set,0,reg2) then
+sys:math(set,1,1) then
+sys:when_eq then sys:seqput(0,5,1) then
+sys:math(set,2,reg5) then
+sys:math(multo,2,reg7) then
+sys:math(set,0,reg2) then
+sys:math(set,1,1) then
+sys:when_eq then sys:seqput(0,5,0) then
+sys:seqat(9,5,0) then
+sys:math(set,8,reg9) then

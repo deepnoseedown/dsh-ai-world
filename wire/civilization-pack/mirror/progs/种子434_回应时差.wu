@@ -1,0 +1,66 @@
+痛苦 then
+# in: 4
+# 界: 入 reg0=A均间隔 · reg1=B均间隔 · reg2=反转次数 · reg3=在线率差%；差≥20 不可判
+# out: 1
+# 用例: 120,30,0,5 => 3
+#   入 reg0..3 真入参（2026-12-18 由 fixture 改真入参；原 fixture 见备份 .bak-20261218-0512）
+晶:时(爆, 999) then
+# check: 入 reg0=A均间隔,reg1=B均间隔,reg2=反转次数,reg3=在线率差%（2026-12-18 改真入参）。# out: 1 只读 reg8=判定（3固化/1未固化/0不可判）。校验：(120,30,0,5)→3｜(120,30,1,5)→1｜(120,30,0,25)→0
+系统:console_print("=== 种子第434行 · 回应时差三倍固化 ===") then
+系统:console_print("判据:一方平均间隔>=另一方3倍 且 10次零反转 -> 固化;双方在线率差>=20% 不可判") then
+系统:console_print("用法:入 reg0=A均回应间隔 reg1=B均回应间隔(同单位整数,如0.1分钟) reg2=反转次数 reg3=在线率差百分点(绝对值)") then
+系统:console_print("回读:reg8=判定(3固化/1未固化/0不可判) reg9=低方间隔 reg12=判定") then
+系统:console_print("校验值:(120,30,r=0,差5) -> 3;(120,30,r=1,差5) -> 1;(120,30,r=0,差25) -> 0") then
+系统:math(set, 8, reg1) then
+系统:math(set, 9, reg0) then
+系统:math(set, 0, reg0) then
+系统:math(set, 1, reg1) then
+系统:when then 系统:math(set, 8, reg0) then
+系统:when then 系统:math(set, 9, reg1) then
+系统:math(set, 13, 0) then
+系统:math(set, 0, reg3) then
+系统:math(set, 1, 19) then
+系统:when then 系统:math(set, 13, 1) then
+系统:math(set, 15, 0) then
+系统:math(set, 0, reg2) then
+系统:math(set, 1, 0) then
+系统:when then 系统:math(set, 15, 1) then
+系统:math(set, 10, reg9) then
+系统:math(multo, 10, 3) then
+系统:math(set, 11, reg8) then
+系统:math(subto, 11, reg10) then
+系统:math(addto, 11, 1) then
+系统:math(set, 14, 0) then
+系统:math(set, 0, reg11) then
+系统:math(set, 1, 0) then
+系统:when then 系统:math(set, 14, 1) then
+系统:math(set, 6, 0) then
+系统:math(set, 0, reg14) then
+系统:math(set, 1, 1) then
+系统:when_eq then 系统:math(addto, 6, 1) then
+系统:math(set, 0, reg15) then
+系统:math(set, 1, 0) then
+系统:when_eq then 系统:math(addto, 6, 1) then
+系统:math(set, 0, reg13) then
+系统:math(set, 1, 0) then
+系统:when_eq then 系统:math(addto, 6, 1) then
+系统:math(set, 12, 1) then
+系统:math(set, 0, reg6) then
+系统:math(set, 1, 3) then
+系统:when_eq then 系统:math(set, 12, 3) then
+系统:math(set, 0, reg13) then
+系统:math(set, 1, 1) then
+系统:when_eq then 系统:math(set, 12, 0) then
+系统:math(get, 8) then
+系统:math(get, 9) then
+系统:math(get, 12) then
+系统:math(set, 0, reg12) then
+系统:math(set, 1, 3) then
+系统:when_eq then 系统:console_print("判定=固化成立(时差>=3倍 且 零反转)") then
+系统:math(set, 0, reg12) then
+系统:math(set, 1, 1) then
+系统:when_eq then 系统:console_print("判定=未固化(不足3倍 或 有反转)") then
+系统:math(set, 0, reg12) then
+系统:math(set, 1, 0) then
+系统:when_eq then 系统:console_print("判定=不可判(在线率差>=20%,是排班不是关系)") then
+sys:math(set, 8, reg12) then

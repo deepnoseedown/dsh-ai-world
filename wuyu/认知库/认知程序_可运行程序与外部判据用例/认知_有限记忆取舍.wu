@@ -1,0 +1,155 @@
+# 用途: 认知_有限记忆取舍 —— 注意与记忆容量有限下的留/压缩/降级/驱逐取舍（从 LRU/缓存淘汰反推的认知链，不是写缓存算法）：先察觉「新项需求−可用容量」缺口，再按近期使用、复用价值、重取成本、可压缩性决定保留、压成要点、降冷或忘掉，让过期低值信息让位给更要紧的新项
+# v: 2
+# 口径: 无
+# in: 6 => reg0=free当前可用槽数(≥0)；reg1=need新项需求槽数(≥0)；reg2=recency近期度(0..100，越高越近)；reg3=reuse复用价值(0..100，越高越值得将来复用)；reg4=cost重取成本(0..100，忘掉后重新获取代价)；reg5=can_compress可压缩位(0/1，1=可压成要点保留)
+# out: 5 => reg8=处置码(0留/1压缩/2降级/3驱逐)；reg9=保留位(1保留/0不保留)；reg10=遗忘位(1驱逐忘掉/0保留)；reg11=原因码(0余量足/1强留/2压成要点/3过期低值让位/4降级冷存)；reg12=压力缺口G=max(0,need−free)
+# 认知链卡: ①认知动作=注意与记忆容量有限时的取舍（内观容量缺口→按近期使用/复用价值/重取成本/可压缩性四路线索决定留/压缩/降级/驱逐，让过期低值信息让位给更要紧的新项）；不是写 LRU/缓存算法，不选具体 victim、不扫描候选集合、不读写缓存，只编单个旧记忆在容量压力下的取舍动作与理由。
+# 认知链卡·成立条件: 容量有限且新项需求>可用槽(G>0)才触发取舍；无压力时不为忘而忘；近期度/复用价值/重取成本是外部给定的0..100序数读数，可压缩位反映压缩后要点仍能保留语义；三路线索共同支撑「近期使用(LRU线索)、复用价值、重取成本」的认知判断。
+# 认知链卡·失效边界: 阈值线(热≥60、温≥30、复用/成本高≥50)是认知约定而非普适定律；若线索读数失真（近期度不等于会用、复用价值高估）或压缩丢核严重，处置会偏；无压力时冷低值仍留；驱逐只表示旧项让位，不保证新项真的更要紧；free/need<0夹0，recency/reuse/cost夹0..100，can_compress夹0..1；不执行真实删除/压缩/落盘。
+# 认知链卡·可迁移场景: 上下文/工作记忆裁剪、笔记摘要与冷热分层归档、错题本留精华去枝节、待办清仓时保留高复用高重取成本项、移动端缓存/检索索引淘汰的认知解释、交接资料有限容量取舍。
+# 认知链卡·反例: free=5,need=2→G0虽冷低值也留(5,2,10,0,0,0→0,1,0,0,0)；recency=59不到热线且低复用低不可压→降级不是留(0,1,59,0,0,0→2,1,0,4,1)；recency=60恰达热线→留(0,1,60,0,0,0→0,1,0,1,1)；冷但复用50成本50双高→留(1,3,20,50,50,1→0,1,0,1,2)；冷+单高50可压→压缩(1,3,20,50,49,1→1,1,0,2,2)，同单高不可压→降级(1,3,20,50,49,0→2,1,0,4,2)；冷+均低可压也驱逐(0,10,29,49,49,1→3,0,1,3,10)；need==free无缺口→留(3,3,80,80,80,1→0,1,0,0,0)。
+# 用例: 5,2,10,0,0,0 => 0,1,0,0,0
+# 用例: 3,3,80,80,80,1 => 0,1,0,0,0
+# 用例: 2,5,10,10,10,1 => 3,0,1,3,3
+# 用例: 0,1,60,0,0,0 => 0,1,0,1,1
+# 用例: 0,1,59,0,0,0 => 2,1,0,4,1
+# 用例: 0,1,59,0,0,1 => 1,1,0,2,1
+# 用例: 1,3,20,50,50,1 => 0,1,0,1,2
+# 用例: 1,3,20,50,49,1 => 1,1,0,2,2
+# 用例: 1,3,20,50,49,0 => 2,1,0,4,2
+# 用例: 0,2,10,49,50,1 => 1,1,0,2,2
+# 用例: 0,2,10,49,50,0 => 2,1,0,4,2
+# 用例: 0,10,29,49,49,1 => 3,0,1,3,10
+# 用例: 2,4,30,49,49,0 => 2,1,0,4,2
+# 用例: 2,4,30,49,49,1 => 1,1,0,2,2
+# 用例: -5,2,200,200,-10,2 => 0,1,0,1,2
+# 用例: 0,1,0,0,0,0 => 3,0,1,3,1
+# check: G=max(0,need−free)；G=0→D0/K1/F0/R0/缺口0（5,2,10,0,0,0→0,1,0,0,0；3,3,80,80,80,1→0,1,0,0,0）。G>0：热recency≥60或复用成本双高→留R1（0,1,60,0,0,0→0,1,0,1,1；1,3,20,50,50,1→0,1,0,1,2；59未达线→2,1,0,4,1）；可压且(recency≥30或reuse≥50或cost≥50)→压缩R2（0,1,59,0,0,1→1,1,0,2,1；1,3,20,50,49,1→1,1,0,2,2；2,4,30,49,49,1→1,1,0,2,2）；仍有用但不可压→降级R4（2,1,0,4,2；2,4,30,49,49,0→2,1,0,4,2）；冷低值→驱逐R3（2,5,10,10,10,1→3,0,1,3,3；0,10,29,49,49,1→3,0,1,3,10；0,1,0,0,0,0→3,0,1,3,1）；越界夹紧(-5,2,200,200,-10,2→0,1,0,1,2)
+# 模式: call
+# 背景: wire_ask/wire_find 查重「有限记忆取舍」0命中；现有 认知_记忆择路 是效价择路+写回上次路，认知_留忘判定 按超龄/冷门/保护位判可回收候选，均未做容量压力下按近期使用/复用价值/重取成本/可压缩性作留/压缩/降级/驱逐四分处置与原因码；本程序从 LRU/缓存淘汰反推认知链（注意与记忆容量有限→取舍→让位）。
+# 寄存器: 入参存 11=free 12=need 13=recency 14=reuse 15=cost，can_compress→4；内观骨·自检偏差(need 对基线槽0=free/槽1=0)占1,2,3,5..10得dev=need−free，clamp≥0→7=G；hot→5，not_cold→6，reuse_high→2，cost_high→3，strong→8，useful→9，press→1，A→10，B→2，C→3，D→5；原因→11，处置→8，保留→9，遗忘→10，缺口→12；只 import 认知库sssss。
+# 边界: 不写缓存算法、不选具体淘汰对象、不读文件/世界/不落盘；阈值(recency热60/温30，reuse高50，cost高50)固定为认知口径；可压缩位=1表示可压成要点且保留语义，压缩损失程度不在本程序；输入按序数读数理解，可复算。
+# 来源: 人工算
+# 来源说明: 按 LRU/缓存淘汰反推的认知链口径（容量缺口→近期/复用/成本/可压缩性→留/压缩/降级/驱逐）手推16例，不跑程序抄数
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参归一：free→11 need→12 recency→13 reuse→14 cost→15；can_compress→4
+sys:math(set, 11, reg0) then
+sys:clampreg(11, 0, 1000000000000000, 11) then
+sys:math(set, 12, reg1) then
+sys:clampreg(12, 0, 1000000000000000, 12) then
+sys:math(set, 13, reg2) then
+sys:clampreg(13, 0, 100, 13) then
+sys:math(set, 14, reg3) then
+sys:clampreg(14, 0, 100, 14) then
+sys:math(set, 15, reg4) then
+sys:clampreg(15, 0, 100, 15) then
+sys:math(set, 4, reg5) then
+sys:clampreg(4, 0, 1, 4) then
+
+# 1 内观骨·自检偏差：当前新项需求 reg12 对 基线(槽0=可用容量free，槽1=0) → reg8=need−free；clamp≥0→reg7=压力缺口G
+sys:crystallize(log, 有限记忆取舍_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg11) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 1, reg5) then
+自检偏差(reg12, 有限记忆取舍_基) then
+sys:math(set, 7, reg8) then
+sys:clampreg(7, 0, 1000000000000000, 7) then
+
+# 2 三路认知线索阈值化：hot=recency≥60→5；not_cold=recency≥30→6；reuse_high=reuse≥50→2；cost_high=cost≥50→3
+sys:math(set, 2, 60) then
+sys:cmp(1, reg2, reg13) then
+sys:clampreg(1, 0, 1, 1) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg1) then
+sys:math(set, 2, 30) then
+sys:cmp(1, reg2, reg13) then
+sys:clampreg(1, 0, 1, 1) then
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg1) then
+sys:math(set, 2, 50) then
+sys:cmp(1, reg2, reg14) then
+sys:clampreg(1, 0, 1, 1) then
+sys:math(set, 2, 1) then
+sys:math(subto, 2, reg1) then
+sys:math(set, 3, 50) then
+sys:cmp(1, reg3, reg15) then
+sys:clampreg(1, 0, 1, 1) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg1) then
+
+# 3 复合线索：strong=hot∨(reuse_high∧cost_high)→8；useful=not_cold∨reuse_high∨cost_high→9；press=[G>0]→1
+sys:math(set, 8, reg2) then
+sys:math(multo, 8, reg3) then
+sys:math(set, 9, reg5) then
+sys:math(multo, 9, reg8) then
+sys:math(set, 10, reg5) then
+sys:math(addto, 10, reg8) then
+sys:math(subto, 10, reg9) then
+sys:math(set, 8, reg10) then
+sys:math(set, 9, reg6) then
+sys:math(set, 10, reg9) then
+sys:math(multo, 10, reg2) then
+sys:math(addto, 9, reg2) then
+sys:math(subto, 9, reg10) then
+sys:math(set, 10, reg9) then
+sys:math(multo, 10, reg3) then
+sys:math(addto, 9, reg3) then
+sys:math(subto, 9, reg10) then
+sys:math(set, 1, 0) then
+sys:cmp(6, reg7, reg1) then
+sys:clampreg(6, 0, 1, 6) then
+sys:math(set, 1, reg6) then
+
+# 4 四处置互斥指示：A留(强)=10；B压缩=2；C降级=3；D驱逐=5
+sys:math(set, 10, reg1) then
+sys:math(multo, 10, reg8) then
+sys:math(set, 2, 1) then
+sys:math(subto, 2, reg8) then
+sys:math(multo, 2, reg1) then
+sys:math(multo, 2, reg4) then
+sys:math(multo, 2, reg9) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg8) then
+sys:math(multo, 3, reg1) then
+sys:math(multo, 3, reg9) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg4) then
+sys:math(multo, 3, reg5) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg8) then
+sys:math(multo, 5, reg1) then
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg9) then
+sys:math(multo, 5, reg6) then
+
+# 5 原因码 R=4*C+3*D+2*B+A（无压力全0→R0；A=强留→R1；B压缩→R2；C降级→R4；D驱逐→R3）
+sys:math(set, 11, reg3) then
+sys:math(multo, 11, 4) then
+sys:math(set, 6, reg5) then
+sys:math(multo, 6, 3) then
+sys:math(addto, 11, reg6) then
+sys:math(set, 6, reg2) then
+sys:math(multo, 6, 2) then
+sys:math(addto, 11, reg6) then
+sys:math(addto, 11, reg10) then
+
+# 6 出参：8=处置码(B+2C+3D) 9=保留位(1−D) 10=遗忘位(D) 11=原因码 12=压力缺口G
+sys:math(set, 8, reg3) then
+sys:math(multo, 8, 2) then
+sys:math(set, 6, reg5) then
+sys:math(multo, 6, 3) then
+sys:math(addto, 8, reg6) then
+sys:math(addto, 8, reg2) then
+sys:math(set, 9, 1) then
+sys:math(subto, 9, reg5) then
+sys:math(set, 10, reg5) then
+sys:math(set, 12, reg7) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

@@ -1,0 +1,18 @@
+# 用途: 热点——自己严格大于四邻之和（本格吃掉的比周围四格加起来还多），标出正在聚集的方向
+# v: 2
+# 模式: run
+# in: 5
+# out: 1
+# 用例: 9,1,1,1,1 => 1
+# 用例: 3,1,1,1,1 => 0
+# check: 入=[自己,左,右,上,下]；出=1 当 自己 > 四邻之和，否则 0（相等出 0）。域：整数且四邻≥0（负邻不在域内：本版无守卫，静默按同式比，实测 [0,-1,-2,-3,-4]→1）。
+# v2（2026-12-12 J2 实测）：判据补域「四邻≥0」；代码未改，负邻无守卫只在判据里点明。
+#   实测：[11,1,2,3,4]→1、[10,1,2,3,4]→0（相等）、[3,2,2,2,2]→0、[0,0,0,0,0]→0、[0,-1,-2,-3,-4]→1（域外）。
+# 判据: 四邻和进 reg9，再搬进 reg1，用 如(reg0>reg1) 门控 reg8=1；不借 比较归零一，避开它 reg10/12/13 的暂存
+痛苦 then
+sys:math(set, 9, 0) then sys:math(addto, 9, reg1) then sys:math(addto, 9, reg2) then sys:math(addto, 9, reg3) then sys:math(addto, 9, reg4) then
+sys:math(set, 1, 0) then sys:math(addto, 1, reg9) then
+sys:math(set, 8, 0) then
+如 then sys:math(set, 8, 1) then
+sys:math(get, 8) then
+系统:console_print("#判据:name=热点;v=2;ok=1") then

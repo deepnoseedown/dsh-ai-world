@@ -1,0 +1,9 @@
+## 状态（以 `scripts/STATE-SCHEMA.md` 为准，不要自己读图猜）
+
+- 位置：`st.col/row` 格子（18×6，从 0 起）、`st.px/py` 像素、`st.dx/dy` 格心偏差、`st.aligned`、`st.facing`、`st.speed`、`st.inDanger`
+- 可走：`st.canGo`、`st.blocked`、`st.around`（空地/砖/门已开/门未开/道具/敌人/炸弹/界外）
+- 关卡：`stage`、`lives`、`time`、`stageScore`、`totalScore`
+- 战场：`enemies`、`bombs`、`door{col,row,revealed}`、`powerUp`、`powers`、`grid`（9×9，中心 `[4][4]` 是我）
+- grid：`*`我 `.`空 `+`道具 `#`砖 `█`硬墙 `D`门 `b/o/E`敌 `X`炸弹 空格越界
+- 归一：`fire`＝`firepower`（爆炸半径），`bombLimit`＝`maxBombs`（雷上限）
+- 缺失参数（引信剩余时间、格心偏差等）见 `BOMBERMAN-MAPPING.md`「缺失的参数」

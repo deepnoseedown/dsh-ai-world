@@ -1,0 +1,44 @@
+# 占用: reg0..reg15
+# 保护库sssss —— 寄存器保护口（2026-12-14 工位 子榜·解释器3 建，解 E228512）
+# 工具槽只有 reg15（存 槽起 后逐格 +1）；reg0..3 只作为 vset 的值 / vget 的目标被点名，不产生新结果。
+#
+# 问题：库力晶都是「#wave/#amber 文本替换 + 内部用 reg0..N + 结果留 reg0」，
+#      所以调一个力晶就会冲掉调用方的 reg0..3，且**没有任何声明**。
+# 本库给一条跨行存值的现成路径：先 存四，调力晶，再 取四，reg0..3 逐位还原。
+#
+# 实现只用 sys:math(vset|vget)（main.c:6421-6508：nid 认 regN、槽号认 regN、值认 regN）。
+# 本库 body 内**不读也不写 reg0..3 当暂存**：reg0..3 只作为 vset 的「值」/ vget 的「目标」被点名，
+# 真正被改写的暂存只有 reg15（存 槽起，逐格 +1）。
+#
+# 用法：
+#   存四(节点id, 槽起)   —— 把 reg0..3 依次写进 节点id 的 槽起、槽起+1、槽起+2、槽起+3
+#   取四(节点id, 槽起)   —— 从同四个槽依次读回 reg0..3
+#   节点id 可写裸数字或 regN（寄存器里装 id）；槽起 可写裸数字或 regN。
+#   槽起 只能 0..8（槽 0..11，四格连写，越界解释器会打 [错误] 并把该格丢掉）。
+#
+# 判据（实测，见 E228512 回执）：
+#   sys:math(set,0,11) set,1,22 set,2,33 set,3,44 → 存四(reg9,0) → 任意库力晶 → 取四(reg9,0)
+#   → sys:printnum(reg0..3) 必须打出 11 22 33 44。不存四则打出的是被冲掉的值。
+#   前提：节点必须存在（sys:crystallize + sys:取id 解决），否则 vset/vget 打 [错误] 且不落值。
+#
+# 注意：本库会改写 reg15。调用方若把值放在 reg15，请在 存四/取四 前后自己挪走。
+
+存四:
+sys:math(set, 15, #amber) then
+sys:math(vset, #wave, reg15, reg0) then
+sys:math(addto, 15, 1) then
+sys:math(vset, #wave, reg15, reg1) then
+sys:math(addto, 15, 1) then
+sys:math(vset, #wave, reg15, reg2) then
+sys:math(addto, 15, 1) then
+sys:math(vset, #wave, reg15, reg3) then
+
+取四:
+sys:math(set, 15, #amber) then
+sys:math(vget, #wave, reg15, reg0) then
+sys:math(addto, 15, 1) then
+sys:math(vget, #wave, reg15, reg1) then
+sys:math(addto, 15, 1) then
+sys:math(vget, #wave, reg15, reg2) then
+sys:math(addto, 15, 1) then
+sys:math(vget, #wave, reg15, reg3) then

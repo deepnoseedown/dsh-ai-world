@@ -1,0 +1,4 @@
+### 0 开工
+- `node _自限.mjs`：熔断就停手，留 缺[未]。
+- `sf_roster`、`wire op=complaints`、`sf_inbox`：报在册名单 + 队列/箱。
+- 读 `_世界摘要.json` 的 版本/实体/链。

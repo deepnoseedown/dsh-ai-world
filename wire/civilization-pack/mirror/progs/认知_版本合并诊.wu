@@ -1,0 +1,138 @@
+# 用途: 认知_版本合并诊 —— git 三方合并背后的认知链（不是写合并算法）：两版改动不同步时先确认共同祖先可用，再看双方各自改了什么；只有改动互不相交或同一处改法一致才自动合；同处都改且不同→冲突转人裁/不假合并；无共同祖先或冲突过大→停
+# v: 1
+# 口径: 归一后优先级：base_ok=0→停(D3,R6)；base_ok=1时：双方均未改→自动合并(D0,R0)；仅一方改→取一边(D1,R1)；双方都改且不同处(same_spot=0)→自动合并(D0,R2)；同处且改法一致(same_edit=1)→自动合并(D0,R3)；同处且改法不同(冲突位=1)→conflict_cost≤50转冲突仲裁(D2,R4)，>50停(D3,R5)；需人工位=1当且仅当D∈{2,3}。
+# in: 6 => reg0=base_ok共同祖先可用位(0/1)；reg1=left_changed甲侧有改动位(0/1)；reg2=right_changed乙侧有改动位(0/1)；reg3=same_spot双方同改一处位(0/1)；reg4=same_edit改法一致位(0/1)；reg5=conflict_cost冲突程度/回退成本(0..100)
+# out: 4 => reg8=D处置码(0自动合并/1取一边/2转冲突仲裁/3停)；reg9=R原因码(0双方均未改保持/1仅一方改动取改动侧/2双方改动不相交自动合并/3同改一处且改法一致自动合并/4同改一处改法不同且cost≤50转冲突仲裁/5同改一处改法不同且cost>50停/6无共同祖先停)；reg10=冲突位(1=base可用且双方同改一处且改法不同)；reg11=需人工位(1=D∈{2,3})
+# 认知链卡: ①认知动作=两版相对于共同祖先的改动比较与合并裁决（先问共同祖先是否可用→分辨双方各自改了什么、是否同处、是否同改→只有互不相交或同处同改才自动合；同处异改是冲突要人裁、不能假合并；无祖先不可三方合并就停）；不是写 git merge/不解析文本/不生成合并结果/不落盘，只裁单个三方合并请求的处置与理由。
+# 认知链卡·成立条件: base_ok=1 提供可信共同祖先；left_changed/right_changed/same_spot/same_edit 是外部差异比较器给出的0/1位；conflict_cost是0..100冲突程度/回退成本；仅双方改动不相交或同处同改才可自动合并；仅一方改动可直接取改动侧；同处异改才是真冲突。
+# 认知链卡·失效边界: base_ok=0 时绝不能做三方合并或假合并→停(R6)；若 same_spot/same_edit 比较读数失真，会把冲突误当一致而假合并；conflict_cost 是外部估计，50为认知约定线，>50停不等于解决冲突只是拒绝自动产出；取一边只在仅一方改动时合法，不用于双方冲突；不验证合并内容语义正确性、不重放历史；越界输入按夹紧(base/位夹0..1，cost夹0..100)。
+# 认知链卡·可迁移场景: Git/代码分支三方合并前裁决、文档/配置/设计稿多人同时修改同一段的冲突识别、数据库schema或接口版本分叉汇总、任何两版相对共同祖先的同步取舍与人工升级。
+# 认知链卡·反例: base_ok=0 即使同改一致也停不假合并(0,1,1,1,1,0→3,6,0,1)；双方同改不同处自动合(1,1,1,0,0,30→0,2,0,0)；同处同改一致自动合(1,1,1,1,1,100→0,3,0,0)；同处异改cost=50转人裁(1,1,1,1,0,50→2,4,1,1)，cost=51停(1,1,1,1,0,51→3,5,1,1)；仅一方改即使是冲突高cost也取改动侧(1,0,1,1,0,90→1,1,0,0)；双方未改保持(1,0,0,0,0,0→0,0,0,0)。
+# 用例: 1,0,0,0,0,0 => 0,0,0,0
+# 用例: 1,0,0,1,1,80 => 0,0,0,0
+# 用例: 1,1,0,0,0,0 => 1,1,0,0
+# 用例: 1,0,1,1,0,90 => 1,1,0,0
+# 用例: 1,1,1,0,0,30 => 0,2,0,0
+# 用例: 1,1,1,0,1,80 => 0,2,0,0
+# 用例: 1,1,1,1,1,50 => 0,3,0,0
+# 用例: 1,1,1,1,1,100 => 0,3,0,0
+# 用例: 1,1,1,1,0,0 => 2,4,1,1
+# 用例: 1,1,1,1,0,50 => 2,4,1,1
+# 用例: 1,1,1,1,0,51 => 3,5,1,1
+# 用例: 1,1,1,1,0,100 => 3,5,1,1
+# 用例: 0,0,0,0,0,0 => 3,6,0,1
+# 用例: 0,1,1,1,0,10 => 3,6,0,1
+# 用例: 0,1,1,0,1,100 => 3,6,0,1
+# 用例: 2,1,1,2,0,30 => 2,4,1,1
+# check: base_ok=0优先→D3/R6/冲突0/需人工1（0,0,0,0,0,0→3,6,0,1；0,1,1,1,0,10→3,6,0,1；0,1,1,0,1,100→3,6,0,1）。base=1：均未改→0,0,0,0（1,0,0,0,0,0→0,0,0,0）；仅一方改→取一边1,1,0,0（1,1,0,0,0,0→1,1,0,0；1,0,1,1,0,90→1,1,0,0）；双方改不同处→0,2,0,0（1,1,1,0,0,30→0,2,0,0；1,1,1,0,1,80→0,2,0,0）；同处同改→0,3,0,0（1,1,1,1,1,50→0,3,0,0；1,1,1,1,1,100→0,3,0,0）；同处异改cost≤50→2,4,1,1（1,1,1,1,0,0→2,4,1,1；1,1,1,1,0,50→2,4,1,1）；cost>50→3,5,1,1（1,1,1,1,0,51→3,5,1,1；1,1,1,1,0,100→3,5,1,1）；越界夹紧：2,1,1,2,0,30→2,4,1,1。
+# 模式: call
+# 背景: wire_ask/wire_find 查重「版本合并诊/共同祖先」0命中；现有 认知_假设撤回诊 是搜索回溯的冲突→换候选/撤回上级/预算停，修复骨正名修一下/修后复称/补差回中 是差量修补与复验；本程序不撤回候选、不做修补，而是两版相对共同祖先的三方改动比较→自动合并/取一边/转冲突仲裁/停，正交于假设撤回与修复骨。
+# 寄存器: 入参存11=base_ok 12=left_changed 13=right_changed 14=same_spot 15=same_edit，4=conflict_cost；内观骨·自检偏差(conflict_cost对基线槽0=50/槽1=0)占1,2,3,5..10得dev=cost−50→7；hc=[cost>50]→1，both→2，neither→3，one→5，tc→6；a6→0，a1→8，a2→9，a3→10，a4→7，a5→1；D→2，R→3，need_human→5；最后出8..11。
+# 边界: 不实现真实文本diff/merge、不读git/文件/世界、不落盘；比较位与冲突成本由外部差异/估计器给；cost>50停只是拒绝自动产出并非解决冲突；需人工位覆盖仲裁与停；same_spot/same_edit在非「双方都改」时不被咨询；D=1取一边仅在单方改动时成立。
+# 来源: 人工算
+# 来源说明: 按 git 三方合并认知链（共同祖先→双方改动比较→互不相交/同处同改自动合→同处异改人裁或停→无祖先停）手推16例，不跑程序抄数
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参归一：base→11 left→12 right→13 same_spot→14 same_edit→15；conflict_cost→4
+sys:math(set, 11, reg0) then
+sys:clampreg(11, 0, 1, 11) then
+sys:math(set, 12, reg1) then
+sys:clampreg(12, 0, 1, 12) then
+sys:math(set, 13, reg2) then
+sys:clampreg(13, 0, 1, 13) then
+sys:math(set, 14, reg3) then
+sys:clampreg(14, 0, 1, 14) then
+sys:math(set, 15, reg4) then
+sys:clampreg(15, 0, 1, 15) then
+sys:math(set, 4, reg5) then
+sys:clampreg(4, 0, 100, 4) then
+
+# 1 内观骨·自检偏差：conflict_cost 对基线槽0=50/槽1=0 → reg8=dev=cost−50（正=冲突成本超线）
+sys:crystallize(log, 版本合并_阈) then
+sys:into(1) then
+sys:math(set, 5, 50) then
+sys:math(vset, reg1, 0, reg5) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 1, reg5) then
+自检偏差(reg4, 版本合并_阈) then
+sys:math(set, 7, reg8) then
+
+# 2 hc=[cost>50]→1；both=left*right→2；neither=(1−left)*(1−right)→3；one=1−neither−both→5；tc=base*both*same_spot*(1−same_edit)→6
+sys:math(set, 1, 0) then
+sys:cmp(2, reg7, reg1) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 1, reg2) then
+sys:math(set, 2, reg12) then
+sys:math(multo, 2, reg13) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg12) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg13) then
+sys:math(multo, 3, reg5) then
+sys:math(set, 5, 1) then
+sys:math(subto, 5, reg3) then
+sys:math(subto, 5, reg2) then
+sys:math(set, 6, reg2) then
+sys:math(multo, 6, reg11) then
+sys:math(multo, 6, reg14) then
+sys:math(set, 0, 1) then
+sys:math(subto, 0, reg15) then
+sys:math(multo, 6, reg0) then
+
+# 3 互斥指示：a6=1−base→0；a1=base*one→8；a2=base*both*(1−same_spot)→9；a3=base*both*same_spot*same_edit→10；a4=tc*(1−hc)→7；a5=tc*hc→1
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg1) then
+sys:math(set, 0, 1) then
+sys:math(subto, 0, reg11) then
+sys:math(set, 8, reg11) then
+sys:math(multo, 8, reg5) then
+sys:math(set, 9, reg11) then
+sys:math(multo, 9, reg2) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg14) then
+sys:math(multo, 9, reg3) then
+sys:math(set, 10, reg11) then
+sys:math(multo, 10, reg2) then
+sys:math(multo, 10, reg14) then
+sys:math(multo, 10, reg15) then
+sys:math(multo, 7, reg6) then
+sys:math(multo, 1, reg6) then
+
+# 4 D=a1+2a4+3(a5+a6)→2；R=a1+2a2+3a3+4a4+5a5+6a6→3；需人工=a4+a5+a6→5
+sys:math(set, 2, reg1) then
+sys:math(addto, 2, reg0) then
+sys:math(multo, 2, 3) then
+sys:math(set, 3, reg7) then
+sys:math(multo, 3, 2) then
+sys:math(addto, 2, reg3) then
+sys:math(addto, 2, reg8) then
+sys:math(set, 3, reg0) then
+sys:math(multo, 3, 6) then
+sys:math(set, 5, reg1) then
+sys:math(multo, 5, 5) then
+sys:math(addto, 3, reg5) then
+sys:math(set, 5, reg7) then
+sys:math(multo, 5, 4) then
+sys:math(addto, 3, reg5) then
+sys:math(set, 5, reg10) then
+sys:math(multo, 5, 3) then
+sys:math(addto, 3, reg5) then
+sys:math(set, 5, reg9) then
+sys:math(multo, 5, 2) then
+sys:math(addto, 3, reg5) then
+sys:math(addto, 3, reg8) then
+sys:math(set, 5, reg7) then
+sys:math(addto, 5, reg1) then
+sys:math(addto, 5, reg0) then
+
+# 5 出参：8=D处置码 9=R原因码 10=冲突位(tc) 11=需人工位
+sys:math(set, 8, reg2) then
+sys:math(set, 9, reg3) then
+sys:math(set, 10, reg6) then
+sys:math(set, 11, reg5) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then

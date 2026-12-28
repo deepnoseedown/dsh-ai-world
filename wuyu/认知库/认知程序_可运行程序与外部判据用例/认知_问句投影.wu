@@ -1,0 +1,57 @@
+# 用途: 认知_问句投影 —— 投影骨视角：问句词（Q）投到世界标签命中了几个（H）——内观骨·自检偏差给漏词差与缺位，另给覆盖率%
+# v: 1
+# 口径: 内观骨·自检偏差（读H−问句词Q；|差|>tol→缺位1）+ 算术：覆盖率%=H*100/Q（Q=0 保底0）
+# in: 3 => reg0=Q（问句词数）；reg1=H（世界标签命中词数）；reg2=tol（允许漏词数）
+# out: 3 => reg8=差 H−Q（负=漏词）；reg9=缺位(|差|>tol)；reg10=覆盖率%
+# 用例: 5,2,1 => -3,1,40
+# 用例: 5,5,0 => 0,0,100
+# 用例: 4,3,1 => -1,0,75
+# 用例: 0,0,0 => 0,0,0
+# 用例: 10,8,2 => -2,0,80
+# 用例: 3,1,1 => -2,1,33.3333
+# check: 世界实况式：「程序区在哪里，吾语程序放哪里」问句 5 个词、世界标签只命中 2 → 差−3、超允许漏1→缺位1、覆盖40%——这正是首问答非所问的量化
+# 模式: call
+# 背景: 投影骨缺——世界只用自己的词，不会站到提问者角度；2026-12-17 wire_ask 问「程序区在哪里」第一遍答非所问
+# 寄存器: 自检偏差占 1,2,3,5..10（不碰 11..15）→ Q/H/tol 存 11/12/13；差/缺位存 14/15
+# 已知边界: Q=0 时差0、覆盖保底0；缺位用绝对值（命中超过词数也会置位）；只量词面投影，不含语义同义
+# 来源: 人工算
+# 来源说明: 按 自检偏差 定义（dev=H−Q，|dev|>tol→1）手推，不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=Q 12=H 13=tol
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+
+# 1 基线节点：槽0=Q 槽1=tol
+sys:crystallize(log, 问句投影_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg11) then
+sys:math(vset, reg1, 1, reg13) then
+
+# 2 内观骨：H 对 Q → 差 / 缺位；搬 14/15
+自检偏差(reg12, 问句投影_基) then
+sys:math(set, 14, reg8) then
+sys:math(set, 15, reg9) then
+
+# 3 覆盖率% = H*100/Q（Q=0 保底0）
+sys:math(set, 10, reg12) then
+sys:math(multo, 10, 100) then
+sys:math(set, 5, reg11) then
+sys:math(set, 6, 0) then
+sys:cmp(2, reg5, reg6) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(multo, 10, reg2) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg2) then
+sys:math(addto, 3, reg11) then
+sys:math(divto, 10, reg3) then
+
+# 4 出参
+sys:math(set, 8, reg14) then
+sys:math(set, 9, reg15) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then

@@ -1,0 +1,64 @@
+痛苦 then
+# 怪异感学_Δ落差分 —— Δ＝零税基线−现实积分 的可算版（v0 操作化）
+# v: 1
+# 模式: call
+# in: 3
+# out: 4
+# 入: reg0=零税基线分 B（应然成立条目数） · reg1=现实积分 R（有据兑现条目数） · reg2=容差 T（审查骨判为固有代价/过渡期的失守条数）
+# 出: reg8=Δ · reg9=超阈量 N · reg10=探针位（Δ>T 则1） · reg11=净落差率‰
+# 判据: Δ=max(0,B−R)；T'=max(0,T)；N=max(0,Δ−T')；探针位=1 当且仅当 Δ>T'；率= B>0 ? floor(N×1000/B) : 0
+# 域: B≥0；0≤R≤B；T≥0。越域：R>B 时 Δ 截 0；T<0 当 0；B=0 时率记 0
+# 来源: 人工算·按判据逐条手算11例（2026-12-27 本轮，工位7lead）；卷·怪异感学·本典·2026·12·27 §四 接口二（Δ=零税基线−现实积分，原文 L3 只给公式）；卷·怪异感学·可算卷·2026·12·27（本程序 L0 构造）
+# 用例: 10,7,0 => 3,3,1,300
+# 用例: 10,7,3 => 3,0,0,0
+# 用例: 10,7,2 => 3,1,1,100
+# 用例: 10,10,0 => 0,0,0,0
+# 用例: 10,12,0 => 0,0,0,0
+# 用例: 0,0,0 => 0,0,0,0
+# 用例: 5,1,0 => 4,4,1,800
+# 用例: 10,4,2 => 6,4,1,400
+# 用例: 4,0,0 => 4,4,1,1000
+# 用例: 10,7,10 => 3,0,0,0
+# 用例: 10,7,-1 => 3,3,1,300
+# 用法: sf_prove 注入 reg0..reg2，结果落 reg8..reg11
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 9, 0) then
+sys:math(set, 10, 0) then
+sys:math(set, 11, 0) then
+# reg3 = 常数 0
+sys:math(set, 3, 0) then
+# reg4 = Δ = B − R，负则截 0
+sys:math(set, 4, reg0) then
+sys:math(subto, 4, reg1) then
+sys:when_lt(reg4, reg3) then sys:math(set, 4, 0) then
+sys:math(set, 8, reg4) then
+# reg5 = T' = max(0, T)
+sys:math(set, 5, reg2) then
+sys:when_lt(reg5, reg3) then sys:math(set, 5, 0) then
+# reg6 = N = max(0, Δ − T')
+sys:math(set, 6, reg4) then
+sys:math(subto, 6, reg5) then
+sys:when_lt(reg6, reg3) then sys:math(set, 6, 0) then
+sys:math(set, 9, reg6) then
+# 探针位 = 1 当且仅当 Δ > T'
+sys:when(reg4, reg5) then sys:math(set, 10, 1) then
+# reg7 = flagB = (B>0)
+sys:math(set, 7, 0) then
+sys:when(reg0, reg3) then sys:math(set, 7, 1) then
+# reg12 = denom = B*flagB − flagB + 1（B<=0 时退成 1，免零）
+sys:math(set, 12, reg0) then
+sys:math(multo, 12, reg7) then
+sys:math(subto, 12, reg7) then
+sys:math(addto, 12, 1) then
+# reg13 = 净落差率‰ = floor(N*1000/denom)*flagB
+sys:math(set, 13, reg6) then
+sys:math(multo, 13, 1000) then
+sys:math(divto, 13, reg12) then
+sys:math(floorto, 13) then
+sys:math(multo, 13, reg7) then
+sys:math(set, 11, reg13) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then

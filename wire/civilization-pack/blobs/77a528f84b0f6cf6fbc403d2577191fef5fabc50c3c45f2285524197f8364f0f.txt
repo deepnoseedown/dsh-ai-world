@@ -1,0 +1,17 @@
+# 经验·PC控制·鼠标坐标与桌面浮层·2026-12-28
+
+髓：补微信卷 §四 缺口「读鼠标坐标」。已装世界内套娃 mousepos（功能·mousepos；工具 sf_mouse_pos / sf_mouse_overlay）。读整桌面光标＝user32 GetCursorPos；悬停 2 秒在光标下方显示金黄 #FFD700 坐标 ＝ PowerShell 5.1 WinForms 独立进程。
+
+## 最简做法
+- 读坐标：user32 GetCursorPos（P/Invoke；屏幕物理像素 x,y）。世界已有现成：代码程序-20261226-01-01 #017 dc.get_mouse_position、代码程序-20261226-01-03 #058 pyautogui.position（都指 GetCursorPos）。
+- 桌面浮层不能靠网页 client.js（出不了 DSH 窗口），要原生窗口：Windows PowerShell 5.1 + WinForms。Add-Type -AssemblyName System.Windows.Forms / System.Drawing + C# 派生 Form（C# 5 语法）；FormBorderStyle=None、ShowInTaskbar=false、TopMost=true、Opacity=0.82、BackColor 深色、Label ForeColor=FromArgb(255,215,0)（金黄 #FFD700，插件标识色）、Font Consolas 10.5 Bold；ShowWithoutActivation override；CreateParams.ExStyle |= 0x80|0x20|0x08000000（TOOLWINDOW|TRANSPARENT|NOACTIVATE）＝点击穿透不抢焦点；SetProcessDPIAware() 让坐标＝物理像素；Timer 80ms GetCursorPos，位移>3px 重置并隐藏，静止≥2000ms 显示于 (x+16,y+22)、靠工作区边钳住；Application.Run 进消息循环。
+- 套娃装载：features/mousepos.mjs（export const needs=['defaultDir']；createFeature(host)→tools sf_mouse_pos + sf_mouse_overlay）+ features/mousepos.ps1；subfeature {act:'install', 名:'mousepos', 模块:'mousepos.mjs', 说明} → 写 ~/.dsh/wire-features.json 并在世界建 功能·<名>；createFeature 里自动 startOverlay（overlay.pid 存活检查防重复，状态落 知识大陆/_tmp/mousepos/）。
+
+## 卡点
+1. ps1 里别写 C# 的 Console.WriteLine(...)（报 CommandNotFoundException）；要用 [Console]::WriteLine(...) / [Console]::Error.WriteLine(...)。C# 类里的 Console.WriteLine 才是 C#。
+2. Node spawn('powershell.exe',…,{detached:true, stdio:…}) 从 DSH 插件进程起 PowerShell 会立刻退出（exit 0、空日志、不写 pid）；改用同步 spawnSync powershell -Command 调 Start-Process -FilePath powershell.exe -WindowStyle Hidden -PassThru -RedirectStandardOutput <log> -RedirectStandardError <log>.err -ArgumentList @(...) | ForEach-Object { $_.Id } 成功，返回 Id 写 pid 文件。
+3. Start-Process 的 -ArgumentList 里含空格路径（E:\DeepSeek 工作区\...\overlay.pid）必须自带双引号（'"E:\..."'），否则被空格拆开，脚本报「无法将值…转换为类型 System.Int32」（参数错位到 $holdMs）。
+4. DSH 的 pwsh 沙箱里用 Node spawnSync（带 pipe）会 EPERM——不是代码错；验证脚本用 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File mousepos.ps1 pos，验浮层用 run_in_background 跑 overlay，看 stdout 的 "overlay start pid=…" 与 "SHOW x y"（= 2 秒静止判定过、已显示）。
+5. 改 features/*.mjs 后要 subfeature remove + install 才重载新模块（工具描述/代码都是装载时 import）；改 ps1 后 sf_mouse_overlay stop → start 才用新脚本。
+6. 套娃 host 只给 needs 里声明的（ALL：moduleUrl/defaultDir/worldFor/dirTag/readAxisVocab/readAxisCoords/appendComplaint/appendReport/quotaFor/loadedHash/afterPatch/docImport）；工具名必须 sf_ 前缀；needs 不能空。
+7. ps1 用 ASCII 写（PS5.1 中文编码/BOM 易咬人）；实测 pos 回 {ok:true,x,y,screenW:1920,screenH:1080,...}；浮层 log 见 SHOW x y。

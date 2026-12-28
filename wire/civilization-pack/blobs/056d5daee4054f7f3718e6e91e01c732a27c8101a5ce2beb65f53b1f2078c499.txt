@@ -1,0 +1,13 @@
+## 心流状态下注意力消耗减慢
+
+髓：# 心流状态下注意力消耗减慢 if self.flow_intensity > ０.７:
+链：# 心流状态下注意力消耗减慢 ｜ if self.flow_intensity > 0.7: ｜ effective_decay = self._decay_rate + (1 - self._decay_rate) * 0.3 ｜ else: ｜ effective_decay = self._decay_rate ｜ self.attention_pool = min( ｜ self.attention_pool * effective_decay + delta_time * self._recovery_rate, ｜ self.max_attention ｜ ) ｜ self._flow_history.append((self.challenge_level, self.skill_level, ｜ self.flow_intensity)) ｜ def set_challenge(self, level: float) -> None: ｜ self.challenge_level = min(1.0, max(0.0, level)) ｜ self._check_and_intervene() ｜ def set_skill(self, level: float) -> None: ｜ self.skill_level = min(1.0, max(0.0, level)) ｜ self._check_and_intervene() ｜ def _check_and_intervene(self) -> None: ｜ """检测心流状态并推荐干预""" ｜ gap = self.challenge_level - self.skill_level ｜ if gap > 0.2: ｜ advice = "挑战过高，建议降低难度或提供技能支持" ｜ elif gap < -0.2: ｜ advice = "技能过剩，建议提高挑战或引入新目标" ｜ elif self.attention_pool < 0.3: ｜ advice = "注意力不足，建议短暂休息或切换任务" ｜ elif self.flow_intensity > 0.8: ｜ advice = "处于深度心流，避免打断" ｜ else: ｜ advice = "状态平稳，可维持当前节奏" ｜ self._intervention_log.append((self.flow_intensity, advice)) ｜ def consume_attention(self, amount: float) -> bool: ｜ if self.attention_pool >= amount: ｜ self.attention_pool -= amount ｜ return True ｜ return False ｜ def get_flow_intensity(self) -> float: ｜ return self.flow_intensity ｜ def is_in_flow(self, threshold: float = 0.7) -> bool: ｜ return self.flow_intensity >= threshold ｜ def get_recommended_challenge_adjustment(self) -> float: ｜ """返回建议的挑战调整量""" ｜ gap = self.challenge_level - self.skill_level ｜ if abs(gap) < 0.15: ｜ return 0.0 ｜ return -gap * 0.3  # 负反馈调节 ｜ def get_flow_summary(self) -> dict: ｜ if not self._flow_history: ｜ return {} ｜ avg_flow = sum(h[2] for h in self._flow_history) / len(self._flow_history) ｜ peak_flow = max(h[2] for h in self._flow_history) ｜ return { ｜ 'avg_flow': round(avg_flow, 3), ｜ 'peak_flow': round(peak_flow, 3), ｜ 'current_attention': round(self.attention_pool, 3), ｜ 'last_advice': self._intervention_log[-1][1] if self._intervention_log else ｜ None ｜ } ｜ '''
+判据：查 心流状态下注意力消耗减慢 是否给出原文所给字段：核、公理。
+钥：心流状态下注意力消耗减慢 
+界：只适用 心流状态下注意力消耗减慢 条目；超出该条目所述则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：11胚种网络/《胚种代码投影层》.txt:107-174
+抓时：2026-12-26T06:19:19.409Z
+骨谱：d4021b825a9223b7
+层：L3
+批：11胚种网络-20261226-04

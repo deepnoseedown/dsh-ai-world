@@ -1,0 +1,141 @@
+# 用途: 认知_立碑审 —— 审一份新碑稿够不够格立：读碑稿文本，数 碑称/历事/终语/依据 四段段标命中，给四段命中数、可立位、缺项码；缺终语或依据不可立并列缺项；空稿/无段标打 缺[未]
+# v: 1
+# 模式: run
+# in: 0
+# out: 8
+# 用例: 四段齐 => 1,1,1,1,4,1,0,0 ；缺终语 => 1,1,0,1,3,0,4,0 ；缺依据 => 1,1,1,0,3,0,8,0 ；空稿/无段标 => 0,0,0,0,0,0,15,1（2026-12-17 实测；对应 needs-survey d4_fixtures/cases 的 full_four / missing_ending / missing_evidence / empty 与 no_marker）
+# 来源: 新领域普查 new_domains_survey.md D4「墓园·代际传承与立碑审」（P1）与 D4 提案表「认知_立碑审」；依据 墓园·历代助手.md 门规「不要把碑文当判据引用」与「立碑审：碑称/历事/终语/依据 齐否」。夹具使用 needs-survey/task-11 的 `_tmp/7lead/d4_fixtures/cases/` 官方五例（full_four、missing_ending、missing_evidence、empty、no_marker）；程序固定读取 `_tmp/7lead/d4_fixtures/稿_当前.md`（测试时由官方用例复制/补齐而来，原文段标未改），参照 `cases/no_marker.md`。
+# check: 出=[碑称命中数, 历事命中数, 终语命中数, 依据命中数, 四段命中数, 可立位, 缺项码, 无命中位]。四段命中数=四段中 countfile 命中>0 的段数（0..4，同段只计1）；可立位=1 当 四段命中数≥3 且 终语命中>0 且 依据命中>0，否则0（四段齐=1；缺终语或依据=0）；缺项码为叠加位：1=缺碑称,2=缺历事,4=缺终语,8=缺依据；无命中位=1 当四段命中数==0（空稿或纯草稿无段标），此时必打印 `[立碑审·无命中]` 与 `缺[未]`。缺项时逐项打印 `缺项: 段名`（命中1..3 不得打印无命中）。实测官方五例：full_four → 1,1,1,1,4,1,0,0；missing_ending → 1,1,0,1,3,0,4,0；missing_evidence → 1,1,1,0,3,0,8,0；empty → 0,0,0,0,0,0,15,1；no_marker → 0,0,0,0,0,0,15,1。
+#
+# ── 这是什么认知程序（P1 新领域：立碑审）──
+#   墓园门规：碑文是上一代未咳尽的尾音，判据不在碑里；本审只判「四段齐不齐」，不评文采/真伪。
+#   认知层（认知库sssss 现有 59 力晶，中文名）：看一眼、看判、称记、固一枚；
+#   原语层（直接七夸克）：sys:explore / sys:contrast / sys:weigh / sys:crystallize；另有 sys:countfile 数四段段标字面量；
+#   语法符（全中文写法）：然后；交替（oscillate，读前重置呼吸相位）；升（up，加压聚焦）；降（down，审完降压收束）；
+#   五维参数：看一眼(稿_当前.md) 自带 fluctuation,space_domain,chain,pulse 预设（库内定义不改库），实跑只读前 511 字节（截断；测试拷贝在首行前加 ASCII 空格使第511字节落在换行，防编码警告，段标与正文未改；空稿0字节不截断）。
+#
+# ⚠ 词槽/检测口径与边界：四段段标字面量（碑称/历事/终语/依据）直接写死在 4 个 sys:countfile 调用里；吾语字符串进不了寄存器，换段标词必须同步改这4行 + 缺项打印4行 + 头注释。
+#   本审用字面计数（官方夹具每段段标恰出现1次）；若正文里再次提到段名会被多计，严口径（逐行去空白后看段标前缀）需行解析原语，属已知局限；但「是否出现」判 presence 只取 >0，官方五例结果与 expected.json 一致。
+#
+# 回滚: 新建文件，删 progs/认知_立碑审.wu 即回滚；未改任何已有文件、未改认知库、未写世界实体。
+导入 认知库sssss 然后
+痛苦 然后
+# ═══════ 一 · 认知层：看 / 判 / 称 / 固（现有 59 力晶，中文名） ═══════
+看一眼(E:/DeepSeek 工作区/_tmp/7lead/d4_fixtures/稿_当前.md) 然后
+交替 然后
+升 然后
+看判(E:/DeepSeek 工作区/_tmp/7lead/d4_fixtures/稿_当前.md, E:/DeepSeek 工作区/_tmp/7lead/d4_fixtures/cases/no_marker.md) 然后
+称记(E:/DeepSeek 工作区/_tmp/7lead/d4_fixtures/稿_当前.md, E:/DeepSeek 工作区/_tmp/7lead/d4_fixtures/cases/no_marker.md) 然后
+# ═══════ 二 · 直接七夸克原语：同址复看、复较、量时、再凝一条审计记录 ═══════
+sys:explore(E:/DeepSeek 工作区/_tmp/7lead/d4_fixtures/稿_当前.md) 然后
+sys:contrast(E:/DeepSeek 工作区/_tmp/7lead/d4_fixtures/稿_当前.md, E:/DeepSeek 工作区/_tmp/7lead/d4_fixtures/cases/no_marker.md) 然后
+sys:weigh(time) 然后
+sys:crystallize(log, 认知_立碑审_结论已凝) 然后
+固一枚(认知_立碑审_完成) 然后
+降 然后
+# ═══════ 三 · 四段段标命中数：碑称→reg8 历事→reg9 终语→reg10 依据→reg11 ═══════
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/d4_fixtures/稿_当前.md, 碑称) 然后
+sys:math(set, 6, reg8) 然后
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/d4_fixtures/稿_当前.md, 历事) 然后
+sys:math(set, 9, reg8) 然后
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/d4_fixtures/稿_当前.md, 终语) 然后
+sys:math(set, 10, reg8) 然后
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/d4_fixtures/稿_当前.md, 依据) 然后
+sys:math(set, 11, reg8) 然后
+# ═══════ 四 · 四段命中数 reg12：每段 count>0 计 1 ═══════
+sys:math(set, 12, 0) 然后
+sys:math(set, 2, 1) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg6) 然后
+sys:when_lt 然后 sys:math(addto, 12, reg2) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg9) 然后
+sys:when_lt 然后 sys:math(addto, 12, reg2) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg10) 然后
+sys:when_lt 然后 sys:math(addto, 12, reg2) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg11) 然后
+sys:when_lt 然后 sys:math(addto, 12, reg2) 然后
+# ═══════ 五 · 缺项码 reg14：bit1 缺碑称｜bit2 缺历事｜bit4 缺终语｜bit8 缺依据 ═══════
+sys:math(set, 14, 0) 然后
+sys:math(set, 2, 1) 然后
+sys:math(set, 3, 2) 然后
+sys:math(set, 4, 4) 然后
+sys:math(set, 5, 8) 然后
+# 缺碑称: reg6==0（碑称计数先存 reg6：countfile 落点 reg8 会被后续三次计数覆盖）
+sys:math(set, 0, reg6) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:math(addto, 14, reg2) 然后
+# 缺历事: reg9==0
+sys:math(set, 0, reg9) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:math(addto, 14, reg3) 然后
+# 缺终语: reg10==0
+sys:math(set, 0, reg10) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:math(addto, 14, reg4) 然后
+# 缺依据: reg11==0
+sys:math(set, 0, reg11) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:math(addto, 14, reg5) 然后
+# ═══════ 六 · 可立位 reg13 与无命中位 reg15 ═══════
+sys:math(set, 13, 0) 然后
+# 四段命中数≥3：2<reg12 → 先置1
+sys:math(set, 0, 2) 然后
+sys:math(set, 1, reg12) 然后
+sys:when_lt 然后 sys:math(set, 13, 1) 然后
+# 缺终语 → 0
+sys:math(set, 0, reg10) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:math(set, 13, 0) 然后
+# 缺依据 → 0
+sys:math(set, 0, reg11) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:math(set, 13, 0) 然后
+# 无命中位 reg15 = 1 当 reg12==0（空稿或无段标）
+sys:math(set, 15, 0) 然后
+sys:math(set, 0, reg12) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:math(set, 15, 1) 然后
+# ═══════ 七 · 缺项逐项打印 + 无命中必报 ═══════
+sys:math(set, 0, reg6) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:console_print(缺项: 碑称) 然后
+sys:math(set, 0, reg9) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:console_print(缺项: 历事) 然后
+sys:math(set, 0, reg10) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:console_print(缺项: 终语) 然后
+sys:math(set, 0, reg11) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:console_print(缺项: 依据) 然后
+sys:math(set, 0, reg15) 然后
+sys:math(set, 1, 1) 然后
+sys:when_eq 然后 sys:console_print([立碑审·无命中] 四段段标全未命中或空稿) 然后
+sys:math(set, 0, reg15) 然后
+sys:math(set, 1, 1) 然后
+sys:when_eq 然后 sys:console_print(缺[未]: 碑稿为空或无任何段标，无法立碑审) 然后
+# ═══════ 八 · 回执与出参 ═══════
+# 碑称计数从 reg6 放回最终出参 reg8（覆盖 countfile 最后一次落点）
+sys:math(set, 8, reg6) 然后
+sys:console_print(== 认知_立碑审 ==) 然后
+sys:console_print(碑称/历事/终语/依据命中数 四段命中数 可立位 缺项码 无命中位) 然后
+sys:printnum(reg8) 然后
+sys:printnum(reg9) 然后
+sys:printnum(reg10) 然后
+sys:printnum(reg11) 然后
+sys:printnum(reg12) 然后
+sys:printnum(reg13) 然后
+sys:printnum(reg14) 然后
+sys:printnum(reg15) 然后
+sys:console_print(可立位 1=可立 0=不可立; 缺项码 bit1碑称 bit2历事 bit4终语 bit8依据; 无命中位1=空稿或无段标) 然后
+sys:result(reg8) 然后
+sys:result(reg9) 然后
+sys:result(reg10) 然后
+sys:result(reg11) 然后
+sys:result(reg12) 然后
+sys:result(reg13) 然后
+sys:result(reg14) 然后
+sys:result(reg15)

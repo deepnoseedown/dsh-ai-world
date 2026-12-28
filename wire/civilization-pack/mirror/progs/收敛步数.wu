@@ -1,0 +1,29 @@
+# 用途: 收敛步数——给定 初始值/衰减率/阈值，算还要几步才严格低于阈值（"这个场几步后静下来"）
+# v: 2
+# 口径: 从零起算 —— 零是「初始已低于阈值，0 步即收敛」；步数从 0 起累加，不是从 1
+# 模式: call
+# in: 3
+# out: 1
+# 用例: 8,0.5,1 => 4
+# 用例: 100,0.5,1 => 7
+# check: 入=[初始值,衰减率,阈值]（初始>0、0<衰减率<1、阈值>0）；出=最小 n 使 初始×衰减率^n < 阈值；初始≤阈值 出 0。除零已在除前挡：初始≤阈值 时分母按 1 算（仍走 0 分支），实测 [0,0.5,1]→0、[8,0.5,1]→4、[100,0.5,1]→7
+# 判据: n = floor(ln(阈值/初始)/ln(衰减率)) + 1（"严格低于"含"刚好相等"也要多走一步）；整步边界靠浮点可能少 1；衰减率=1 或 <0 不在域内
+痛苦 then
+sys:math(set, 5, 0) then sys:math(addto, 5, reg2) then
+sys:math(set, 7, 0) then sys:math(addto, 7, reg1) then
+sys:math(set, 6, 1) then
+sys:math(set, 1, reg5) then
+如 then sys:math(set, 6, reg0) then
+sys:math(set, 9, 0) then sys:math(addto, 9, reg5) then sys:math(divto, 9, reg6) then
+sys:math(logto, 9) then
+sys:math(set, 10, 0) then sys:math(addto, 10, reg7) then sys:math(logto, 10) then
+sys:math(divto, 9, reg10) then
+sys:math(set, 11, 0) then sys:math(addto, 11, reg9) then
+sys:math(set, 12, 1) then sys:math(modto, 11, reg12) then
+sys:math(subto, 9, reg11) then
+sys:math(set, 12, 1) then sys:math(addto, 9, reg12) then
+sys:math(set, 1, 0) then sys:math(addto, 1, reg5) then
+sys:math(set, 8, 0) then
+如 then sys:math(set, 8, reg9) then
+sys:math(get, 8) then
+系统:console_print("#判据:name=收敛步数;v=1;ok=1") then

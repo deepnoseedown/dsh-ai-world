@@ -1,0 +1,40 @@
+### 他怎么切分世界
+
+**一个键值对，值可能很小（几十字节），也可能很大（几 MB）。**
+
+**天真的做法**：两种节点类型，两套操作代码。
+
+**他的做法**：**一种节点，用 `F_BIGDATA` 标记位区分。**
+
+```c
+if (F_ISSET(flags, F_BIGDATA)) {
+    /* Data already on overflow page. */
+    node_size += sizeof(MDB_ovpage);          // 只算指针大小
+} else if (node_size + data->mv_size > me_nodemax) {
+    /* 太大 → 分配溢出页 */
+    ovpages = OVPAGES(env, data->mv_size);
+    mdb_page_new(mc, P_OVERFLOW, ovpages, &ofp);
+    node_size = EVEN(node_size + sizeof(MDB_ovpage));   // 只算指针
+    flags |= F_BIGDATA;                        // ← 打标记
+    goto update;
+} else {
+    node_size += EVEN(data->mv_size);          // 直接内嵌
+}
+```
+
+**写数据时：**
+
+```c
+if (ofp == NULL) {
+    if (F_ISSET(flags, F_BIGDATA))
+        memcpy(ndata, data->mv_data, sizeof(MDB_ovpage));   // 内嵌一个指针
+    else
+        memcpy(ndata, data->mv_data, data->mv_size);        // 内嵌真实数据
+} else {
+    MDB_ovpage ovp;
+    ovp.op_pgno = ofp->mp_pgno;      // 指针页号
+    ovp.op_txnid = ...;
+    ovp.op_pages = ofp->mp_pages;    // 占几页
+    memcpy(ndata, &ovp, sizeof(MDB_ovpage));
+}
+```

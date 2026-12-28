@@ -1,0 +1,132 @@
+# 用途: 认知_PC期望落差诊 —— 结合 PC v0.6 期望/结构值双digest/重试字段的假进展诊：把「helper ok 且 digest 变了」与「期望真的达成」分开；识别期望失败但digest变化的假进展，并区分可重试与需先重读的UIA滞后
+# v: 1
+# 口径: 内观骨·自检偏差（retry_count vs 基线 max_retry，容差1；dev=retry−max；重试余量=max(0,max−retry)）+ 算术：expect_state 0未给期望/1给了且失败/2给了且通过；changed=[结构digest变化 或 值digest变化]；真成功=ok×alive×(E2+E0×changed)；假进展=ok×alive×E1×changed；可重试=ok×alive×(1−真成功−假进展)×重试余量>0；重读优先=ok×alive×E1×(1−changed)×重试余量>0；判决码 0真成功/1假进展/2可重试/3停；成功依据码0无/1期望通过/2无期望时digest变
+# in: 7 => reg0=ok(helper执行成功 0/1)；reg1=expect_state(期望对账态 0未给/1给了且失败/2给了且通过)；reg2=struct_changed(结构digest变化 0/1)；reg3=value_changed(值digest变化 0/1)；reg4=window_gone(窗口丢/关 0/1)；reg5=retry_count(已重试次数>=0)；reg6=max_retry(最大重试次数>=0)
+# out: 5 => reg8=判决码(0真成功/1假进展/2可重试/3停)；reg9=假进展位；reg10=重试余量=max(0,max_retry−retry_count)；reg11=重读优先位(期望失败且digest未变且有余量→先重读/重验)；reg12=成功依据码(0无/1期望通过/2无期望时digest变)
+# 用例: 1,2,0,0,0,0,2 => 0,0,2,0,1
+# 用例: 1,1,1,0,0,0,2 => 1,1,2,0,0
+# 用例: 1,1,0,0,0,0,2 => 2,0,2,1,0
+# 用例: 1,0,1,0,0,0,2 => 0,0,2,0,2
+# 用例: 1,0,0,0,0,0,2 => 2,0,2,0,0
+# 用例: 1,1,0,0,0,2,2 => 3,0,0,0,0
+# 用例: 1,2,0,1,1,0,2 => 3,0,2,0,0
+# 用例: 0,2,1,1,0,0,2 => 3,0,2,0,0
+# 用例: 1,2,1,1,0,0,2 => 0,0,2,0,1
+# 用例: 1,1,1,1,0,0,2 => 1,1,2,0,0
+# 用例: 1,2,0,0,0,3,2 => 0,0,0,0,1
+# 用例: 1,0,0,1,0,0,2 => 0,0,2,0,2
+# check: 期望给了且通过→真成功依据1（1,2,0,0,0,0,2→0,0,2,0,1）；期望失败但任一种digest变化→假进展1、绝不判真成功（1,1,1,0,0,0,2→1,1,2,0,0）；期望失败且digest未变且有余量→可重试2且重读优先1（1,1,0,0,0,0,2→2,0,2,1,0）；未给期望时digest变按成功依据2（1,0,1,0,0,0,2→0,0,2,0,2；值digest变同理1,0,0,1,0,0,2→0,0,2,0,2）；未给期望且digest不变→可重试/无重读优先（1,0,0,0,0,0,2→2,0,2,0,0）；窗丢或ok=0或重试耗尽→停3（1,2,0,1,1,0,2→3,0,2,0,0；0,2,1,1,0,0,2→3,0,2,0,0；1,1,0,0,0,2,2→3,0,0,0,0）；retry>max时余量保底0
+# 模式: call
+# 背景: 2026-12-19 工位7·thresh 学习世界OS与PC v0.6fix后创新程序：旧 认知_PC操作后验 以 ok∧(verified∨digestChanged) 判成功，未区分「期望明确失败但结构/值digest变化」的偏题变更；本程序用 v0.6 双digest+期望态+重试字段把假进展显式化，不改旧程序
+# 寄存器: 入参 ok→11 expect→12 struct→13 value→14 window→15 retry_count→0 max_retry→4；自检偏差(retry_count, 基槽0=max_retry 槽1=1) 占1,2,3,5..10（不碰0,4,11..15），reg8=dev=retry−max；之后 retry_left→reg10、ok→1、expect→2、E1→3、E2→5、E0→6、changed→7、retryAvail→9、alive→4、success→8、F→14、retryCand→15、reRead→12、basis→13、code→11；最后出8..12
+# 边界: 七输入须按口径：ok/struct/value/window 0/1，expect_state 0/1/2（clamp），retry_count/max_retry 非负整数；不执行PC动作、不调插件、不读UIA；外骨骼负责把 sf_pc_do 期望结果/双digest/重试计数折成这些入参；期望通过以明确对账为据，未给期望时退回digest变化旧口径并标记依据2；窗丢优先停；重试余量只按max_retry−retry_count，不含 noProgress
+# 来源: 人工算
+# 来源种子: 世界OS/PC v0.6fix 现有知识（sf_pc_do 期望投影+结构/值双digest+重试余量+UIA滞后重读）+ 内观骨·自检偏差 + 认知病理假成功判据；工位7·thresh 2026-12-19
+# 来源说明: 按 v0.6 pc 字段契约手推：结构/值digest任一变化为 changed；期望态三值；成功/假进展/重试/停四判决互斥覆盖；与程序实现不同源
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存安全区：ok→11 expect→12 struct→13 value→14 window→15；retry_count→0 max_retry→4
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:math(set, 14, reg3) then
+sys:math(set, 15, reg4) then
+sys:math(set, 0, reg5) then
+sys:math(set, 4, reg6) then
+
+# 1 基线槽0=max_retry 槽1=1（容差>0）；内观骨·自检偏差(retry_count, max_retry) → reg8=dev=retry−max
+sys:crystallize(log, PC期望落差_重试基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg4) then
+sys:math(set, 5, 1) then
+sys:math(vset, reg1, 1, reg5) then
+自检偏差(reg0, PC期望落差_重试基) then
+
+# 2 重试余量 reg10=max(0,max_retry−retry_count)=clamp(−dev,0,hi)；retryAvail=clamp(余量,0,1)→reg9
+sys:math(set, 10, reg8) then
+sys:math(multo, 10, -1) then
+sys:clampreg(10, 0, 999999999, 10) then
+sys:math(set, 9, reg10) then
+sys:clampreg(9, 0, 1, 9) then
+
+# 3 归一：ok→reg1；expect→reg2(0..2)；E1=expect×(2−expect)→reg3；E2=expect×(expect−1)/2→reg5；E0=1−E1−E2→reg6
+sys:math(set, 1, reg11) then
+sys:clampreg(1, 0, 1, 1) then
+sys:math(set, 2, reg12) then
+sys:clampreg(2, 0, 2, 2) then
+sys:math(set, 3, 2) then
+sys:math(subto, 3, reg2) then
+sys:math(multo, 3, reg2) then
+sys:math(set, 5, reg2) then
+sys:math(subto, 5, 1) then
+sys:math(multo, 5, reg2) then
+sys:math(divto, 5, 2) then
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg3) then
+sys:math(subto, 6, reg5) then
+
+# 4 changed=(struct∨value)→reg7；alive=1−window→reg4
+sys:math(set, 7, reg13) then
+sys:clampreg(7, 0, 1, 7) then
+sys:math(set, 0, reg14) then
+sys:clampreg(0, 0, 1, 0) then
+sys:math(addto, 7, reg0) then
+sys:clampreg(7, 0, 1, 7) then
+sys:math(set, 0, reg15) then
+sys:clampreg(0, 0, 1, 0) then
+sys:math(set, 4, 1) then
+sys:math(subto, 4, reg0) then
+
+# 5 success=ok×alive×(E2+E0×changed)→reg8；F=ok×alive×E1×changed→reg14
+sys:math(set, 12, reg6) then
+sys:math(multo, 12, reg7) then
+sys:math(set, 13, reg5) then
+sys:math(addto, 13, reg12) then
+sys:math(set, 8, reg1) then
+sys:math(multo, 8, reg4) then
+sys:math(multo, 8, reg13) then
+sys:math(set, 14, reg1) then
+sys:math(multo, 14, reg4) then
+sys:math(multo, 14, reg3) then
+sys:math(multo, 14, reg7) then
+
+# 6 retryCand=ok×alive×(1−success−F)×retryAvail→reg15；reRead=ok×alive×E1×(1−changed)×retryAvail→reg12
+sys:math(set, 15, 1) then
+sys:math(subto, 15, reg8) then
+sys:math(subto, 15, reg14) then
+sys:math(multo, 15, reg1) then
+sys:math(multo, 15, reg4) then
+sys:math(multo, 15, reg9) then
+sys:math(set, 12, 1) then
+sys:math(subto, 12, reg7) then
+sys:math(multo, 12, reg3) then
+sys:math(multo, 12, reg1) then
+sys:math(multo, 12, reg4) then
+sys:math(multo, 12, reg9) then
+
+# 7 判决码=0×success+1×F+2×retryCand+3×(1−success−F−retryCand)→reg11；成功依据=success×(1+E0)→reg13
+sys:math(set, 11, 1) then
+sys:math(subto, 11, reg8) then
+sys:math(subto, 11, reg14) then
+sys:math(subto, 11, reg15) then
+sys:math(multo, 11, 3) then
+sys:math(addto, 11, reg14) then
+sys:math(set, 0, reg15) then
+sys:math(multo, 0, 2) then
+sys:math(addto, 11, reg0) then
+sys:math(set, 13, 1) then
+sys:math(addto, 13, reg6) then
+sys:math(multo, 13, reg8) then
+
+# 8 出参：8=判决码 9=假进展位 10=重试余量 11=重读优先位 12=成功依据码
+sys:math(set, 8, reg11) then
+sys:math(set, 9, reg14) then
+sys:math(set, 11, reg12) then
+sys:math(set, 12, reg13) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

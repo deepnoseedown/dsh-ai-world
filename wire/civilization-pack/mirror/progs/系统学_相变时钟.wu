@@ -1,0 +1,35 @@
+# 用途: 系统学_相变时钟 —— 第三律临界相变：距临界还剩多少期（⚔️🌊 > 1/(1−🪱🔶)）
+# v: 1
+# in: 3
+# out: 4
+# 界: 入 reg0=当前压流W reg1=适应税T(0..1) reg2=压流每期增速dW（可负）；出 reg8=临界压流Wc×100=100/(1−T) reg9=(Wc−W)×100 reg10=预测步数（已临界→0；未增→−1；否则差/dW） reg11=临界位(1=W≥Wc)
+# check: reg8=100/(1−r1)；reg9=reg8−100*r0；reg11=1 iff r0*(1−r1)≥1；reg10 按 gap/dW 且 dW>0，否则 0 / -1
+# 来源: 人工算——核心主库 🜂第三律临界判据 L85-90（⚔️🌊>1/(1−🪱🔶)）；「dW≤0→−1、已临界→0」为本轮 L0 操作化
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg1) then
+sys:math(set, 7, 1) then
+sys:math(divto, 7, reg6) then
+sys:math(set, 8, reg7) then
+sys:math(multo, 8, 100) then
+sys:math(set, 14, reg7) then
+sys:math(subto, 14, reg0) then
+sys:math(set, 9, reg14) then
+sys:math(multo, 9, 100) then
+sys:math(set, 11, 0) then
+sys:math(set, 12, 0) then
+sys:when_le(14, 12) then sys:math(set, 11, 1) then
+sys:math(set, 15, 1) then
+sys:math(set, 12, 0) then
+sys:when_lt(12, 2) then sys:math(set, 15, reg2) then
+sys:math(set, 10, reg14) then
+sys:math(divto, 10, reg15) then
+sys:when_le(2, 12) then sys:math(set, 10, -1) then
+sys:math(set, 12, 1) then
+sys:when_eq(11, 12) then sys:math(set, 10, 0) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then

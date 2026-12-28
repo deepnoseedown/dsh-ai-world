@@ -1,0 +1,8 @@
+## 六、来源（外部经典，只作矿）
+
+- 1979 Econometrica: https://www.econometricsociety.org/publications/econometrica/1979/03/01/prospect-theory-analysis-decision-under-risk
+- CPT 1992 摘要: https://www.cambridge.org/highereducation/books/choices-values-and-frames/9E500B8A9AB4B7DFE81BFEFDAC55E57E/advances-in-prospect-theory-cumulative-representation-of-uncertainty/9F9A22A839F7B310A9C063C1976B19A2
+- 框架效应: https://www.tandfonline.com/doi/full/10.1080/07418825.2019.1614208
+- 禀赋效应: https://www.sciencedirect.com/science/article/abs/pii/S1090513823000065
+- 处置效应: https://www.tandfonline.com/doi/full/10.1080/23322039.2021.1999004
+- 四重风险态度: https://www.research-collection.ethz.ch/bitstream/handle/20.500.11850/459197/pone.0243661.pdf?isAllowed=y&sequence=3

@@ -1,0 +1,26 @@
+# 用途: 系统学_四信号筛 —— 微分个体观·四信号筛子：长期剧痛/火种未灭/元认知觉醒/输出倾向 → 微分个体位/纯创伤位/信号数
+# v: 1
+# in: 4
+# out: 3
+# 界: 入 reg0=长期子系统剧痛 reg1=火种未灭 reg2=元认知觉醒 reg3=输出倾向（各0/1）；出 reg8=四信号全具位(1=全1) reg9=纯创伤位(1=剧痛且无元认知) reg10=信号数(0..4)
+# check: reg8=1 iff r0=r1=r2=r3=1；reg9=1 iff r0=1且r2=0；reg10=r0+r1+r2+r3
+# 来源: 人工算——微分个体观·四信号筛子（微分个体观-20261226-20.md L45-51）；L0 操作化
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 10, reg0) then
+sys:math(addto, 10, reg1) then
+sys:math(addto, 10, reg2) then
+sys:math(addto, 10, reg3) then
+sys:math(set, 8, 0) then
+sys:math(set, 6, 4) then
+sys:when_eq(10, 6) then sys:math(set, 8, 1) then
+sys:math(set, 9, 0) then
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg2) then
+sys:math(multo, 7, reg0) then
+sys:math(set, 6, 1) then
+sys:when_eq(7, 6) then sys:math(set, 9, 1) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then

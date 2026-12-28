@@ -1,0 +1,24 @@
+# 用途: 系统学_姿态能耗 —— 怀疑与匹配学·姿态切换成本律（能耗差＋切换成本，补贴才转）
+# v: 1
+# in: 4
+# out: 3
+# 界: 入 reg0=当前姿态能耗 reg1=目标姿态能耗 reg2=切换成本 reg3=补贴；出 reg8=能耗差×100 reg9=净付×100 reg10=切换位(1=净付≤0)
+# check: reg8=100*(r1−r0)；reg9=100*(r1−r0+r2−r3)；reg10=1 iff reg9≤0
+# 来源: 人工算——怀疑与匹配学 总学科纲要（重构版）上：能耗排序 匹配＜超脱＜怀疑＜重构、切换成本律（L31-51）＋积分干预四手段；L0 操作化
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 8, reg1) then
+sys:math(subto, 8, reg0) then
+sys:math(multo, 8, 100) then
+sys:math(set, 9, reg1) then
+sys:math(subto, 9, reg0) then
+sys:math(addto, 9, reg2) then
+sys:math(subto, 9, reg3) then
+sys:math(multo, 9, 100) then
+sys:math(set, 10, 0) then
+sys:math(set, 6, 0) then
+sys:when_le(9, 6) then sys:math(set, 10, 1) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then

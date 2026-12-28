@@ -1,0 +1,13 @@
+## 044 fs.unlink｜删除文件
+
+髓：fs.unlink：删除文件（模块 fs，对应 Windows API DeleteFileW）；参数：文件路径；返回：无；示例：fs.unlink("temp.txt")；用途：删除临时文件、清理数据。
+链：# 044 fs.unlink → 函数名 unlink → 所在模块 fs → 对应Windows API DeleteFileW → 功能 删除文件 → 参数 文件路径 → 返回值 无 → 示例代码 fs.unlink("temp.txt") → 来源文件 openclaw-connection.js → 用途 删除临时文件、清理数据
+判据：查 #044 条目是否给全原文所给字段：函数名 unlink；所在模块 fs；对应 Windows API DeleteFileW；功能 删除文件；参数、返回值、示例代码；来源文件 openclaw-connection.js；用途 删除临时文件、清理数据。
+钥：fs.unlink fs 删除文件 DeleteFileW
+界：只适用 #044 条目所记 fs.unlink 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:894-904
+抓时：2026-12-26T05:42:05.738Z
+骨谱：655dc2c5f73c2738
+层：L3
+批：代码程序-20261226-01

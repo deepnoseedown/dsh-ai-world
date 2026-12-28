@@ -1,0 +1,9 @@
+### 查
+| 需求 | 工具 |
+|---|---|
+| 一句话找公理 | wire_ask（走 _主题.json，回公理+一跳路径） |
+| 按标签 | wire_find |
+| 某格成员 / 实体在哪格 | wire_topology |
+| 孤立 / 体检 | wire_degree / wire_lens |
+| 某时刻 / 两版差异 | wire_history / wire_diff |
+| 原文 | wire_source |

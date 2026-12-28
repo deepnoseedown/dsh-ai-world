@@ -1,0 +1,5 @@
+## 壳网潜意识：systemPrompt.context
+髓：壳网旧忆不该只等人显式问，挂在每步系统提示组装口自动提线索。
+机制：index.js 注册 systemPrompt.context('ai-world-shell-recall')：text(context) 取本会话最后 user/message → 提词只读 shell_net.db recall top3 → 有命中注入短卡（无命中空串，同会话同 seq 只一次）→ 回写 hit＋0.05 strength。
+判据：样本「读东西太费 token」命中 top3 并回写 3 条（hit 0→1、strength 0.50→0.55）；不命中不写；不改世界日志。
+边界：只在工作区 cwd 会话生效；只写壳网缓存；改 index.js 需重载。

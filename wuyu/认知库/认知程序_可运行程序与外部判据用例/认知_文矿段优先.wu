@@ -1,0 +1,120 @@
+# 用途: 认知_文矿段优先 —— 信息摄取·文矿扫描器段优先级（不加权只按规则）：五词命中位 → P0/P1/P2/P3 + distinct数 + 跳过位
+# v: 1
+# 口径: 五词=髓 / 链或机制 / 判据 / 钥 / 界（各 0/1 位，不看次数；重复写髓不加分）；字数≤0 直接跳过；字数/层级不参与排序
+# 规则: P0(码0)=髓&链&(判据|钥)&界；P1(码1)=同P0但界=0；P2(码2)=髓&另有任一词(链/判据/钥/界)；P3(码3)=无髓；
+#       未归(码4)=髓=1 但其余四词全0（四条规则盖不住，单列不硬塞）；跳过时码=4 且 跳过位=1
+# in: 8 => reg0=段号（仅展示/由外骨骼排序）；reg1=字数；reg2=层级（不参与）；reg3=髓位；reg4=链/机制位；reg5=判据位；reg6=钥位；reg7=界位（各0/1）
+# out: 3 => reg8=档码（0=P0 1=P1 2=P2 3=P3 4=未归或跳过）；reg9=distinct命中词数（五个位的和）；reg10=跳过位（字数≤0→1）
+# 用例: 1,100,2,1,1,1,0,1 => 0,4,0
+# 用例: 1,100,2,1,1,0,1,1 => 0,4,0
+# 用例: 1,100,2,1,1,1,0,0 => 1,3,0
+# 用例: 1,100,2,1,0,0,0,1 => 2,2,0
+# 用例: 1,100,2,1,1,0,0,0 => 2,2,0
+# 用例: 1,100,2,0,1,1,1,1 => 3,4,0
+# 用例: 1,0,2,1,1,1,0,1 => 4,4,1
+# 用例: 1,100,2,1,0,0,0,0 => 4,1,0
+# check: P0 髓&链&(判据|钥)&界→码0；P1 同P0界=0→码1；P2 髓&其它任一→码2；P3 髓=0→码3；髓=1其余全0→码4；字数≤0→跳过1码4。distinct=五位和；同档排序由外骨骼做（distinct降序→段号升序），字数/层级权重0
+# 模式: call
+# 背景: 信息摄取助手 2026-12-18 文矿扫描器口径（世界 99160：攻略·摄取管道·文矿扫描器）；因吾语不能读原文字符串，五词位与字数/段号由外骨骼 sf_intake_scan 给出，本程序纯正定档
+# 寄存器: 先算完 code/distinct/skip；输出先 sys:result；末尾 contrast+置信折算+择高 触发轨迹（不再打印 RESULT）
+# 已知边界: 仅按 5 位掩码判，不看出现次数/字数/层级；同档最终排序由外骨骼按 distinct降序、段号升序做；「单髓其余全0」码4为规则空白单列，请判据方定名
+# 来源: 人工算
+# 来源说明: 按信息摄取助手 2026-12-18 文矿段优先口径手推（P0/P1/P2/P3 规则），不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+import 认知库/各骨细分专题力晶库/内观细库sssss then
+import 认知库/各骨细分专题力晶库/度量细库sssss then
+
+# 1 distinct = 五词位之和 → reg8
+sys:math(set, 8, reg3) then
+sys:math(addto, 8, reg4) then
+sys:math(addto, 8, reg5) then
+sys:math(addto, 8, reg6) then
+sys:math(addto, 8, reg7) then
+
+# 2 anyOther = clamp(链+判据+钥+界,0,1) → reg9；jk=clamp(判据+钥,0,1) → reg10
+sys:math(set, 9, reg4) then
+sys:math(addto, 9, reg5) then
+sys:math(addto, 9, reg6) then
+sys:math(addto, 9, reg7) then
+sys:clampreg(9, 0, 1, 9) then
+sys:math(set, 10, reg5) then
+sys:math(addto, 10, reg6) then
+sys:clampreg(10, 0, 1, 10) then
+
+# 3 skip = (字数<=0) → reg11 ； cmp 写 reg2（层级本来不参与，可作 scratch）
+sys:math(set, 11, reg1) then
+sys:math(set, 12, 0) then
+sys:cmp(2, reg11, reg12) then
+sys:math(set, 12, reg2) then
+sys:clampreg(12, 0, 1, 12) then
+sys:math(set, 11, 1) then
+sys:math(subto, 11, reg12) then
+
+# 4 p0 = 髓&链&jk&界 → reg12
+sys:math(set, 12, reg3) then
+sys:math(multo, 12, reg4) then
+sys:math(multo, 12, reg10) then
+sys:math(multo, 12, reg7) then
+
+# 5 p1 = 髓&链&jk&(1−界) → reg13
+sys:math(set, 13, 1) then
+sys:math(subto, 13, reg7) then
+sys:math(multo, 13, reg3) then
+sys:math(multo, 13, reg4) then
+sys:math(multo, 13, reg10) then
+
+# 6 p2 = 髓&anyOther&(1−p0)&(1−p1) → reg14
+sys:math(set, 14, reg3) then
+sys:math(multo, 14, reg9) then
+sys:math(set, 0, 1) then
+sys:math(subto, 0, reg12) then
+sys:math(multo, 14, reg0) then
+sys:math(set, 0, 1) then
+sys:math(subto, 0, reg13) then
+sys:math(multo, 14, reg0) then
+
+# 7 p3 = 1−髓 → reg15；unclass = 1−(p0+p1+p2+p3) → reg10
+sys:math(set, 15, 1) then
+sys:math(subto, 15, reg3) then
+sys:math(set, 9, reg12) then
+sys:math(addto, 9, reg13) then
+sys:math(addto, 9, reg14) then
+sys:math(addto, 9, reg15) then
+sys:math(set, 10, 1) then
+sys:math(subto, 10, reg9) then
+
+# 8 code = p1*1 + p2*2 + p3*3 + unclass*4 → reg9
+sys:math(set, 9, reg13) then
+sys:math(set, 0, reg14) then
+sys:math(multo, 0, 2) then
+sys:math(addto, 9, reg0) then
+sys:math(set, 0, reg15) then
+sys:math(multo, 0, 3) then
+sys:math(addto, 9, reg0) then
+sys:math(set, 0, reg10) then
+sys:math(multo, 0, 4) then
+sys:math(addto, 9, reg0) then
+
+# 9 若字数≤0（skip=1）则 code=4：code = code*(1−skip)+4*skip → reg9
+sys:math(set, 10, 1) then
+sys:math(subto, 10, reg11) then
+sys:math(multo, 9, reg10) then
+sys:math(set, 0, reg11) then
+sys:math(multo, 0, 4) then
+sys:math(addto, 9, reg0) then
+
+# 10 出参：8=档码 9=distinct 10=跳过位（先把 code 存 reg0）
+sys:math(set, 0, reg9) then
+sys:math(set, 9, reg8) then
+sys:math(set, 8, reg0) then
+sys:math(set, 10, reg11) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+
+# 11 认知层轨迹（不打印 RESULT；输出已在前）
+sys:contrast(reg8, reg9) then
+置信折算(reg8, reg9) then
+择高(reg8, reg9) then

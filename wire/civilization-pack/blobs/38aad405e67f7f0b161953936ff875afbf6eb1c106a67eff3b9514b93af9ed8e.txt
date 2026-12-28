@@ -1,0 +1,13 @@
+## 053 open（文件写入）｜打开/创建文件
+
+髓：open（文件写入）：打开/创建文件（模块 内置，对应 Windows API CreateFileW）；参数：路径、模式、编码；返回：文件对象；示例：with open("a.png","rb") as f: pass；用途：读取截图文件、转base64。
+链：# 053 open（文件写入） → 函数名 open → 所在模块 内置 → 对应Windows API CreateFileW → 功能 打开/创建文件 → 参数 路径、模式、编码 → 返回值 文件对象 → 示例代码 with open("a.png","rb") as f: pass → 来源文件 desktop_ctrl.py → 用途 读取截图文件、转base64
+判据：查 #053 条目是否给全原文所给字段：函数名 open；所在模块 内置；对应 Windows API CreateFileW；功能 打开/创建文件；参数、返回值、示例代码；来源文件 desktop_ctrl.py；用途 读取截图文件、转base64。
+钥：open（文件写入） 内置 打开/创建文件 CreateFileW
+界：只适用 #053 条目所记 open（文件写入） 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:1026-1036
+抓时：2026-12-26T05:42:05.738Z
+骨谱：12ea48f68d5e49fe
+层：L3
+批：代码程序-20261226-01

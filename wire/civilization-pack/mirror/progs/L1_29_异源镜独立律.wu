@@ -1,0 +1,19 @@
+痛苦 then
+# L1候选判据 section-1830f3dceda4 异源镜独立律
+# in: 1
+# out: 1
+# 输入: reg0=C 独立三条件满足数(0–3)
+# 阈值: C = 3 → 输出1(镜独立) · 否则0(被收编)
+# 例+: C=3 → 1
+# 例−: C=2 → 0
+# 用例: 3 => 1
+# 用例: 2 => 0
+# 用例: 0 => 0
+# 用例: 1 => 0
+# 用例: 4 => 0
+# 用法: sf_prove 在 晶:时 行后注入 reg0；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 1, 3) then
+sys:when_eq then sys:math(set, 8, 1) then
+sys:math(get, 8) then

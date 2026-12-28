@@ -1,0 +1,24 @@
+# 占用: 无
+四连诊断:
+sys:explore(file, #wave) then sys:shell_find(#amber) then sys:shell_find(#amber) then fuse then sys:shell_find(#amber) then sys:shell_find(#amber) then cross then sys:shell_find(#amber) then sys:shell_find(#amber) then confound then maybe then
+
+极限诊断:
+四连诊断(#wave, #amber) then sys:push(run, "echo 极限") then sys:push(run, "echo 极限") then 清心降浊 then maybe then 滋阴潜阳 then
+
+温阳化阴:
+sys:explore(file, #wave) then sys:weigh(time) then sys:leap then
+
+滋阴潜阳:
+sys:oscillate then sys:weigh(time) then sys:fuse then sys:crystallize(log, 自动潜阳) then
+
+平肝息风:
+sys:fuse_guard(2) then sys:weigh(time) then sys:oscillate then
+
+清心降浊:
+sys:fuse then sys:weigh(auto) then sys:weigh(time) then
+
+养心安神:
+sys:fuse then sys:weigh(time) then sys:oscillate then sys:crystallize(log, 自动安神) then
+
+补中益气:
+sys:weigh(time) then sys:oscillate then sys:crystallize(log, 自动补中) then

@@ -1,0 +1,13 @@
+## 五、宿主闸（2026-12-09 装，唯一开关）
+
+  `QIYUAN_DENY_OS`：未设/1 = 只禁桌面类（**默认**）｜2 = 再禁执行类（含 push(run)）｜3 = 再禁写盘类｜0 = 全放行
+  `QIYUAN_ALLOW_DESKTOP=1` 单独开桌面类。
+
+  闸装在三个点，不是每个原语各写一遍：
+    ① `syscall_exec()` 之前按 verb 判类（覆盖 file_*/run_command/screenshot/hotkey/mouse_* 等）
+    ② `system()` 宏包装（覆盖所有 shell 逃逸；`chcp`/`tasklist` 内部命令放行）
+    ③ `push(run/command)` 的 `CreateProcessW` 与剪贴板读/写各补一道
+
+  被拦输出：`[错误] 危险原语被宿主闸拦下: sys:<原语>（类别=…）` + 放行方法。
+  **已知缺口**（明说）：读盘类完全无闸（`explore` 能读 System32）；没有编译期剥离；没有按名白名单。
+  完整清单与缺口：`../危险原语清单sssss.txt`。

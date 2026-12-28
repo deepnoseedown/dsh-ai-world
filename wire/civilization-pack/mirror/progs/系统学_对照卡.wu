@@ -1,0 +1,42 @@
+# 用途: 系统学_对照卡 —— 两把尺并置：判定隐藏差/覆盖缺口/一致/盲区（只判差与缺口，不输出推荐）
+# v: 1
+# in: 4
+# out: 4
+# 界: 入 reg0=尺A适用位(0/1) reg1=尺B适用位(0/1) reg2=尺A判定 reg3=尺B判定；出 reg8=隐藏差位(两尺都可判且判定不同) reg9=覆盖缺口位(恰一尺可判) reg10=一致位(两尺都可判且判定同) reg11=盲区位(两尺都不可判)；推荐位恒空（本程序不输出）
+# check: 两者都适用: same→一致, 不同→隐藏差；恰一尺适用→覆盖缺口；都不适用→盲区
+# 来源: 人工算——对照卡问答（两尺并置；一尺判一尺判不了=覆盖缺口/第三尺信号；两尺判不同=隐藏差）；L0 操作化
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+# both applicable
+sys:math(set, 15, reg0) then
+sys:math(multo, 15, reg1) then
+# diff & same
+sys:math(set, 14, reg2) then
+sys:math(subto, 14, reg3) then
+sys:math(set, 6, 0) then
+sys:math(set, 7, 0) then
+sys:when_eq(14, 6) then sys:math(set, 7, 1) then
+# 8 hidden diff = both * (1 - same)
+sys:math(set, 8, 1) then
+sys:math(subto, 8, reg7) then
+sys:math(multo, 8, reg15) then
+# 10 consistent = both * same
+sys:math(set, 10, reg15) then
+sys:math(multo, 10, reg7) then
+# 9 coverage gap = a + b - 2*both
+sys:math(set, 9, reg0) then
+sys:math(addto, 9, reg1) then
+sys:math(set, 12, reg15) then
+sys:math(addto, 12, reg15) then
+sys:math(subto, 9, reg12) then
+# 11 blind = (1-a)*(1-b)
+sys:math(set, 13, 1) then
+sys:math(subto, 13, reg0) then
+sys:math(set, 11, 1) then
+sys:math(subto, 11, reg1) then
+sys:math(multo, 11, reg13) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then

@@ -1,0 +1,17 @@
+# 用途: 光脑_分束器_两级 —— 50:50 两级级联，4 路各 a/2
+# v: 1
+# in: 2 => reg0=re，reg1=im
+# out: 8 => 4 路 (re,im)，每路 a/2
+# 来源: 人工算（工位1_lead16 2026-12-21 分束器两级级联）
+痛苦 then
+晶:时(爆,999) then
+sys:math(set,8,reg0) then
+sys:math(multo,8,0.5) then
+sys:math(set,9,reg1) then
+sys:math(multo,9,0.5) then
+sys:math(set,10,reg8) then
+sys:math(set,11,reg9) then
+sys:math(set,12,reg8) then
+sys:math(set,13,reg9) then
+sys:math(set,14,reg8) then
+sys:math(set,15,reg9) then

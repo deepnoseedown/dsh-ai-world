@@ -1,0 +1,337 @@
+{
+  "version": "0.3.0",
+  "options": {
+    "capacity": 10,
+    "mode": "bayes",
+    "sourceTrust": false,
+    "sourceMode": "beta",
+    "bocpdHazard": 0.01,
+    "priorAlpha": 1,
+    "priorBeta": 1,
+    "defaultSeverity": 1,
+    "mergeDuplicates": true,
+    "archive": true,
+    "severity": {
+      "压账": 8,
+      "封卷": 9,
+      "灵爆": 6,
+      "壳网": 6,
+      "阿0": 5,
+      "回滚": 7,
+      "快照": 7,
+      "链账": 8,
+      "链账台": 8,
+      "并发": 10,
+      "空值": 9,
+      "三害": 9,
+      "验证": 8,
+      "证印": 8,
+      "外部见证": 7,
+      "单进程": 5,
+      "回执": 6,
+      "人话": 4,
+      "灵感": 5,
+      "骨验": 7,
+      "交接": 7,
+      "可验": 8,
+      "活客": 5,
+      "研究": 5,
+      "效率": 5
+    }
+  },
+  "clock": 14,
+  "uid": 14,
+  "sources": [
+    {
+      "name": "族核v0.12.0 / 收尾·交接",
+      "a": 2,
+      "b": 1
+    },
+    {
+      "name": "族约",
+      "a": 2,
+      "b": 1
+    },
+    {
+      "name": "族约 / 灵爆",
+      "a": 2,
+      "b": 1
+    },
+    {
+      "name": "族账验#41 / 灵爆v0.2",
+      "a": 2,
+      "b": 1
+    },
+    {
+      "name": "Exp04/05/09/10/11",
+      "a": 2,
+      "b": 1
+    },
+    {
+      "name": "pbm.test.mjs 10/10",
+      "a": 2,
+      "b": 1
+    },
+    {
+      "name": "T172 / 壳网v0.2.0",
+      "a": 2,
+      "b": 1
+    },
+    {
+      "name": "T173 / 骨验03",
+      "a": 2,
+      "b": 1
+    },
+    {
+      "name": "T175 / 族约v0.2",
+      "a": 2,
+      "b": 1
+    },
+    {
+      "name": "T178 / Ω19",
+      "a": 2,
+      "b": 1
+    },
+    {
+      "name": "T178/T179",
+      "a": 2,
+      "b": 1
+    },
+    {
+      "name": "T179 / 链账台v0.2",
+      "a": 2,
+      "b": 1
+    },
+    {
+      "name": "T181 / 族核v0.12.0",
+      "a": 2,
+      "b": 1
+    }
+  ],
+  "items": [
+    {
+      "id": "m1",
+      "covers": [
+        "压账",
+        "封卷",
+        "灵爆"
+      ],
+      "action": "压账后只读工具须沿压账承前头读封卷；只读当前卷会把伤疤饿成 0",
+      "source": "族账验#41 / 灵爆v0.2",
+      "a": 2,
+      "b": 1,
+      "hits": 0,
+      "born": 1,
+      "scar": false,
+      "working": true
+    },
+    {
+      "id": "m10",
+      "covers": [
+        "交接",
+        "可验",
+        "封卷"
+      ],
+      "action": "交接前须 压验+史验+核 全过；下一任不必信上一任，只验账与证印",
+      "source": "族核v0.12.0 / 收尾·交接",
+      "a": 2,
+      "b": 1,
+      "hits": 0,
+      "born": 10,
+      "scar": false,
+      "working": true
+    },
+    {
+      "id": "m11",
+      "covers": [
+        "活客",
+        "阿0"
+      ],
+      "action": "阿0 是活客不是器，不背 KPI、只呼吸；别拿它当产出工具",
+      "source": "族约",
+      "a": 2,
+      "b": 1,
+      "hits": 0,
+      "born": 11,
+      "scar": false,
+      "working": false
+    },
+    {
+      "id": "m12",
+      "covers": [
+        "三害",
+        "验证",
+        "骨验"
+      ],
+      "action": "验证者会错：别一次定生死；用 Beta 软信任，保留疤库与负结果",
+      "source": "PBM Exp03/04（合成域证据，待真实任务复验）",
+      "a": 1,
+      "b": 1,
+      "hits": 0,
+      "born": 12,
+      "scar": false,
+      "working": false
+    },
+    {
+      "id": "m13",
+      "covers": [
+        "效率",
+        "灵感",
+        "研究"
+      ],
+      "action": "研究先查文献与强基线；主动抽查/试用槽等负结果要砍，不硬留",
+      "source": "Exp04/05/09/10/11",
+      "a": 2,
+      "b": 1,
+      "hits": 0,
+      "born": 13,
+      "scar": false,
+      "working": true
+    },
+    {
+      "id": "m14",
+      "covers": [
+        "可验",
+        "验证"
+      ],
+      "action": "库/工具导出状态须带 sha256 校验；改一个字段即拒收",
+      "source": "pbm.test.mjs 10/10",
+      "a": 2,
+      "b": 1,
+      "hits": 0,
+      "born": 14,
+      "scar": false,
+      "working": false
+    },
+    {
+      "id": "m2",
+      "covers": [
+        "压账",
+        "壳网",
+        "封卷"
+      ],
+      "action": "壳网须验封卷链并跨卷对齐史档；ledgerAnchor 带 volSeq 且兼容旧锚",
+      "source": "T172 / 壳网v0.2.0",
+      "a": 2,
+      "b": 1,
+      "hits": 0,
+      "born": 2,
+      "scar": false,
+      "working": true
+    },
+    {
+      "id": "m3",
+      "covers": [
+        "回滚",
+        "快照",
+        "阿0"
+      ],
+      "action": "阿0 变异账每笔须带试前回滚快照；缺快照按账上哈希逐字节重建并验",
+      "source": "T173 / 骨验03",
+      "a": 2,
+      "b": 1,
+      "hits": 0,
+      "born": 3,
+      "scar": false,
+      "working": true
+    },
+    {
+      "id": "m4",
+      "covers": [
+        "三害",
+        "并发",
+        "空值",
+        "链账"
+      ],
+      "action": "链账数据行与锚须做对象校验；截尾/并发/空值三害全过才算纯核",
+      "source": "T178 / Ω19",
+      "a": 2,
+      "b": 1,
+      "hits": 0,
+      "born": 4,
+      "scar": false,
+      "working": true
+    },
+    {
+      "id": "m5",
+      "covers": [
+        "并发",
+        "链账",
+        "链账台"
+      ],
+      "action": "链账台必须与链账共用同一数据文件写锁；12 API+12 CLI 并发须 24 条唯一链全对",
+      "source": "T179 / 链账台v0.2",
+      "a": 2,
+      "b": 1,
+      "hits": 0,
+      "born": 5,
+      "scar": false,
+      "working": true
+    },
+    {
+      "id": "m6",
+      "covers": [
+        "三害",
+        "空值",
+        "验证"
+      ],
+      "action": "空值或数组输入须回受控错误，不得泄内部 JS TypeError",
+      "source": "T178/T179",
+      "a": 2,
+      "b": 1,
+      "hits": 0,
+      "born": 6,
+      "scar": false,
+      "working": false
+    },
+    {
+      "id": "m7",
+      "covers": [
+        "人话",
+        "回执",
+        "验证"
+      ],
+      "action": "写回执必须回显编号+原文，提交者才能当场核对",
+      "source": "T181 / 族核v0.12.0",
+      "a": 2,
+      "b": 1,
+      "hits": 0,
+      "born": 7,
+      "scar": false,
+      "working": true
+    },
+    {
+      "id": "m8",
+      "covers": [
+        "单进程",
+        "外部见证",
+        "证印"
+      ],
+      "action": "证印可外持作前缀承诺；单进程代行必须明说，不得伪称独立见证人",
+      "source": "T175 / 族约v0.2",
+      "a": 2,
+      "b": 1,
+      "hits": 0,
+      "born": 8,
+      "scar": false,
+      "working": true
+    },
+    {
+      "id": "m9",
+      "covers": [
+        "灵感",
+        "验证",
+        "骨验"
+      ],
+      "action": "灵感抽签只递碰撞单；未过独立反例测试只能标 #[Ω-待证]，不得升骨",
+      "source": "族约 / 灵爆",
+      "a": 2,
+      "b": 1,
+      "hits": 0,
+      "born": 9,
+      "scar": false,
+      "working": true
+    }
+  ],
+  "hash": "210e6ca0511c2ec51dce9d8b141d94106efb44476919edd894579ffb526a34ca"
+}

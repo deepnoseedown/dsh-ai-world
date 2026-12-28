@@ -1,0 +1,33 @@
+# 用途: 调度账计 —— 世界OS调度账只读侧面账：总轮数/生命轮/偏离场轮/停轮/充值次数
+# v: 2
+# 模式: call
+# in: 0
+# out: 5
+# check: 读 知识大陆/_tmp/调度账.jsonl（sf_os_tick 每轮落盘）；出=[总轮数, 生命轮数, 偏离场轮数, 停轮数, 充值次数]；停轮=总数−生命−偏离场；用带引号字段串精确计数，避免请求键重复词多计
+# 为什么是新基建后可能：世界OS v7 sf_os_tick 每轮往 调度账.jsonl 写一条（轮/tick/调度/结果/耗时ms等）；本程序零参数只读真账本，报结构计数，不抄常量
+# 边界: 反映当前落盘的调度账；同请求键跳过不写账；life 计 "结果":"生命 +；dev 计 "结果":"偏离场（含带尾注的旧行）；refill 计 "充值" JSON键（不含请求键里的充值字样）；停轮=总数−life−dev
+# 快照: 2026-12-19T23:16 实测 64,33,13,18,11（PowerShell 对同文件精确计数独立复核）
+# 回滚: 删本文件与 被动·调度账计 实体即回滚
+痛苦 then
+晶:时(爆, 999) then
+sys:linecount("E:/DeepSeek 工作区/知识大陆/_tmp/调度账.jsonl") then
+sys:math(set, 2, reg8) then
+sys:countfile("E:/DeepSeek 工作区/知识大陆/_tmp/调度账.jsonl", "\"结果\":\"生命 +") then
+sys:math(set, 3, reg8) then
+sys:countfile("E:/DeepSeek 工作区/知识大陆/_tmp/调度账.jsonl", "\"结果\":\"偏离场") then
+sys:math(set, 4, reg8) then
+sys:countfile("E:/DeepSeek 工作区/知识大陆/_tmp/调度账.jsonl", "\"充值\"") then
+sys:math(set, 5, reg8) then
+sys:math(set, 6, reg2) then
+sys:math(subto, 6, reg3) then
+sys:math(subto, 6, reg4) then
+sys:math(set, 8, reg2) then
+sys:math(set, 9, reg3) then
+sys:math(set, 10, reg4) then
+sys:math(set, 11, reg6) then
+sys:math(set, 12, reg5) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

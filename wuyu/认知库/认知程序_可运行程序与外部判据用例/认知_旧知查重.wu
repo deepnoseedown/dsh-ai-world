@@ -1,0 +1,88 @@
+# 用途: 认知_旧知查重 —— 写新知识前先问壳网：宽词与窄词两路旧知检索，命中数与重复阈值比，给出达阈位与热级；再用认知动作固化结论
+# v: 1
+# 模式: run
+# in: 0
+# out: 7
+# 用例: 宽词认知/窄词认知程序_可运行程序与外部判据用例/阈值5/宽词达阈/窄词达阈/宽词热级/窄词热级 => 36,0,5,1,0,3,1（2026-12-17 实测；壳网节点随运行增长命中数会变，以当次最后 7 条 [RESULT] 为准）
+# 来源: 普查 cognitive_migration_survey.md Top2 缺口 G2「旧知检索/查重/热度」（覆盖 前哨_改码前、前哨_派活前、前哨_写纪前、查壳网、热回写）；本程序按 G2 新领域示范写。lib-grow 的 P0 力晶（回读旧/较昔量/验留存/问旧知）已于 2026-12-17 02:05 后注册进认知库sssss.wu，本程序用中文名 问旧知 承担旧知检索与命中计数（体内调 sys:recall + sys:shell_count）；阈值沿用 热回写 的 2/6 两档与 5 作重复阈。
+# check: 出=[宽词命中数, 窄词命中数, 重复阈值, 宽词达阈位, 窄词达阈位, 宽词热级, 窄词热级]。达阈位=1 当命中≥阈值(5)，等价于 4<命中；热级：命中<2 冷1，2–5 温2，≥6 热3（逆着判：先设3，命中<6 退2，命中<2 退1）。宽词=认知、窄词=认知程序，词槽写死在 问旧知 的调用实参里（吾语字符串进不了寄存器，改词要同步改两处调用）。注：问旧知 自身会先回显 2 条 [RESULT]（两词命中数），本程序最终出参是最后 7 条 [RESULT]。
+#
+# ── 这是什么认知程序（新领域：旧知检索/查重）──
+#   不是把壳网内容搬出来，是回答「这个题目以前有人想过没有、旧知有多热、算不算重复候选」。
+#   检索层（新力晶，中文名）：问旧知(词, 3) 体内调 sys:recall 取前 3 条旧知 + sys:shell_count 取字面命中数（落 reg8）；本程序另用直接七夸克原语固化结论。
+#   两路口径：宽词「认知」看领域热度（命中多）；窄词「认知程序」看精确标题是否已入库（命中少/0）。
+#   认知层（认知库sssss 现有力晶，不依赖 lib-grow 新力晶）：看一眼/看判/称记/固一枚 —— 检索之后对认知库做看/较/称/固，把结论固化；
+#   原语层（直接七夸克）：sys:explore / sys:contrast / sys:weigh / sys:crystallize；
+#   语法符（全中文书写）：然后；交替（oscillate，检索前重置呼吸相位）；升（up，加压聚焦）；降（down，固化后降压收束）；
+#   五维参数：看一眼 自带 fluctuation,space_domain,chain,pulse 预设（库内定义，不改库），实跑只读前 511 字节（节流生效）。
+#   边界：recall 命中数随壳网增长会变，以当次 [RESULT] 为准；本程序只读壳网并固化两条审计记录，不写世界实体、不回写标签。
+#
+# 回滚: 新建文件，删 progs/认知_旧知查重.wu 即回滚；未改任何已有文件、未改认知库、未写世界实体。
+导入 认知库sssss 然后
+痛苦 然后
+# ═══════ 一 · 旧知检索（先问后写）与重复阈值 ═══════
+问旧知(认知, 3) 然后
+sys:math(set, 5, reg8) 然后
+问旧知(认知程序, 3) 然后
+sys:math(set, 6, reg8) 然后
+# 达阈位（阈值5）：4<命中 ⇒ 命中≥5
+sys:math(set, 11, 0) 然后
+sys:math(set, 0, 4) 然后
+sys:math(set, 1, reg5) 然后
+sys:when_lt 然后 sys:math(set, 11, 1) 然后
+sys:math(set, 12, 0) 然后
+sys:math(set, 0, 4) 然后
+sys:math(set, 1, reg6) 然后
+sys:when_lt 然后 sys:math(set, 12, 1) 然后
+# 宽词热级：先设1，命中>1 升2，命中>5 升3（6及以上为热）
+sys:math(set, 13, 1) 然后
+sys:math(set, 0, 1) 然后
+sys:math(set, 1, reg5) 然后
+sys:when_lt 然后 sys:math(set, 13, 2) 然后
+sys:math(set, 0, 5) 然后
+sys:math(set, 1, reg5) 然后
+sys:when_lt 然后 sys:math(set, 13, 3) 然后
+# 窄词热级
+sys:math(set, 14, 1) 然后
+sys:math(set, 0, 1) 然后
+sys:math(set, 1, reg6) 然后
+sys:when_lt 然后 sys:math(set, 14, 2) 然后
+sys:math(set, 0, 5) 然后
+sys:math(set, 1, reg6) 然后
+sys:when_lt 然后 sys:math(set, 14, 3) 然后
+# 出参先摆进 reg8..reg14（认知力晶实跑验证不冲这些寄存器）
+sys:math(set, 8, reg5) 然后
+sys:math(set, 9, reg6) 然后
+sys:math(set, 10, 5) 然后
+# ═══════ 二 · 认知层：检索之后固化结论（现有力晶） ═══════
+看一眼(D:/bianyiqi/各种库sss/认知库sssss.wu) 然后
+交替 然后
+升 然后
+看判(D:/bianyiqi/各种库sss/认知库sssss.wu, E:/DeepSeek 工作区/知识大陆/progs/前哨_改码前.wu) 然后
+称记(D:/bianyiqi/各种库sss/认知库sssss.wu, E:/DeepSeek 工作区/知识大陆/progs/前哨_改码前.wu) 然后
+# ═══════ 三 · 直接七夸克原语：同址复看、复较、量时、再凝一条审计记录 ═══════
+sys:explore(D:/bianyiqi/各种库sss/认知库sssss.wu) 然后
+sys:contrast(D:/bianyiqi/各种库sss/认知库sssss.wu, E:/DeepSeek 工作区/知识大陆/progs/前哨_改码前.wu) 然后
+sys:weigh(time) 然后
+sys:crystallize(log, 认知_旧知查重_结论已凝) 然后
+固一枚(认知_旧知查重_完成) 然后
+降 然后
+# ── 人可读回执 ──
+sys:console_print(== 认知_旧知查重 ==) 然后
+sys:console_print(宽词命中/窄词命中/阈值/宽词达阈位/窄词达阈位/宽词热级/窄词热级) 然后
+sys:printnum(reg8) 然后
+sys:printnum(reg9) 然后
+sys:printnum(reg10) 然后
+sys:printnum(reg11) 然后
+sys:printnum(reg12) 然后
+sys:printnum(reg13) 然后
+sys:printnum(reg14) 然后
+sys:console_print(宽词=认知 窄词=认知程序 阈值5 达阈1=重复候选; 热级 冷1 温2 热3) 然后
+# ── 机可读出参（reg8..reg14，共 7 个）──
+sys:result(reg8) 然后
+sys:result(reg9) 然后
+sys:result(reg10) 然后
+sys:result(reg11) 然后
+sys:result(reg12) 然后
+sys:result(reg13) 然后
+sys:result(reg14)

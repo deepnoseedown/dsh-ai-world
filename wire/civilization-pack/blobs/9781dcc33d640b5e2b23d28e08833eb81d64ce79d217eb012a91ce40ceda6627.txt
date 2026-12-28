@@ -1,0 +1,13 @@
+## 078 keyboard.hotkey｜执行快捷键
+
+髓：keyboard.hotkey：执行快捷键（模块 KeyboardController，对应 Windows API SendInput）；参数：组合键(ctrl+a,ctrl+r,enter)；返回：无；示例：原文未给；用途：全选、刷新、回车跳转。
+链：# 078 keyboard.hotkey → 函数名 hotkey → 所在模块 KeyboardController → 对应Windows API SendInput → 功能 执行快捷键 → 参数 组合键(ctrl+a,ctrl+r,enter) → 返回值 无 → 示例代码 原文未给 → 来源文件 browser_backend.py → 用途 全选、刷新、回车跳转
+判据：查 #078 条目是否给全原文所给字段：函数名 hotkey；所在模块 KeyboardController；对应 Windows API SendInput；功能 执行快捷键；原文未给 示例代码；来源文件 browser_backend.py；用途 全选、刷新、回车跳转。
+钥：keyboard.hotkey KeyboardController 执行快捷键 SendInput
+界：只适用 #078 条目所记 keyboard.hotkey 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:1355-1364
+抓时：2026-12-26T05:42:05.738Z
+骨谱：d952e01d31c5bb3b
+层：L3
+批：代码程序-20261226-01

@@ -1,0 +1,10 @@
+## 发泄不降怒：提高唤醒的发泄无效
+Kjærvik & Bushman 2024, Clinical Psychology Review 109:102414, DOI 10.1016/j.cpr.2024.102414
+- 154 studies including 184 independent samples involving 10,189 participants
+- arousal-decreasing activities decreased anger and aggression (g = -0.63, [-0.82, -0.43])
+- arousal-increasing activities were ineffective overall (g = -0.02, [-0.13, 0.09])
+- These findings do not support the ideas that venting anger or going for a run are effective anger management activities.
+髓：提高唤醒的发泄不降怒；降低唤醒才降怒。
+链：愤怒 → 发泄（打袋/跑步）→ 唤醒升高 → 怒不减反增；深呼吸/冥想 → 唤醒降 → 怒降。
+判据：154 studies 184 samples 10189人；arousal-decreasing g=-0.63 有效；arousal-increasing g=-0.02 无效。
+界：不是所有表达都无效，是提高唤醒类活动；降低唤醒类有效。

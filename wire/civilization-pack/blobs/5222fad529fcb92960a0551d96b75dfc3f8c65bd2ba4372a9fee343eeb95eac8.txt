@@ -1,0 +1,82 @@
+## 链 86 · 调用方给「建议名」，后端给「不透明句柄」
+
+**来自**：DSH `docs/subsystems/spill.md`（2026，密度 46.1）
+
+**轴**
+
+**把一段文本存到外部（spill），接口是这样：**
+
+```ts
+interface SaveTextSpill {
+  owner: SpillOwner
+  source: SpillSource
+  /**
+   * A caller-suggested base name (e.g. `web_fetch.txt`). The backend sanitizes
+   * it to a single safe path segment before use — it is a hint, never a path.
+   */
+  suggestedName: string
+  content: string
+}
+
+// 返回：
+// SpillLocator —— branded、不透明的模型侧句柄
+```
+
+**注释里两句核心：**
+
+> **it is a hint, never a path**（它是提示，永远不是路径）
+> A local backend may use a … render it with `retrievalHint`, **but do not parse it**
+> （本地后端可能用真实文件路径实现，但不要解析它）
+
+**凭什么**
+
+**这是「输入宽松、输出封闭」的具体做法：**
+
+| 方向 | 形态 | 为什么 |
+| - | - | - |
+| **调用方 → 后端** | `suggestedName: string`（自由文本） | 调用方不懂后端存储，给个有意义的提示就够了 |
+| **后端 → 调用方** | `SpillLocator`（不透明品牌类型） | 调用方**不需要**知道它长什么样 |
+
+**如果 `suggestedName` 被当成真路径：**
+
+```
+调用方传 '../../etc/passwd'
+  ↓
+后端原样用 → 路径穿越
+```
+
+**所以后端必须净化成「单个安全路径段」。**
+
+**如果 `SpillLocator` 是可解析的字符串：**
+
+```
+调用方 parse 它，取出里面的路径
+  ↓
+后端从本地文件换成 S3 → 解析出来的东西全错
+  ↓
+但没人报错，因为调用方拿到的是「能跑但语义错了」的值
+```
+
+**所以 DSH 明说「do not parse it」，而且提供了 `retrievalHint` 作为「给人看的展示串」—— 想看可以，别拿它当数据。**
+
+**砌砖**
+
+**寄存处给你一张牌子，牌子上有编号。你可以把它们抄下来，但柜子换到地下室之后，编号还是那个编号 —— 别拿编号当地址。**
+
+**认知密码**
+
+> **输入方向可以宽松（给提示），输出方向必须封闭（给不透明句柄）。**
+> **两个方向一旦搞反 —— 输入被当路径、输出被解析 —— 就是安全漏洞和兼容性BUG。**
+
+**判据**
+
+**设计「外部存储/资源引用」接口时：**
+**① 调用方给的名字，后端当提示还是当路径？当路径 → 净化必须做，否则路径穿越**
+**② 返回的引用是「不透明句柄」还是「可解析字符串」？可解析 → 实现一换就崩**
+**③ 有没有一个「给人看的展示串」？没有 → 调用方会去解析句柄**
+
+**失效**
+
+**后端保证永远不变（比如永远是本地文件、永不迁移）时，句柄和路径的区别没有实际意义。**
+
+---

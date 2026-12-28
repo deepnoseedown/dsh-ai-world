@@ -1,0 +1,56 @@
+### 视角一：他做了什么
+
+**问题**
+多个读者 + 一个写者，写者要知道「哪些页没人看了」。最直接的做法：写者精确知道每个读者的进度。
+
+**精确的做法需要**：写者加锁去读读者表 → **读读者表本身又要竞争**。
+
+**他的做法**
+
+```c
+/* The lock table is constructed such that reader slots are aligned with the
+ * processor's cache line size. Any slot is only ever used by one thread.
+ * This alignment guarantees that there will be no contention or cache
+ * thrashing as threads update their own slot info, and also eliminates
+ * any need for locking when accessing a slot.
+ *
+ * A writer thread will scan every slot in the table to determine the oldest
+ * outstanding reader transaction. ... The writer doesn't use any locks when
+ * scanning this table. This means that there's no guarantee that the writer
+ * will see the most up-to-date reader info, but that's not required for
+ * correct operation - all we need is to know the upper bound on the oldest
+ * reader, we don't care at all about the newest reader. So the only
+ * consequence of reading stale information here is that old pages might hang
+ * around a while longer before being reclaimed. That's actually good anyway,
+ * because the longer we delay reclaiming old pages, the more likely it is
+ * that a string of contiguous pages can be found after coalescing old pages
+ * from many old transactions together.
+ */
+#define DEFAULT_READERS	126
+#define CACHELINE	64
+```
+
+**三件事：**
+
+1. **每个读者槽对齐到 CPU 缓存行**（64 字节）→ 一个槽只被一个线程写 → **无竞争、无缓存抖动、不需要锁**
+2. **写者扫读者表时不加锁** → 可能读到旧信息
+3. **但旧信息不影响正确性** → 因为**只需要「最老读者的上界」，完全不需要知道最新读者**
+
+**凭什么这样想是对的**
+
+**关键在「只需要上界」这一步。**
+
+```
+精确要求：读者 A 在 tx=100，B 在 tx=50，C 在 tx=30
+          ↓
+真实需求：只要知道「还有人在 30 之前」，就够决定「tx<30 的页可回收」
+```
+
+**回收的动作只依赖「最老的那个」，不依赖其余任何一个。**
+
+**读到旧信息，最坏后果是「某个读者已经前进到 80 了，但写者以为它还在 30」→ 少回收一些页。**
+
+**少回收 = 保守 = 安全。**
+
+**反例**
+加锁读读者表。**读者每前进一步都要写一个共享结构，所有读者争同一把锁。** 那正是 copy-on-write 想避免的。

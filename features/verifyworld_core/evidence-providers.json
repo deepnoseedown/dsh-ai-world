@@ -1,0 +1,130 @@
+{
+  "version": "0.1",
+  "updatePolicy": "注册表只读元数据；新增源先登记为 trial，外部代码必须过准入闸，不得自动执行或写世界。",
+  "contract": {
+    "required": ["id", "name", "kind", "stage", "appliesTo", "input", "output", "status", "match", "limitations"],
+    "kinds": ["builtin-adapter", "wuyu-program", "local-adapter", "external-adapter"],
+    "status": ["active", "trial", "disabled"],
+    "stages": ["resolution", "evidence", "adjudication", "provenance", "calibration"],
+    "rule": "source may supply evidence only; never truth; never write world; external code requires license/hash/sandbox/cases admission"
+  },
+  "providers": [
+    {
+      "id": "wire_ask",
+      "name": "问世界召回",
+      "kind": "builtin-adapter",
+      "stage": "resolution",
+      "appliesTo": ["claim"],
+      "input": {"问": "一句 claim", "limit": "候选数", "dir": "世界目录"},
+      "output": "候选短卡（id/name/answer/why/ref/验级）",
+      "status": "active",
+      "match": ["wire_ask"],
+      "limitations": "只有候选；词面/主题召回可能偏，不等同于证据判决"
+    },
+    {
+      "id": "sf_verdict",
+      "name": "凭什么算对（五类证据裁决）",
+      "kind": "builtin-adapter",
+      "stage": "evidence",
+      "appliesTo": ["entity", "program"],
+      "input": {"实体": "实体 id/标签", "dir": "世界目录"},
+      "output": "用例/验:n/链依据/出处/入链 + verdict + gaps",
+      "status": "active",
+      "match": ["sf_verdict", "standing"],
+      "limitations": "只判证据充分度，不判真假；部分字段是待补强项而非无效"
+    },
+    {
+      "id": "sf_prove",
+      "name": "程序外部用例真跑",
+      "kind": "builtin-adapter",
+      "stage": "evidence",
+      "appliesTo": ["program"],
+      "input": {"程序": "progs 程序名", "dir": "世界目录", "root": "吾语库根"},
+      "output": "对/一致/反例数/反例明细/来源/有旁证",
+      "status": "active",
+      "match": ["sf_prove"],
+      "limitations": "只对 app-* 自动跑；依赖外部 cases 与来源头"
+    },
+    {
+      "id": "sf_provenance",
+      "name": "外部用例来源普查",
+      "kind": "builtin-adapter",
+      "stage": "provenance",
+      "appliesTo": ["program"],
+      "input": {"只看含": "程序名片段", "dir": "世界目录"},
+      "output": "有旁证/孤证/孤证率/来源分布",
+      "status": "active",
+      "match": ["sf_provenance"],
+      "limitations": "只读文件头；程序盒自动跑，非盒未跑"
+    },
+    {
+      "id": "sf_attest_audit",
+      "name": "同人冒充交叉审验",
+      "kind": "builtin-adapter",
+      "stage": "evidence",
+      "appliesTo": ["entity"],
+      "input": {"dir": "世界目录", "样例": "抽查条数"},
+      "output": "可疑总数/可疑样例/是否同人变体",
+      "status": "active",
+      "match": ["sf_attest_audit"],
+      "limitations": "只在验:n mask 含跨人配对位时触发；可疑只降保守判决"
+    },
+    {
+      "id": "sf_calibration",
+      "name": "把握校准",
+      "kind": "builtin-adapter",
+      "stage": "calibration",
+      "appliesTo": ["entity"],
+      "input": {"dir": "世界目录"},
+      "output": "样本数/自报把握率/实际命中率/偏差/Brier/结论",
+      "status": "active",
+      "match": ["sf_calibration"],
+      "limitations": "世界无自报把握×命中历史时如实缺[未]（样本0），不编数"
+    },
+    {
+      "id": "认知_弃权闸",
+      "name": "吾语元认知三态闸",
+      "kind": "wuyu-program",
+      "stage": "resolution",
+      "appliesTo": ["claim"],
+      "input": ["top1分", "top2分", "覆盖%", "minScore", "minCov", "minGap"],
+      "output": "裁决D(弃权/追问/回答) + 置信缺口 + 覆盖缺口 + 原因码",
+      "status": "active",
+      "match": ["认知_弃权闸"],
+      "limitations": "只看给定读数；不看分数体系是否整体偏；阈值由调用方给"
+    },
+    {
+      "id": "认知_证据合议裁决",
+      "name": "吾语三路有符号证据合议",
+      "kind": "wuyu-program",
+      "stage": "adjudication",
+      "appliesTo": ["entity", "claim"],
+      "input": ["s1", "s2", "s3", "w1", "w2", "w3"],
+      "output": "净分S/支持质量P/反对质量N/有效源数n/平衡度B/裁决(不足/支持/反对/冲突悬置)",
+      "status": "active",
+      "match": ["认知_证据合议裁决"],
+      "limitations": "s/w 目前是明示映射；看方向/平衡，不替代 sf_verdict 证成门槛；校准样本不足时因子=1"
+    },
+    {
+      "id": "toposort_cycle",
+      "name": "succeeds 链环检测（MIT toposort 试点）",
+      "kind": "external-adapter",
+      "stage": "evidence",
+      "appliesTo": ["entity"],
+      "input": {"实体": "实体 id", "dir": "世界目录"},
+      "output": "是否有 succeeds 可达环（Cyclic dependency）",
+      "status": "trial",
+      "match": ["toposort_cycle"],
+      "limitations": "只查 succeeds 链有没有环；不判知识真假，未提升为主判决，仅 trial 观察",
+      "admission": {
+        "license": "MIT",
+        "sourceUrl": "https://unpkg.com/toposort@1.0.7/index.js",
+        "sourceHash": "762e26b571d8267e3ddf43b6c61c666fd5dfc12b137c341093033447c8ab2e8a",
+        "sandbox": true,
+        "writesWorld": false,
+        "network": false,
+        "tests": {"cases": 3, "passed": 3}
+      }
+    }
+  ]
+}

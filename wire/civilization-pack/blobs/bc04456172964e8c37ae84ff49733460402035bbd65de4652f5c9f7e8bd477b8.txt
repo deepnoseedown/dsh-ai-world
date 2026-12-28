@@ -1,0 +1,12 @@
+## 认知链110·进程结果只给「事实」，不给「归类」
+
+髓：**下层只交「事实」，不交「归类」**——因为归类需要的信息，往往只有上层才有
+链：`{ exitCode: number | null（从信号死的为 null）, signal: NodeJS.Signals | null（正常退出为 null） }`——两个字段都是**客观事实**；`Deliberately carries NO timeout or cancellation classification ... and NO output`；正常结束 `exitCode=0, signal=null` 谁都行｜调用方取消 `signal='SIGTERM'` **只有调用方知道它发过**｜超时 `signal='SIGTERM'`——**和取消一模一样**，只有调用方知道它的 deadline｜崩了 `exitCode=139`/`SIGSEGV` 谁都行；`SIGTERM` 无法区分「取消」还是「超时」⟹ 服务方只能猜 `'cancelled-or-timeout'`；而调用方自己知道:`if (signal==='SIGTERM') { if (myAbortController.signal.aborted) return 'cancelled'; if (Date.now()>=myDeadline) return 'timeout' }`——**把判断推给了唯一有信息的一方**；输出留在 handle 上可读（`SubprocessHandle.collected`）→批量和流式两条路**共用同一个读取入口**；若塞进结果就是两套读法、两套 bug
+判据：①返回的是「事实」还是「归类」（归类→下层可能缺信息）②这个归类需要的信息，下层有吗（没有→一定猜错）③同一份事实，不同上层会归成不同的类吗（会→更不能下层归）
+界：失效：归类不依赖上层上下文（HTTP 404）
+
+来源：认知链库.md:994-1003
+抓时：2026-12-19T09:12:16.913Z
+骨谱：f7521e40207d0076
+层：L3
+批：白嫖资源改造库-20261219

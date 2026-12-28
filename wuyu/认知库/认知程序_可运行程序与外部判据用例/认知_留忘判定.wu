@@ -1,0 +1,65 @@
+# 用途: 认知_留忘判定 —— 释放骨视角：世界旧账该忘还是该留——超龄(age≥101) × 冷门(hit<2) × 未受保护 → 可忘位
+# v: 1
+# 口径: 突变骨·迟滞越阈（高阈101/低阈101/初态0 → 超龄位=age≥101，即 age>100）+ 算术：冷门位=clamp(2−hit,0,1)；可忘位=超龄×冷门×(1−protected)
+# in: 3 => reg0=age（龄，天/计次）；reg1=hit（被检索次数）；reg2=protected（受保护 0/1）
+# out: 3 => reg8=可忘位(0/1)；reg9=超龄位(0/1)；reg10=冷门位(0/1)
+# 用例: 120,0,0 => 1,1,1
+# 用例: 120,5,0 => 0,1,0
+# 用例: 50,0,0 => 0,0,1
+# 用例: 120,1,1 => 0,1,1
+# 用例: 100,0,0 => 0,0,1
+# 用例: 101,2,0 => 0,1,0
+# check: 规则来自壳网回收：type2 且 age>100 且 hit<2 才可回收，protected=1 否决。age=100 不算超龄（高阈101，≥101 开）；hit=2 不算冷门（2−2=0）
+# 模式: call
+# 背景: 释放骨缺——世界旧账不清：墓碑603占28%、过时快照/重名640组仍挂；本程序给「该忘/该留」的可复算判定
+# 寄存器: 迟滞越阈占 1,2,3,5..15（不碰 reg0 与 reg4）→ age=reg0；hit 先存 reg4；protected/hit 写节点槽5/6，调用后 vget 取回
+# 已知边界: 只做可回收候选判断，不执行删除；protected=1 永远不可忘；age=101 起算超龄
+# 来源: 人工算
+# 来源说明: 按壳网回收口径（age>100 且 hit<2 且未保护）与实测 迟滞越阈（x≥高阈→1）手推，不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 age 留 reg0（迟滞越阈不碰），hit 先存 reg4
+sys:math(set, 4, reg1) then
+
+# 1 初始化阈值节点：槽0=高101 槽1=低101 槽4=初态0 槽5=protected 槽6=hit
+sys:crystallize(log, 留忘判定_阈) then
+sys:into(1) then
+sys:math(set, 5, 101) then
+sys:math(vset, reg1, 0, reg5) then
+sys:math(vset, reg1, 1, reg5) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 4, reg5) then
+sys:math(vset, reg1, 5, reg2) then
+sys:math(vset, reg1, 6, reg4) then
+
+# 2 突变骨：age≥101 → 超龄位 reg8
+迟滞越阈(留忘判定_阈, reg0) then
+sys:math(set, 14, reg8) then
+
+# 3 取回 hit / protected
+sys:math(vget, reg1, 6, reg12) then
+sys:math(vget, reg1, 5, reg13) then
+
+# 4 冷门位 = clamp(2 − hit, 0, 1) → reg5
+sys:math(set, 5, 2) then
+sys:math(subto, 5, reg12) then
+sys:clampreg(5, 0, 1, 5) then
+
+# 5 未保护位 = 1 − protected → reg3
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg13) then
+
+# 6 可忘位 = 超龄 × 冷门 × 未保护（clamp 到 0/1）
+sys:math(set, 8, reg14) then
+sys:math(multo, 8, reg5) then
+sys:math(multo, 8, reg3) then
+sys:clampreg(8, 0, 1, 8) then
+
+# 7 出参：8=可忘位 9=超龄位 10=冷门位
+sys:math(set, 9, reg14) then
+sys:math(set, 10, reg5) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then

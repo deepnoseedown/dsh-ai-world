@@ -1,0 +1,13 @@
+## Ω-胚种-功能绕路
+
+髓：核：系统内部路径阻塞时自动绕路，通过绕路行为反推阻塞点
+链：#[Ω-胚种-功能绕路] 代码投影 ｜ 核：系统内部路径阻塞时自动绕路，通过绕路行为反推阻塞点 ｜ 变异口：阻塞检测阈值、绕路策略库、性能衰减容忍度 ｜ 未竟故事：绕路是临时补偿还是永久适应？ ｜ """ ｜ from typing import Dict, List, Callable, Optional ｜ from dataclasses import dataclass ｜ from enum import Enum ｜ class PathStatus(Enum): ｜ NORMAL = "normal" ｜ BLOCKED = "blocked" ｜ DETOUR = "detour" ｜ @dataclass ｜ class FunctionPath: ｜ name: str ｜ handler: Callable ｜ status: PathStatus = PathStatus.NORMAL ｜ detour_target: Optional[str] = None ｜ latency: float = 1.0 ｜ success_rate: float = 1.0 ｜ class FunctionalDetourEngine: ｜ def __init__(self): ｜ self.paths: Dict[str, FunctionPath] = {} ｜ self.detour_history: List[Dict] = [] ｜ self.blockage_map: Dict[str, float] = {} ｜ def register_path(self, name: str, handler: Callable, ｜ detour_candidates: List[str] = None) -> None: ｜ """注册功能路径""" ｜ self.paths[name] = FunctionPath(name=name, handler=handler) ｜ def execute(self, path_name: str, input_data: any) -> any: ｜ """执行路径，遇阻塞自动绕路""" ｜ if path_name not in self.paths: ｜ return None ｜ path = self.paths[path_name] ｜ if path.status == PathStatus.BLOCKED: ｜ return self._take_detour(path, input_data) ｜ try: ｜ result = path.handler(input_data) ｜ path.success_rate = min(1.0, path.success_rate + 0.01) ｜ return result ｜ except Exception as e: ｜ self._mark_blocked(path_name, str(e)) ｜ return self._take_detour(path, input_data) ｜ def _take_detour(self, path: FunctionPath, input_data: any) -> any: ｜ """走绕路""" ｜ self.detour_history.append({ ｜ 'blocked': path.name, ｜ 'timestamp': len(self.detour_history), ｜ 'input': input_data ｜ }) ｜ path.status = PathStatus.DETOUR ｜
+判据：查 Ω-胚种-功能绕路 是否给出原文所给字段：核、变异口。
+钥：Ω-胚种-功能绕路 核 变异口
+界：只适用 Ω-胚种-功能绕路 条目；超出该条目所述则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：11胚种网络/《胚种代码投影层》.txt:462-519
+抓时：2026-12-26T06:19:19.409Z
+骨谱：f135610bee0f0242
+层：L3
+批：11胚种网络-20261226-04

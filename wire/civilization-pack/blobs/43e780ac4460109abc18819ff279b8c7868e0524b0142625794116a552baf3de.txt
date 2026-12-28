@@ -1,0 +1,12 @@
+## 认知链92·只给「真能兑现」的截止时间
+
+髓：**接口只承诺「实现真能兑现」的东西**——一个兑现不了的参数，比没有这个参数更糟，因为它让人以为有保障
+链：`bash`/`web` **有** `timeoutMs`（进程支撑，截止时间能真杀掉工作）｜`glob`/`grep` **有**（子进程支撑）｜**`read`/`write`/`edit` 没有**（本地系统调用，超时杀不掉）；`A local syscall is best-effort-abortable at most — a timeout could not force an in-progress fsync/rename to stop, so a timeoutMs here would be a deadline the seam cannot enforce, and an implicit default in the exact place explicit-over-implicit forbids.`；①**参数层:不给 `timeoutMs`**——调用方根本没法传一个兑现不了的截止时间 ②**取消层:仍然传播 signal**（`Cancellation still propagates through the tool-execution signal for best-effort abort at syscall boundaries`）——「尽力而为」的取消还是有的，**但在系统调用边界上，不是在任意时刻**
+判据：①这个操作真能被中断吗（不能→别给这个参数）②如果不能给，那「尽力而为」的部分还传不传（传→但要说明边界在哪）③有没有「隐式默认值」（有→隐式默认＋兑现不了＝最坏组合）
+界：失效：操作本身很快（微秒级）
+
+来源：认知链库.md:806-814
+抓时：2026-12-19T09:12:16.913Z
+骨谱：2475b0a56b34e8b7
+层：L3
+批：白嫖资源改造库-20261219

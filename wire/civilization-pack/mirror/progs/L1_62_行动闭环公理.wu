@@ -1,0 +1,23 @@
+痛苦 then
+# L1候选判据 section-2213603bf458 行动闭环公理
+# in: 1
+# out: 1
+# 输入: reg0=R 六环已装数(0-6)
+# 观察量: R=六环已装数(启动·命名·转化·退出·复盘·回试)
+# 阈值: R≥6 → 输出1(闭环·活) · R≤5 → 0
+# 例+: R=6 → 1
+# 例−: R=5 → 0
+# 用例: 0 => 0
+# 用例: 3 => 0
+# 用例: 5 => 0
+# 用例: 6 => 1
+# 用例: 7 => 1
+# 用法: sf_prove 在 晶:时 行后注入 reg0…；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 2, reg0) then
+sys:math(subto, 2, 5) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg2) then
+sys:when_lt(0, 1) then sys:math(set, 8, 1) then
+sys:math(get, 8) then

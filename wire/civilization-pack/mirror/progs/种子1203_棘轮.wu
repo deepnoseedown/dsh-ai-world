@@ -1,0 +1,48 @@
+痛苦 then
+# in: 4
+# 界: 入 reg0=R0 扰动前静息 · reg1=RW 第W周 · reg2=B0 基期支出 · reg3=B6 半年后支出
+# out: 2
+# 用例: 100,110,200,220 => 1,1
+#   入 reg0..3 真入参（2026-12-18 由 fixture 改真入参；原 fixture 见备份 .bak-20261218-0548）
+晶:时(爆, 999) then
+# check: 入 reg0=R0,reg1=RW,reg2=B0,reg3=B6（2026-12-18 改真入参）。# out: 2 只读 reg8,reg9=[静息码,财务码]。校验：(100,110,200,220)→[1,1]｜(100,100,200,210)→[0,0]｜(200,220,100,100)→[1,0]
+sys:console_print("S1203 棘轮：扰动后基线被抬高一档。静息版 (RW-R0)/R0>0；财务版 100*B6>105*B0（B6/B0>1.05）") then
+sys:console_print("用法：入 reg0=R0 reg1=RW reg2=B0 reg3=B6；输出 静息码,财务码（1=棘轮成立）") then
+sys:console_print("需外据：稳定且不随W归零=同一条件多次测W=1,2,3倍恢复期；本程序只判单点与B6/B0，半年不回落要序列") then
+sys:console_print("校验：R0=100 RW=110 → 静息码1；B0=200 B6=220 → 财务码1") then
+sys:math(set, 7, reg3) then
+sys:math(set, 6, reg2) then
+sys:math(set, 3, reg1) then
+sys:math(set, 2, reg0) then
+sys:math(set, 4, reg3) then
+sys:math(subto, 4, reg2) then
+sys:math(set, 0, reg4) then
+sys:math(set, 1, 0) then
+sys:cmp(5, reg0, reg1) then
+sys:math(set, 12, 0) then
+sys:math(set, 0, reg5) then
+sys:math(set, 1, 1) then
+sys:when_eq then sys:math(set, 12, 1) then
+sys:math(set, 8, reg4) then
+sys:math(multo, 8, 100) then
+sys:math(divto, 8, reg2) then
+sys:math(set, 9, reg7) then
+sys:math(multo, 9, 100) then
+sys:math(set, 10, reg6) then
+sys:math(multo, 10, 105) then
+sys:math(set, 0, reg9) then
+sys:math(set, 1, reg10) then
+sys:cmp(11, reg0, reg1) then
+sys:math(set, 13, 0) then
+sys:math(set, 0, reg11) then
+sys:math(set, 1, 1) then
+sys:when_eq then sys:math(set, 13, 1) then
+sys:math(get, 2) then
+sys:math(get, 3) then
+sys:math(get, 8) then
+sys:math(get, 12) then
+sys:math(get, 6) then
+sys:math(get, 7) then
+sys:math(get, 13) then
+sys:math(set, 8, reg12) then
+sys:math(set, 9, reg13) then

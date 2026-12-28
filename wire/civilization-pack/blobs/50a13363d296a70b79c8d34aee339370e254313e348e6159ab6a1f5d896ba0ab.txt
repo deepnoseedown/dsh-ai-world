@@ -1,0 +1,9 @@
+### 落地五步
+```
+① md：一 ## 一颗；四段 髓/机制/判据/边界
+② wire_place：先 预演:true
+③ doc 容器已在入口滤除；残留用 wire_remove {ids:[...]}
+④ wire_topology 取杂项名单 → 写 _坐标.json（按 id，["断:X","界:Y"]）
+⑤ wire_grid
+```
+place 在 grid 之前；坐标可后补，但需 id 已生成。8 颗一轮约 5 次调用，版本涨约 400（多为 place 全量重排）。

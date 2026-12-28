@@ -1,0 +1,9 @@
+## 六、来源（外部经典，只作矿）
+
+- Tolman 1948: https://psycnet.apa.org/doiLanding?doi=10.1037%2Fh0061626 ；全文 https://archive.org/stream/behaviorpsycholo00tolm/behaviorpsycholo00tolm_djvu.txt
+- O'Keefe & Nadel 1978 全文: https://discovery.ucl.ac.uk/id/eprint/10103569/
+- Etienne 1998 路径整合: https://www.cambridge.org/core/journals/journal-of-navigation/article/abs/cooperation-between-dead-reckoning-path-integration-and-external-position-cues/5E8F9B603E821C90E83BC4C0B065B520
+- Wang & Spelke 2000: https://doi.org/10.1016/S0010-0277(00)00105-0
+- Wang & Spelke 导航综述 PDF: https://harvardlds.org/wp-content/uploads/2017/01/comparative-approaches-to-human-navigation4-1.pdf
+- Cheng 1986: https://www.semanticscholar.org/paper/A-purely-geometric-module-in-the-rat%27s-spatial-Cheng/9b2220600c9970324b3c39c968d36bd17f9b105a
+- Siegel & White 引述: https://www.sciencedirect.com/science/article/abs/pii/S0010028505000733

@@ -1,0 +1,71 @@
+# 用途: 认知_局部归因锁诊 —— 认知病理学 #5 局部归因锁定律的应用：出事后把原因归到个体 vs 归到体系，看个体归因占比是否过阈（锁定了「先怪个体、后怪框架」）
+# v: 1
+# 口径: 内观骨·自检偏差（个体归因占比 vs 锁定阈值 T，触发轨迹）+ 算术：总归因数=I+S；个体归因占比=I*100/(I+S)；体系占比=S*100/(I+S)（总=0 保底 0）；越阈位=个体占比>T（严格）
+# in: 3 => reg0=I（归到个体的次数）；reg1=S（归到体系的次数）；reg2=T（锁定阈值%）
+# out: 3 => reg8=个体归因占比%；reg9=体系归因占比%；reg10=锁定越阈位(个体占比>T)
+# 用例: 45,6,80 => 88.235,11.765,1
+# 用例: 8,2,80 => 80,20,0
+# 用例: 0,0,50 => 0,0,0
+# 用例: 1,9,80 => 10,90,0
+# 用例: 19,1,90 => 95,5,1
+# 用例: 7,3,90 => 70,30,0
+# check: 总=I+S；个体占比=I*100/总；体系占比=S*100/总；越阈=个体占比>T（严格，8,2,80恰等80不越阈）。总=0 两率保底0不除零
+# 模式: call
+# 来源种子: 认知病理学 · 种子库 #5 局部归因锁定律「落差出现→局部归因成本低→先怪个体/个案→体系根因被跳过→框架免于审视；髓：局部归因成本低于体系归因，心智默认先怪个体、后怪框架。」
+# 来源说明: 按种子定义手推（追责口只有个体、体系根因在盲区时，个体归因占比过阈=锁定）；世界示例：若 51 条意见里 45 条归「某人/某程序没做好」、6 条归「流程缺钩子」→ 88.2% > 80 → 锁定位 1
+# 寄存器: 自检偏差占 1,2,3,5..10，不碰 0/4/11..15 → 入参存 11=I 12=S 13=T；个体占比存 4（安全）；体系占比存 15
+# 已知边界: 只量归因分布是否过阈，不判归因对错；越阈位严格 >T；阈值 T 由调用方定
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参存 11=I 12=S 13=T
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+
+# 1 总归因数 = I+S → reg14；总>0 位 → reg2；安全分母 = 总+(1−flag) → reg3
+sys:math(set, 14, reg11) then
+sys:math(addto, 14, reg12) then
+sys:math(set, 6, 0) then
+sys:cmp(2, reg14, reg6) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 3, 1) then
+sys:math(subto, 3, reg2) then
+sys:math(addto, 3, reg14) then
+
+# 2 个体归因占比% = I*100/总 → reg4
+sys:math(set, 10, reg11) then
+sys:math(multo, 10, 100) then
+sys:math(multo, 10, reg2) then
+sys:math(divto, 10, reg3) then
+sys:math(set, 4, reg10) then
+
+# 3 体系归因占比% = S*100/总 → reg15
+sys:math(set, 10, reg12) then
+sys:math(multo, 10, 100) then
+sys:math(multo, 10, reg2) then
+sys:math(divto, 10, reg3) then
+sys:math(set, 15, reg10) then
+
+# 4 基线节点：槽0=T 槽1=0
+sys:crystallize(log, 局部归因_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg13) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 1, reg5) then
+
+# 5 内观骨：个体占比 vs T（触发轨迹）
+自检偏差(reg4, 局部归因_基) then
+
+# 6 锁定越阈位 = (个体占比 > T) → reg10
+sys:cmp(2, reg4, reg13) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 10, reg2) then
+
+# 7 出参：8=个体占比 9=体系占比 10=锁定越阈位
+sys:math(set, 8, reg4) then
+sys:math(set, 9, reg15) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then

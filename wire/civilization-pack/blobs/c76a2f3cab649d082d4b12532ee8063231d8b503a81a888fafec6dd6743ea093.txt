@@ -1,0 +1,5 @@
+## bridge host_tags_refresh
+髓：状态卡按前缀删旧标签再整批加新标签，是 os_tick.wu 第7步的唯一硬卡点。
+机制：tool:"host_tags_refresh" {实体,删前缀,加,确认:true} → wire source 取 tags → 任一前缀匹配的旧标签筛出 → wire tag 传 id=实体、删=精确旧标签数组、加=完整标签数组 → 回 {ok,删掉,加到,删掉数,加到数,nums}。
+判据：真 host_call 冒烟 10 条旧标签删掉、11 条完整加数组、reg9=1，默认 nums=[10,11,0,0,0,0]；越权／缺确认拒。
+边界：仅 bridge tool；删前缀空串、非数组、缺确认拒；当前只在 stub 验收，待重载后由工位7跑第7步实世界验收。

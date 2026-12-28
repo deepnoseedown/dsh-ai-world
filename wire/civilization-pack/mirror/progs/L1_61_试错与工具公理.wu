@@ -1,0 +1,23 @@
+痛苦 then
+# L1候选判据 section-cc7f6f5f9e38 试错与工具公理
+# in: 1
+# out: 1
+# 输入: reg0=N 工具三问命中数(0-3)
+# 观察量: N=工具三问命中数(回滚·反馈·重复)
+# 阈值: N=3 → 输出1(有工具) · N≤2 → 0
+# 例+: N=3 → 1
+# 例−: N=2 → 0
+# 用例: 0 => 0
+# 用例: 1 => 0
+# 用例: 2 => 0
+# 用例: 3 => 1
+# 用例: 4 => 1
+# 用法: sf_prove 在 晶:时 行后注入 reg0…；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 2, reg0) then
+sys:math(subto, 2, 2) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg2) then
+sys:when_lt(0, 1) then sys:math(set, 8, 1) then
+sys:math(get, 8) then

@@ -1,0 +1,5 @@
+## 派生导出：链口径与 stale 写进导出记录（E728169）
+髓：TSV 只导知识链，别拿它跟世界总链直接比；过期看 stale。
+链：wire/derive.mjs 回执新增 链口径:{只导种类:['derives','constrains','ref'],导出链:803,世界总链:1697,结构链:894,说明:…}、stale:false、stale口径；features/shellnet.mjs 判断 加 stale:'是（需要重导）'|'否'（与需要重导同值）。progs/真盘账.wu v2 用例从 1411,316,90 更新为 2690,803,18（2026-12-20 导出快照），sf_prove 1/1 一致 0反例；check 写明 链口径/stale 看 sf_shellnet_check。
+判据：导出记录.json 有 链口径.导出链==行数.链、世界总链>=导出链；sf_prove {程序:"真盘账"} 一致1 反例0；sf_shellnet_check 判断.stale 与 需要重导 同值。
+界：真盘账用例是时点快照，世界账一变就会出现反例，那是 stale 信号不是程序错；stale=false 只在落盘时成立，读方要拿当前世界版本比。

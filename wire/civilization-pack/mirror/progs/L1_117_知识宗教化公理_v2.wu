@@ -1,0 +1,27 @@
+痛苦 then
+# L1候选判据(育种v2·扩繁) section-bee7b2eb9fb9 知识宗教化公理·v2
+# in: 2
+# out: 1
+# 输入: reg0=Q 不可质疑条数 · reg1=Z 可质疑渠道数
+# 观察量: Q=不可质疑条数 · Z=可质疑渠道数
+# 阈值: Q≥1 且 Z=0 → 宗教化 · 否则0
+# 例+: Q=1 Z=0 → 1
+# 例−: Q=1 Z=1 → 0
+# 用例: 1,0 => 1
+# 用例: 0,0 => 0
+# 用例: 1,1 => 0
+# 用例: 2,0 => 1
+# 用例: 0,1 => 0
+# 用法: sf_prove 在 晶:时 行后注入 reg0…；结果落 reg8
+晶:时(爆, 999) then
+sys:math(set, 8, 0) then
+sys:math(set, 3, reg1) then
+sys:math(set, 2, reg0) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg2) then
+sys:when_lt(0, 1) then sys:math(set, 8, 1) then
+sys:math(set, 2, reg3) then
+sys:math(set, 0, 0) then
+sys:math(set, 1, reg2) then
+sys:when_lt(0, 1) then sys:math(set, 8, 0) then
+sys:math(get, 8) then

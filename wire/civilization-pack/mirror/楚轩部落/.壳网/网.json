@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "tick": 17,
+  "root": "E:\\DeepSeek 工作区\\知识大陆\\楚轩部落",
+  "shells": {
+    "器/承压记忆/pbm-cli.mjs": {
+      "id": "器/承压记忆/pbm-cli.mjs",
+      "hash": "9b41654d32fba2c20f9f460bdb0cdda605ef6e846bd8442c44f6503f144c3f49",
+      "state": "现役",
+      "fails": 0,
+      "reason": "自检通过",
+      "registeredTick": 13,
+      "lastSeenTick": 17,
+      "anchor": {
+        "s": 111,
+        "rel": "史/pbm-cli.9b41654d.mjs",
+        "hash": "9b41654d32fba2c20f9f460bdb0cdda605ef6e846bd8442c44f6503f144c3f49"
+      },
+      "missingDeps": [],
+      "dataRefs": []
+    },
+    "器/承压记忆/pbm.mjs": {
+      "id": "器/承压记忆/pbm.mjs",
+      "hash": "78da6980818b7fcb01d4775e714561763637994132150c02a3e16a430a906349",
+      "state": "现役",
+      "fails": 0,
+      "reason": "自检通过",
+      "registeredTick": 13,
+      "lastSeenTick": 17,
+      "anchor": {
+        "s": 110,
+        "rel": "史/pbm.78da6980.mjs",
+        "hash": "78da6980818b7fcb01d4775e714561763637994132150c02a3e16a430a906349"
+      },
+      "missingDeps": [],
+      "dataRefs": []
+    },
+    "器/承压记忆/族忆.mjs": {
+      "id": "器/承压记忆/族忆.mjs",
+      "hash": "0fddf24498168868b1cba776a625265d75e930b1b53c45f9dc358eaa67745540",
+      "state": "现役",
+      "fails": 0,
+      "reason": "自检通过",
+      "registeredTick": 13,
+      "lastSeenTick": 17,
+      "anchor": {
+        "s": 112,
+        "rel": "史/族忆.0fddf244.mjs",
+        "hash": "0fddf24498168868b1cba776a625265d75e930b1b53c45f9dc358eaa67745540"
+      },
+      "missingDeps": [],
+      "dataRefs": [
+        "器/承压记忆/族忆.状态.json"
+      ]
+    },
+    "器/链账.mjs": {
+      "id": "器/链账.mjs",
+      "hash": "8831661d905bc317c2e3371358fb45c924d103a5a75ddd68b655858df90f2699",
+      "state": "现役",
+      "fails": 0,
+      "reason": "自检通过",
+      "registeredTick": 1,
+      "lastSeenTick": 17,
+      "anchor": {
+        "s": 66,
+        "rel": "史/链账.8831661d.mjs",
+        "hash": "8831661d905bc317c2e3371358fb45c924d103a5a75ddd68b655858df90f2699"
+      },
+      "missingDeps": [],
+      "dataRefs": []
+    },
+    "器/链账台.mjs": {
+      "id": "器/链账台.mjs",
+      "hash": "eb6cd33f1a8b4cb3f5e62c27fb00bf9cd22b35bfb363be7261fa466f0fd94840",
+      "state": "现役",
+      "fails": 0,
+      "reason": "自检通过",
+      "registeredTick": 1,
+      "lastSeenTick": 17,
+      "anchor": {
+        "s": 75,
+        "rel": "史/链账台.eb6cd33f.mjs",
+        "hash": "eb6cd33f1a8b4cb3f5e62c27fb00bf9cd22b35bfb363be7261fa466f0fd94840"
+      },
+      "missingDeps": [],
+      "dataRefs": []
+    },
+    "族核.mjs": {
+      "id": "族核.mjs",
+      "hash": "bee326856b38cff94b87e962b6732b41600a9e638b9703f72fad200095d03271",
+      "state": "现役",
+      "fails": 0,
+      "reason": "自检通过",
+      "registeredTick": 1,
+      "lastSeenTick": 17,
+      "anchor": {
+        "s": 129,
+        "rel": "史/族核.bee32685.mjs",
+        "hash": "bee326856b38cff94b87e962b6732b41600a9e638b9703f72fad200095d03271"
+      },
+      "missingDeps": [],
+      "dataRefs": [
+        "族账.jsonl"
+      ]
+    },
+    "灵/灵爆.mjs": {
+      "id": "灵/灵爆.mjs",
+      "hash": "7fe6e33719189f0a8c9d8624b0edfa4bb7734296622b8017e8a2ebdc622b6eac",
+      "state": "现役",
+      "fails": 0,
+      "reason": "自检通过",
+      "registeredTick": 1,
+      "lastSeenTick": 17,
+      "anchor": {
+        "s": 104,
+        "rel": "史/灵爆.7fe6e337.mjs",
+        "hash": "7fe6e33719189f0a8c9d8624b0edfa4bb7734296622b8017e8a2ebdc622b6eac"
+      },
+      "missingDeps": [],
+      "dataRefs": [
+        "族账.jsonl",
+        "灵/琥珀库.json"
+      ]
+    },
+    "阿0/阿0.mjs": {
+      "id": "阿0/阿0.mjs",
+      "hash": "00f8bdbc4108c160e4cd16d652449d5d8d2c261302310844534f6ba14adc969f",
+      "state": "现役",
+      "fails": 0,
+      "reason": "自检通过",
+      "registeredTick": 1,
+      "lastSeenTick": 17,
+      "anchor": {
+        "s": 35,
+        "rel": "史/阿0.00f8bdbc.mjs",
+        "hash": "00f8bdbc4108c160e4cd16d652449d5d8d2c261302310844534f6ba14adc969f"
+      },
+      "missingDeps": [],
+      "dataRefs": [
+        "阿0/变异账.jsonl",
+        "阿0/息录.jsonl",
+        "阿0/身.json"
+      ]
+    }
+  },
+  "edges": [
+    {
+      "from": "族核.mjs",
+      "to": "灵/灵爆.mjs",
+      "kind": "共据",
+      "via": "族账.jsonl"
+    },
+    {
+      "from": "器/承压记忆/族忆.mjs",
+      "to": "器/承压记忆/pbm.mjs",
+      "kind": "依",
+      "via": "import"
+    },
+    {
+      "from": "器/承压记忆/pbm-cli.mjs",
+      "to": "器/承压记忆/pbm.mjs",
+      "kind": "依",
+      "via": "import"
+    }
+  ],
+  "ledgerAnchor": {
+    "volSeq": 2,
+    "count": 137,
+    "tail": "290213bf32252c781ea98454777ad1f8e73e7bea91216ff921b8eeca06475703"
+  },
+  "updatedAt": "2026-12-20T20:51:58.720Z"
+}

@@ -1,0 +1,13 @@
+## Ω-胚种-表现状态调控
+
+髓：核：目标设定+意象演练+自我对话+唤醒调控→最佳表现状态
+链：#[Ω-胚种-表现状态调控] 代码投影 ｜ 核：目标设定+意象演练+自我对话+唤醒调控→最佳表现状态 ｜ 变异口：目标维度、意象内容、自我对话脚本、唤醒阈值 ｜ 未竟故事：调控后的状态能维持多久？ ｜ """ ｜ from typing import List, Dict, Optional ｜ from dataclasses import dataclass ｜ from enum import Enum ｜ class ArousalLevel(Enum): ｜ LOW = "low" ｜ OPTIMAL = "optimal" ｜ HIGH = "high" ｜ @dataclass ｜ class PerformanceState: ｜ confidence: float  # 0-1 ｜ focus: float      # 0-1 ｜ energy: float     # 0-1 ｜ arousal: ArousalLevel ｜ class PerformanceStateRegulator: ｜ def __init__(self): ｜ self.state = PerformanceState( ｜ confidence=0.5, focus=0.5, energy=0.5, ｜ arousal=ArousalLevel.OPTIMAL ｜ ) ｜ self.goal_stack: List[str] = [] ｜ self.imagery_scripts: Dict[str, str] = {} ｜ self.self_talk_scripts: Dict[str, str] = {} ｜ self.history: List[PerformanceState] = [] ｜ def set_goal(self, goal: str, subgoals: List[str] = None) -> None: ｜ """目标设定""" ｜ self.goal_stack.append(goal) ｜ if subgoals: ｜ self.goal_stack.extend(subgoals)
+判据：查 Ω-胚种-表现状态调控 是否给出原文所给字段：核、变异口。
+钥：Ω-胚种-表现状态调控 核 变异口
+界：只适用 Ω-胚种-表现状态调控 条目；超出该条目所述则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：11胚种网络/《胚种代码投影层》.txt:748-781
+抓时：2026-12-26T06:19:19.409Z
+骨谱：37911b093ea5d312
+层：L3
+批：11胚种网络-20261226-04

@@ -1,0 +1,11 @@
+# v1
+# out: 1
+# input: 1
+# 用例: 1 => 1103
+pain then
+crystal:time(burst, 999) then
+sys:math(set, 2, 1100) then
+crystal:time(burst, 3) 循环
+sys:math(inc, 2) then
+环尾 then
+sys:result(reg2) then

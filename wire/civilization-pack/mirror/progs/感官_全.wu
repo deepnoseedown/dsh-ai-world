@@ -1,0 +1,81 @@
+# 用途: 感官_全 —— 一次调用给出文本的四个感官读数（疏密·边界·重复·痛感）
+# v: 1
+# 模式: call
+# in: 5
+# out: 4
+# 用例: 2869,64,18,7,20 => 44,0,35,159
+# 用例: 1000,10,5,1,10 => 100,0,10,200
+# 来源: 人工算——四个量各自是除法，四项独立可验：
+#   疏密 = 字节÷行；边界 = 1（主词≥次词×3 才 1）；重复 = 该词次×100÷总词次；痛感 = 字节÷句数
+#   2869÷64 = 44｜主0 次0 → 0｜7×100÷20 = 35｜2869÷18 = 159
+#   1000÷10 = 100｜0｜1×100÷10 = 10｜1000÷5 = 200
+#   判据是除法恒等式，与被测程序实现无关（本文件不在 progs/，程序改不到）。
+# check: 出=[疏密 每行字节, 边界位, 重复率%, 痛感 每句字节]。
+#
+# ── 为什么合成一个 ──
+#   上下文是累积的，AI 的寿命以 token 计。四次调用 = 四份回执 = 四倍噪声。
+#   人睁开眼看到的是整片景象，不是分四次看。
+#   所以：**一次调用出全部读数**，调用方只读【1 条回执】而不是 4 条。
+#
+# ── 入参五项（都由宿主先算好，程序只做算术）──
+#   reg0=字节  reg1=行数  reg2=句数  reg3=该词次  reg4=总词次
+#
+# ── 四个量（每个都能独立复核）──
+#   疏密 = 字节÷行         一行多长
+#   边界 = 主≥次×3 ? 1 : 0  一页几件事
+#   重复 = 该词×100÷总词    多少新意
+#   痛感 = 字节÷句          一句多长
+#
+# ── 踩过的坑，都实测过，写在这里省下一个人的时间 ──
+#   ① sys:math(set, 12, 9) 搬的是字面量 9，不是 reg9 的值；搬值必须写 reg9。
+#   ② when_* 只读 reg0/reg1，比较前必须把两个数搬进 reg0/reg1。
+#   ③ 判 >= 用 when_le（6<=6 成立），判 > 用 when_lt，别混。
+#   ④ 除数可能为 0 时先 cmp 判零再除，否则 NaN 比 0 更骗人。
+#
+# ── 寄存器分区 ──
+#   reg0/reg1 比较位（会覆盖入参，所以入参先搬进 reg5..reg9）
+#   reg5=字节 reg6=行 reg7=句 reg8=该词 reg9=总词
+#   reg10=疏密 reg11=边界 reg12=重复 reg13=痛感 reg14=零 reg15=暂存
+import 世界库
+import 基础库sssss
+痛苦
+sys:math(set, 5, reg0)
+sys:math(set, 6, reg1)
+sys:math(set, 7, reg2)
+sys:math(set, 8, reg3)
+sys:math(set, 9, reg4)
+sys:math(set, 10, 0)
+sys:math(set, 11, 0)
+sys:math(set, 12, 0)
+sys:math(set, 13, 0)
+sys:math(set, 14, 0)
+# 疏密 = 字节 ÷ 行（行 0 不除）
+sys:cmp(15, reg6, reg14)
+when_ne then 除取整(reg5, reg6, 10)
+# 痛感 = 字节 ÷ 句（句 0 不除）
+sys:cmp(15, reg7, reg14)
+when_ne then 除取整(reg5, reg7, 2)
+# 重复 = 该词×100 ÷ 总词（总词 0 不除）
+sys:math(set, 15, reg8)
+sys:math(set, 4, 100)
+sys:math(multo, 15, reg4)
+sys:cmp(4, reg9, reg14)
+when_ne then 除取整(reg15, reg9, 12)
+# 边界 = 该词 >= 总词 - 该词（即 主词 ≥ 次词，次词=总词-该词）× ？
+# 这里用「主词 ≥ 次词×3」：次词 = 总词 - 主词，故条件 = 主词×3 >= 次词 不成立，改用直接乘。
+sys:math(set, 15, reg9)
+sys:math(subto, 15, reg8)
+sys:math(set, 4, reg15)
+sys:math(multo, 4, 3)
+sys:math(set, 0, reg4)
+sys:math(set, 1, reg8)
+when_le then 系统:math(set, 11, 1)
+# 出参：把四项搬进 reg0..reg3（result 读的是寄存器，不能直接点 reg10 那种编号以外的写法）
+sys:math(set, 0, reg10)
+sys:math(set, 1, reg11)
+sys:math(set, 3, reg2)
+sys:math(set, 2, reg12)
+sys:result(reg0)
+sys:result(reg1)
+sys:result(reg2)
+sys:result(reg3)

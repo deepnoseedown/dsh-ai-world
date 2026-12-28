@@ -1,0 +1,82 @@
+# 用途: 认知_趋势回读 —— 跨运行记忆回读与同比：把上两次读数存进自建壳网记忆节点，读出旧值，算出本轮增量与趋势（涨/平/跌）
+# v: 1
+# 模式: run
+# in: 0
+# out: 6
+# 用例: 首跑（无旧值）=> 1095,0,0,1095,1,1 ；二跑（读数+1）=> 1096,1095,0,1,1,2 ；三跑（读数+1）=> 1097,1096,1095,1,1,3（2026-12-17 实测；读数随其他任务运行会变，以当次最后 6 条 [RESULT] 为准）。注：回读旧×3 与 较昔量 自身还各回显 [RESULT]（共 5 条），本程序最终出参是最后 6 条。
+# 来源: 普查 cognitive_migration_survey.md Top1 缺口 G1「跨运行记忆回读/同比/留存」（覆盖 增量哨、趋势哨、稳量账、记忆留存、留存率、留存判据、记忆探3、黑板）；本程序按 G1 新领域示范写。旧值来自壳网记忆节点 认知_趋势回读_记忆 的槽0/1/2（每次运行写回，需落盘）。lib-grow 的 P0 力晶（回读旧/较昔量/验留存/问旧知）已于 2026-12-17 02:05 后注册进认知库sssss.wu，本程序用中文名 回读旧、较昔量 承担回读与同比；历史移位槽1/槽2 与累计次数用直接原语 sys:math(vset/vget)+sys:crystallize+sys:into(1) 补齐。
+# check: 出=[当前读数, 上次读数, 上上次读数, 本轮增量, 趋势, 累计运行次数]。读数=医案记录sssss.txt 行数（去重后的经验条数，终端医案日志口径）；本轮增量=当前−上次；趋势=cmp(当前,上次) → 1涨 0平 -1跌；首跑上次=0、增量=当前。四则算式可复算：增量=当前−上次，趋势=sign(增量)。
+#
+# ── 这是什么认知程序（新领域：跨运行记忆 / 旧知检索）──
+#   上一次的程序是新生儿；本程序靠自建壳网节点记住上两次，回答「这次比上次多了多少、是涨是平还是跌」。
+#   认知层（认知库sssss 力晶）：看一眼/看判/称记/固一枚；新力晶（中文名）：回读旧（读记忆槽）、较昔量（算增量/趋势并写回槽0）；
+#   原语层（直接七夸克）：sys:explore / sys:contrast / sys:weigh / sys:crystallize；
+#   记忆层：新力晶 回读旧 读槽0/1/2、较昔量 同比并写回槽0；直接原语 sys:crystallize(log,节点名)+sys:into(1)+sys:math(vset) 负责槽1移位与槽2计数；
+#   语法符（全中文书写）：然后；交替（oscillate，读前重置呼吸相位）；升（up，加压聚焦）；降（down，判定后降压收束）；
+#   五维参数：看一眼 自带 fluctuation,space_domain,chain,pulse 预设（库内定义，不改库），实跑只读前 511 字节（节流生效）。
+#   槽约定：槽0=上次读数（最新）｜槽1=上上次读数｜槽2=累计运行次数。每跑一次：槽1←旧槽0，槽0←当前，槽2+1。
+#   读数为什么用医案日志行数：医案记录sssss.txt 每个（路径,fails,P,locks,重复,fix,证型）签名一行，重复命中只加 重复=N 不增行，行数=经验条数，不随重复虚涨。
+#
+# 回滚: 新建文件，删 progs/认知_趋势回读.wu 即回滚；记忆节点 认知_趋势回读_记忆 留在本机壳网（不删他人节点）；未改任何已有文件、未改认知库、未写世界实体。
+导入 认知库sssss 然后
+痛苦 然后
+# ═══════ 一 · 认知层：看 / 较 / 称 / 固（现有力晶） ═══════
+看一眼(D:/bianyiqi/医案记录sssss.txt) 然后
+交替 然后
+升 然后
+看判(D:/bianyiqi/医案记录sssss.txt, E:/DeepSeek 工作区/知识大陆/progs/趋势哨.wu) 然后
+称记(D:/bianyiqi/医案记录sssss.txt, E:/DeepSeek 工作区/知识大陆/progs/趋势哨.wu) 然后
+# ═══════ 二 · 直接七夸克原语：同址复看、复较、量时、再凝一条审计记录 ═══════
+sys:explore(D:/bianyiqi/医案记录sssss.txt) 然后
+sys:contrast(D:/bianyiqi/医案记录sssss.txt, E:/DeepSeek 工作区/知识大陆/progs/趋势哨.wu) 然后
+sys:weigh(time) 然后
+sys:crystallize(log, 认知_趋势回读_结论已凝) 然后
+固一枚(认知_趋势回读_完成) 然后
+降 然后
+# ═══════ 三 · 跨运行记忆：新力晶 回读旧 读三槽 → 较昔量 同比并写回槽0 → 移位历史槽1/槽2 ═══════
+# 当前读数：医案日志行数 → reg3
+sys:linecount(D:/bianyiqi/医案记录sssss.txt) 然后
+sys:math(set, 3, reg8) 然后
+sys:math(set, 4, reg3) 然后
+# 回读旧（P0 力晶）：槽0=上次读数 → reg8 存 reg10；槽1=上上次读数 → reg8 存 reg11；槽2=累计次数 → reg8 存 reg12
+回读旧(认知_趋势回读_记忆, 0) 然后
+sys:math(set, 10, reg8) 然后
+回读旧(认知_趋势回读_记忆, 1) 然后
+sys:math(set, 11, reg8) 然后
+回读旧(认知_趋势回读_记忆, 2) 然后
+sys:math(set, 12, reg8) 然后
+# 历史移位：槽1←旧槽0（回读旧末尾 reg1=节点号）
+sys:math(vset, reg1, 1, reg10) 然后
+# 较昔量（P0 力晶）：#wave=reg3 本轮读数；出 reg8=本轮增量、reg9=趋势；并把当前读数写回槽0
+较昔量(reg3, 认知_趋势回读_记忆) 然后
+# 累计次数 = 旧次数 + 1，写回槽2（较昔量内部 into(1) 后 reg1 仍为节点号）
+sys:math(set, 13, reg12) 然后
+sys:math(set, 2, 1) 然后
+sys:math(addto, 13, reg2) 然后
+sys:math(vset, reg1, 2, reg13) 然后
+# 出参重排 reg8..reg13 = 当前, 上次, 上上次, 增量, 趋势, 累计次数（当前读数先存 reg4：较昔量内部会把 reg3 改成增量，不能事后从 reg3 取当前）
+sys:math(set, 5, reg4) 然后
+sys:math(set, 6, reg10) 然后
+sys:math(set, 14, reg11) 然后
+sys:math(set, 11, reg8) 然后
+sys:math(set, 12, reg9) 然后
+sys:math(set, 8, reg5) 然后
+sys:math(set, 9, reg6) 然后
+sys:math(set, 10, reg14) 然后
+# ── 人可读回执 ──
+sys:console_print(== 认知_趋势回读 ==) 然后
+sys:console_print(当前读数/上次读数/上上次读数/本轮增量/趋势/累计次数) 然后
+sys:printnum(reg8) 然后
+sys:printnum(reg9) 然后
+sys:printnum(reg10) 然后
+sys:printnum(reg11) 然后
+sys:printnum(reg12) 然后
+sys:printnum(reg13) 然后
+sys:console_print(趋势: 1=涨 0=平 -1=跌；读数=医案记录sssss.txt 行数；旧值存壳网节点 认知_趋势回读_记忆 槽0/1/2) 然后
+# ── 机可读出参（reg8..reg13，共 6 个）──
+sys:result(reg8) 然后
+sys:result(reg9) 然后
+sys:result(reg10) 然后
+sys:result(reg11) 然后
+sys:result(reg12) 然后
+sys:result(reg13)

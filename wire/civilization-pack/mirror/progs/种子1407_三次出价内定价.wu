@@ -1,0 +1,32 @@
+痛苦 then
+# in: 4
+# 界: 入 reg0=n出价次数 · reg1=P成交价 · reg2=此后同类均价 · reg3=降价20%后决定变(1变/0不变)
+# out: 1
+# 用例: 4,100,105,0 => 1
+#   入 reg0..3 真入参（2026-12-18 由 fixture 改真入参；原 fixture 见备份 .bak-20261218-0514）
+晶:时(爆, 999) then
+# check: 入 reg0=n,reg1=P,reg2=此后均价,reg3=降价后决定变了1/0（2026-12-18 改真入参）。# out: 1 只读 reg8=定价成立(1/0)。校验：(4,100,105,0)→1｜(2,100,105,0)→0｜(4,100,130,0)→0｜(4,100,105,1)→0
+系统:console_print("== 种子第1407行 三次出价内定价成立 ==") then
+系统:console_print("判据 出价次数n>=3 且 此后同类价不偏离成交价P的±10% => 定价成立; 反证: P降20%再问, 决定变了 => 没定价") then
+系统:console_print("用法 入 reg0=出价次数n reg1=成交价P reg2=此后同类均价 reg3=降价20%后决定是否变(1变/0不变)") then
+系统:math(set, 10, reg0) then 系统:math(set, 11, reg3) then
+系统:math(set, 4, reg2) then 系统:math(subto, 4, reg1) then 系统:math(abs, 4) then
+系统:math(set, 5, reg4) then 系统:math(divto, 5, reg1) then 系统:math(multo, 5, 100) then
+系统:math(set, 6, 1) then
+系统:math(set, 0, reg10) then 系统:math(set, 1, 3) then
+系统:when_lt then 系统:math(set, 6, 0) then
+系统:math(set, 7, 1) then
+系统:math(set, 0, reg5) then 系统:math(subto, 0, 10) then 系统:math(set, 1, 0) then
+系统:when then 系统:math(set, 7, 0) then
+系统:math(set, 12, reg6) then 系统:math(multo, 12, reg7) then
+系统:math(set, 13, 1) then 系统:math(subto, 13, reg11) then
+系统:math(multo, 12, reg13) then
+系统:math(set, 14, 1) then
+系统:math(set, 0, reg11) then 系统:math(set, 1, 1) then
+系统:when_lt then 系统:math(set, 14, 0) then
+系统:console_print("偏离% =") then 系统:math(get, 5) then
+系统:console_print("n>=3 =") then 系统:math(get, 6) then
+系统:console_print("偏离<=10% =") then 系统:math(get, 7) then
+系统:console_print("反证变了吗 =") then 系统:math(get, 14) then
+系统:console_print("定价成立 =") then 系统:math(get, 12) then
+sys:math(set, 8, reg12) then

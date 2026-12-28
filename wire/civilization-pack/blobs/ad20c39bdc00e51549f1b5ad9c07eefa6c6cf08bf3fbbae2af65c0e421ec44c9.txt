@@ -1,0 +1,30 @@
+### 他怎么切分世界
+
+**`mdb_node_add` 的第一个分支是：**
+
+```c
+if (IS_LEAF2(mp)) {
+    /* Move higher keys up one slot. */
+    int ksize = mc->mc_db->md_pad;         // 定长
+    char *ptr = LEAF2KEY(mp, indx, ksize);
+    dif = NUMKEYS(mp) - indx;
+    if (dif > 0)
+        memmove(ptr+ksize, ptr, dif*ksize);   // 一次 memmove
+    memcpy(ptr, key->mv_data, ksize);         // 一次 memcpy
+    MP_LOWER(mp) += sizeof(indx_t);
+    MP_UPPER(mp) -= ksize - sizeof(indx_t);
+    return MDB_SUCCESS;     // 直接返回，不进下面的通用路径
+}
+```
+
+**后面的通用路径有 100 多行。**
+
+**`IS_LEAF2` 是什么：所有键等长的叶子页。**
+
+**它整个绕过：**
+- 计算节点大小
+- 检查是否需要溢出页
+- 移动指针数组
+- 记录 flags
+
+**原因：定长键 = 数据是连续排列的，不需要指针数组。**

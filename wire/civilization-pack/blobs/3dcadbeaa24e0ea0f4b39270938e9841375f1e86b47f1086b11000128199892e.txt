@@ -1,0 +1,13 @@
+## 识别绝对化表述
+
+髓：# 识别绝对化表述 absolutes = []
+链：# 识别绝对化表述 ｜ absolutes = [] ｜ if "总是" in narrative.description or "永远" in narrative.description: ｜ absolutes.append("频率绝对化") ｜ if "根本" in narrative.description or "完全" in narrative.description: ｜ absolutes.append("程度绝对化") ｜
+判据：查 识别绝对化表述 是否给出原文所给字段：核、公理。
+钥：识别绝对化表述 
+界：只适用 识别绝对化表述 条目；超出该条目所述则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：11胚种网络/《胚种代码投影层》.txt:680-686
+抓时：2026-12-26T06:19:19.409Z
+骨谱：2de6bcd9206ef5dc
+层：L3
+批：11胚种网络-20261226-04

@@ -1,0 +1,21 @@
+# 判据形制 —— 种子格式「链/髓/钥/界」四段，缺一段不算写完
+# 用法：wu_run 跑本程序
+# 判据：界：与 失效： 是同一段的两个名字（同文不同写法），两数相加 ≥ 髓： 才算齐
+# 教训（2026-12-13）：只数「界：」会把用「失效：」写的老文件全判成缺边界——同义段必须两个都数
+# in: 0
+# out: 0
+# 出参: 仅打印未落 reg（2026-12-14 工位4·notes 补头；落值待做）
+痛苦 then
+晶:时(爆, 999) then
+系统:console_print("=空格补遗 髓/界/失效") then
+sys:countfile("E:/DeepSeek 工作区/知识大陆/出厂判据·空格补遗.md", "髓：") then
+sys:countfile("E:/DeepSeek 工作区/知识大陆/出厂判据·空格补遗.md", "界：") then
+sys:countfile("E:/DeepSeek 工作区/知识大陆/出厂判据·空格补遗.md", "失效：") then
+系统:console_print("=一格一条12 髓/界/失效") then
+sys:countfile("E:/DeepSeek 工作区/知识大陆/出厂判据·一格一条12.md", "髓：") then
+sys:countfile("E:/DeepSeek 工作区/知识大陆/出厂判据·一格一条12.md", "界：") then
+sys:countfile("E:/DeepSeek 工作区/知识大陆/出厂判据·一格一条12.md", "失效：") then
+系统:console_print("=情绪层 髓/界/失效") then
+sys:countfile("E:/DeepSeek 工作区/知识大陆/出厂判据·情绪层.md", "髓：") then
+sys:countfile("E:/DeepSeek 工作区/知识大陆/出厂判据·情绪层.md", "界：") then
+sys:countfile("E:/DeepSeek 工作区/知识大陆/出厂判据·情绪层.md", "失效：") then

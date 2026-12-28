@@ -1,0 +1,43 @@
+# 递归细库sssss —— 递归骨的细分执行体（降阶自问：同形缩问、到基即停）
+# 2026-12-20 · 工位7_lead 建；写库走 追加力晶.mjs（锁+备份+回读对账）
+# 引入：认知库/各骨细分专题力晶库/递归细库sssss then （cwd=D:\bianyiqi）
+# 说明：递归骨正统正名=回看/反复自省；本细分补「降阶自问」数值动作，只用 sys: 原语、不调别的库力晶、不循环、不插 weigh。
+
+# 追加·2026-12-20T11:23:44.364Z·工位7_lead
+降阶自问:
+sys:math(set, 7, #wave) then
+sys:math(set, 6, #amber) then
+sys:math(set, 9, reg7) then
+sys:math(set, 8, 0) then
+sys:math(set, 10, 0) then
+sys:contrast(reg7, reg6) then
+sys:math(set, 3, reg7) then
+sys:math(subto, 3, reg6) then
+sys:math(set, 5, 0) then
+sys:cmp(2, reg3, reg5) then
+sys:clampreg(2, 0, 1, 2) then
+sys:math(set, 8, reg2) then
+sys:math(set, 4, reg7) then
+sys:math(set, 5, 2) then
+sys:math(divto, 4, reg5) then
+sys:math(floorto, 4) then
+sys:cmp(5, reg6, reg4) then
+sys:clampreg(5, 0, 1, 5) then
+sys:math(set, 11, 1) then
+sys:math(subto, 11, reg5) then
+sys:math(multo, 4, reg11) then
+sys:math(set, 12, reg6) then
+sys:math(multo, 12, reg5) then
+sys:math(addto, 4, reg12) then
+sys:math(set, 11, 1) then
+sys:math(subto, 11, reg8) then
+sys:math(multo, 4, reg8) then
+sys:math(multo, 7, reg11) then
+sys:math(addto, 4, reg7) then
+sys:math(set, 9, reg4) then
+sys:math(set, 10, reg7) then
+sys:math(subto, 10, reg9) then
+sys:crystallize(log, 降阶基) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then

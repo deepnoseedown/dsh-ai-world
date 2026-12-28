@@ -1,0 +1,13 @@
+## 059 pyautogui.click｜鼠标单击/双击
+
+髓：pyautogui.click：鼠标单击/双击（模块 pyautogui，对应 Windows API SendInput）；参数：x、y、按键、次数；返回：无；示例：原文未给；用途：模拟鼠标点击。
+链：# 059 pyautogui.click → 函数名 click → 所在模块 pyautogui → 对应Windows API SendInput → 功能 鼠标单击/双击 → 参数 x、y、按键、次数 → 返回值 无 → 示例代码 原文未给 → 来源文件 desktop_ctrl.py → 用途 模拟鼠标点击
+判据：查 #059 条目是否给全原文所给字段：函数名 click；所在模块 pyautogui；对应 Windows API SendInput；功能 鼠标单击/双击；原文未给 示例代码；来源文件 desktop_ctrl.py；用途 模拟鼠标点击。
+钥：pyautogui.click pyautogui 鼠标单击/双击 SendInput
+界：只适用 #059 条目所记 pyautogui.click 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:1106-1115
+抓时：2026-12-26T05:42:05.738Z
+骨谱：c9c7bbfe81bee499
+层：L3
+批：代码程序-20261226-01

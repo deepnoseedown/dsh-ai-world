@@ -1,0 +1,32 @@
+# 用途: 光脑·七色合束——7 个通道的相位位 0→+1,1→-1；合束=Σ；检波=(Σ)^2
+# v: 1
+# 口径: 入 reg0..6 为 7 位（七色通道）；s_i=1-2b_i；out=reg8=(Σ s_i)^2 = (7-2k)^2
+# in: 7 => reg0..reg6 七位
+# out: 1 => reg8=检波强度
+# 来源: 人工算（工位1_lead16 2026-12-20 光脑首试：七色=七通道，相位0/π）
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 8, 7) then
+sys:math(set, 9, reg0) then
+sys:math(multo, 9, 2) then
+sys:math(subto, 8, reg9) then
+sys:math(set, 9, reg1) then
+sys:math(multo, 9, 2) then
+sys:math(subto, 8, reg9) then
+sys:math(set, 9, reg2) then
+sys:math(multo, 9, 2) then
+sys:math(subto, 8, reg9) then
+sys:math(set, 9, reg3) then
+sys:math(multo, 9, 2) then
+sys:math(subto, 8, reg9) then
+sys:math(set, 9, reg4) then
+sys:math(multo, 9, 2) then
+sys:math(subto, 8, reg9) then
+sys:math(set, 9, reg5) then
+sys:math(multo, 9, 2) then
+sys:math(subto, 8, reg9) then
+sys:math(set, 9, reg6) then
+sys:math(multo, 9, 2) then
+sys:math(subto, 8, reg9) then
+sys:math(set, 9, reg8) then
+sys:math(multo, 8, reg9) then

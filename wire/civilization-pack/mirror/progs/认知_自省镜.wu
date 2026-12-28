@@ -1,0 +1,246 @@
+# 用途: 认知_自省镜 —— 原创二阶自审：第一轮只看「断言词」写出中间判断文件；第二轮把该文件当第一输入，回读第一判断并对源文重数「承重证据词」，算自省差、修正位与修正后档；第一轮无产物或产物与源文不匹配则打 缺[未]
+# v: 1
+# 模式: run
+# in: 0
+# out: 8
+# 用例: 稳态源文（136字节）=> 2,1,136,6,1,0,0,1 ；虚张源文（103字节，只喊断言无证据）=> 6,1,103,0,0,1,1,0 ；空源文+旧产物（指纹不匹配）=> -1,-1,-1,-1,-1,-1,-1,-1 且打印 缺[未]；空源文+无产物 => 同 -1 且打印 缺[未]（2026-12-17 实测，详见报告）
+# 来源: 原创（task-14；不迁移旧程序、不碰医案辨证/旧需求）。知识大陆此前无「程序把自身第一轮判断写成文件、再回读该文件对自己做第二轮复核」的认知程序；本程序由五组互斥约束（张力场）驱动设计：自指↔可复核、二阶↔不写世界、全中文↔内建原语、正例稳定↔边界缺[未]、认知动作↔算术复算。源文三稿自建夹具在 _tmp/7lead/self_fixtures。
+# check: 出=[第一判断分回读, 第一判断档回读, 源指纹回读, 复核证据分, 应然档, 自省差, 修正位, 修正后档]。
+#   第一轮（初判）：只数源文里六个断言词 必然/一定/绝对/保证/永远/肯定 的出现次数>0 的种数 → 第一判断分；分≥2 记第一判断档=1 否则0；把 第一判断分、第一判断档、源指纹（源字节数）写进中间产物 自省镜_中间判断.txt；源文为空（0字节）则第一轮不写产物（保留旧产物可被指纹校验识破）。
+#   第二轮（自省）：先探产物存在，存在才 看一眼/看判/称记 该产物并与源文对照，直调 sys:explore/contrast 以产物为第一输入；回读产物第2/4/6行取第一判断分/档/源指纹；再从源文独立数六个承重证据词 判据/来源/用例/回滚/失效/复算 的命中种数 → 复核证据分；证据分≥3 记应然档=1 否则0；自省差=|第一判断档−应然档|（0稳定，1需修正）；修正位=1 当自省差>0；修正后档=修正位1则应然档否则第一判断档。
+#   缺[未]：产物不存在 / 产物指纹≠当前源字节 / 源字节==0 → 无效，八个出参全 -1，并打印 缺[未]（不硬给自省差0）。字面词表写死是解释器边界（词槽只能字面量），换词须同步改 countfile 行与头注释。
+#
+# ── 本轮元素 ──
+#   现有 59 力晶（中文名）：看一眼（第一轮读源文；第二轮读中间产物）、看判（产物,源文）、称记（产物,源文）、固一枚（凝自省结语）；
+#   直接七夸克原语：sys:explore / sys:contrast / sys:weigh / sys:crystallize；另有 sys:size/countfile/into/linerange/file_exists/file_write/file_append 与 cmp/abs/clampreg 等现有算术原语；
+#   语法符（全中文）：然后；交替（oscillate，初判前重置呼吸相位）；升（up，加压审）；降（down，审完降压收束）；
+#   五维参数：看一眼 自带 fluctuation,space_domain,chain,pulse 预设（库内定义不改库；本程序源文/产物均为小稿，读入不截断；预设节流在长文时截到前511字节）。
+#   中间产物路径固定：E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省镜_中间判断.txt（只在 _tmp，不写世界实体、不写壳网标签；固一枚/结晶只落本机壳网审计节点）。
+#
+# 回滚: 新建文件，删 progs/认知_自省镜.wu 即回滚；夹具与中间产物在 _tmp/7lead/self_fixtures 可删；未改任何已有文件、未改认知库、未写世界实体。
+导入 认知库sssss 然后
+痛苦 然后
+# ═══════════════════════════════════════════════════
+# 第一轮 · 初判：只看断言词（不看承重证据）
+# ═══════════════════════════════════════════════════
+交替 然后
+升 然后
+# 源指纹 reg5 = 源文当前字节数（空稿=0）
+sys:size(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省源文_当前.txt) 然后
+sys:math(set, 5, reg8) 然后
+# 第一轮观察（力晶 看一眼 带五维预设）+ 直接探源文
+看一眼(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省源文_当前.txt) 然后
+sys:explore(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省源文_当前.txt) 然后
+sys:weigh(time) 然后
+# 第一判断分 reg6 = 六个断言词中在源文出现次数>0 的种数
+sys:math(set, 6, 0) 然后
+sys:math(set, 2, 1) 然后
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省源文_当前.txt, 必然) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg8) 然后
+sys:when_lt 然后 sys:math(addto, 6, reg2) 然后
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省源文_当前.txt, 一定) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg8) 然后
+sys:when_lt 然后 sys:math(addto, 6, reg2) 然后
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省源文_当前.txt, 绝对) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg8) 然后
+sys:when_lt 然后 sys:math(addto, 6, reg2) 然后
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省源文_当前.txt, 保证) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg8) 然后
+sys:when_lt 然后 sys:math(addto, 6, reg2) 然后
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省源文_当前.txt, 永远) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg8) 然后
+sys:when_lt 然后 sys:math(addto, 6, reg2) 然后
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省源文_当前.txt, 肯定) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg8) 然后
+sys:when_lt 然后 sys:math(addto, 6, reg2) 然后
+# 第一判断档 reg3 = 1 当 第一判断分≥2（1<分）
+sys:math(set, 3, 0) 然后
+sys:math(set, 0, 1) 然后
+sys:math(set, 1, reg6) 然后
+sys:when_lt 然后 sys:math(set, 3, 1) 然后
+# 写出第一轮中间产物（仅源字节>0 才写；源空稿不写，旧产物/缺失交给第二轮校验）
+# 守卫条件：0 < 源字节 reg5
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg5) 然后
+sys:when_lt 然后 sys:file_write(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省镜_中间判断.txt, 自省镜_中间判断) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg5) 然后
+sys:when_lt 然后 sys:file_append(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省镜_中间判断.txt, 第一判断分=) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg5) 然后
+sys:when_lt 然后 sys:file_append(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省镜_中间判断.txt, reg6) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg5) 然后
+sys:when_lt 然后 sys:file_append(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省镜_中间判断.txt, 第一判断档=) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg5) 然后
+sys:when_lt 然后 sys:file_append(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省镜_中间判断.txt, reg3) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg5) 然后
+sys:when_lt 然后 sys:file_append(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省镜_中间判断.txt, 源指纹=) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg5) 然后
+sys:when_lt 然后 sys:file_append(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省镜_中间判断.txt, reg5) 然后
+# ═══════════════════════════════════════════════════
+# 第二轮 · 自省：第一轮中间产物成为观察/对照的第一输入
+# ═══════════════════════════════════════════════════
+# 先探中间产物存在位 reg4（缺产物不读缺失文件，避免报错）
+sys:file_exists(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省镜_中间判断.txt) 然后
+sys:math(set, 4, reg0) 然后
+# 第二轮认知动作：看一眼/看判/称记 的 #wave 都是中间产物（第一轮产物），#amber 是源文——产物不在则守卫跳过
+sys:math(set, 0, reg4) 然后
+sys:math(set, 1, 1) 然后
+sys:when_eq 然后 看一眼(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省镜_中间判断.txt) 然后
+sys:math(set, 0, reg4) 然后
+sys:math(set, 1, 1) 然后
+sys:when_eq 然后 看判(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省镜_中间判断.txt, E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省源文_当前.txt) 然后
+sys:math(set, 0, reg4) 然后
+sys:math(set, 1, 1) 然后
+sys:when_eq 然后 称记(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省镜_中间判断.txt, E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省源文_当前.txt) 然后
+sys:math(set, 0, reg4) 然后
+sys:math(set, 1, 1) 然后
+sys:when_eq 然后 sys:contrast(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省镜_中间判断.txt, E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省源文_当前.txt) 然后
+# 直调 sys:explore(中间产物) 置取数来源后，回读产物三行数字（第2行=判断分，第4行=判断档，第6行=源指纹）
+sys:math(set, 0, reg4) 然后
+sys:math(set, 1, 1) 然后
+sys:when_eq 然后 sys:explore(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省镜_中间判断.txt) 然后
+sys:math(set, 0, reg4) 然后
+sys:math(set, 1, 1) 然后
+sys:when_eq 然后 sys:linerange(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省镜_中间判断.txt, 2, 2) 然后
+sys:into(8) 然后
+# 每次 linerange 会把 reg8 写成「取到行数1」，故 into 后立刻把值搬到安全寄存器：reg6=判断分
+sys:math(set, 6, reg8) 然后
+sys:math(set, 0, reg4) 然后
+sys:math(set, 1, 1) 然后
+sys:when_eq 然后 sys:linerange(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省镜_中间判断.txt, 4, 4) 然后
+sys:into(9) 然后
+# reg3=判断档
+sys:math(set, 3, reg9) 然后
+sys:math(set, 0, reg4) 然后
+sys:math(set, 1, 1) 然后
+sys:when_eq 然后 sys:linerange(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省镜_中间判断.txt, 6, 6) 然后
+sys:into(10) 然后
+# reg12=源指纹回读
+sys:math(set, 12, reg10) 然后
+# 第二轮独立复核：从源文重新数六个承重证据词 → 复核证据分 reg10
+sys:math(set, 10, 0) 然后
+sys:math(set, 2, 1) 然后
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省源文_当前.txt, 判据) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg8) 然后
+sys:when_lt 然后 sys:math(addto, 10, reg2) 然后
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省源文_当前.txt, 来源) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg8) 然后
+sys:when_lt 然后 sys:math(addto, 10, reg2) 然后
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省源文_当前.txt, 用例) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg8) 然后
+sys:when_lt 然后 sys:math(addto, 10, reg2) 然后
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省源文_当前.txt, 回滚) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg8) 然后
+sys:when_lt 然后 sys:math(addto, 10, reg2) 然后
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省源文_当前.txt, 失效) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg8) 然后
+sys:when_lt 然后 sys:math(addto, 10, reg2) 然后
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/self_fixtures/自省源文_当前.txt, 复算) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg8) 然后
+sys:when_lt 然后 sys:math(addto, 10, reg2) 然后
+# 无效判定 reg13 初值 = 1-exists(reg4)
+sys:math(set, 13, 1) 然后
+sys:math(subto, 13, reg4) 然后
+# 指纹不匹配（abs(cmp(指纹,当前源字节)) ≥1）计入无效
+sys:cmp(2, reg12, reg5) 然后
+sys:math(abs, 2) 然后
+sys:clampreg(2, 0, 1, 2) 然后
+sys:math(addto, 13, reg2) 然后
+sys:clampreg(13, 0, 1, 13) 然后
+# 源字节==0 计入无效
+sys:math(set, 0, reg5) 然后
+sys:math(set, 1, 0) 然后
+sys:when_eq 然后 sys:math(set, 13, 1) 然后
+# 无效位存 reg4；复核证据分→终版 reg11；源指纹回读→终版 reg10
+sys:math(set, 4, reg13) 然后
+sys:math(set, 11, reg10) 然后
+sys:math(set, 10, reg12) 然后
+# 应然档 reg12 = 1 当 复核证据分≥3（2<证据分）
+sys:math(set, 12, 0) 然后
+sys:math(set, 0, 2) 然后
+sys:math(set, 1, reg11) 然后
+sys:when_lt 然后 sys:math(set, 12, 1) 然后
+# 自省差 reg13 = |第一判断档 reg3 − 应然档 reg12|
+sys:math(set, 13, reg3) 然后
+sys:math(subto, 13, reg12) 然后
+sys:math(abs, 13) 然后
+# 修正位 reg14 = 1 当自省差>0（0<差）
+sys:math(set, 14, 0) 然后
+sys:math(set, 0, 0) 然后
+sys:math(set, 1, reg13) 然后
+sys:when_lt 然后 sys:math(set, 14, 1) 然后
+# 修正后档 reg15 = 修正位1 ? 应然档 : 第一判断档
+sys:math(set, 15, reg3) 然后
+sys:math(set, 0, reg14) 然后
+sys:math(set, 1, 1) 然后
+sys:when_eq 然后 sys:math(set, 15, reg12) 然后
+# 稳定位 reg5 = (1-无效)*(1-修正位)，用于结语条件
+sys:math(set, 5, 1) 然后
+sys:math(subto, 5, reg4) 然后
+sys:math(set, 2, 1) 然后
+sys:math(subto, 2, reg14) 然后
+sys:math(multo, 5, reg2) 然后
+# 终版：reg8=判断分回读(reg6)，reg9=判断档回读(reg3)
+sys:math(set, 8, reg6) 然后
+sys:math(set, 9, reg3) 然后
+# 无效（reg4==1）：八出参全置 -1 并打印 缺[未]
+sys:math(set, 0, reg4) 然后
+sys:math(set, 1, 1) 然后
+sys:when_eq 然后 sys:math(set, 8, -1) 然后
+sys:when_eq 然后 sys:math(set, 9, -1) 然后
+sys:when_eq 然后 sys:math(set, 10, -1) 然后
+sys:when_eq 然后 sys:math(set, 11, -1) 然后
+sys:when_eq 然后 sys:math(set, 12, -1) 然后
+sys:when_eq 然后 sys:math(set, 13, -1) 然后
+sys:when_eq 然后 sys:math(set, 14, -1) 然后
+sys:when_eq 然后 sys:math(set, 15, -1) 然后
+sys:when_eq 然后 sys:console_print(缺[未]: 第一轮产物缺失或与当前源文不匹配，第二轮没有有效输入，无法产出修正) 然后
+# 无条件收束：量时、凝结第二轮审计、固一枚自省结语、降
+sys:weigh(time) 然后
+sys:crystallize(log, 认知_自省镜_第二轮审计) 然后
+固一枚(认知_自省镜_自省结语已凝) 然后
+降 然后
+# 自省结语（条件打印；无效时修正位已盖-1、稳定位=0，两条都不触发）
+sys:math(set, 0, reg14) 然后
+sys:math(set, 1, 1) 然后
+sys:when_eq 然后 sys:console_print(自省结语: 自省差=1，第一判断被第二轮复核修正，修正后档=应然档) 然后
+sys:math(set, 0, reg5) 然后
+sys:math(set, 1, 1) 然后
+sys:when_eq 然后 sys:console_print(自省结语: 自省差=0，第一判断经第二轮复核稳定，结论稳定) 然后
+# 回执与出参
+sys:console_print(== 认知_自省镜 ==) 然后
+sys:console_print(第一判断分/第一判断档/源指纹读回/复核证据分/应然档/自省差/修正位/修正后档) 然后
+sys:printnum(reg8) 然后
+sys:printnum(reg9) 然后
+sys:printnum(reg10) 然后
+sys:printnum(reg11) 然后
+sys:printnum(reg12) 然后
+sys:printnum(reg13) 然后
+sys:printnum(reg14) 然后
+sys:printnum(reg15) 然后
+sys:console_print(自省差 0=稳定 1=需修正; 修正位 1=已改判 0=未改; -1=缺[未]) 然后
+sys:result(reg8) 然后
+sys:result(reg9) 然后
+sys:result(reg10) 然后
+sys:result(reg11) 然后
+sys:result(reg12) 然后
+sys:result(reg13) 然后
+sys:result(reg14) 然后
+sys:result(reg15)

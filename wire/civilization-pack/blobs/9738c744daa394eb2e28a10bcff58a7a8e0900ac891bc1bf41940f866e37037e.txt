@@ -1,0 +1,13 @@
+## 087 os.environ.get｜读取环境变量配置
+
+髓：os.environ.get：读取环境变量配置（模块 os.environ，对应 Windows API GetEnvironmentVariableW）；参数：变量名；返回：字符串/None；示例：原文未给；用途：读取浏览器桥接、CDP地址。
+链：# 087 os.environ.get → 函数名 get → 所在模块 os.environ → 对应Windows API GetEnvironmentVariableW → 功能 读取环境变量配置 → 参数 变量名 → 返回值 字符串/None → 示例代码 原文未给 → 来源文件 browser_backend.py → 用途 读取浏览器桥接、CDP地址
+判据：查 #087 条目是否给全原文所给字段：函数名 get；所在模块 os.environ；对应 Windows API GetEnvironmentVariableW；功能 读取环境变量配置；原文未给 示例代码；来源文件 browser_backend.py；用途 读取浏览器桥接、CDP地址。
+钥：os.environ.get os.environ 读取环境变量配置 GetEnvironmentVariableW
+界：只适用 #087 条目所记 os.environ.get 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:1472-1481
+抓时：2026-12-26T05:42:05.738Z
+骨谱：ec84fa0b74992985
+层：L3
+批：代码程序-20261226-01

@@ -1,0 +1,62 @@
+# 用途: 认知_自影传承诊 —— 非数值三骨联跑：观察骨·看一眼 × 获取骨·双源采录 × 捐赠骨·传承，把"读→存→传"换成行数读数
+# v: 2
+# 口径: 真七夸克执行体组合：看一眼=explore，双源采录=explore×2+crystallize×2，传承=link(copy)+weigh+crystallize
+# in: 0   => 无入参：三个骨都吃字面量路径（文件路径不能由寄存器给），输入是磁盘上那两份文件本身
+# out: 6  => reg8=源A行数(本程序)；reg9=源B行数(同名.cases)；reg10=副本行数；reg11=源A−副本(应为0)；
+#           reg12=副本里"用途"命中数；reg13=源B里"用途"命中数
+# 用例: => 62,5,62,0,9,3
+# check: 双源采录 先 explore A 再 explore B，读取槽停在 B → sys:lines 得 B 的行数；再单独 explore A 得 A 的行数；
+#        传承 把 A copy 到 _tmp 副本，副本行数必须等于 A（差=0）；副本"用途"命中数与 A 手数一致(9)，
+#        而源B 的"用途"只出现在它自己的注释里(3)，两数不同才说明读数跟着文件内容走。
+# 模式: call
+# 来源: 人工算
+# 来源说明: A/B/用例 三个文件的行数与"用途"命中数都由离线 wc -l 与 Select-String 手数得出，不看程序运行结果。
+# 为什么这样做：观察/获取/传承 三根骨吃文件路径，不是数值——它们没法"输入 3 得 5"。
+#   本程序把它们的产出换成可比读数：源行数、副本行数、两处命中数。副本行数=A 就证明 link(copy) 真搬了全文；
+#   A 命中 7 而 B 命中 0，就证明读数真的跟着文件内容变，不是常量。
+# 已知边界：explore 只读 4096 字节（超了 sys:lines 返回 -1 并报警）→ 本文件必须 < 4096 字节；
+#   看一眼 会把源码整段打印（观察骨的 console_last），读数只看末尾 6 行 [RESULT]。
+#   用例只有 1 行：本程序没有可变入参，判据是"三个行数相等 + 两个命中数对得上手数"，源码一改必须重数。
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# ── 一 · 观察骨：只读不记（看一眼 = explore + console_last）──
+看一眼(认知库/认知程序_可运行程序与外部判据用例/认知_自影传承诊.wu) then
+
+# ── 二 · 获取骨：两源各读各凝；读取槽停在 B，先数 B 的行数 ──
+双源采录(认知库/认知程序_可运行程序与外部判据用例/认知_自影传承诊.wu, 认知库/认知程序_可运行程序与外部判据用例/认知_自影传承诊.cases) then
+sys:lines then
+sys:math(set, 12, reg0) then
+
+# ── 三 · 再单读 A 数行数（覆盖读取槽）──
+sys:explore(file, 认知库/认知程序_可运行程序与外部判据用例/认知_自影传承诊.wu) then
+sys:lines then
+sys:math(set, 11, reg0) then
+
+# ── 四 · 捐赠骨：连过去(copy) → 称一次 → 凝结；副本落 _tmp ──
+传承(认知库/认知程序_可运行程序与外部判据用例/认知_自影传承诊.wu, _tmp/认知1/传承副本.wu) then
+
+# ── 五 · 复读副本数行数，再数两处"用途"命中 ──
+sys:explore(file, _tmp/认知1/传承副本.wu) then
+sys:lines then
+sys:math(set, 13, reg0) then
+sys:countfile(_tmp/认知1/传承副本.wu, 用途) then
+sys:math(set, 14, reg8) then
+sys:countfile(认知库/认知程序_可运行程序与外部判据用例/认知_自影传承诊.cases, 用途) then
+sys:math(set, 15, reg8) then
+
+# ── 六 · 出参 reg8..reg13 ──
+sys:math(set, 8, reg11) then
+sys:math(set, 9, reg12) then
+sys:math(set, 10, reg13) then
+sys:math(set, 11, reg11) then
+sys:math(subto, 11, reg13) then
+sys:math(set, 12, reg14) then
+sys:math(set, 13, reg15) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then

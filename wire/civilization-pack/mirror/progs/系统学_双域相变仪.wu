@@ -1,0 +1,58 @@
+# 用途: 系统学_双域相变仪 —— 积分侧（规则·税）与微分侧（主体·共振）对冲的相变小发明（L0）
+# v: 1
+# in: 4
+# out: 4
+# 界: 入 reg0=压流P(0..1) reg1=税/贡比T(0..1) reg2=主体性M(0..1) reg3=共振C(0或1)；出 reg8=创动力×100=100·P·(1−T) reg9=四态码(1僵死2废热3内坍4创世) reg10=规则反噬指数×100=100·P·T reg11=跃迁位(1/0)
+# check: reg8=100*reg0*(1−reg1)；reg10=100*reg0*reg1；reg9 优先级 创世(共振=1且创动力>0) > 内坍(主体性<0.3) > 僵死(税≥0.7) > 废热；reg11=主体性≥0.5且共振=1且创动力>0
+# 来源: 人工算——L0 自造规则；依据 公理总种子库 𝒜XVII 规则悖论（防∝生/压制→僵死/冲突→废热/共振→创世）＋𝒟态四态＋𝒟动 🚀=压流×(1−税)；鬼世界·推演机 四态分化
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+# reg8 创动力×100 = 100*P*(1-T)
+sys:math(set, 8, reg0) then
+sys:math(set, 6, reg1) then
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg6) then
+sys:math(multo, 8, reg7) then
+sys:math(multo, 8, 100) then
+# reg10 规则反噬指数×100 = 100*P*T
+sys:math(set, 10, reg0) then
+sys:math(multo, 10, reg1) then
+sys:math(multo, 10, 100) then
+# 四态码：默认 2 废热
+sys:math(set, 9, 2) then
+# 僵死：T>=0.7 → 1
+sys:math(set, 7, 0.7) then
+sys:when_ge(1, 7) then sys:math(set, 9, 1) then
+# 内坍：M<0.3 → 3（覆盖僵死）
+sys:math(set, 7, 0.3) then
+sys:when_lt(2, 7) then sys:math(set, 9, 3) then
+# 创世：C==1 且 创动力>0 → 4（最高优先）
+sys:math(set, 6, 0) then
+sys:math(set, 7, 1) then
+sys:when_eq(3, 7) then sys:math(set, 6, 1) then
+sys:math(set, 7, 0) then
+sys:when_lt(7, 8) then sys:math(set, 7, 1) then
+sys:math(multo, 6, reg7) then
+sys:math(set, 7, 1) then
+sys:when_eq(6, 7) then sys:math(set, 9, 4) then
+# 跃迁位：M>=0.5 且 C==1 且 创动力>0
+sys:math(set, 11, 0) then
+sys:math(set, 6, 0) then
+sys:math(set, 7, 0.5) then
+sys:when_ge(2, 7) then sys:math(set, 6, 1) then
+sys:math(set, 14, 0) then
+sys:math(set, 7, 1) then
+sys:when_eq(3, 7) then sys:math(set, 14, 1) then
+sys:math(multo, 6, reg14) then
+sys:math(set, 14, 0) then
+sys:math(set, 7, 0) then
+sys:when_lt(7, 8) then sys:math(set, 14, 1) then
+sys:math(multo, 6, reg14) then
+sys:math(set, 7, 1) then
+sys:when_eq(6, 7) then sys:math(set, 11, 1) then
+# 出四数
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then

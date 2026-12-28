@@ -1,0 +1,21 @@
+# 用途: 认知全加器（#1140 认知ALU 的一位数部分）——1位全加：sum 与进位
+# v: 1
+# 口径: a,b,cin ∈{0,1}; total=a+b+cin; reg8=total%2(sum); reg9=1 iff total>=2(cout)
+# in: 3 => reg0=a，reg1=b，reg2=cin
+# out: 2 => reg8=sum，reg9=cout
+# 来源: 人工算（工位1_lead16 2026-12-20 依 #1140 认知ALU 的与或非+比较器语义手推）
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 3, reg0) then
+sys:math(set, 4, reg1) then
+sys:math(set, 5, reg2) then
+sys:math(set, 6, reg3) then
+sys:math(addto, 6, reg4) then
+sys:math(addto, 6, reg5) then
+sys:math(set, 8, reg6) then
+sys:math(modto, 8, 2) then
+sys:math(set, 9, 0) then
+sys:math(set, 0, reg6) then
+sys:math(set, 1, 2) then
+sys:when_ge(0, 1) then sys:math(set, 9, 1) then
+sys:math(get, 8) then

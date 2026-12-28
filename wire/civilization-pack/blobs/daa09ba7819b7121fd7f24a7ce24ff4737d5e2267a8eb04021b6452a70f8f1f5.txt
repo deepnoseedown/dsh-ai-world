@@ -1,0 +1,6 @@
+## 细逛：从统看落到一处
+
+1. 选一格 → wire_query（70格）/ sf_diancang_tree（文档树）/ sf_links（连线）/ sf_verdict（验级）
+2. 读原文 → wire_source（只看最小锚串）
+3. 看它走过什么 → sf_chronicle / sf_links / sf_diancang_tree
+4. 想改 → 按 70 格顺手挂格（_坐标.json，按实体 id）

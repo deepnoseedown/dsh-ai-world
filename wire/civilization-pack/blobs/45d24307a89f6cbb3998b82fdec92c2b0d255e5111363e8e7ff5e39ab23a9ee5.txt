@@ -1,0 +1,18 @@
+## 三、能力分三级（真 / 半真 / 假）
+
+  【真】碰得到、有结果
+    · 执行：`run_command` / `run_process` / `kill_process` / `http_post` / `push(run|command, …)`
+      实现：`system()`（现走统一闸）+ `push(run)` 用 `CreateProcessW`
+    · 文件：`file_write / file_append / file_delete / file_move / file_copy / list_dir / explore(file) / file_exists`
+      实现：`_wfopen` / `CopyFileW` / `MoveFileW` / `DeleteFileW` / `FindFirstFileW`
+    · 桌面：`type_text / press_key / hotkey / mouse_click / mouse_move / clipboard / screen_info / window_find / window_show`
+      实现：`SendInput` / `keybd_event` / `OpenClipboard` / `FindWindowW` / `ShowWindow`
+
+  【半真】有实现但结果打折
+    · `screenshot`：只是 `system("start ms-screenclip:")` 调起系统截图工具，**拿不到画面文件**
+    · `http_post`：本质是 `curl`，没 curl 就失败；没有 http_get/WebSocket
+    · `contrast`：名字像比较，实际是 `file_exists`（只往壳网存 true/false，不写寄存器）
+
+  【假】看着危险，其实只动吾语自己的场
+    · `crystallize(log, …)`（只进壳网）、`shell_find / recall / weigh / vset / vget / vclear`
+    · `fuse / oscillate / leap / cross / confound`（只改场状态）、`diagnose / watch`

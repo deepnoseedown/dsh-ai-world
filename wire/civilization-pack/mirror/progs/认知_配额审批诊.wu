@@ -1,0 +1,97 @@
+# 用途: 认知_配额审批诊 —— 防护骨·余量守 × 约束骨·配额夹：先看还剩多少可用余量，再把本次请求夹到余量内；全额放行/部分放行/无余量熔断/输入失效四态
+# v: 2
+# 口径: 无
+# in: 3 => reg0=used已耗；reg1=limit总上限；reg2=request本次请求量
+# out: 6 => reg8=approved放行量；reg9=S状态码(0全额放行/1部分放行/2无余量熔断/3输入失效)；reg10=本次越界量；reg11=可用余量avail(审批前)；reg12=合规位(配额夹：1合规/0越界)；reg13=F失效位
+# 认知链卡: ①认知动作=配额审批（先守余量、再把请求夹到余量内；够就全给、不够就削到余量、没余量即熔断；不是写限流中间件）②成立条件=used≥0且limit>0且request≥0；先 余量守 后 配额夹，顺序不能反 ③失效边界=输入出域→F=1、S=3、approved=0；avail=0 即使 request=0 也判 S=2 熔断；request 超过 avail 由 配额夹 削到 avail，越界量报告差额 ④可迁移场景=预算/额度审批、token 配额分配、库存配给、并发名额审批、带宽配额放行 ⑤手推用例与反例：见 .cases 22例（人工算）
+# 认知链卡·主路径: 防护骨·余量守 产 avail → 约束骨·配额夹 产 夹后值/越界码/越界量/合规位；approved/S 由它们合成；删任一步输出变
+# 用例: 30,100,50 => 50,0,0,70,1,0
+# 用例: 30,100,70 => 70,0,0,70,1,0
+# 用例: 30,100,80 => 70,1,10,70,0,0
+# 用例: 80,100,30 => 20,1,10,20,0,0
+# 用例: 80,100,20 => 20,0,0,20,1,0
+# 用例: 80,100,5 => 5,0,0,20,1,0
+# 用例: 100,100,10 => 0,2,10,0,0,0
+# 用例: 120,100,10 => 0,2,10,0,0,0
+# 用例: 30,100,0 => 0,0,0,70,1,0
+# 用例: 99,100,1 => 1,0,0,1,1,0
+# 用例: 99,100,2 => 1,1,1,1,0,0
+# 用例: 0,1,1 => 1,0,0,1,1,0
+# 用例: 0,1,2 => 1,1,1,1,0,0
+# 用例: 0,100,150 => 100,1,50,100,0,0
+# 用例: -5,100,10 => 0,3,0,105,1,1
+# 用例: 10,0,5 => 0,3,5,0,0,1
+# 用例: 30,100,-5 => 0,3,5,70,0,1
+# 用例: 30,100,1000 => 70,1,930,70,0,0
+# 用例: 50,100,25 => 25,0,0,50,1,0
+# 用例: 50,100,75 => 50,1,25,50,0,0
+# 用例: 10,-5,5 => 0,3,5,0,0,1
+# 用例: 100,100,0 => 0,2,0,0,1,0
+# check: 余量守(used,limit)→avail=max(0,limit−used)；配额夹(request,avail)→夹后值=min(max(0,request),avail)、越界码=[request>avail]−[request<0]、越界量=|request−夹后值|、合规位=[0≤request≤avail]；F=[used<0∨limit≤0∨request<0]；gate=(avail>0)*(1−F)；approved=gate*夹后值；S=F?3:(avail≤0?2:(越界码>0?1:0))
+# 模式: call
+# 背景: 解释器侧 call 探针（E525937）说 9 骨代表力晶在纯数字层无出数；约束骨细分库「配额夹」（0 个程序用过）＋防护骨细分库「余量守」组合首个主路径用例（2026-12-20 工位7_lead）
+# 寄存器: 入 used=0 limit=1 request=2；request→13；F→14；avail→15；余量守写2..12；配额夹写1..11；最后 approved在8，S在0→9，越界量10，avail15→11，合规位11→12，F14→13
+# 来源: 人工算
+# 来源说明: 按口径与余量守/配额夹实测输出逐例手推22例，不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+import 认知库/各骨细分专题力晶库/防护细库sssss then
+import 认知库/各骨细分专题力晶库/约束细库sssss then
+
+# 0 request→13；输入有效性 F=[used<0]+[limit≤0]+[request<0] → 14
+sys:math(set, 13, reg2) then
+sys:math(set, 4, 0) then
+sys:cmp(5, reg4, reg0) then
+sys:clampreg(5, 0, 1, 5) then
+sys:math(set, 6, reg1) then
+sys:cmp(7, reg6, reg4) then
+sys:clampreg(7, 0, 1, 7) then
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg7) then
+sys:math(addto, 5, reg6) then
+sys:cmp(7, reg4, reg13) then
+sys:clampreg(7, 0, 1, 7) then
+sys:math(addto, 5, reg7) then
+sys:clampreg(5, 0, 1, 5) then
+sys:math(set, 14, reg5) then
+
+# 1 防护骨·余量守(used,limit) → reg8余量 reg9可用余量 reg10可用率 reg11放行位 reg12超限量；avail→15
+余量守(reg0, reg1) then
+sys:math(set, 15, reg9) then
+
+# 2 约束骨·配额夹(request, avail) → reg8夹后值 reg9越界码 reg10越界量 reg11合规位
+配额夹(reg13, reg15) then
+
+# 3 gate=(avail>0)*(1−F)；approved=gate*夹后值 → 8；S 合成在 reg0
+sys:math(set, 4, 0) then
+sys:cmp(5, reg15, reg4) then
+sys:clampreg(5, 0, 1, 5) then
+sys:cmp(6, reg9, reg4) then
+sys:clampreg(6, 0, 1, 6) then
+sys:math(set, 7, 1) then
+sys:math(subto, 7, reg14) then
+sys:math(multo, 8, reg5) then
+sys:math(multo, 8, reg7) then
+sys:math(set, 0, reg6) then
+sys:math(multo, 0, reg5) then
+sys:math(set, 1, 1) then
+sys:math(subto, 1, reg5) then
+sys:math(multo, 1, 2) then
+sys:math(addto, 0, reg1) then
+sys:math(multo, 0, reg7) then
+sys:math(set, 1, reg14) then
+sys:math(multo, 1, 3) then
+sys:math(addto, 0, reg1) then
+
+# 4 出参：8=approved 9=S 10=越界量 11=可用余量 12=合规位 13=F
+sys:math(set, 12, reg11) then
+sys:math(set, 11, reg15) then
+sys:math(set, 9, reg0) then
+sys:math(set, 13, reg14) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then

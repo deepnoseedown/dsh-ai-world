@@ -1,0 +1,5 @@
+### 8 候选区：只做流程演练
+
+- 候选区是打磨流程的沙盘：先用它做 **只读 dry-run**，不 wire_admit、不 wire_place、不改候选清单。
+- 演练链：读→量→scan→候选 JSON→sf_intake_check→sf_intake_cover→拟稿/拟链/拟问句；临时只写 `_tmp`。产出“拟入单 + 卡点”交用户验收。
+- 只有用户确认流程可用，才 `wire_review` 打勾→wire_admit→wire_place。成功后**才**删候选区文件和 `_候选清单.json` 条目；没成功不得删。退回才移 `候选区/退回`。

@@ -1,0 +1,9 @@
+# v1
+# out: 1
+# input: 0
+# 用例: 0 => 53
+# 判据: import 日常库后警告应为 0 行，且 列 能返回 /D:\bianyiqi 项数 53（E635239 修复前四名被跳过）
+pain then
+import 工具sssss/日常库sssss then
+crystal:time(burst, 999) then
+列(D:\bianyiqi) then

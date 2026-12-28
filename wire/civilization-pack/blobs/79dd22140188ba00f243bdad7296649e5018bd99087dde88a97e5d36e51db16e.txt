@@ -1,0 +1,65 @@
+## 链 77 · 有状态还是无状态，由「谁来释放」决定
+
+**来自**：DSH `docs/subsystems/ptc-runtime.md` 的 `stateOwner` 注释（2026）
+
+**轴**
+
+**`stateOwner?: object` 一个字段，三条规则：**
+
+```
+① 省略 → 全新环境
+② 调用方结束时要 await runtime.release(owner)
+③ 无状态 provider 忽略这个字段；保留状态永远不持久化
+```
+
+**注释原文：**
+
+> Object-identity owner for optional in-memory state. Omission requests a fresh
+> environment. Consumers **must** await `runtime.release(owner)` when the owner ends.
+> **Stateless providers ignore this field; retained state is never durable.**
+
+**凭什么**
+
+**这三条解决的是「谁负责释放」：**
+
+| 情况 | 谁负责 |
+| - | - |
+| 没给 owner | **没人**（每次都是新的，用完即弃） |
+| 给了 owner | **调用方**（必须 await release） |
+| provider 无状态 | **不需要**（它没有东西要释放） |
+
+**关键在于「用对象身份当 key」：**
+
+```ts
+stateOwner?: object     // 不是 string，是 object
+```
+
+**用对象身份，不用字符串名字 —— 因为名字会撞，对象不会。**
+
+**而且「保留状态永远不持久化」这条：**
+
+**它是一个硬边界 —— 你可以保留内存状态，但不能指望它活过重启。**
+
+**如果持久化了，就会变成「隐式数据库」，而没人会去设计它的迁移。**
+
+**砌砖**
+
+**储物柜给了你一把钥匙，用完了要还。你可以把自己的东西放在里面过夜，但别指望明天它还在 —— 清洁工会清。**
+
+**认知密码**
+
+> **「保留状态」是一个需要显式申请、显式归还的权利，不是默认行为。**
+> **而且保留 ≠ 持久。**
+
+**判据**
+
+**设计有状态接口时：**
+**① 状态归属用对象身份还是字符串名字？名字 → 会撞**
+**② 谁来释放？调用方还是框架？不明确 → 泄漏**
+**③ 保留状态会不会被持久化？会 → 它就成了隐式数据库**
+
+**失效**
+
+**纯函数式、无状态的服务不需要这套。**
+
+---

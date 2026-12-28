@@ -1,0 +1,122 @@
+# 占用: 无
+# 理科诊断库sssss.wu
+诊物理力学:
+sys:shell_find(受力) then sys:shell_find(牛顿) then sys:shell_find(加速度) then fuse then sys:console_print(物理模板1力学_受力分析画图列方程) then
+
+诊物理电磁:
+sys:shell_find(电场) then sys:shell_find(磁场) then sys:shell_find(电流) then fuse then sys:console_print(物理模板2电磁_左手定则右手定则) then
+
+诊物理光学:
+sys:shell_find(折射) then sys:shell_find(反射) then sys:shell_find(透镜) then fuse then sys:console_print(物理模板3光学_光路图成像公式) then
+
+诊化学方程式:
+sys:shell_find(反应) then sys:shell_find(方程式) then sys:shell_find(配平) then fuse then sys:console_print(化学模板1_方程式配平原子守恒) then
+
+诊化学计算:
+sys:shell_find(摩尔) then sys:shell_find(质量) then sys:shell_find(浓度) then fuse then sys:console_print(化学模板2_物质的量计算) then
+
+诊化学平衡:
+sys:shell_find(平衡) then sys:shell_find(勒夏) then sys:shell_find(转化率) then fuse then sys:console_print(化学模板3_化学平衡移动) then
+诊物理热学:
+sys:shell_find(温度) then sys:shell_find(热量) then sys:shell_find(内能) then fuse then sys:console_print(物理模板4热学_热平衡方程) then
+
+诊物理运动:
+sys:shell_find(速度) then sys:shell_find(位移) then sys:shell_find(时间) then fuse then sys:console_print(物理模板5运动学_三大公式) then
+
+诊物理能量:
+sys:shell_find(动能) then sys:shell_find(势能) then sys:shell_find(机械能) then fuse then sys:console_print(物理模板6能量_动能定理机械能守恒) then
+
+诊物理动量:
+sys:shell_find(动量) then sys:shell_find(冲量) then sys:shell_find(碰撞) then fuse then sys:console_print(物理模板7动量_动量守恒定律) then
+
+诊物理波:
+sys:shell_find(波长) then sys:shell_find(频率) then sys:shell_find(周期) then fuse then sys:console_print(物理模板8波_波动方程) then
+
+诊物理电路:
+sys:shell_find(电压) then sys:shell_find(电阻) then sys:shell_find(功率) then fuse then sys:console_print(物理模板9电路_欧姆定律串并联) then
+
+诊物理磁场:
+sys:shell_find(洛伦兹) then sys:shell_find(安培) then sys:shell_find(磁通量) then fuse then sys:console_print(物理模板10磁场_洛伦兹力安培力) then
+
+诊物理原子:
+sys:shell_find(原子) then sys:shell_find(核) then sys:shell_find(衰变) then fuse then sys:console_print(物理模板11原子物理_衰变方程质能方程) then
+
+诊物理振动:
+sys:shell_find(弹簧) then sys:shell_find(单摆) then sys:shell_find(回复力) then fuse then sys:console_print(物理模板12振动_简谐运动周期公式) then
+
+诊物理天体:
+sys:shell_find(万有引力) then sys:shell_find(卫星) then sys:shell_find(轨道) then fuse then sys:console_print(物理模板13天体_万有引力定律) then
+
+诊物理气体:
+sys:shell_find(压强) then sys:shell_find(体积) then sys:shell_find(温度) then fuse then sys:console_print(物理模板14气体_气态方程) then
+
+诊物理电场:
+sys:shell_find(电场线) then sys:shell_find(电势) then sys:shell_find(电容) then fuse then sys:console_print(物理模板15电场_电场强度电势差) then
+
+诊物理交流:
+sys:shell_find(交流) then sys:shell_find(变压器) then sys:shell_find(有效值) then fuse then sys:console_print(物理模板16交流电_变压器公式) then
+
+诊物理实验:
+sys:shell_find(游标) then sys:shell_find(螺旋) then sys:shell_find(打点) then fuse then sys:console_print(物理模板17实验_游标卡尺螺旋测微器) then
+
+诊物理图像:
+sys:shell_find(vt图) then sys:shell_find(st图) then sys:shell_find(at图) then fuse then sys:console_print(物理模板18物理图像_斜率面积法) then
+
+诊物理平衡:
+sys:shell_find(合力) then sys:shell_find(分力) then sys:shell_find(正交) then fuse then sys:console_print(物理模板19平衡_正交分解法) then
+
+诊物理综合:
+sys:shell_find(力) then sys:shell_find(电) then sys:shell_find(磁) then fuse then sys:console_print(物理模板20综合_力电综合分析) then
+
+诊物理建模:
+sys:shell_find(模型) then sys:shell_find(条件) then sys:shell_find(假设) then fuse then sys:console_print(物理兜底模板21建模_建立物理模型) then
+诊化学原电池:
+sys:shell_find(原电池) then sys:shell_find(电解) then sys:shell_find(电极) then fuse then sys:console_print(化学模板5_电化学原理) then
+
+诊化学有机:
+sys:shell_find(官能团) then sys:shell_find(取代) then sys:shell_find(加成) then fuse then sys:console_print(化学模板6_官能团转化) then
+
+诊化学结构:
+sys:shell_find(原子) then sys:shell_find(分子) then sys:shell_find(晶体) then fuse then sys:console_print(化学模板7_原子分子晶体结构) then
+
+诊化学周期:
+sys:shell_find(周期) then sys:shell_find(元素) then sys:shell_find(性质) then fuse then sys:console_print(化学模板8_元素周期律) then
+
+诊化学速率:
+sys:shell_find(速率) then sys:shell_find(催化剂) then sys:shell_find(活化能) then fuse then sys:console_print(化学模板9_反应速率与催化剂) then
+
+诊化学热:
+sys:shell_find(热化学) then sys:shell_find(焓变) then sys:shell_find(盖斯) then fuse then sys:console_print(化学模板10_热化学盖斯定律) then
+
+诊化学氧化:
+sys:shell_find(氧化) then sys:shell_find(还原) then sys:shell_find(电子) then fuse then sys:console_print(化学模板11_氧化还原反应) then
+
+诊化学离子:
+sys:shell_find(离子) then sys:shell_find(共存) then sys:shell_find(检验) then fuse then sys:console_print(化学模板12_离子共存与检验) then
+
+诊化学推断:
+sys:shell_find(推断) then sys:shell_find(现象) then sys:shell_find(沉淀) then fuse then sys:console_print(化学模板13_无机推断题) then
+
+诊化学合成:
+sys:shell_find(合成) then sys:shell_find(路线) then sys:shell_find(产率) then fuse then sys:console_print(化学模板14_有机合成路线) then
+
+诊化学滴定:
+sys:shell_find(滴定) then sys:shell_find(中和) then sys:shell_find(误差) then fuse then sys:console_print(化学模板15_酸碱中和滴定) then
+
+诊化学工业:
+sys:shell_find(工业) then sys:shell_find(流程) then sys:shell_find(分离) then fuse then sys:console_print(化学模板16_工业流程题) then
+
+诊化学实验:
+sys:shell_find(装置) then sys:shell_find(除杂) then sys:shell_find(收集) then fuse then sys:console_print(化学模板17_实验装置与操作) then
+
+诊化学电池:
+sys:shell_find(电池) then sys:shell_find(充电) then sys:shell_find(放电) then fuse then sys:console_print(化学模板18_二次电池) then
+
+诊化学水解:
+sys:shell_find(水解) then sys:shell_find(弱酸) then sys:shell_find(弱碱) then fuse then sys:console_print(化学模板19_盐类水解) then
+
+诊化学络合:
+sys:shell_find(络合) then sys:shell_find(配位) then sys:shell_find(配合物) then fuse then sys:console_print(化学模板20_配位化合物) then
+
+诊化学综合:
+sys:shell_find(化学) then sys:shell_find(推断) then sys:shell_find(计算) then fuse then sys:console_print(化学兜底模板21_综合分析计算) then

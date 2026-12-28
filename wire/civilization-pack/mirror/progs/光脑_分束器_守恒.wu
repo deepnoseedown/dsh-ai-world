@@ -1,0 +1,23 @@
+# 用途: 光脑_分束器_守恒 —— 50:50 分束 |a|² 守恒
+# v: 1
+# in: 2 => reg0=re，reg1=im
+# out: 2 => reg8=|a|²，reg9=|out1|²+|out2|²
+# 口径: out1=out2=a/√2；守恒应 reg8==reg9
+# 来源: 人工算（工位1_lead16 2026-12-21 分束器守恒）
+痛苦 then
+晶:时(爆,999) then
+sys:math(set,3,reg0) then
+sys:math(set,4,reg1) then
+sys:math(set,8,reg3) then
+sys:math(multo,8,reg3) then
+sys:math(set,5,reg4) then
+sys:math(multo,5,reg4) then
+sys:math(addto,8,reg5) then
+sys:math(set,9,reg3) then
+sys:math(multo,9,0.70710678) then
+sys:math(multo,9,reg9) then
+sys:math(set,5,reg4) then
+sys:math(multo,5,0.70710678) then
+sys:math(multo,5,reg5) then
+sys:math(addto,9,reg5) then
+sys:math(multo,9,2) then

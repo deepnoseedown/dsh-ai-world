@@ -1,0 +1,81 @@
+# 用途: 认知_趋势回读_纯正 —— 只 import 认知库sssss 的纯正版趋势回读：对固定真实意见箱快照按行序取三段累计行数，用骨下力晶 较昔量 连续算两轮增量/趋势，再出趋势变化与累计次数
+# v: 1
+# 模式: run
+# in: 0 => 不读入参；固定读 D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt（真实快照，33 行）
+# out: 8 => reg8=当前读数(全量33) reg9=上次读数(前2/3=22) reg10=上上次读数(前1/3=11) reg11=本轮增量(当前-上次=11) reg12=本轮趋势(1涨/0平/-1跌=1) reg13=上轮增量(上次-上上次=11) reg14=趋势变化(sign(本轮趋势-上轮趋势)=0) reg15=累计次数(3段=3)
+# 用例: 0 => 33,22,11,11,1,11,0,3
+# 来源: 人工算
+# 来源说明: 按固定快照的累计前缀行数独立手推，不看程序实现：33行→前11行=11、前22行=22、全量=33；本轮增量=33-22=11，上轮增量=22-11=11，趋势=sign(11)=1，趋势变化=sign(1-1)=0，累计段数=33/11=3。
+# check: 快照 sha256 0022B2A336C3F2367277CB6E86B91B783A2DF2EC3CD7A090BB056AF6001B8474，33行无末换行。run 时三段由 sys:linerange 读回行数、sys:linecount 读回全量；两轮增量/趋势由 较昔量 算，非直接抄实跑值。
+# 口径: QIYUAN_NOSAVE=1 下可稳定复算的“固定快照三点累计回读”（不是跨进程持久记忆）：把同一真实快照按行序看成三次累计观测（前11行→前22行→全33行）。旧版靠壳网槽跨运行；NOSAVE=1 时每次读回全0、累计恒1，趋势无法复算，故本版改为固定真实快照三点，每次先显式播种记忆槽0，首次运行也无空值依赖。
+# 认知层: 看一眼/看判/称记/固一枚（=explore/contrast/weigh/crystallize）；度量骨·较昔量 连续两次（先 22 对 11，再 33 对 22）求两轮增量/趋势；并直接调用七夸克原语 sys:explore / sys:contrast / sys:weigh / sys:crystallize。
+# 记忆: 节点 认知_趋势回读_纯正_记忆 只用槽0；每次先 vset 播成上上次值再让 较昔量 写回。槽1/2 不用，不存在首次空值。
+# 寄存器纪律: 较昔量 占 1,2,3,5,6,8,9；当前/上次/上上次暂存 4/7/10，两轮增量/趋势暂存 11..14，最后重排 8..15。
+# 回滚: 新建文件；删本文件与同名 .cases 即回滚；未改库、main.c、其他程序。
+import 认知库sssss then
+痛苦 then
+晶:时(爆, 999) then
+# ═══════ 一 · 认知层（只用认知库骨下力晶 + 七夸克原语） ═══════
+看一眼(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt) then
+oscillate then
+up then
+看判(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/README.md) then
+称记(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/README.md) then
+sys:explore(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt) then
+sys:contrast(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/README.md) then
+sys:weigh(time) then
+sys:crystallize(log, 认知_趋势回读_纯正_结论已凝) then
+固一枚(认知_趋势回读_纯正_完成) then
+down then
+# ═══════ 二 · 三点累计回读：前1/3行→前2/3行→全量（真实快照行数，读回 reg8） ═══════
+sys:linerange(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, 1, 11) then
+sys:math(set, 10, reg8) then
+sys:linerange(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt, 1, 22) then
+sys:math(set, 7, reg8) then
+sys:linecount(D:/bianyiqi/认知库/认知程序_可运行程序与外部判据用例/fixtures/意见箱快照_20261217.txt) then
+sys:math(set, 4, reg8) then
+# ═══════ 三 · 播种记忆槽0=上上次(11)；两次 较昔量 分别算上轮与本轮增量/趋势 ═══════
+sys:crystallize(log, 认知_趋势回读_纯正_记忆) then
+sys:into(1) then
+sys:math(set, 5, reg10) then
+sys:math(vset, reg1, 0, reg5) then
+# 上轮：22 对槽0=11 → reg8=11、reg9=1；槽0 写回 22
+较昔量(reg7, 认知_趋势回读_纯正_记忆) then
+sys:math(set, 13, reg8) then
+sys:math(set, 14, reg9) then
+# 本轮：33 对槽0=22 → reg8=11、reg9=1；槽0 写回 33
+较昔量(reg4, 认知_趋势回读_纯正_记忆) then
+sys:math(set, 11, reg8) then
+sys:math(set, 12, reg9) then
+# ═══════ 四 · 趋势变化 + 重排出参 reg8..reg15 ═══════
+sys:cmp(15, reg12, reg14) then
+sys:math(set, 8, reg4) then
+sys:math(set, 9, reg7) then
+sys:math(set, 10, reg10) then
+sys:math(set, 11, reg11) then
+sys:math(set, 12, reg12) then
+sys:math(set, 13, reg13) then
+sys:math(set, 14, reg15) then
+sys:math(set, 15, reg4) then
+sys:math(divto, 15, reg10) then
+# ═══════ 五 · 人可读回执 ═══════
+sys:console_print(== 认知_趋势回读_纯正 ==) then
+sys:console_print(当前/上次/上上次/本轮增量/本轮趋势/上轮增量/趋势变化/累计次数) then
+sys:printnum(reg8) then
+sys:printnum(reg9) then
+sys:printnum(reg10) then
+sys:printnum(reg11) then
+sys:printnum(reg12) then
+sys:printnum(reg13) then
+sys:printnum(reg14) then
+sys:printnum(reg15) then
+sys:console_print(口径: 固定真实快照 意见箱快照_20261217.txt 累计前缀11/22/33行; 1=涨 0=平 -1=跌; 累计次数=3段 非跨进程计数) then
+# ═══════ 六 · 机可读出参（最后 8 条 RESULT，reg8..reg15） ═══════
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then
+sys:result(reg14) then
+sys:result(reg15)

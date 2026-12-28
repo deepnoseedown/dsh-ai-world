@@ -1,0 +1,13 @@
+## 081 dom.click｜网页内点击按钮/链接
+
+髓：dom.click：网页内点击按钮/链接（模块 BrowserDOMBackend，对应 Windows API 无(浏览器内部)）；参数：文字、角色、网址；返回：成功/失败；示例：原文未给；用途：点击登录、搜索、下一步。
+链：# 081 dom.click → 函数名 click → 所在模块 BrowserDOMBackend → 对应Windows API 无(浏览器内部) → 功能 网页内点击按钮/链接 → 参数 文字、角色、网址 → 返回值 成功/失败 → 示例代码 原文未给 → 来源文件 browser_backend.py → 用途 点击登录、搜索、下一步
+判据：查 #081 条目是否给全原文所给字段：函数名 click；所在模块 BrowserDOMBackend；对应 Windows API 无(浏览器内部)；功能 网页内点击按钮/链接；原文未给 示例代码；来源文件 browser_backend.py；用途 点击登录、搜索、下一步。
+钥：dom.click BrowserDOMBackend 网页内点击按钮/链接 无(浏览器内部)
+界：只适用 #081 条目所记 dom.click 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:1394-1403
+抓时：2026-12-26T05:42:05.738Z
+骨谱：1d61db69ab5fba79
+层：L3
+批：代码程序-20261226-01

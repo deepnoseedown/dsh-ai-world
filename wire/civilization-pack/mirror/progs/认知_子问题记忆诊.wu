@@ -1,0 +1,122 @@
+# 用途: 认知_子问题记忆诊 —— 动态规划「子问题记忆复用」背后的认知：先查记忆，命中且有效就复用省重算；状态变了旧记忆失效要重算更新；预算不够就不硬算
+# v: 2
+# 口径: 入 same=此前算过同一子问题(0/1)、fresh=旧记忆仍有效(0/1)、cost=重算成本(≥0)、budget=剩余预算(≥0)。内观骨·自检偏差(cost 对基线 budget) 量 dev=cost−budget；情感骨·效价标定_读(dev) 判极性 pol（+1 超预算/0 恰好/−1 有余）。合法时 afford=(pol≤0)；reuse=same∧fresh；same=0 可算→A=0 新算并记；reuse→A=1 直接复用 gain=cost；same=1∧fresh=0 可算→A=2 失效重算更新；要算而超预算→A=3 预算不足停；失效输入→F=1、A=0、gain=0
+# in: 4 => reg0=same此前算过(0/1)；reg1=fresh旧记忆仍有效(0/1)；reg2=cost重算成本；reg3=budget剩余预算
+# out: 6 => reg8=A动作码(0新算命存/1直接复用/2失效重算更新/3预算不足停)；reg9=gain省下的重算成本；reg10=F失效位；reg11=dev=cost−budget；reg12=pol极性码(+1超预算/0恰好/−1有余)；reg13=afford预算够位(1够/0不够)
+# 认知链卡: ①认知动作=子问题记忆复用（先查记忆；命中且有效就复用不重算；状态/源变旧记忆失效→重算并更新；没记忆就先算存下；预算不够不硬算）②成立条件=same,fresh∈{0,1}且cost≥0且budget≥0；复用只看 same∧fresh（不受预算影响，复用不花钱）；要重算才看 afford（pol≤0 即 cost≤budget）③失效边界=输入出域→F=1、A=0、gain=0；same=1∧fresh=1 即使超预算仍复用；same=1∧fresh=0 即使旧答案在也作废重算；只判不执行 ④可迁移场景=DP 重叠子问题记忆表、函数结果缓存、检索缓存、规则/合同复用（源变即失效）、重复计算省力 ⑤手推用例与反例：见 .cases 20例（人工算）
+# 认知链卡·主路径: 内观骨·自检偏差(cost, 记忆预算_基 槽0=budget 槽1=0) → dev=cost−budget；情感骨·效价标定_读(记忆极性, dev) → pol；afford/reuse/A/gain 全由 dev/pol/same/fresh 合成；删任一步输出变
+# 用例: 0,0,10,100 => 0,0,0,-90,-1,1
+# 用例: 0,1,10,100 => 0,0,0,-90,-1,1
+# 用例: 1,1,10,100 => 1,10,0,-90,-1,1
+# 用例: 1,1,10,5 => 1,10,0,5,1,0
+# 用例: 1,0,10,100 => 2,0,0,-90,-1,1
+# 用例: 1,0,10,5 => 3,0,0,5,1,0
+# 用例: 0,0,10,5 => 3,0,0,5,1,0
+# 用例: 0,0,10,10 => 0,0,0,0,0,1
+# 用例: 1,0,10,10 => 2,0,0,0,0,1
+# 用例: 1,1,10,10 => 1,10,0,0,0,1
+# 用例: 2,0,10,100 => 0,0,1,-90,-1,1
+# 用例: 0,2,10,100 => 0,0,1,-90,-1,1
+# 用例: 0,0,-5,100 => 0,0,1,-105,-1,1
+# 用例: 0,0,10,-100 => 0,0,1,110,1,0
+# 用例: 1,1,0,100 => 1,0,0,-100,-1,1
+# 用例: 1,1,100,0 => 1,100,0,100,1,0
+# 用例: 0,0,0,0 => 0,0,0,0,0,1
+# 用例: 1,0,0,0 => 2,0,0,0,0,1
+# 用例: 1,1,5,3 => 1,5,0,2,1,0
+# 用例: 1,0,3,5 => 2,0,0,-2,-1,1
+# check: dev=cost−budget；pol=sign(dev)；afford=[pol≤0]；F=[same∉{0,1}∨fresh∉{0,1}∨cost<0∨budget<0]；reuse=[same=1∧fresh=1∧F=0]；A=1 if reuse；否则 affordable且same=0→0；affordable且same=1→2；超预算→3；F=1→A=0；gain=cost if reuse else 0
+# 模式: call
+# 背景: 读代码即读认知链待读清单「DP/子问题记忆复用」；认知程序目录无同名/异名程序（2026-12-20）；按主路径判据新写
+# 寄存器: 入 same=11 fresh=12 cost=13 budget=14；F→15；dev→4；pol→5；pos→0；afford→1；val→2；reuse→3；1−reuse→6；newcompute→7；A→8；gain→9；最后重排 reg8..13
+# 来源: 人工算
+# 来源说明: 按口径与认知链卡逐例手推20例，不看程序实现
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参转存：same→11 fresh→12 cost→13 budget→14
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:math(set, 14, reg3) then
+
+# 1 输入有效性 F=[same∉{0,1}]+[fresh∉{0,1}]+[cost<0]+[budget<0] → 15
+sys:math(set, 6, reg11) then
+sys:math(subto, 6, 1) then
+sys:math(multo, 6, reg11) then
+sys:math(abs, 6) then
+sys:math(set, 4, 0) then
+sys:cmp(7, reg6, reg4) then
+sys:clampreg(7, 0, 1, 7) then
+sys:math(set, 6, reg7) then
+sys:math(set, 7, reg12) then
+sys:math(subto, 7, 1) then
+sys:math(multo, 7, reg12) then
+sys:math(abs, 7) then
+sys:cmp(5, reg7, reg4) then
+sys:clampreg(5, 0, 1, 5) then
+sys:math(addto, 6, reg5) then
+sys:math(set, 5, 0) then
+sys:cmp(7, reg5, reg13) then
+sys:clampreg(7, 0, 1, 7) then
+sys:math(addto, 6, reg7) then
+sys:cmp(7, reg5, reg14) then
+sys:clampreg(7, 0, 1, 7) then
+sys:math(addto, 6, reg7) then
+sys:clampreg(6, 0, 1, 6) then
+sys:math(set, 15, reg6) then
+
+# 2 内观骨·自检偏差：写基线 槽0=budget 槽1=0，比 cost → reg8=dev=cost−budget；存 4
+sys:crystallize(log, 记忆预算_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg14) then
+sys:math(set, 6, 0) then
+sys:math(vset, reg1, 1, reg6) then
+自检偏差(reg13, 记忆预算_基) then
+sys:math(set, 4, reg8) then
+
+# 3 情感骨·效价标定_读：判 dev 极性 pol → 5
+效价标定_读(记忆极性, reg4) then
+sys:math(set, 5, reg8) then
+
+# 4 合成：0=pos 1=afford 2=val 3=reuse 6=1−reuse 7=newcompute 9=A2 10=stop 8=A 9=gain
+sys:clampreg(reg5, 0, 1, 0) then
+sys:math(set, 1, 1) then
+sys:math(subto, 1, reg0) then
+sys:math(set, 2, 1) then
+sys:math(subto, 2, reg15) then
+sys:math(set, 3, reg11) then
+sys:math(multo, 3, reg12) then
+sys:math(multo, 3, reg2) then
+sys:math(set, 6, 1) then
+sys:math(subto, 6, reg3) then
+sys:math(set, 7, reg2) then
+sys:math(multo, 7, reg1) then
+sys:math(multo, 7, reg6) then
+sys:math(set, 9, reg7) then
+sys:math(multo, 9, reg11) then
+sys:math(set, 10, reg2) then
+sys:math(multo, 10, reg0) then
+sys:math(multo, 10, reg6) then
+sys:math(set, 8, reg3) then
+sys:math(set, 0, reg9) then
+sys:math(multo, 0, 2) then
+sys:math(addto, 8, reg0) then
+sys:math(set, 0, reg10) then
+sys:math(multo, 0, 3) then
+sys:math(addto, 8, reg0) then
+sys:math(set, 9, reg3) then
+sys:math(multo, 9, reg13) then
+
+# 5 出参：8=A 9=gain 10=F 11=dev 12=pol 13=afford
+sys:math(set, 10, reg15) then
+sys:math(set, 11, reg4) then
+sys:math(set, 12, reg5) then
+sys:math(set, 13, reg1) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then

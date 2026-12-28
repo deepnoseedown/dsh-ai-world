@@ -1,0 +1,39 @@
+# 用途: 系统学_窗口期预测 —— 逃逸窗口期＝(当前V−阈值V)/V下降速度（推演机的预测件）
+# v: 1
+# in: 5
+# out: 2
+# 界: 入 reg0=当前V reg1=阈值V reg2=上期V reg3=当期V reg4=时间间隔(>0)；出 reg8=V下降速度×100 reg9=窗口期（0=已在阈下；-1=未下降/无窗口；正数=剩余时间）
+# check: reg8=100*(reg2−reg3)/reg4；reg9 若当前V≤阈值V→0；否则若速度≤0→-1；否则 (reg0−reg1)/速度
+# 来源: 人工算——鬼世界·推演机 v4.1 L3 窗口期公式（_tmp/iflynote-export/text/8f0OP.txt L943-944）；「当前V≤阈值→0、速度≤0→-1」为本轮L0操作化
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+# reg8 = 速度×100 = 100*(上期V−当期V)/间隔
+sys:math(set, 8, reg2) then
+sys:math(subto, 8, reg3) then
+sys:math(multo, 8, 100) then
+sys:math(divto, 8, reg4) then
+# reg6 = 速度（原始）
+sys:math(set, 6, reg8) then
+sys:math(divto, 6, 100) then
+# reg5 = 标记「当前V≤阈值V」
+sys:math(set, 5, 0) then
+sys:math(set, 7, reg1) then
+sys:when_le(0, 7) then sys:math(set, 5, 1) then
+# reg7 = 分母：速度>0 用速度，否则用 1（防除零）
+sys:math(set, 7, 1) then
+sys:math(set, 11, 0) then
+sys:when_lt(11, 6) then sys:math(set, 7, reg6) then
+# reg9 = (当前V−阈值V)/分母
+sys:math(set, 9, reg0) then
+sys:math(subto, 9, reg1) then
+sys:math(divto, 9, reg7) then
+# 速度≤0 → -1
+sys:math(set, 11, 0) then
+sys:when_le(6, 11) then sys:math(set, 9, -1) then
+# 当前V≤阈值V → 0（最高优先）
+sys:math(set, 11, 1) then
+sys:when_eq(5, 11) then sys:math(set, 9, 0) then
+# 出两数
+sys:math(get, 8) then
+sys:math(get, 9) then

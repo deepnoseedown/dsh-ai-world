@@ -1,0 +1,12 @@
+## 认知链28·多把锁必须定一个全局顺序，且注释要指向真正的对手
+
+髓：多锁系统的注释必须写:**我按这个顺序拿，是因为「谁」也按这个顺序拿**——点出对手的名字，不要只写「为了一致性」
+链：`rwlock → metalock → mmaplock`，三处加锁全是这个方向；注释绑在对手身上:`// We obtain the meta lock before the mmap lock because that's the order that the write transaction will obtain them.`
+判据：说不出「谁和我按同一顺序」→这个顺序没根据
+界：失效：全局只有一把锁
+
+来源：认知链库.md:236-242
+抓时：2026-12-19T09:12:16.913Z
+骨谱：f0481086760f872c
+层：L3
+批：白嫖资源改造库-20261219

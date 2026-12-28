@@ -1,0 +1,7 @@
+## 六、来源（外部经典，只作矿）
+
+- Darley & Latané 1968: https://psycnet.apa.org/record/1968-08862-001
+- DOI: https://doi.org/10.1037/h0025589
+- Latané & Darley 1968 烟雾: https://psycnet.apa.org/doiLanding?doi=10.1037%2Fh0026570
+- 五步模型摘: https://archive.org/download/9780470744581FunctionalProgrammingInCsharp/9780471250265_Social_Psychology.pdf
+- 元分析 DOI: https://doi.org/10.1037/0033-2909.89.2.308

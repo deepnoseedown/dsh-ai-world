@@ -1,0 +1,13 @@
+## 010 logging.info / warning / error｜输出日志、调试信息
+
+髓：logging.info / warning / error：输出日志、调试信息（模块 logging，对应 Windows API OutputDebugStringW + WriteConsoleW）；参数：字符串、格式化内容；返回：无；示例：logger.info("启动成功")；用途：记录执行流程、错误、状态。
+链：# 010 logging.info / warning / error → 函数名 info, warning, error → 所在模块 logging → 对应Windows API OutputDebugStringW + WriteConsoleW → 功能 输出日志、调试信息 → 参数 字符串、格式化内容 → 返回值 无 → 示例代码 logger.info("启动成功") → 来源文件 ai_desktop_agent.py → 用途 记录执行流程、错误、状态
+判据：查 #010 条目是否给全原文所给字段：函数名 info, warning, error；所在模块 logging；对应 Windows API OutputDebugStringW + WriteConsoleW；功能 输出日志、调试信息；参数、返回值、示例代码；来源文件 ai_desktop_agent.py；用途 记录执行流程、错误、状态。
+钥：logging.info / warning / error logging 输出日志、调试信息 OutputDebugStringW + WriteConsoleW
+界：只适用 #010 条目所记 logging.info / warning / error 的用法；超出该条目所记模块与参数则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：代码，程序/【Windows API函数库 · 第1批】.txt:141-161
+抓时：2026-12-26T05:42:05.738Z
+骨谱：29157607f472b39b
+层：L3
+批：代码程序-20261226-01

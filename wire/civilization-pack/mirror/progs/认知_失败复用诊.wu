@@ -1,0 +1,156 @@
+# 用途: 认知_失败复用诊 —— KMP失败函数背后的认知链（不是写匹配算法）：已走通的一段经验在失败后不全丢，退到最长仍可复用的前缀；退步是复用不是认输；退到无可复用才从头；失败链接非法或回退预算不足则停并报因
+# v: 1
+# 口径: 入 m=已匹配前缀长度(≥0整数)、f=最长可复用前后缀长度(失败链接，0≤f<m为合法proper prefix)、cmp=当前新输入比较位(1匹配/0冲突不匹配)、af=退到f后当前输入与模式f+1位是否匹配(1/0)、budget=剩余回退预算(≥0)；匹配cmp=1→m'=m+1,R0,back0,G1,F0（忽略f/budget）；冲突cmp=0：m=0→m'=0,R4,back0,G1,F0（无已匹配经验，继续下一字符）；m>0且f<0或f≥m→非法链接失效R5,F1,G0,m'=m,back0；合法冲突cost=m−f，若cost>budget→预算不足停R6,G0,F0,m'=m,back0；否则执行回退back=cost：f>0且af=1→m'=f+1,R1；f>0且af=0→m'=f,R2（仍冲突，可拿m'=f再沿链退）；f=0→m'=af(0/1),R3（无>0前缀可复用，从模式首字符比）；执行回退者G1,F0
+# in: 5 => reg0=m已匹配前缀长度；reg1=f最长可复用前后缀长度/失败链接；reg2=cmp新输入比较位(1匹配/0冲突)；reg3=af退到f后当前输入与模式f+1位匹配位(1/0)；reg4=budget剩余回退预算
+# out: 5 => reg8=新匹配长度m'(冲突回退后为f或f+1，正常匹配为m+1)；reg9=回退量back(实际执行回退时m−f，否则0)；reg10=能否继续G(1可继续下一字符或再沿链退/0停)；reg11=原因码R(0正常前进/1复用最长前缀后匹配/2复用前缀但当前仍不匹配需再退/3退到f=0从首字符比/4m=0当前字符即不匹配/5失败链接非法失效/6回退预算不足停)；reg12=失效位F(1失败链接非法/0正常)
+# 认知链卡: ①认知动作=失败复用（把已经走通的匹配经验保留为最长可复用前后缀，冲突后退到该前缀继续，而不是把整段经验清零从头再来；退步不是认输是复用）②成立=存在合法proper前缀链接0≤f<m（或f=0退无可复用）且回退花费m−f在剩余预算内；cmp=1时正常前进一步不需要回退；f是当前已匹配串的最长border长度，af是退到f后当前输入与模式下一位置的比较结果③失效=失败链接非法(f<0或f≥m，会自指/越界环)→拒绝复用保持m并报F1/R5；回退预算不足(cost>budget)→不硬退，保持m停R6/G0；m=0无经验可复用只前进跳过当前字符；退到f=0是合法“从头比首字符”不算失效；失效/停不得伪装成已复用④迁移=字符串匹配失败复用/已匹配前缀不重扫/经验回退到最长可复用旧结构/对话状态冲突后回滚到最近可复用检查点/技能迁移不全盘重来；⑤外部手推18例与反例见下
+# 认知链卡·外部用例与反例: 人工手推18例见下与.cases；关键反例/边界：f=m或f>m或f<0是非法自指链接→F1/R5不改m（4,4,0,1,10→4,0,0,5,1；3,7,0,0,10→3,0,0,5,1；3,-1,0,1,10→3,0,0,5,1）；非法优先于预算不足(4,4,0,1,0→R5,F1)；预算不足合法链接也不硬退（10,9,0,1,0→10,0,0,6,0；4,0,0,1,2→4,0,0,6,0）；预算等号允许（5,2,0,1,3→3,3,1,1,0）；m=0时f被忽略继续下一字符（0,5,0,0,0→0,0,1,4,0）；cmp=1时f与budget都被忽略（2,99,1,0,0→3,0,1,0,0）；f=0退无可复用才从头（3,0,0,1,3→1,3,1,3,0）；f=m−1回退后匹配可回到m（4,3,0,1,1→4,1,1,1,0）
+# 用例: 3,2,1,0,5 => 4,0,1,0,0
+# 用例: 5,2,0,1,3 => 3,3,1,1,0
+# 用例: 5,2,0,0,3 => 2,3,1,2,0
+# 用例: 3,0,0,1,3 => 1,3,1,3,0
+# 用例: 3,0,0,0,5 => 0,3,1,3,0
+# 用例: 0,0,0,1,0 => 0,0,1,4,0
+# 用例: 0,5,0,0,0 => 0,0,1,4,0
+# 用例: 4,4,0,1,10 => 4,0,0,5,1
+# 用例: 3,7,0,0,10 => 3,0,0,5,1
+# 用例: 3,-1,0,1,10 => 3,0,0,5,1
+# 用例: 2,99,1,0,0 => 3,0,1,0,0
+# 用例: 4,3,0,1,1 => 4,1,1,1,0
+# 用例: 1,0,0,1,1 => 1,1,1,3,0
+# 用例: 1,0,0,0,1 => 0,1,1,3,0
+# 用例: 10,9,0,1,0 => 10,0,0,6,0
+# 用例: 4,0,0,1,2 => 4,0,0,6,0
+# 用例: 4,4,0,1,0 => 4,0,0,5,1
+# 用例: 7,3,0,0,10 => 3,4,1,2,0
+# check: 失败复用状态机：cmp=1正常m+1/R0（3,2,1,0,5→4,0,1,0,0）；冲突m>0合法链接且预算够：f>0af1→m'=f+1=R1（5,2,0,1,3→3,3,1,1,0），f>0af0→m'=f=R2（5,2,0,0,3→2,3,1,2,0；7,3,0,0,10→3,4,1,2,0），f=0→m'=af=R3且back=m（3,0,0,1,3→1,3,1,3,0；3,0,0,0,5→0,3,1,3,0）；m=0冲突→R4忽略f（0,0,0,1,0与0,5,0,0,0→0,0,1,4,0）；非法f<0或f≥m→R5/F1/G0/m不动（4,4,0,1,10→4,0,0,5,1；3,7,0,0,10→3,0,0,5,1；3,-1,0,1,10→3,0,0,5,1），且非法优先于预算（4,4,0,1,0→R5,F1）；合法但cost=m−f>budget→R6/G0/m不动/back0（10,9,0,1,0→10,0,0,6,0；4,0,0,1,2→4,0,0,6,0）；cost≤budget等号允许（5,2,0,1,3）；cmp1忽略f/budget（2,99,1,0,0→3,0,1,0,0）；f=m−1可回到m（4,3,0,1,1→4,1,1,1,0）；内观骨·自检偏差以m'对基线m/容差0触发轨迹
+# 模式: call
+# 背景: wire_ask「失败复用诊/KMP/失败函数/可复用前缀/回退链」无同名程序，仅命中 chronicle-world 回滚纪事、工具箱·壳网检索回退链实测、子榜·工位7 上限结论、README 阈值漏检诊行；wire find 失败复用=0、KMP=0、程序名=0；边界收缩诊在有序区间排除半区、可靠承诺诊裁固化承诺、信念更新/证据合议/弃权闸均不做已匹配前缀的经验复用与合法失败链接回退；缺「失败后可复用最长前缀、退步即复用、退无可复用才从头、非法/预算不足停」基础件
+# 寄存器: 入参 reg0=m 1=f 2=cmp 3=af 4=budget（m/cmp/af/budget夹取，f保留符号检非法）；mPos→reg6；ge f≥0→reg7；f<m→reg8；oklink→reg7；notA→reg9；INV→reg10；VFbase→reg11；cost m−f→reg12；geBudget→reg13；VF→reg7；BUD→reg11；M0→reg13；fPos→reg14；m'→reg5；back→reg15；G→reg12；R→reg6；F=INV→reg10；输出暂存安全位11=m' 12=back 13=G 14=R 15=F；内观骨·自检偏差(m'对基线m/容差0)轨迹，不碰0,4,11..15；最后重排reg8..12
+# 边界: 只做单次失败回退决策，不建失败函数表、不扫描文本、不做完整KMP循环（多退沿链由上层把m'=f再调一次）；f只信外部按真实前后缀给，程序只校验0≤f<m（proper prefix，防自指死循环）；af是退到f后当前输入与模式f+1位的比较结果（f=0时即与首字符比）；m、f按整数，cmp/af为0/1位；budget和m被要求≥0负数夹0；cmp=1时完全忽略f与budget；失效链接时原m保留不破坏进度，预算不足时也不硬退；不写世界不改模式/文本
+# 来源: 人工算
+# 来源说明: 按失败复用状态机口径逐例手推18例（m'/back/G/R/F），不跑程序抄数
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# 0 入参夹取（f不夹，保留负/越界供检非法）
+sys:clampreg(0, 0, 100000, 0) then
+sys:clampreg(2, 0, 1, 2) then
+sys:clampreg(3, 0, 1, 3) then
+sys:clampreg(4, 0, 100000, 4) then
+
+# 1 mPos=[m>0]→reg6；ge0=[f≥0]→reg7；fLtM=[m>f]→reg8；oklink=ge0×fLtM→reg7
+sys:math(set, 5, 0) then
+sys:cmp(10, reg0, reg5) then
+sys:clampreg(10, 0, 1, 6) then
+sys:cmp(10, reg1, reg5) then
+sys:clampreg(10, 0, 1, 7) then
+sys:math(set, 8, 1) then
+sys:math(abs, 10) then
+sys:math(subto, 8, reg10) then
+sys:math(addto, 7, reg8) then
+sys:cmp(10, reg0, reg1) then
+sys:clampreg(10, 0, 1, 8) then
+sys:math(multo, 7, reg8) then
+
+# 2 notA→reg9；INV=notA×mPos×(1−oklink)→reg10；VFbase=notA×mPos×oklink→reg11；cost=m−f→reg12
+sys:math(set, 9, 1) then
+sys:math(subto, 9, reg2) then
+sys:math(set, 10, 1) then
+sys:math(subto, 10, reg7) then
+sys:math(multo, 10, reg6) then
+sys:math(multo, 10, reg9) then
+sys:math(set, 11, reg9) then
+sys:math(multo, 11, reg6) then
+sys:math(multo, 11, reg7) then
+sys:math(set, 12, reg0) then
+sys:math(subto, 12, reg1) then
+
+# 3 geBudget=[budget≥cost]→reg13（先严格大于再补等号；用reg15作临时，保住reg10=INV）
+sys:cmp(15, reg4, reg12) then
+sys:clampreg(15, 0, 1, 13) then
+sys:math(set, 14, 1) then
+sys:math(abs, 15) then
+sys:math(subto, 14, reg15) then
+sys:math(addto, 13, reg14) then
+
+# 4 VF=VFbase×geBudget→reg7；BUD=VFbase×(1−geBudget)→reg11；M0=notA×(1−mPos)→reg13
+sys:math(set, 7, reg11) then
+sys:math(multo, 7, reg13) then
+sys:math(set, 14, 1) then
+sys:math(subto, 14, reg13) then
+sys:math(multo, 11, reg14) then
+sys:math(set, 13, reg9) then
+sys:math(set, 14, 1) then
+sys:math(subto, 14, reg6) then
+sys:math(multo, 13, reg14) then
+
+# 5 fPos=[f>0]→reg14；m'=A×(m+1)+VF×(f+af)+BUD×m+INV×m→reg5
+sys:math(set, 5, 0) then
+sys:cmp(9, reg1, reg5) then
+sys:clampreg(9, 0, 1, 14) then
+sys:math(set, 5, reg0) then
+sys:math(addto, 5, 1) then
+sys:math(multo, 5, reg2) then
+sys:math(set, 15, reg1) then
+sys:math(addto, 15, reg3) then
+sys:math(multo, 15, reg7) then
+sys:math(addto, 5, reg15) then
+sys:math(set, 15, reg0) then
+sys:math(multo, 15, reg11) then
+sys:math(addto, 5, reg15) then
+sys:math(set, 15, reg0) then
+sys:math(multo, 15, reg10) then
+sys:math(addto, 5, reg15) then
+
+# 6 back=VF×(m−f)→reg15；G=1−BUD−INV→reg12
+sys:math(set, 15, reg12) then
+sys:math(multo, 15, reg7) then
+sys:math(set, 12, 1) then
+sys:math(subto, 12, reg11) then
+sys:math(subto, 12, reg10) then
+
+# 7 R=4×M0 + VF×(3−fPos×(1+af)) + 6×BUD + 5×INV → reg6
+sys:math(set, 6, reg13) then
+sys:math(multo, 6, 4) then
+sys:math(set, 1, reg3) then
+sys:math(addto, 1, 1) then
+sys:math(multo, 1, reg14) then
+sys:math(set, 8, 3) then
+sys:math(subto, 8, reg1) then
+sys:math(multo, 8, reg7) then
+sys:math(addto, 6, reg8) then
+sys:math(set, 8, reg11) then
+sys:math(multo, 8, 6) then
+sys:math(addto, 6, reg8) then
+sys:math(set, 8, reg10) then
+sys:math(multo, 8, 5) then
+sys:math(addto, 6, reg8) then
+
+# 8 输出暂存安全位：11=m' 12=back 13=G 14=R 15=F
+sys:math(set, 11, reg5) then
+sys:math(set, 13, reg12) then
+sys:math(set, 14, reg6) then
+sys:math(set, 12, reg15) then
+sys:math(set, 15, reg10) then
+
+# 9 真实轨迹：内观骨·自检偏差，m'对基线m/容差0自检（delta=m'−m）
+sys:crystallize(log, 失败复用_基) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg0) then
+sys:math(set, 5, 0) then
+sys:math(vset, reg1, 1, reg5) then
+自检偏差(reg11, 失败复用_基) then
+
+# 10 出参重排：8=m' 9=back 10=G 11=R 12=F
+sys:math(set, 8, reg11) then
+sys:math(set, 9, reg12) then
+sys:math(set, 10, reg13) then
+sys:math(set, 11, reg14) then
+sys:math(set, 12, reg15) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then

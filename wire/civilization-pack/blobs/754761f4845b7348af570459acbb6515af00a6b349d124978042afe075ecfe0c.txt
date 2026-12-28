@@ -1,0 +1,13 @@
+## 意象提升自信
+
+髓：# 意象提升自信 self.state.confidence = min(１.０, self.state.confidence + ０.１５)
+链：# 意象提升自信 ｜ self.state.confidence = min(1.0, self.state.confidence + 0.15) ｜ self.history.append(self.state) ｜ def add_self_talk(self, trigger: str, response: str) -> None: ｜ """自我对话脚本""" ｜ self.self_talk_scripts[trigger] = response ｜ def trigger_self_talk(self, trigger: str) -> str: ｜ """触发自我对话""" ｜ response = self.self_talk_scripts.get(trigger, "保持专注") ｜ if "可以" in response or "能" in response: ｜ self.state.confidence = min(1.0, self.state.confidence + 0.05) ｜ return response ｜ def regulate_arousal(self, target: ArousalLevel) -> None: ｜ """唤醒调控""" ｜ if self.state.arousal == ArousalLevel.LOW and target == ｜ ArousalLevel.OPTIMAL: ｜ self.state.energy = min(1.0, self.state.energy + 0.2) ｜ self.state.focus = min(1.0, self.state.focus + 0.1) ｜ elif self.state.arousal == ArousalLevel.HIGH and target == ｜ ArousalLevel.OPTIMAL:
+判据：查 意象提升自信 是否给出原文所给字段：核、公理。
+钥：意象提升自信 
+界：只适用 意象提升自信 条目；超出该条目所述则不成立；原文未给界，缺[未]；未实测，L3。
+
+来源：11胚种网络/《胚种代码投影层》.txt:792-814
+抓时：2026-12-26T06:19:19.409Z
+骨谱：69723c1a36cd67fc
+层：L3
+批：11胚种网络-20261226-04

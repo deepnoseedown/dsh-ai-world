@@ -1,0 +1,68 @@
+# 用途: 认知_基线偏差哨兵 —— 内观骨·自检分级 × 七夸克原语：把本轮读数对基线定级，给出偏差、方向、越阈与回中建议
+# v: 1
+# 口径: 真七夸克执行体组合（自检分级=差+衡+晶）；只检测不纠偏，不改基线节点
+# in: 4 => reg0=基线b，reg1=本轮读数x，reg2=预警阈w(>0)，reg3=告警阈a(>=w)
+# out: 8 => reg8=等级(0正常/1预警/2告警)，reg9=有符号偏差x−b，reg10=绝对偏差|x−b|，reg11=方向码(+1 x>b / 0 x=b / -1 x<b)，reg12=越阈位(等级≥1→1)，reg13=基线b，reg14=读数x，reg15=回中建议位(等级≥1→1，建议朝基线b回中；否则0)
+# 判据: dev=x−b；等级=[|dev|>w]+[|dev|>a]（严格大于，沿用自检分级；|dev|=w 为正常0；a>w 时 |dev|=a 为预警1）
+# 用法: 先固化基线节点 哨兵_基线（槽0=b、槽1=w、槽2=a），再调用 自检分级(reg+12, 哨兵_基线)
+# 寄存器纪律: 调用前把输入暂存11..14（reg6另存告警阈）；自检分级占1,2,5..10，3,4,11..15幸存；最终结果一次性搬到reg8..15，随后把reg0..3恢复为原输入
+# 基线: 槽约定 哨兵_基线: 槽0=基线b、槽1=预警阈w、槽2=告警阈a；本程序只写初始化、不写回槽0
+# 用例: 100,100,5,10 => 0,0,0,0,0,100,100,0
+# 用例: 100,103,5,10 => 0,3,3,1,0,100,103,0
+# 用例: 100,105,5,10 => 0,5,5,1,0,100,105,0
+# 用例: 100,95,5,10 => 0,-5,5,-1,0,100,95,0
+# 用例: 100,106,5,10 => 1,6,6,1,1,100,106,1
+# 用例: 100,94,5,10 => 1,-6,6,-1,1,100,94,1
+# 用例: 100,110,5,10 => 1,10,10,1,1,100,110,1
+# 用例: 100,111,5,10 => 2,11,11,1,1,100,111,1
+# 用例: 100,89,5,10 => 2,-11,11,-1,1,100,89,1
+# 用例: 10,10.5,0.2,0.5 => 1,0.5,0.5,1,1,10,10.5,1
+# check: 无偏差→0；|dev|=w→正常0；|dev|=a→预警1；|dev|>a→告警2；方向随符号；等级≥1才置越阈位与回中建议；reg0..3保持原输入
+# 来源: 人工算
+# 来源说明: 按 自检分级 定义手推：等级 = [|x−b|>w] + [|x−b|>a]；偏差、绝对值、方向、越阈位、基线/读数、回中建议皆由该定义直接导出，不看程序实现
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+import 认知库sssss then
+
+# ── 一 · 保存输入到自检分级不碰的区（暂存 reg11..14）──
+sys:math(set, 11, reg0) then
+sys:math(set, 12, reg1) then
+sys:math(set, 13, reg2) then
+sys:math(set, 14, reg3) then
+
+# ── 二 · 初始化基线节点：槽0=基线b，槽1=预警阈w，槽2=告警阈a ──
+sys:crystallize(log, 哨兵_基线) then
+sys:into(1) then
+sys:math(vset, reg1, 0, reg11) then
+sys:math(vset, reg1, 1, reg13) then
+sys:math(vset, reg1, 2, reg14) then
+
+# ── 三 · 调内观骨自检分级：reg+12 让 #wave 取到本轮读数（crystallize节点名只认字面量，用 + 号绕开）──
+自检分级(reg+12, 哨兵_基线) then
+sys:math(set, 6, reg14) then
+
+# ── 四 · 保底取数：自检分级后 reg8=等级、reg9=偏差、reg10=绝对偏差；11..14仍为 b,x,w,a ──
+sys:math(set, 4, reg13) then
+sys:math(set, 13, reg11) then
+sys:math(set, 14, reg12) then
+sys:math(set, 15, 0) then
+sys:cmp(5, reg9, reg15) then
+sys:math(set, 11, reg5) then
+sys:math(set, 15, reg8) then
+sys:clampreg(15, 0, 1, 15) then
+sys:math(set, 12, reg15) then
+
+# ── 五 · 恢复原输入（reg0..3），输出按 reg8..15 连续排列 ──
+sys:math(set, 0, reg13) then
+sys:math(set, 1, reg14) then
+sys:math(set, 2, reg4) then
+sys:math(set, 3, reg6) then
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then
+sys:result(reg14) then
+sys:result(reg15) then

@@ -1,0 +1,100 @@
+# 用途: 认知_意见分诊 —— 对意见箱快照做分诊：先看→较→称→固，再按类别数出 缺/坏/难用/其他 条数、找出主导类别并给出建议工位
+# v: 1
+# 模式: run
+# in: 0
+# out: 8
+# 用例: 0 => 30,16,10,2,2,1,0,16
+# 来源: 需求来自世界意见箱（wire complaints 2026-12-17 实读：未处理 30 条，含「意·工位7_解释器0lead·缺·progs142个无一认知程序…」等世界侧建议）。输入是同一时刻的点时快照 _tmp/7lead/意见箱快照.txt（一行一条，原样保存 wire 的 意· 标签）；分类规则取自 sf_inbox：坏→工位1 验证账｜缺→工位3 壳网｜难用→工位4 知识段｜其他→工位7 派活。世界变化后重导快照即可复跑。
+# check: 出=[意见总数, 缺, 坏, 难用, 其他, 主导类别码, 对账差, 主导类条数]。主导码 1=缺→工位3｜2=坏→工位1｜3=难用→工位4｜4=其他→工位7｜0=空或势均；对账差=总数−(四类之和)，应为 0。并列时按 缺/坏/难用/其他 顺序取先到者（严格大于才换）。
+#
+# ── 这是什么认知程序 ──
+#   不是把 30 条意见重抄一遍，是回答「这一箱意见压在哪一类、该往哪个工位送」。
+#   认知层（认知库sssss 力晶）：看一眼/看判/称记/固一枚 —— 看快照、跟工位制较一次、称分量、凝结论；
+#   原语层（直接调七夸克）：sys:explore / sys:contrast / sys:weigh / sys:crystallize —— 同址复看复较、量时、另凝一条审计记录；
+#   语法符：oscillate（读前重置呼吸相位）、up（加压聚焦）、down（出完判定降压收束）；
+#   五维参数：看一眼 自带 fluctuation 法则（实跑 observe：只读前 511 字节），节流生效。
+#   算术层：sys:linecount 数总条数；sys:countfile 数四类标记「·缺·」「·坏·」「·难用·」「·其他·」；
+#   扫描式取最大（严格大于才换主导）得主导类别码与其条数；对账差验四类之和等于总数。
+#   注：快照每条为「意·<助手>·<类别>·<意见>」，四类标记只在类别位出现，正文里即使提到「缺」也不带两侧间隔点。
+#
+# 回滚: 新建文件，删 progs/认知_意见分诊.wu 即回滚；未改任何已有文件与世界实体。
+import 认知库sssss then
+痛苦 then
+# ═══════ 一 · 认知层：看 / 较 / 称 / 固（力晶） ═══════
+看一眼(E:/DeepSeek 工作区/_tmp/7lead/意见箱快照.txt) then
+oscillate then
+up then
+看判(E:/DeepSeek 工作区/_tmp/7lead/意见箱快照.txt, E:/DeepSeek 工作区/知识大陆/_交接·工位制.md) then
+称记(E:/DeepSeek 工作区/_tmp/7lead/意见箱快照.txt, E:/DeepSeek 工作区/知识大陆/_交接·工位制.md) then
+# ═══════ 二 · 直接七夸克原语：同址复看、复较、量时、再凝一条审计记录 ═══════
+sys:explore(E:/DeepSeek 工作区/_tmp/7lead/意见箱快照.txt) then
+sys:contrast(E:/DeepSeek 工作区/_tmp/7lead/意见箱快照.txt, E:/DeepSeek 工作区/知识大陆/_交接·工位制.md) then
+sys:weigh(time) then
+sys:crystallize(log, 认知_意见分诊_结论已凝) then
+固一枚(认知_意见分诊_完成) then
+down then
+# ═══════ 三 · 算术层：总数与四类计数 ═══════
+sys:linecount(E:/DeepSeek 工作区/_tmp/7lead/意见箱快照.txt) then
+sys:math(set, 5, reg8) then
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/意见箱快照.txt, ·缺·) then
+sys:math(set, 9, reg8) then
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/意见箱快照.txt, ·坏·) then
+sys:math(set, 10, reg8) then
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/意见箱快照.txt, ·难用·) then
+sys:math(set, 11, reg8) then
+sys:countfile(E:/DeepSeek 工作区/_tmp/7lead/意见箱快照.txt, ·其他·) then
+sys:math(set, 12, reg8) then
+# ═══════ 四 · 对账差 = 总数 − (缺+坏+难用+其他) ═══════
+sys:math(set, 14, reg5) then
+sys:math(subto, 14, reg9) then
+sys:math(subto, 14, reg10) then
+sys:math(subto, 14, reg11) then
+sys:math(subto, 14, reg12) then
+# ═══════ 五 · 主导类别（扫描式 argmax，严格大于才换） ═══════
+# reg6=当前最大条数，reg13=主导码（0 空/平，1 缺，2 坏，3 难用，4 其他）
+sys:math(set, 6, 0) then
+sys:math(set, 13, 0) then
+# 缺
+sys:math(set, 0, reg6) then
+sys:math(set, 1, reg9) then
+when_lt then 系统:math(set, 13, 1)
+when_lt then 系统:math(set, 6, reg9)
+# 坏
+sys:math(set, 0, reg6) then
+sys:math(set, 1, reg10) then
+when_lt then 系统:math(set, 13, 2)
+when_lt then 系统:math(set, 6, reg10)
+# 难用
+sys:math(set, 0, reg6) then
+sys:math(set, 1, reg11) then
+when_lt then 系统:math(set, 13, 3)
+when_lt then 系统:math(set, 6, reg11)
+# 其他
+sys:math(set, 0, reg6) then
+sys:math(set, 1, reg12) then
+when_lt then 系统:math(set, 13, 4)
+when_lt then 系统:math(set, 6, reg12)
+# 出参：reg8=总数 reg9=缺 reg10=坏 reg11=难用 reg12=其他 reg13=主导码 reg14=对账差 reg15=主导条数
+sys:math(set, 8, reg5) then
+sys:math(set, 15, reg6) then
+# ── 人可读回执 ──
+sys:console_print(== 认知_意见分诊 ==) then
+sys:console_print(总数/缺/坏/难用/其他/主导码/对账差/主导条数) then
+sys:printnum(reg8) then
+sys:printnum(reg9) then
+sys:printnum(reg10) then
+sys:printnum(reg11) then
+sys:printnum(reg12) then
+sys:printnum(reg13) then
+sys:printnum(reg14) then
+sys:printnum(reg15) then
+sys:console_print(主导码: 1缺→工位3壳网 2坏→工位1验证账 3难用→工位4知识段 4其他→工位7派活 0空或平) then
+# ── 机可读出参（reg8..reg15，共 8 个）──
+sys:result(reg8) then
+sys:result(reg9) then
+sys:result(reg10) then
+sys:result(reg11) then
+sys:result(reg12) then
+sys:result(reg13) then
+sys:result(reg14) then
+sys:result(reg15)

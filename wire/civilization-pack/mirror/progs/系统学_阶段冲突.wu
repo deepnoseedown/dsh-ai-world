@@ -1,0 +1,207 @@
+# 用途: 系统学_阶段冲突 —— 阈值终裁口径：现态=argmax；迁移=argmax翻转；阈值只作达阈警报；输出冲突位C0-C3
+# v: 1
+# in: 4
+# out: 4
+# 界: 入 reg0=S reg1=V reg2=R reg3=prevStage(0无/1..5)；出 reg8=当前阶段g reg9=当前阶段原始阈值位R_g reg10=迁移位(1=g≠prev且prev>0) reg11=冲突码(0=C0无 1=C1应迁未迁 2=C2提前/阈值滞后 3=C3越级或回弹)
+# check: g=argmax五中心点匹配度(并列取靠前)；R1=V<.4且R>.6 R2=V<.3且R>.6 R3=S<.4且V<.2且R>.8 R4=S≤.15且V≤.1；R_g取当前阶段；C1=(g=prev且R_g=1)；C2=(g>prev且R_prev=0)；C3=(g<prev或g−prev≥2)；prev=0→C0
+# 来源: 人工算——本典§四 L2/L3冲突扫描＋Axiom-net 阈值终裁口径（2026-12-27）；五中心点 L37-39
+# 模式: call
+痛苦 then
+晶:时(爆, 999) then
+sys:math(set, 13, -99) then
+sys:math(set, 14, 0) then
+# 阶段1 扩张 (0.8,0.8,0.3)
+sys:math(set, 12, 1) then
+sys:math(set, 15, reg0) then
+sys:math(subto, 15, 0.8) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:math(set, 15, reg1) then
+sys:math(subto, 15, 0.8) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:math(set, 15, reg2) then
+sys:math(subto, 15, 0.3) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:when_lt(13, 12) then sys:math(set, 14, 1) then
+sys:when_lt(13, 12) then sys:math(set, 13, reg12) then
+# 阶段2 双锁 (0.7,0.3,0.7)
+sys:math(set, 12, 1) then
+sys:math(set, 15, reg0) then
+sys:math(subto, 15, 0.7) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:math(set, 15, reg1) then
+sys:math(subto, 15, 0.3) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:math(set, 15, reg2) then
+sys:math(subto, 15, 0.7) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:when_lt(13, 12) then sys:math(set, 14, 2) then
+sys:when_lt(13, 12) then sys:math(set, 13, reg12) then
+# 阶段3 漂移 (0.5,0.15,0.75)
+sys:math(set, 12, 1) then
+sys:math(set, 15, reg0) then
+sys:math(subto, 15, 0.5) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:math(set, 15, reg1) then
+sys:math(subto, 15, 0.15) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:math(set, 15, reg2) then
+sys:math(subto, 15, 0.75) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:when_lt(13, 12) then sys:math(set, 14, 3) then
+sys:when_lt(13, 12) then sys:math(set, 13, reg12) then
+# 阶段4 空壳 (0.3,0.15,0.85)
+sys:math(set, 12, 1) then
+sys:math(set, 15, reg0) then
+sys:math(subto, 15, 0.3) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:math(set, 15, reg1) then
+sys:math(subto, 15, 0.15) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:math(set, 15, reg2) then
+sys:math(subto, 15, 0.85) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:when_lt(13, 12) then sys:math(set, 14, 4) then
+sys:when_lt(13, 12) then sys:math(set, 13, reg12) then
+# 阶段5 崩解 (0.15,0.1,0.9)
+sys:math(set, 12, 1) then
+sys:math(set, 15, reg0) then
+sys:math(subto, 15, 0.15) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:math(set, 15, reg1) then
+sys:math(subto, 15, 0.1) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:math(set, 15, reg2) then
+sys:math(subto, 15, 0.9) then
+sys:math(abs, 15) then
+sys:math(subto, 12, reg15) then
+sys:when_lt(13, 12) then sys:math(set, 14, 5) then
+sys:when_lt(13, 12) then sys:math(set, 13, reg12) then
+# R1 -> reg4 (V<0.4 & R>0.6)
+sys:math(set, 4, 0) then
+sys:math(set, 13, 0) then
+sys:math(set, 6, 0.4) then
+sys:when_lt(1, 6) then sys:math(set, 13, 1) then
+sys:math(set, 15, 0) then
+sys:math(set, 6, 0.6) then
+sys:when_lt(6, 2) then sys:math(set, 15, 1) then
+sys:math(multo, 13, reg15) then
+sys:math(set, 6, 1) then
+sys:when_eq(13, 6) then sys:math(set, 4, 1) then
+# R2 -> reg5 (V<0.3 & R>0.6)
+sys:math(set, 5, 0) then
+sys:math(set, 13, 0) then
+sys:math(set, 6, 0.3) then
+sys:when_lt(1, 6) then sys:math(set, 13, 1) then
+sys:math(set, 15, 0) then
+sys:math(set, 6, 0.6) then
+sys:when_lt(6, 2) then sys:math(set, 15, 1) then
+sys:math(multo, 13, reg15) then
+sys:math(set, 6, 1) then
+sys:when_eq(13, 6) then sys:math(set, 5, 1) then
+# R3 -> reg6 (S<0.4 & V<0.2 & R>0.8)
+sys:math(set, 6, 0) then
+sys:math(set, 13, 0) then
+sys:math(set, 12, 0.4) then
+sys:when_lt(0, 12) then sys:math(set, 13, 1) then
+sys:math(set, 12, 0.2) then
+sys:math(set, 15, 0) then
+sys:when_lt(1, 12) then sys:math(set, 15, 1) then
+sys:math(multo, 13, reg15) then
+sys:math(set, 12, 0.8) then
+sys:math(set, 15, 0) then
+sys:when_lt(12, 2) then sys:math(set, 15, 1) then
+sys:math(multo, 13, reg15) then
+sys:math(set, 12, 1) then
+sys:when_eq(13, 12) then sys:math(set, 6, 1) then
+# R4 -> reg7 (S<=0.15 & V<=0.1)
+sys:math(set, 7, 0) then
+sys:math(set, 13, 0) then
+sys:math(set, 12, 0.15) then
+sys:when_le(0, 12) then sys:math(set, 13, 1) then
+sys:math(set, 12, 0.1) then
+sys:math(set, 15, 0) then
+sys:when_le(1, 12) then sys:math(set, 15, 1) then
+sys:math(multo, 13, reg15) then
+sys:math(set, 12, 1) then
+sys:when_eq(13, 12) then sys:math(set, 7, 1) then
+# R_g -> reg9
+sys:math(set, 9, 0) then
+sys:math(set, 12, 1) then
+sys:when_eq(14, 12) then sys:math(set, 9, reg4) then
+sys:math(set, 12, 2) then
+sys:when_eq(14, 12) then sys:math(set, 9, reg5) then
+sys:math(set, 12, 3) then
+sys:when_eq(14, 12) then sys:math(set, 9, reg6) then
+sys:math(set, 12, 4) then
+sys:when_eq(14, 12) then sys:math(set, 9, reg7) then
+# R_prev -> reg12
+sys:math(set, 12, 0) then
+sys:math(set, 15, 1) then
+sys:when_eq(3, 15) then sys:math(set, 12, reg4) then
+sys:math(set, 15, 2) then
+sys:when_eq(3, 15) then sys:math(set, 12, reg5) then
+sys:math(set, 15, 3) then
+sys:when_eq(3, 15) then sys:math(set, 12, reg6) then
+sys:math(set, 15, 4) then
+sys:when_eq(3, 15) then sys:math(set, 12, reg7) then
+# prev>0 flag -> reg4
+sys:math(set, 4, 0) then
+sys:math(set, 15, 0) then
+sys:when_lt(15, 3) then sys:math(set, 4, 1) then
+# moved -> reg10
+sys:math(set, 10, 0) then
+sys:math(set, 6, 0) then
+sys:math(set, 15, 0) then
+sys:when_ne(14, 3) then sys:math(set, 6, 1) then
+sys:math(multo, 6, reg4) then
+sys:math(set, 15, 1) then
+sys:when_eq(6, 15) then sys:math(set, 10, 1) then
+# conflict -> reg11
+sys:math(set, 11, 0) then
+# C1: g=prev & R_g=1
+sys:math(set, 6, 0) then
+sys:math(set, 15, 0) then
+sys:when_eq(14, 3) then sys:math(set, 6, 1) then
+sys:math(multo, 6, reg9) then
+sys:math(set, 15, 1) then
+sys:when_eq(6, 15) then sys:math(set, 11, 1) then
+# C2: g>prev & R_prev=0
+sys:math(set, 6, 0) then
+sys:math(set, 15, 0) then
+sys:when_lt(3, 14) then sys:math(set, 6, 1) then
+sys:math(set, 7, 0) then
+sys:math(set, 15, 0) then
+sys:when_eq(12, 7) then sys:math(set, 15, 1) then
+sys:math(multo, 6, reg15) then
+sys:math(set, 7, 1) then
+sys:when_eq(6, 7) then sys:math(set, 11, 2) then
+# C3: diff=g-prev <0 or >=2
+sys:math(set, 6, reg14) then
+sys:math(subto, 6, reg3) then
+sys:math(set, 7, 0) then
+sys:when_lt(6, 7) then sys:math(set, 11, 3) then
+sys:math(set, 7, 2) then
+sys:when_ge(6, 7) then sys:math(set, 11, 3) then
+# prev=0 -> C0
+sys:math(set, 15, 0) then
+sys:when_eq(4, 15) then sys:math(set, 11, 0) then
+# output
+sys:math(set, 8, reg14) then
+sys:math(get, 8) then
+sys:math(get, 9) then
+sys:math(get, 10) then
+sys:math(get, 11) then

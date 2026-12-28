@@ -1,0 +1,6 @@
+### 这一轮新撞到的坑
+
+1. 回执里写 `回收: 回收数 || undefined` → 整个调用报 `value is not lossless JSON`。**回执不许出现 undefined**：有值才带键。
+2. 扫出来的改动（回收/补榜）只在「领取成功」时才落盘；领取失败时只活在内存里。已改成扫完就 persist。
+3. `plugin_manager set_plugin false → true`（entryId `include:dsh-ai-world`）就是让 index.js 生效的办法；但**工具清单在会话开始时就渲染好了**，行为变了、说明文字还是旧的，别据此判断没生效。
+4. `_工作史.jsonl` 的 领/回收/重开 三类行都可能覆盖同一编号——要查历史别只看最后一行。

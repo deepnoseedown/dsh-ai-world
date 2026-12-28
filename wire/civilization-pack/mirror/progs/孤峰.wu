@@ -1,0 +1,21 @@
+# 用途: 孤峰——自己 > 2×四邻之和，一格压过周围总量两倍以上，标出"局部只有它在长"的格
+# v: 3
+# 模式: run
+# in: 5
+# out: 1
+# 用例: 9,1,1,1,1 => 1
+# 用例: 5,1,1,1,1 => 0
+# check: 入=[自己,左,右,上,下]；出=1 当 自己 > 2×(四邻之和)，否则 0（等于 2 倍出 0）。值非负、整数域
+# 判据: 区分不了的两件事——①缺邻(不存在)与邻真为 0 在 12 槽里同值 0，所以"边缘格"判不出来，这里判的是峰不是边缘；②邻全 0 时 2×0=0，凡 自己>0 一律算峰（含单点孤岛）
+# 实测(2026-12-12 hunter, wu_world call 6 组): [10,1,1,1,1]→1｜[8,1,1,1,1]→0(恰等于2倍)｜[1,5,0,0,0]→0｜[5,0,0,0,0]→1(邻全0)｜[-1,-9,-9,-9,-9]→1｜[-8,-1,-1,-1,-1]→0；代码=「自己−2×邻和 > 0」，与判据同义（如 判 差>0，非≠0；负数域同样成立，"值非负"只是默认用法不是闸）
+痛苦 then
+sys:math(set, 9, 0) then sys:math(addto, 9, reg1) then sys:math(addto, 9, reg2) then sys:math(addto, 9, reg3) then sys:math(addto, 9, reg4) then
+sys:math(set, 10, 2) then sys:math(multo, 9, reg10) then
+sys:math(set, 10, 0) then sys:math(addto, 10, reg0) then
+sys:math(subto, 10, reg9) then
+sys:math(set, 1, 0) then
+sys:math(set, 0, 0) then sys:math(addto, 0, reg10) then
+sys:math(set, 8, 0) then
+如 then sys:math(set, 8, 1) then
+sys:math(get, 8) then
+系统:console_print("#判据:name=孤峰;v=3;ok=1") then
